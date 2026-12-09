@@ -231,7 +231,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
@@ -365,10 +365,11 @@ function parseHash(){
   if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
   if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes"].includes(h))return {v:h};
+  if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog"].includes(h))return {v:h};
   return {v:"home"};
 }
-function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
 function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
   if(r.v!=="review")RS=null;
   if(r.v==="lesson"||r.v==="bank"){P.last=r.id;}
@@ -387,7 +388,7 @@ const ICONS={
  history:'<svg viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M6 17V9M10 17V9M14 17V9M18 17V9M4 9h16L12 4z"/></svg>',
  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
 function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game")return "map";if(v==="figures"||v==="quiz")return "history";}return v;}
+function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat")return "map";if(v==="figures"||v==="quiz")return "history";}return v;}
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
   const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review";
@@ -408,8 +409,8 @@ function render0(){
   if(v==="review")return review();
   if(v==="stats")return stats();
   if(v==="me")return me();
-  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();}
-  else if(["map","provinces","facts","prov","history","figures","game","quiz","classes"].includes(v)){ROUTE={v:"home"};return home();}
+  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();}
+  else if(["map","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="bank")return bankView();
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():lesson();}
 }
@@ -445,7 +446,7 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
   return s+'</svg>';}
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
 function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["stats","Progrès"],["classes","Ma prof"]],cur);}
-function jelajahNav(cur){return subnav([["map","Carte"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
+function jelajahNav(cur){return subnav([["map","Carte"],["catalog","À goûter, à voir"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
 function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"],["quiz","Quiz"]],cur);}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')+
@@ -480,7 +481,7 @@ function provView(){
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
   h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
-   '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"],["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"]].concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
+   '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"],["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"],["s-cat","À goûter"]].concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
    '<h2 id="s-id">Fiche d\'identité</h2>'+idCard([["Capitale",p.cap],["Île",isl[1]],["Population",p.pop+" hab."],["Superficie",p.area],["Langue régionale",p.lang],["Langue officielle","indonésien"]],"Estimations BPS 2023, arrondies.")+
    '<h2 id="s-sav">À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
    '<h2 id="s-cul">Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard">'+wimg(MED().item[c[0]],"thumb")+'<b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
@@ -488,6 +489,8 @@ function provView(){
    '<h2 id="s-place">Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place ph">'+wimg(MED().item[x[0]],"sq",'<span class="pdot"></span>')+'<div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
   if(p.units&&p.units.length){h+='<h2 id="s-les">Dans tes leçons</h2><div class="stack">'+p.units.map(n=>{const u=C.units.find(x=>x.n===n);if(!u)return "";const f=u.items.find(i=>i.type==="lesson");
     return '<button class="todo" data-act="openunit" data-n="'+n+'">'+unitVig(n,"uv")+'<span class="t"><b>Unité '+n+' · '+esc(u.title||u.name||"")+'</b><span class="small muted">'+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length+' / '+u.items.filter(i=>i.type==="lesson").length+' leçons faites</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
+  const cl=(window.CATALOG||[]).map((x,i)=>[x,i]).filter(([x])=>x.k===k);
+  if(cl.length)h+='<h2 id="s-cat">À goûter, à voir</h2><div class="catgrid">'+cl.map(([x,i])=>catCard(x,i)).join("")+'</div>';
   const ev=HISTORY.filter(e=>e.p===k),fg=FIGURES.filter(f=>f.p===k);
   if(ev.length||fg.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("")+(fg.length?'<div class="fgrid">'+fg.map(figCard).join("")+'</div>':"");
   $("#app").innerHTML=h;}
@@ -520,7 +523,8 @@ function myIndo(){const n=seenCount();
   return '<div class="card plain myindo"><div class="row between"><h3>Mon Indonésie</h3><span class="tag">'+n+' / 38</span></div>'+mapSvg({inert:true,cls:"mini"})+
    '<p class="small muted">Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s\'y passe.</p><div class="meter"><i style="width:'+Math.round(n/38*100)+'%"></i></div><button class="btn sm" data-act="tab" data-v="map">Explorer la carte →</button></div>';}
 function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=full[(new Date().getDate())%full.length],p=PROV[k];
-  return '<h2>À découvrir</h2>'+provCard(k,true)+'<div class="gplay"><button class="todo" data-act="tab" data-v="game"><span class="ico">'+ik("pin")+'</span><span class="t"><b>Où est-ce ?</b><span class="small muted">Retrouve lieux et villes sur la carte</span></span><span class="go">→</span></button><button class="todo" data-act="tab" data-v="quiz"><span class="ico">'+ik("clock")+'</span><span class="t"><b>Avant ou après ?</b><span class="small muted">Remets l\'histoire dans l\'ordre</span></span><span class="go">→</span></button></div>';}
+  const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"),Pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"),f1=F[dd%F.length],p1=Pl[(dd*7)%Pl.length];
+  return '<h2>À découvrir</h2>'+provCard(k,true)+'<div class="row between"><h2>À goûter, à voir</h2><button class="linkbtn" data-act="tab" data-v="catalog">Tout voir →</button></div><div class="catgrid">'+catCard(f1[0],f1[1])+catCard(p1[0],p1[1])+'</div>'+'<div class="gplay"><button class="todo" data-act="tab" data-v="game"><span class="ico">'+ik("pin")+'</span><span class="t"><b>Où est-ce ?</b><span class="small muted">Retrouve lieux et villes sur la carte</span></span><span class="go">→</span></button><button class="todo" data-act="tab" data-v="quiz"><span class="ico">'+ik("clock")+'</span><span class="t"><b>Avant ou après ?</b><span class="small muted">Remets l\'histoire dans l\'ordre</span></span><span class="go">→</span></button></div>';}
 function animMap(){const m=$("#imap"),tg=document.querySelector(".vbtarget");if(!m||!tg)return;
   const to=tg.dataset.vb.split(" ").map(Number),from=(MAPVB||to).slice();MAPVB=to;
   if(from.join()===to.join()||(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){m.setAttribute("viewBox",to.join(" "));return;}
@@ -534,6 +538,46 @@ function classes(){
    '<div class="box empty">'+vig("duo")+'<h3>Des cours en direct, avec une vraie prof</h3><p class="muted">Bientôt, tu pourras suivre ici des cours particuliers d\'indonésien en visio, et retrouver tout ce qui va avec au même endroit que tes leçons.</p></div>'+
    '<div class="stack">'+F.map(f=>'<div class="todo soon"><span class="ico">'+ik(f[0])+'</span><span class="t"><b>'+esc(f[1])+'</b><span class="small muted">'+esc(f[2])+'</span></span><span class="tag">Bientôt</span></div>').join("")+'</div>'+
    '<p class="small muted">En attendant, continue ton parcours : les cours en direct s\'appuieront dessus.</p><button class="btn" data-act="tab" data-v="path">Reprendre le parcours →</button>';}
+/* ---------- catalogue : plats et incontournables (façon catalogue d'artistes de ZCENE) ---------- */
+let CATF={c:"all",tag:null,mine:false};
+function favOf(i){return (P.fav||{})[CATALOG[i].n]||0;}
+function catCard(it,i){const p=PROV[it.k]||{},f=favOf(i);
+  return '<div class="ccat" data-name="'+esc((it.n+" "+(p.n||"")+" "+it.h).toLowerCase())+'"><button class="ccat-b" data-act="opencat" data-i="'+i+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig(it.c==="food"?"pasar":"bromo")+'</span>')+
+   '<span class="ccat-t"><span class="eyebrow">'+(it.c==="food"?"À goûter":"À voir")+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
+   '<button class="heart'+(f?" on":"")+(f===2?" done":"")+'" data-act="fav" data-i="'+i+'" aria-label="'+(f?"Retirer de ma liste":"Ajouter à ma liste")+'">'+(f===2?ik("check"):'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')+'</button></div>';}
+function catalog(){
+  const tags=CATF.c==="all"?[]:CATTAGS[CATF.c];
+  let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||x.c===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
+  const nf=CATALOG.filter(x=>x.c==="food").length,np=CATALOG.length-nf,nm=CATALOG.filter((x,i)=>favOf(i)).length;
+  let h=hero(CATALOG.length+" fiches","Jelajah","À goûter, à voir","h1")+jelajahNav("catalog")+
+   '<div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="catq" class="input" type="search" placeholder="Chercher un plat, un lieu, une province…" autocomplete="off"></div>'+
+   '<div class="chips isl">'+[["all","Tout",CATALOG.length],["food","Plats",nf],["place","Incontournables",np]].map(x=>'<button class="chip'+(CATF.c===x[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+x[0]+'">'+x[1]+' <span class="cnt">'+x[2]+'</span></button>').join("")+
+   '<button class="chip'+(CATF.mine?" on":"")+'" data-act="catmine">Ma liste <span class="cnt">'+nm+'</span></button></div>'+
+   (tags.length?'<div class="chips tags">'+tags.map(t_=>'<button class="chip sm'+(CATF.tag===t_[0]?" on":"")+'" data-act="cattag" data-g="'+t_[0]+'">'+esc(t_[1])+'</button>').join("")+'</div>':"")+
+   '<div class="catgrid">'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>'+
+   (list.length?"":'<div class="box empty">'+vig("rest")+'<p class="muted">'+(CATF.mine?"Ta liste est vide : touche le cœur d'une fiche pour l'y ajouter.":"Rien ici pour ce filtre.")+'</p></div>')+
+   '<p class="catnone small muted" hidden>Aucun résultat pour cette recherche.</p>';
+  $("#app").innerHTML=h;}
+function catView(){
+  const i=+ROUTE.id,it=CATALOG[i];if(!it)return go("catalog");const p=PROV[it.k]||{},isl=ISLOF(it.k),f=favOf(i),food=it.c==="food";
+  const tl=(CATTAGS[it.c]||[]).filter(t_=>it.tg.includes(t_[0]));
+  let h=topbar(["catalog","← À goûter, à voir"])+wimg(it.w,"hero big",'<div class="cat-ph big">'+vig(food?"pasar":"bromo","lhero")+'</div>')+
+   '<header class="head"><div class="row between"><span class="eyebrow">'+(food?"À goûter":"À voir")+' · '+esc(p.n||"")+'</span></div><h1>'+esc(it.n)+'</h1></header>'+
+   (tl.length?'<div class="chips">'+tl.map(t_=>'<span class="chip sm static">'+esc(t_[1])+'</span>').join("")+'</div>':"")+
+   '<p class="lead">'+esc(it.h)+'</p>'+
+   '<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>'+(food?"Le conseil":"Sur place")+'</h3><p>'+esc(it.tip)+'</p></div>';
+  if(food){const say="Saya mau "+it.n.toLowerCase().replace(/ (semarang|madura|makassar|aceh)$/,"")+" satu, ya.";
+    h+='<div class="card plain say1"><span class="eyebrow">Pour commander</span><b lang="id">'+esc(say)+'</b><span class="small muted">« J\'en voudrais une portion, s\'il vous plaît. » Et si ça pique trop : <b>tidak pedas</b>, sans piment.</span>'+sayBtn(say,"Écouter")+'</div>';}
+  h+='<div class="row catact"><button class="btn'+(f===1?" on":"")+'" data-act="fav" data-i="'+i+'" data-m="1">'+(f===1?"Dans ma liste ✓":"Ajouter à ma liste")+'</button><button class="btn'+(f===2?" on":"")+'" data-act="fav" data-i="'+i+'" data-m="2">'+(food?(f===2?"Goûté ✓":"Déjà goûté"):(f===2?"Visité ✓":"Déjà visité"))+'</button></div>';
+  h+='<h2>Où ?</h2><div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:it.k,inert:true,seen:false,cls:"mini"})+'</div>'+(PROV[it.k]?provCard(it.k):"");
+  const rel=CATALOG.map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&(x.k===it.k||ISLOF(x.k)[0]===isl[0])).sort((a,b)=>(b[0].k===it.k)-(a[0].k===it.k)).slice(0,4);
+  if(rel.length)h+='<h2>Dans les environs</h2><div class="catgrid">'+rel.map(([x,j])=>catCard(x,j)).join("")+'</div>';
+  $("#app").innerHTML=h;}
+function catMine(){const L=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>favOf(i));
+  return '<div class="card plain"><div class="row between"><h3>Ma liste</h3><span class="tag">'+L.length+'</span></div>'+
+   (L.length?'<div class="minilist">'+L.slice(0,8).map(([x,i])=>'<button class="mini-it" data-act="opencat" data-i="'+i+'">'+wimg(x.w,"sq",'<span class="pdot"></span>')+'<span><b>'+esc(x.n)+'</b><span class="small muted">'+(favOf(i)===2?(x.c==="food"?"Goûté":"Visité"):(x.c==="food"?"À goûter":"À voir"))+'</span></span></button>').join("")+'</div>':'<p class="small muted">Les plats et lieux que tu ajoutes avec le cœur apparaissent ici.</p>')+
+   '<button class="btn sm" data-act="tab" data-v="catalog">Ouvrir le catalogue →</button></div>';}
+
 /* ---------- jeux : « Où est-ce ? » (carte) et « Avant ou après ? » (frise) ---------- */
 let GM=null;const GN=8;
 function gameNewWhere(){
@@ -723,7 +767,7 @@ function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class
 function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="0 0 64 64" aria-hidden="true"><g class=\"pet\"><ellipse cx=\"20\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 20 20)\"/><ellipse cx=\"44\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 44 20)\"/><ellipse cx=\"20\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 20 44)\"/><ellipse cx=\"44\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 44 44)\"/></g><circle class=\"ldot\" cx=\"32\" cy=\"32\" r=\"4.5\"/></svg>';}
 function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
-const TABORD=["home","path","review","stats","classes","map","provinces","facts","game","prov","history","figures","quiz","me"];
+const TABORD=["home","path","review","stats","classes","map","catalog","cat","provinces","facts","game","prov","history","figures","quiz","me"];
 function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
 function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+((ROUTE.v==="game"||ROUTE.v==="quiz")&&GM?GM.i:"")+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
 function afterRender(){
@@ -1393,7 +1437,7 @@ function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
   let h=topbar()+'<header class="mehead"><span class="avatar big">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</span><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?seenCount()+" / 38":wordsLearned())+'</b><span>'+(PLAT()?"provinces":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?seenCount()+" / 38":wordsLearned())+'</b><span>'+(PLAT()?"provinces":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo()+catMine():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -1467,6 +1511,8 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")
    21. Événements
    ===================================================================== */
 function applyTheme(){const r=document.documentElement;if(DB.theme==="auto")delete r.dataset.theme;else r.dataset.theme=DB.theme;}
+document.addEventListener("input",e=>{if(e.target.id!=="catq")return;const q=e.target.value.trim().toLowerCase();let n=0;
+  document.querySelectorAll(".catgrid .ccat").forEach(c=>{const ok=!q||c.dataset.name.includes(q);c.hidden=!ok;if(ok)n++;});const z=document.querySelector(".catnone");if(z)z.hidden=n>0;});
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const a=el.dataset.act,i=+el.dataset.i;HIT=hitSel(el);
@@ -1478,6 +1524,12 @@ document.addEventListener("click",async e=>{
     case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
     case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
     case "openprov":go({v:"prov",id:el.dataset.k});return;
+    case "opencat":go({v:"cat",id:el.dataset.i});return;
+    case "catc":CATF.c=el.dataset.c;CATF.tag=null;CATF.mine=false;break;
+    case "cattag":CATF.tag=CATF.tag===el.dataset.g?null:el.dataset.g;break;
+    case "catmine":CATF.mine=!CATF.mine;CATF.c="all";CATF.tag=null;break;
+    case "fav":{const n=CATALOG[+el.dataset.i].n,m=+(el.dataset.m||1);P.fav=P.fav||{};const cur=P.fav[n]||0;
+      if(el.dataset.m)P.fav[n]=cur===m?0:m;else P.fav[n]=cur?0:1;if(!P.fav[n])delete P.fav[n];if(P.fav[n]===2)gain(2);save();break;}
     case "toc":{const x=document.getElementById(el.dataset.id);if(x)window.scrollTo({top:x.getBoundingClientRect().top+scrollY-70,behavior:"smooth"});return;}
     case "gpick":if(!GM||GM.pick!=null)return;GM.pick=el.dataset.k;if(GM.pick===GM.qs[GM.i].k){GM.score++;fx(true);}else fx(false);break;
     case "gorderpick":{if(!GM||GM.pick!=null)return;const q=GM.qs[GM.i];GM.pick=+el.dataset.i;if(GM.pick===Math.min(q.a,q.b)){GM.score++;fx(true);}else fx(false);break;}
