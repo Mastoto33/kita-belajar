@@ -1,7 +1,7 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
 const V = 'kb-v7';
 const CORE = ['./', 'index.html', 'app.js', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
-  'courses/id/jalan-w01.js', 'courses/id/jalan-w02.js', 'courses/id/jalan-w03.js', 'courses/id/jalan-w04.js', 'courses/id/jalan-w05.js', 'courses/id/a1u12.js', 'courses/id/a1u34.js', 'courses/id/a2u5.js', 'courses/id/a2u6.js', 'courses/id/a2u7.js', 'courses/id/a2u89.js', 'courses/id/tests.js',
+  'courses/id/jalan-w01.js', 'courses/id/jalan-w02.js', 'courses/id/jalan-w03.js', 'courses/id/jalan-w04.js', 'courses/id/jalan-w05.js', 'courses/id/jalan-w06.js', 'courses/id/jalan-w07.js', 'courses/id/jalan-w08.js', 'courses/id/jalan-w09.js', 'courses/id/jalan-w10.js', 'courses/id/a1u12.js', 'courses/id/a1u34.js', 'courses/id/a2u5.js', 'courses/id/a2u6.js', 'courses/id/a2u7.js', 'courses/id/a2u89.js', 'courses/id/tests.js',
   'courses/fr/u1.js', 'courses/fr/u2.js', 'courses/fr/recaps.js', 'courses/fr/tests.js'];
 
 self.addEventListener('install', e => {
