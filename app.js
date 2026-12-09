@@ -1,0 +1,992 @@
+/* Kita Belajar — moteur de l'application.
+   Deux parcours (indonésien pour francophones, français pour anglophones) qui partagent le même moteur :
+   leçons en 8 étapes, récaps et tests, révision espacée du vocabulaire, carnet d'erreurs, suivi quotidien,
+   statistiques, badges, profils multiples, sauvegarde locale et synchronisation optionnelle (Supabase). */
+(function(){
+"use strict";
+
+/* =====================================================================
+   1. Parcours
+   ===================================================================== */
+const SKY_ID='<svg class="sky" viewBox="0 0 680 120" aria-hidden="true"><circle cx="560" cy="34" r="18" fill="#C8102E"/><path d="M0 120V92l70-52 18 10 16-12 78 82z" fill="var(--hill)"/><path d="M88 50l-6-22 10 8 4-16 6 18 10-6-6 20z" fill="var(--hill2)" opacity=".7"/><path d="M130 120l120-70 30 14 150 56z" fill="var(--hill2)"/><g fill="var(--batik)"><path d="M300 120v-14h20v-12h20v-12h20v-12h14l6-16 6 16h14v12h20v12h20v12h20v14z"/><circle cx="330" cy="92" r="4"/><circle cx="430" cy="92" r="4"/><circle cx="350" cy="80" r="4"/><circle cx="410" cy="80" r="4"/></g><g stroke="var(--green)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M610 120c2-30 0-46-6-62"/><path d="M604 58c-14-10-26-8-34 0M604 58c-6-14-18-20-30-18M604 58c8-14 22-18 34-12M604 58c14-6 28 0 34 12M604 58c0-12 6-20 14-24"/><path d="M40 120c-2-22 0-34 4-46"/><path d="M44 74c-10-8-20-6-26 0M44 74c-4-10-12-16-22-14M44 74c6-10 16-14 26-10M44 74c10-4 20 0 26 8"/></g></svg>';
+const SKY_FR='<svg class="sky" viewBox="0 0 680 110" aria-hidden="true"><circle cx="118" cy="30" r="15" fill="var(--yellow)"/><path d="M0 110V68h58V52h52v24h66V46h44V34h30v42h84V56h62v22h44v32z" fill="var(--roof)"/><path d="M548 110V72h48V56h42v22h42v32z" fill="var(--roof)"/><g fill="var(--red)"><rect x="70" y="42" width="8" height="10"/><rect x="90" y="44" width="6" height="8"/><rect x="188" y="36" width="8" height="10"/><rect x="262" y="24" width="7" height="10"/><rect x="352" y="46" width="8" height="10"/><rect x="606" y="46" width="8" height="10"/></g><g fill="var(--accent)"><path d="M498 4h6l5 50 16 56h-12l-9-26h-6l-9 26h-12l16-56z"/><rect x="487" y="52" width="28" height="4"/><rect x="481" y="78" width="40" height="4"/></g></svg>';
+
+const COURSES={
+  id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,sky:SKY_ID,bank:true,theme:"#3A2315",
+    pitch:{dewi:1.2,sari:1.08,antoine:0.85,other:1},
+    files:["courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
+    levels:[
+      {key:"a1",name:"Tingkat A1",sub:"Pemula · Débutant",units:[1,2,3,4],desc:"Se présenter, parler de sa famille, de l'heure, des transports, de son week-end et de sa maison."},
+      {key:"a2",name:"Tingkat A2",sub:"Dasar · Élémentaire",units:[5,6,7,8,9],desc:"Les affixes (me-, ke-an, ter-, di-, per-an, pe-an), la routine, la santé, le sport, les souhaits et le cinéma."}],
+    units:[
+      {n:1,name:"Kenalan!",sub:"Faire connaissance",color:"#2F6B4F"},
+      {n:2,name:"Siapa dia?",sub:"Identité et famille",color:"#C8102E"},
+      {n:3,name:"Waktu dan perjalanan",sub:"L'heure et le train",color:"#1F3A5F"},
+      {n:4,name:"Akhir pekan dan rumah",sub:"Le week-end et la maison",color:"#9A3A12"},
+      {n:5,name:"Permainan dan pahlawan",sub:"Jeux, me- et histoire",color:"#2F6B4F"},
+      {n:6,name:"Hari-hariku",sub:"Routine, ressenti, cause",color:"#1F3A5F"},
+      {n:7,name:"Badan dan olahraga",sub:"Santé, ke-an, sport, impératif",color:"#7B4FA6"},
+      {n:8,name:"Santai dan cerita",sub:"Souhaits et récits en ter-",color:"#D9A441"},
+      {n:9,name:"Film dan kata",sub:"Passif, goûts et noms en per-/pe-",color:"#C8102E"}]},
+  fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,sky:SKY_FR,bank:false,theme:"#1B3F8B",
+    pitch:{ayu:1.25,lea:1.12,antoine:0.85,other:1},
+    files:["courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],
+    levels:[{key:"a1",name:"Niveau A1",sub:"Débutant · Beginner",units:[1,2,3,4,5,6],desc:"From zero to your first real conversations: greetings, numbers, family, daily life, food, the city, plans and memories."}],
+    units:[
+      {n:1,name:"Bonjour !",sub:"Hello, the alphabet, numbers",color:"#1F9E89",lessons:["Bonjour !","L'alphabet et les sons","Je suis indonésienne","Les nombres de 0 à 20"]},
+      {n:2,name:"Moi et les autres",sub:"Age, jobs, questions, family",color:"#2B4BEE",lessons:["J'ai 27 ans","Les métiers","Poser des questions","La famille"]},
+      {n:3,name:"Mon quotidien",sub:"Verbs, time, my day, tastes",color:"#7B4FD6",lessons:["Les verbes en -ER","L'heure et les jours","Ma journée","J'aime, je n'aime pas"]},
+      {n:4,name:"À table !",sub:"Food, café, shopping, clothes",color:"#F08A24",lessons:["Les aliments","Au café","Faire les courses","Les vêtements et les couleurs"]},
+      {n:5,name:"En ville",sub:"City, directions, transport, home",color:"#E63946",lessons:["Ma ville","Demander son chemin","Les transports","Mon logement"]},
+      {n:6,name:"Projets et souvenirs",sub:"Weather, future, past, messages",color:"#C9A227",lessons:["Le temps et les saisons","Ce week-end, je vais…","Hier, j'ai…","Écrire un message"]}]}
+};
+
+/* =====================================================================
+   2. Textes de l'interface (FR pour le parcours indonésien, EN pour le parcours français)
+   Les boutons restent dans la langue apprise : c'est du vocabulaire en plus.
+   ===================================================================== */
+const I18N={
+ fr:{
+  tabs:[["🏠","Beranda"],["🗺️","Jalur"],["🔁","Ulang"],["📈","Kemajuan"],["👤","Saya"]],
+  steps:[["🎯","Mulai"],["🎧","Dengar"],["📖","Baca"],["🧺","Kosakata"],["🧠","Aturan"],["✏️","Latihan"],["🎮","Kuis"],["🏁","Selesai"]],
+  prev:"← Kembali",next:"Lanjut →",finish:"Selesai ✓",backPath:"← Jalur",
+  hi:n=>"Halo, "+n+" !",hiSub:"Selamat belajar 🌺",
+  lessonWord:"Pelajaran",today:"Hari ini, saya belajar… · Aujourd'hui, tu apprends à…",warm:"🔥 Pemanasan · Échauffement",
+  listenEb:"🎧 Dengar · Écouter",listenH:"Écoute d'abord, lis ensuite",
+  listenHelp:"Appuie sur <b>▶ Dengar</b> et écoute <b>deux fois</b>. Le texte est caché pour faire travailler l'oreille. Réponds ensuite aux questions.",
+  slow:on=>"🐢 Audio lent : "+(on?"OUI":"non"),play:"▶ Dengar",show:"👀 Voir le texte",hide:"🙈 Cacher le texte",transl:"🇫🇷 Français",questions:"❓ Pertanyaan",
+  readEb:"📖 Baca · Lire",readHelp:"Lis seul. Ne traduis pas chaque mot : devine avec le contexte !",hearText:"Dengar teksnya",tf:"Benar atau salah? · Vrai ou faux ?",
+  wordsEb:"🧺 Kosakata · Vocabulaire",wordsH:n=>n+" mots à connaître",tapListen:"Touche pour écouter.",flashH:"Kartu · Flashcards",
+  flashHelp:"Touche la carte pour voir le sens. Coche les mots que tu connais : ils partent dans tes révisions.",tapFlip:"touche pour retourner",w3:"",
+  know:"✓ Sudah hafal",again:"↺ À revoir",known:"connus",hear:"Dengar",
+  ruleEb:"🧠 Aturan · Grammaire",yourTurn:"🎯 Giliranmu · À toi",pron:"👄 Pelafalan · Prononciation",
+  practEb:"✏️ Latihan · Pratique",fillH:"Lengkapi kalimat",fillHelp:"Touche un mot pour le placer. Touche un trou pour le vider.",check:"Periksa",restart:"Recommencer",
+  perfect:"✅ Sempurna!",misplaced:"❌ Les mots en rouge sont mal placés. Touche-les et réessaie.",speakH:"🗣️ Berbicara · Parler",writeH:"✍️ Menulis · Écrire",
+  quizEb:"🎮 Kuis kecil",nq:n=>n+" pertanyaan",firstTry:"Score du premier coup",quizTop:"🏆 Sempurna!",quizGood:"👏 Bagus sekali!",quizLow:"💪 Revois les mots et reviens demain.",cultIco:"🌺",
+  endEb:"🏁 Selesai · Bravo",lessonDone:id=>"Pelajaran "+id+" selesai!",rightFirst:"justes du premier coup",cando:"✅ Saya bisa… · Je sais…",hw:"🏠 PR · Devoirs",
+  nextItem:"Suite : ",redo:"↺ Refaire cette leçon",right:"✅ Betul! ",wrong:"❌ Belum tepat. Essaie encore !",lessonDoneToast:"🎉 Pelajaran selesai! +30 XP",
+  noAudio:"Pas de voix indonésienne sur cet appareil. Lis à voix haute 😉",
+  /* tableau de bord */
+  dayGoal:"Objectif du jour",xpToday:(x,g)=>x+" / "+g+" XP aujourd'hui",goalDone:"Objectif atteint, bravo ! 🎉",goalLeft:n=>"Encore "+n+" XP pour l'atteindre.",
+  streak:"jours de suite",streak1:"jour de suite",level:"Niveau",words:"mots appris",
+  todo:"À faire aujourd'hui",cont:"Continuer",start:"Commencer",startFirst:"Commence par la première leçon",
+  revDue:n=>n+" mot"+(n>1?"s":"")+" à réviser",revNone:"Aucun mot à réviser",revNoneSub:"Reviens demain, ou entraîne-toi librement.",
+  mistN:n=>n+" erreur"+(n>1?"s":"")+" à corriger",mistSub:"Les questions ratées reviennent ici jusqu'à ce que tu les réussisses.",
+  revSub:"Révision espacée : chaque mot revient juste avant que tu l'oublies.",
+  week:"Ta semaine",allDone:"Tout est fait pour aujourd'hui. Sampai besok ! 👋",
+  install:"📲 Installer l'appli sur ce téléphone",installSub:"Elle s'ouvrira en plein écran et marchera sans réseau.",
+  iosInstall:"Sur iPhone : touche <b>Partager</b> puis <b>Sur l'écran d'accueil</b>.",
+  /* parcours */
+  pathTitle:"Ton parcours",pathIntro:"Tout est ouvert : commence où tu veux. Compte environ 30 minutes par leçon.",
+  lessonsDone:"leçons",doneLbl:"✓ Selesai",goLbl:"Mulai →",contLbl:"Lanjut →",soon:"bientôt",
+  /* révision */
+  revTitle:"Révision du vocabulaire",revIntro:"Les mots de tes leçons reviennent à intervalles de plus en plus longs : 1 jour, 2, 4, 8, 16, 32 jours… Un mot raté repart au début.",
+  revStart:n=>"▶ Réviser "+n+" mot"+(n>1?"s":""),freeStart:"🎲 Entraînement libre (10 mots)",revEmpty:"Ouvre une leçon et passe par l'étape 🧺 Kosakata : ses mots arriveront ici.",
+  qMeaning:"Que veut dire ce mot ?",qWord:"Comment dit-on en indonésien ?",qEar:"Écoute. Que veut dire ce mot ?",
+  revDoneH:"Selesai! Révision terminée",revDoneP:(a,b)=>a+" / "+b+" bonnes réponses",backHome:"← Beranda",nextQ:"Lanjut →",
+  mistTitle:"Carnet d'erreurs",mistIntro:"Chaque question ratée dans une leçon ou un test arrive ici. Réussis-la une fois pour la retirer du carnet.",
+  mistStart:n=>"▶ Corriger "+Math.min(n,10)+" erreur"+(n>1?"s":""),mistEmpty:"Aucune erreur en attente. Sempurna! 🏆",answer:"Réponse : ",reviewLesson:"↻ Revoir la leçon ",
+  boxes:["Nouveaux","En cours","Bien ancrés","Maîtrisés"],
+  /* stats */
+  statsTitle:"Ta progression",total:"XP au total",best:"Meilleure série",time:"Temps d'étude",acc:"Réussite",
+  heat:"Ton activité (16 semaines)",last7:"Les 7 derniers jours",vocab:"Ton vocabulaire",unitsProg:"Unités",tests:"Tests",badges:"Badges",
+  min:"min",h:"h",none:"Pas encore passé",days:["L","M","M","J","V","S","D"],
+  /* réglages */
+  meTitle:"Mon profil",name:"Prénom",goal:"Objectif quotidien",goals:[["🌱 Tranquille",20],["🙂 Régulier",40],["💪 Sérieux",70],["🔥 Intense",100]],
+  audio:"Audio",slowLbl:"Audio lent",voiceOk:v=>"Voix trouvée : "+v,voiceKo:"Aucune voix indonésienne installée. Sur Android : Paramètres › Synthèse vocale › ajouter l'indonésien. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.",test:"🔊 Tester",
+  theme:"Apparence",themes:[["auto","Auto"],["light","Clair"],["dark","Sombre"]],
+  profiles:"Profils sur cet appareil",addProf:"+ Ajouter un profil",switchTo:"Utiliser",current:"actif",del:"Supprimer",delConfirm:"Touche encore pour supprimer",
+  account:"Compte et synchronisation",accountOff:"La synchronisation n'est pas encore configurée (voir SETUP.md). Ta progression est gardée sur cet appareil : pense à l'exporter de temps en temps.",
+  email:"Ton e-mail",sendLink:"Recevoir le lien de connexion",linkSent:"Lien envoyé ! Ouvre-le sur cet appareil.",logged:e=>"Connecté : "+e,logout:"Se déconnecter",synced:"☁ Synchronisé",syncErr:"⚠ Synchro impossible pour l'instant",
+  backup:"Sauvegarde",exp:"⬇ Exporter ma progression",imp:"⬆ Importer une sauvegarde",impOk:"Sauvegarde importée ✓",impKo:"Fichier non reconnu.",
+  reset:"Réinitialiser la progression de ce profil",resetConfirm:"Touche encore pour tout effacer",resetDone:"Progression effacée.",
+  about:"Kita Belajar · appli libre, sans publicité. Leçons tirées des cours BIPA A1 et A2."
+ },
+ en:{
+  tabs:[["🏠","Accueil"],["🗺️","Parcours"],["🔁","Réviser"],["📈","Progrès"],["👤","Moi"]],
+  steps:[["🎯","Start"],["🎧","Écouter"],["📖","Lire"],["🧺","Mots"],["🧠","Règle"],["✏️","Pratique"],["🎮","Quiz"],["🏁","Fin"]],
+  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",
+  hi:n=>"Bonjour "+n+" !",hiSub:"Bon courage 🥐",
+  lessonWord:"Leçon",today:"Today, you learn to…",warm:"🔥 Warm-up",
+  listenEb:"🎧 Écouter · Listen",listenH:"Listen first, read after",
+  listenHelp:"Press <b>▶ Écouter</b> and listen <b>twice</b>. The text is hidden so your ears do the work. Then answer the questions.",
+  slow:on=>"🐢 Slow audio: "+(on?"ON":"off"),play:"▶ Écouter",show:"👀 Show text",hide:"🙈 Hide text",transl:"🇬🇧 English",questions:"❓ Questions",
+  readEb:"📖 Lire · Read",readHelp:"Read alone. Don't translate every word: guess from the context!",hearText:"Écouter le texte",tf:"Vrai ou faux ? · True or false?",
+  wordsEb:"🧺 Mots · Words",wordsH:n=>n+" words to know",tapListen:"Tap to listen.",flashH:"Flashcards",
+  flashHelp:"Tap the card to see the meaning. Mark the words you know: they go into your reviews.",tapFlip:"tap to flip",w3:"sounds like ",
+  know:"✓ I know it",again:"↺ Review again",known:"known",hear:"Écouter",
+  ruleEb:"🧠 Règle · Grammar",yourTurn:"🎯 Your turn",pron:"👄 Pronunciation",
+  practEb:"✏️ Pratique · Practice",fillH:"Fill the gaps",fillHelp:"Tap a word to place it. Tap a gap to empty it.",check:"Vérifier",restart:"Start again",
+  perfect:"✅ Parfait !",misplaced:"❌ The red words are in the wrong place. Tap them and try again.",speakH:"🗣️ Speak",writeH:"✍️ Write",
+  quizEb:"🎮 Mini-quiz",nq:n=>n+" questions",firstTry:"First-try score",quizTop:"🏆 Parfait !",quizGood:"👏 Très bien !",quizLow:"💪 Review the words and come back tomorrow.",cultIco:"🥐",
+  endEb:"🏁 Fin · Well done",lessonDone:id=>"Leçon "+id+" terminée !",rightFirst:"right on the first try",cando:"✅ Je sais… · I can…",hw:"🏠 Homework",
+  nextItem:"Next: ",redo:"↺ Redo this lesson",right:"✅ Bravo ! ",wrong:"❌ Not quite. Try again!",lessonDoneToast:"🎉 Leçon terminée ! +30 XP",
+  noAudio:"No French voice on this device. Read it out loud 😉",
+  dayGoal:"Today's goal",xpToday:(x,g)=>x+" / "+g+" XP today",goalDone:"Goal reached, bravo ! 🎉",goalLeft:n=>n+" XP to go.",
+  streak:"days in a row",streak1:"day in a row",level:"Level",words:"words learned",
+  todo:"For today",cont:"Continue",start:"Start",startFirst:"Start with the first lesson",
+  revDue:n=>n+" word"+(n>1?"s":"")+" to review",revNone:"No words to review",revNoneSub:"Come back tomorrow, or practise freely.",
+  mistN:n=>n+" mistake"+(n>1?"s":"")+" to fix",mistSub:"Questions you missed come back here until you get them right.",
+  revSub:"Spaced review: each word comes back just before you forget it.",
+  week:"Your week",allDone:"All done for today. À demain ! 👋",
+  install:"📲 Install the app on this phone",installSub:"It opens full screen and works offline.",
+  iosInstall:"On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.",
+  pathTitle:"Your path",pathIntro:"Everything is open, nothing is locked. One lesson takes about 30 minutes.",
+  lessonsDone:"lessons",doneLbl:"✓ Terminé",goLbl:"Commencer →",contLbl:"Continuer →",soon:"bientôt",
+  revTitle:"Vocabulary review",revIntro:"Words from your lessons come back at longer and longer intervals: 1 day, 2, 4, 8, 16, 32 days… A missed word starts again.",
+  revStart:n=>"▶ Review "+n+" word"+(n>1?"s":""),freeStart:"🎲 Free practice (10 words)",revEmpty:"Open a lesson and go through the 🧺 Mots step: its words will arrive here.",
+  qMeaning:"What does this word mean?",qWord:"How do you say it in French?",qEar:"Listen. What does it mean?",
+  revDoneH:"Terminé ! Review done",revDoneP:(a,b)=>a+" / "+b+" right answers",backHome:"← Accueil",nextQ:"Suivant →",
+  mistTitle:"Mistake notebook",mistIntro:"Every question you miss in a lesson or a test lands here. Get it right once to remove it.",
+  mistStart:n=>"▶ Fix "+Math.min(n,10)+" mistake"+(n>1?"s":""),mistEmpty:"No mistakes waiting. Parfait ! 🏆",answer:"Answer: ",reviewLesson:"↻ Review lesson ",
+  boxes:["New","Learning","Solid","Mastered"],
+  statsTitle:"Your progress",total:"total XP",best:"Best streak",time:"Study time",acc:"Accuracy",
+  heat:"Your activity (16 weeks)",last7:"Last 7 days",vocab:"Your vocabulary",unitsProg:"Units",tests:"Tests",badges:"Badges",
+  min:"min",h:"h",none:"Not taken yet",days:["M","T","W","T","F","S","S"],
+  meTitle:"My profile",name:"First name",goal:"Daily goal",goals:[["🌱 Easy",20],["🙂 Regular",40],["💪 Serious",70],["🔥 Intense",100]],
+  audio:"Audio",slowLbl:"Slow audio",voiceOk:v=>"Voice found: "+v,voiceKo:"No French voice installed. Android: Settings › Text-to-speech › add French. iPhone/iPad: Settings › Accessibility › Spoken Content › Voices.",test:"🔊 Test",
+  theme:"Appearance",themes:[["auto","Auto"],["light","Light"],["dark","Dark"]],
+  profiles:"Profiles on this device",addProf:"+ Add a profile",switchTo:"Use",current:"active",del:"Delete",delConfirm:"Tap again to delete",
+  account:"Account and sync",accountOff:"Sync is not set up yet (see SETUP.md). Your progress is kept on this device: export it from time to time.",
+  email:"Your e-mail",sendLink:"Get a sign-in link",linkSent:"Link sent! Open it on this device.",logged:e=>"Signed in: "+e,logout:"Sign out",synced:"☁ Synced",syncErr:"⚠ Sync not possible right now",
+  backup:"Backup",exp:"⬇ Export my progress",imp:"⬆ Import a backup",impOk:"Backup imported ✓",impKo:"File not recognised.",
+  reset:"Reset this profile's progress",resetConfirm:"Tap again to erase everything",resetDone:"Progress erased.",
+  about:"Kita Belajar · free app, no ads. French A1 course made with love."
+ }
+};
+
+/* =====================================================================
+   3. Outils
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800);}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function perm(n,seed){const a=[...Array(n).keys()];let h=hash(String(seed));for(let i=n-1;i>0;i--){h=(Math.imul(h^(h>>>15),2246822507)+i)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
+const pad=n=>String(n).padStart(2,"0");
+function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function addDays(k,n){const p=k.split("-").map(Number);const d=new Date(p[0],p[1]-1,p[2]);d.setDate(d.getDate()+n);return dkey(d);}
+function daysBetween(a,b){const pa=a.split("-").map(Number),pb=b.split("-").map(Number);return Math.round((new Date(pb[0],pb[1]-1,pb[2])-new Date(pa[0],pa[1]-1,pa[2]))/864e5);}
+const uid=()=>Math.random().toString(36).slice(2,10);
+const unitOf=id=>+String(id).split(".")[0];
+
+/* =====================================================================
+   4. Stockage : plusieurs profils, chacun avec sa progression
+   ===================================================================== */
+const KEY="kita-belajar-v1";
+let DB={v:1,profiles:{},cur:null,theme:"auto",updated:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.profiles)DB=Object.assign(DB,s);}catch(e){}
+function newProfile(name,course){
+  return {id:uid(),name:name,course:course,created:Date.now(),updated:Date.now(),goal:40,slow:false,
+    xp:0,L:{},T:{},srs:{},days:{},badges:{},mist:[],last:null,stat:{rev:0,perfect:0}};
+}
+function fixProfile(p){
+  ["L","T","srs","days","badges"].forEach(k=>{if(!p[k]||typeof p[k]!=="object")p[k]={};});
+  if(!Array.isArray(p.mist))p.mist=[];if(!p.stat)p.stat={rev:0,perfect:0};if(!p.goal)p.goal=40;if(!p.xp)p.xp=0;
+  return p;
+}
+Object.values(DB.profiles).forEach(fixProfile);
+let P=DB.cur&&DB.profiles[DB.cur]||null;
+let saveT=null;
+function save(){
+  if(P)P.updated=Date.now();DB.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(syncPush,2500);
+}
+
+/* =====================================================================
+   5. Parcours chargé, textes, audio
+   ===================================================================== */
+let C=null,t=I18N.fr,LESSONS={},TESTS={};
+async function loadCourse(code){
+  const c=COURSES[code];
+  if(!c.L){
+    window.LESSONS={};window.TESTS={};
+    for(const f of c.files)await loadScript(f);
+    c.L=window.LESSONS;c.T=window.TESTS||{};
+    buildCourse(c);
+  }
+  C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
+  document.documentElement.dataset.course=c.code;
+  document.documentElement.lang=c.ui;
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c.theme;
+}
+function buildCourse(c){
+  c.units.forEach(u=>{
+    u.items=[];
+    if(c.bank){
+      Object.keys(c.L).filter(id=>!c.L[id].kind&&unitOf(id)===u.n).sort((a,b)=>+a.split(".")[1]-+b.split(".")[1]).forEach(id=>u.items.push({type:"lesson",id}));
+      if((c.T[u.n]||[]).length)u.items.push({type:"bank",id:"test-"+u.n});
+    }else{
+      (u.lessons||[]).forEach((title,i)=>{const id=u.n+"."+(i+1);
+        u.items.push(c.L[id]?{type:"lesson",id}:{type:"soon",id,title});
+        if(c.L[id+"r"])u.items.push({type:"recap",id:id+"r"});
+        if(c.L[id+"t"])u.items.push({type:"exam",id:id+"t"});});
+    }
+  });
+  if(c.bank)c.levels.forEach(lv=>lv.units.forEach((n,ui)=>{const u=c.units.find(x=>x.n===n);
+    u.items.push(ui===lv.units.length-1?{type:"ujian",id:"ujian-"+lv.key}:{type:"kilat",id:"kilat-"+n});}));
+  c.order=[];c.units.forEach(u=>u.items.forEach(it=>{if(it.type!=="soon")c.order.push(it);}));
+  c.lessonIds=c.order.filter(it=>it.type==="lesson").map(it=>it.id);
+  c.allWords=[];c.lessonIds.forEach(id=>(c.L[id].words||[]).forEach((w,i)=>c.allWords.push({k:id+"#"+i,w})));
+}
+function hush(){try{speechSynthesis.cancel();}catch(e){}}
+function voice(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&C.voiceRe.test(v.lang))[0]||null;}catch(e){return null;}}
+function clean(s){return String(s).replace(/[«»—…]/g," ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/ · /g,", ").replace(/ → /g,", ");}
+function speak(s,who,on,off){
+  try{
+    if(!("speechSynthesis" in window)){toast(t.noAudio);return;}
+    const u=new SpeechSynthesisUtterance(clean(s));u.lang=C.lang;const v=voice();if(v)u.voice=v;
+    u.rate=P&&P.slow?0.6:0.9;u.pitch=C.pitch[who]||1;if(on)u.onstart=on;if(off)u.onend=off;speechSynthesis.speak(u);
+  }catch(e){toast(t.noAudio);}
+}
+
+/* =====================================================================
+   6. Suivi : XP, journées, série, niveau, temps
+   ===================================================================== */
+function day(k){k=k||dkey();return P.days[k]||(P.days[k]={xp:0,sec:0,q:0,ok:0,goal:false});}
+function gain(n){
+  if(!P||!n)return;P.xp+=n;const d=day();d.xp+=n;
+  if(!d.goal&&d.xp>=P.goal){d.goal=true;setTimeout(()=>toast("🎯 "+t.goalDone),900);}
+}
+function rec(ok){if(!P)return;const d=day();d.q++;if(ok)d.ok++;}
+function streakInfo(){
+  const ks=Object.keys(P.days).filter(k=>P.days[k].xp>0).sort();
+  let best=0,run=0,prev=null;
+  ks.forEach(k=>{run=prev&&daysBetween(prev,k)===1?run+1:1;best=Math.max(best,run);prev=k;});
+  const today=dkey();let cur=0,k=P.days[today]&&P.days[today].xp>0?today:addDays(today,-1);
+  while(P.days[k]&&P.days[k].xp>0){cur++;k=addDays(k,-1);}
+  return {cur,best};
+}
+function levelOf(xp){let n=1;while(50*(n+1)*n<=xp)n++;const lo=50*n*(n-1),hi=50*(n+1)*n;return {n,lo,hi,pct:(xp-lo)/(hi-lo)};}
+let lastAct=Date.now();
+["click","keydown","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now();},{passive:true}));
+setInterval(()=>{if(!P||document.visibilityState!=="visible"||Date.now()-lastAct>120000)return;day().sec+=20;
+  try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}},20000);
+
+/* =====================================================================
+   7. Révision espacée (boîtes de Leitner) et carnet d'erreurs
+   ===================================================================== */
+const INTERVALS=[0,1,2,4,8,16,32,64];
+function srsAddLesson(id){
+  const L=LESSONS[id];if(!L||!L.words)return;const today=dkey();
+  L.words.forEach((_,i)=>{const k=id+"#"+i;if(!P.srs[k])P.srs[k]={b:0,d:today,n:0,x:0};});
+}
+function srsKnow(id,i,known){
+  const k=id+"#"+i,today=dkey(),c=P.srs[k]||(P.srs[k]={b:0,d:today,n:0,x:0});
+  if(known&&c.b<2){c.b=2;c.d=addDays(today,INTERVALS[2]);}
+  if(!known&&c.b>=2){c.b=1;c.d=today;}
+}
+function srsWord(k){const p=k.split("#"),L=LESSONS[p[0]];return L&&L.words&&L.words[+p[1]]?{k,id:p[0],w:L.words[+p[1]]}:null;}
+function srsDue(){const today=dkey();return Object.keys(P.srs).filter(k=>P.srs[k].d<=today&&srsWord(k)).sort((a,b)=>P.srs[a].d<P.srs[b].d?-1:P.srs[a].d>P.srs[b].d?1:P.srs[a].b-P.srs[b].b);}
+function srsCounts(){const c=[0,0,0,0];Object.keys(P.srs).forEach(k=>{if(!srsWord(k))return;const b=P.srs[k].b;c[b===0?0:b<=2?1:b<=4?2:3]++;});return c;}
+function wordsLearned(){return Object.keys(P.srs).filter(k=>P.srs[k].b>=2&&srsWord(k)).length;}
+function addMist(ref){if(!P.mist.includes(ref)){P.mist.push(ref);if(P.mist.length>150)P.mist.shift();}}
+function qResolve(ref){
+  const p=ref.split("|");
+  if(p[0]==="T"){const q=(TESTS[p[1]]||[])[+p[2]];return q?{q,lesson:q[4]}:null;}
+  if(p[0]==="E"){const L=LESSONS[p[1]],q=L&&L[p[2]]&&L[p[2]][+p[3]];return q?{q,lesson:q[4],audio:p[2]==="listen"?q[5]:null}:null;}
+  const L=LESSONS[p[1]],q=L&&L[p[2]]&&L[p[2]][+p[3]];return q?{q,lesson:p[1].replace(/[rt]$/,"")}:null;
+}
+function mistValid(){return P.mist.filter(r=>qResolve(r));}
+
+/* =====================================================================
+   8. Badges
+   ===================================================================== */
+function lessonsDone(){return C.lessonIds.filter(id=>P.L[id]&&P.L[id].done).length;}
+function testsPassed(){return C.order.filter(it=>(it.type==="bank"||it.type==="ujian")&&P.T[it.id]&&P.T[it.id].passed||it.type==="exam"&&P.L[it.id]&&P.L[it.id].passed).length;}
+const BADGES=[
+  ["first","🌱",["Premier pas","First step"],["1 leçon terminée","1 lesson done"],()=>lessonsDone()>=1],
+  ["five","📚",["Lecteur assidu","Bookworm"],["5 leçons terminées","5 lessons done"],()=>lessonsDone()>=5],
+  ["unit","🧩",["Unité complète","Unit complete"],["Toutes les leçons d'une unité","All lessons of a unit"],()=>C.units.some(u=>{const ls=u.items.filter(i=>i.type==="lesson");return ls.length&&ls.every(i=>P.L[i.id]&&P.L[i.id].done);})],
+  ["test","🧪",["Validé !","Passed!"],["1 test réussi","1 test passed"],()=>testsPassed()>=1],
+  ["perfect","🏆",["Sans faute","Flawless"],["Un quiz parfait du premier coup","A perfect first-try quiz"],()=>P.stat.perfect>=1],
+  ["s3","🔥",["Ça chauffe","Warming up"],["3 jours de suite","3 days in a row"],()=>streakInfo().best>=3],
+  ["s7","🔥",["Une semaine","One week"],["7 jours de suite","7 days in a row"],()=>streakInfo().best>=7],
+  ["s30","🌋",["Volcan","Volcano"],["30 jours de suite","30 days in a row"],()=>streakInfo().best>=30],
+  ["w50","🧺",["Panier plein","Full basket"],["50 mots appris","50 words learned"],()=>wordsLearned()>=50],
+  ["w150","🏺",["Trésor de mots","Word hoard"],["150 mots appris","150 words learned"],()=>wordsLearned()>=150],
+  ["m25","💎",["Mémoire d'éléphant","Elephant memory"],["25 mots maîtrisés","25 words mastered"],()=>srsCounts()[3]>=25],
+  ["r100","🔁",["Réviseur","Reviewer"],["100 cartes révisées","100 cards reviewed"],()=>P.stat.rev>=100],
+  ["goal7","🎯",["Objectif x7","Goal x7"],["Objectif du jour atteint 7 fois","Daily goal reached 7 times"],()=>Object.values(P.days).filter(d=>d.goal).length>=7],
+  ["xp1k","⭐",["1000 XP","1000 XP"],["1000 XP gagnés","1000 XP earned"],()=>P.xp>=1000],
+  ["fix20","🩹",["Plus d'erreurs","Fixer"],["20 erreurs corrigées","20 mistakes fixed"],()=>(P.stat.fixed||0)>=20]
+];
+function checkBadges(){
+  if(!P||!C)return;const li=C.ui==="fr"?0:1;
+  BADGES.forEach(b=>{if(!P.badges[b[0]]&&b[4]()){P.badges[b[0]]=dkey();setTimeout(()=>toast(b[1]+" Badge : "+b[2][li]),1400);}});
+}
+
+/* =====================================================================
+   9. Navigation
+   ===================================================================== */
+let ROUTE={v:"home"},flipped=false,confirm_=null,RS=null,installEvt=null;
+function parseHash(){
+  const h=decodeURIComponent((location.hash||"").slice(1));
+  if(!P)return {v:"welcome"};
+  let m;
+  if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
+  if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
+  if(["path","review","stats","me","welcome","newprofile"].includes(h))return {v:h};
+  return {v:"home"};
+}
+function routeHash(r){return r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
+  if(r.v!=="review")RS=null;
+  if(r.v==="lesson"||r.v==="bank"){P.last=r.id;}
+  try{const h=routeHash(r);if(location.hash!==h)history.pushState(null,"",h);}catch(e){}
+  window.scrollTo(0,0);render();}
+function openItem(id){if(LESSONS[id])go({v:"lesson",id});else go({v:"bank",id});}
+addEventListener("popstate",()=>{hush();ROUTE=parseHash();RS=null;flipped=false;render();});
+
+function tabs(){
+  const map=["home","path","review","stats","me"],cur=ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
+  const due=P?srsDue().length+mistValid().length:0;
+  $("#tabs-in").innerHTML=t.tabs.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+x[0]+'</span>'+esc(x[1])+(map[i]==="review"&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
+}
+function render(){
+  if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
+  const v=ROUTE.v,inLesson=v==="lesson";
+  $("#tabs").hidden=inLesson||v==="welcome";$("#nav").hidden=!inLesson;
+  if(P){save();checkBadges();}
+  if(v==="welcome"||v==="newprofile")return welcome();
+  document.documentElement.dataset.course=C.code;
+  tabs();
+  if(v==="home")return home();
+  if(v==="path")return path();
+  if(v==="review")return review();
+  if(v==="stats")return stats();
+  if(v==="me")return me();
+  if(v==="bank")return bankView();
+  if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():lesson();}
+}
+
+/* ---------- petits composants ---------- */
+function hero(badge,sub,title,h){h=h||"h2";
+  return C.code==="id"?'<div class="kain solo"><span class="lvl">'+esc(badge)+'</span><div class="in"><div class="sub">'+esc(sub)+'</div><'+h+'>'+title+'</'+h+'></div></div>'
+    :'<div class="plaque"><span class="arr">'+esc(badge)+'</span><div class="sub">'+esc(sub)+'</div><'+h+'>'+title+'</'+h+'></div>';}
+function sayBtn(s,label,who){return '<button class="btn sm" data-act="say" data-t="'+esc(s)+'"'+(who?' data-w="'+who+'"':'')+'>🔊 '+esc(label||s)+'</button>';}
+function topbar(back){const s=streakInfo().cur;
+  return '<div class="top">'+(back?'<button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button>':'<span class="eyebrow">'+C.flag+' '+esc(C.name)+'</span>')+
+    '<span class="row" style="gap:6px"><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span></span></div>';}
+function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
+  if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
+function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
+function itemDone(it){
+  if(it.type==="lesson"||it.type==="recap")return !!(P.L[it.id]&&P.L[it.id].done);
+  if(it.type==="exam")return !!(P.L[it.id]&&P.L[it.id].passed);
+  if(it.type==="kilat")return !!(P.T[it.id]&&P.T[it.id].best!=null);
+  return !!(P.T[it.id]&&P.T[it.id].passed);
+}
+function itemStarted(it){const st=P.L[it.id];return !!(st&&((st.seen||[]).length>1||Object.keys(st.ans||{}).length>0));}
+function nextItem(){
+  if(P.last){const it=C.order.find(i=>i.id===P.last);if(it&&!itemDone(it))return it;}
+  return C.order.find(i=>!itemDone(i))||null;
+}
+
+/* =====================================================================
+   10. Accueil (premier lancement) et création de profil
+   ===================================================================== */
+let W={name:"",course:null};
+function welcome(){
+  $("#tabs").hidden=true;$("#nav").hidden=true;
+  document.documentElement.dataset.course=W.course||"id";
+  const canBack=Object.keys(DB.profiles).length>0;
+  $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
+  '<div>'+'<div class="kain"><span class="lvl">ID·FR</span><div class="in"><div class="sub">Selamat datang · Bienvenue · Welcome</div><h1>Kita Belajar</h1></div></div>'+SKY_ID+'</div>'+
+  '<p class="muted">Kita belajar = « on apprend ensemble » · “we learn together”.</p>'+
+  '<div class="card plain"><h2>Qui apprend ? · Who is learning?</h2>'+
+  '<div class="field"><label for="wname">Prénom · First name</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
+  '<div class="stack"><button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>J\'apprends l\'indonésien</b><span class="muted small">Bahasa Indonesia, A1 → A2 · interface en français</span></span></button>'+
+  '<button class="pickc'+(W.course==="fr"?" on":"")+'" data-act="wcourse" data-c="fr"><span class="flag">🇫🇷</span><span><b>I\'m learning French</b><span class="muted small">Français A1 · interface in English</span></span></button></div>'+
+  '<button class="btn primary block" data-act="wgo"'+(W.course?"":" disabled")+'>Mulai · Commencer · Start →</button></div>'+
+  '<p class="small muted center">Ta progression reste sur cet appareil. Your progress stays on this device.</p>';
+  const inp=$("#wname");if(inp)inp.addEventListener("input",()=>{W.name=inp.value;});
+}
+
+/* =====================================================================
+   11. Tableau de bord
+   ===================================================================== */
+function home(){
+  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
+  let h=topbar()+
+  '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(t.hi(P.name||""))+'</h1><p class="muted">'+t.hiSub+'</p></div></div>'+
+  '<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'"><div>'+pct+'%<small>'+esc(t.dayGoal)+'</small></div></div>'+
+   '<div class="stack" style="gap:4px"><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
+   '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+
+  '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
+  '<h2>'+esc(t.todo)+'</h2><div class="stack">';
+  if(nx){const started=itemStarted(nx);
+    h+='<button class="todo main" data-act="open" data-id="'+nx.id+'"><span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(LESSONS[nx.id]&&LESSONS[nx.id].sub||"")+'</span></span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
+  h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
+     :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
+  if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
+  if(!due&&!mist&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
+  h+='</div><h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
+  $("#app").innerHTML=h;
+}
+function weekBars(){
+  const today=dkey(),ks=[...Array(7)].map((_,i)=>addDays(today,i-6)),mx=Math.max(P.goal,...ks.map(k=>P.days[k]?P.days[k].xp:0));
+  return '<div class="week">'+ks.map(k=>{const x=P.days[k]?P.days[k].xp:0,p=k.split("-").map(Number),wd=(new Date(p[0],p[1]-1,p[2]).getDay()+6)%7;
+    return '<div class="col" title="'+k+' : '+x+' XP"><span>'+(x||"")+'</span><div class="b'+(x>=P.goal?" ok":"")+'" style="height:'+Math.round(80*x/mx)+'%"></div><span>'+t.days[wd]+(k===today?"•":"")+'</span></div>';}).join("")+'</div>';
+}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+const standalone=()=>window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function installBox(){
+  if(standalone()||DB.noInstall)return "";
+  if(installEvt)return '<div class="box blue deco"><h3>'+t.install+'</h3><p class="small">'+t.installSub+'</p><div class="row"><button class="btn primary sm" data-act="install">'+t.install.replace(/^📲 /,"")+'</button><button class="btn sm" data-act="noinstall">✕</button></div></div>';
+  if(isIOS)return '<div class="box blue deco"><h3>'+t.install+'</h3><p class="small">'+t.iosInstall+'</p><div class="row"><button class="btn sm" data-act="noinstall">✕</button></div></div>';
+  return "";
+}
+
+/* =====================================================================
+   12. Parcours
+   ===================================================================== */
+function itemBtn(it){
+  if(it.type==="soon")return '<div class="lesson soon"><span class="num">'+it.id+'</span><span class="t">'+esc(it.title)+'</span><span class="state">'+t.soon+'</span></div>';
+  const done=itemDone(it);
+  if(it.type==="lesson"){const L=LESSONS[it.id];
+    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+it.id+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+(L.sub?'<br><span class="muted small sub2">'+esc(L.sub)+'</span>':"")+'</span><span class="state">'+(done?t.doneLbl:itemStarted(it)?t.contLbl:t.goLbl)+'</span></button>';}
+  if(it.type==="recap"){const L=LESSONS[it.id];
+    return '<button class="lesson recap'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">🔁</span><span class="t">'+esc(L.short)+'<br><span class="muted small sub2">Quick review before you go on</span></span><span class="state">'+(done?t.doneLbl:"Réviser →")+'</span></button>';}
+  if(it.type==="exam"){const L=LESSONS[it.id],st=P.L[it.id],best=st&&st.best!=null?st.best:null;
+    return '<button class="lesson test'+(done?" pass":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">🏅</span><span class="t">'+esc(L.short)+'<br><span class="muted small sub2">20 questions · validate the unit</span></span><span class="state">'+(best!=null?(done?"✓ ":"")+best+" / 20":"Passer →")+'</span></button>';}
+  const key=it.id,tt=P.T[key],n=key.startsWith("kilat")?8:key.startsWith("ujian")?20:(TESTS[key.split("-")[1]]||[]).length;
+  const cls=key.startsWith("kilat")?"kilat":key.startsWith("ujian")?"ujian":"test",[ico,title,sub]=bankTitle(key);
+  const st=tt&&tt.best!=null?(tt.passed?"✓ "+tt.best+"/"+n:"🏅 "+tt.best+"/"+n):key.startsWith("kilat")?"Mulai →":"À passer →";
+  return '<button class="lesson '+cls+(tt&&tt.passed?" pass":"")+'" data-act="open" data-id="'+key+'"><span class="em">'+ico+'</span><span class="t">'+esc(title)+'<br><span class="muted small sub2">'+esc(sub)+'</span></span><span class="state">'+st+'</span></button>';
+}
+function path(){
+  let h=topbar()+'<div>'+(C.code==="id"?'<div class="kain"><span class="lvl">A1·A2</span><div class="in"><div class="sub">'+esc(C.name)+'</div><h1>'+esc(t.pathTitle)+'</h1></div></div>':
+    '<div class="plaque"><span class="arr">A1</span><div class="sub">'+esc(C.name)+'</div><h1>'+esc(t.pathTitle)+'</h1></div>')+C.sky+'</div><p class="muted">'+esc(t.pathIntro)+'</p>';
+  if(C.bank)h+='<div class="box blue deco"><h3>Bagaimana caranya? · Comment ça marche</h3><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div>';
+  else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
+  C.levels.forEach(lv=>{
+    const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
+    h+='<div class="lvl-head"><div class="in"><div class="sub">'+esc(lv.sub)+'</div><h2>'+esc(lv.name)+'</h2><p>'+esc(lv.desc)+'</p><div class="bar"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div><p class="small">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</p></div></div>';
+    lv.units.forEach(n=>{const u=C.units.find(x=>x.n===n),les=u.items.filter(i=>i.type==="lesson"||i.type==="soon");
+      h+='<div class="unit" id="unit-'+n+'"><div class="uhead"><span class="ucol" style="background:'+u.color+'"></span><h3>Unit '+n+' · '+esc(u.name)+'</h3><span class="ucount">'+les.filter(i=>i.type==="lesson"&&itemDone(i)).length+'/'+les.length+'</span></div><p class="muted small">'+esc(u.sub)+'</p>'+
+        u.items.map(itemBtn).join("")+'</div>';});
+  });
+  $("#app").innerHTML=h;
+}
+
+/* =====================================================================
+   13. Leçon (8 étapes, commune aux deux parcours)
+   ===================================================================== */
+function fresh(id){const L=LESSONS[id];return {step:0,ans:{},known:[],card:0,blanks:L.blanks?L.blanks.chips.map(()=>null):[],checked:false,bdone:false,cando:[],seen:[0],done:false,reveal:{}};}
+function ls(id){let st=P.L[id];const L=LESSONS[id];
+  if(!st||!Array.isArray(st.blanks)||(L.blanks&&st.blanks.length!==L.blanks.chips.length)){const keep=st||{};st=P.L[id]=Object.assign(fresh(id),keep.done?{done:true}:{},keep.best!=null?{best:keep.best,passed:keep.passed}:{});}
+  if(!st.reveal)st.reveal={};if(!st.seen)st.seen=[0];return st;}
+const QSECS=["listenQ","readQ","ruleQ","quiz"];
+function qBlock(sec,i){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),q=L[sec][i],k_=sec+i,a=st.ans[k_]||{t:[],ok:false};
+  const order=q[1].length>2?perm(q[1].length,id+k_):q[1].map((_,k)=>k);
+  const opts=order.map(k=>{let c="opt";if(a.ok&&k===q[2])c+=" right";else if(a.t.includes(k))c+=" wrong";
+    return '<button class="'+c+'" data-act="ans" data-sec="'+sec+'" data-i="'+i+'" data-k="'+k+'"'+(a.ok||a.t.includes(k)?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("");
+  const fb=a.ok?'<div class="fb ok pop">'+t.right+esc(q[3])+'</div>':(a.t.length?'<div class="fb ko pop">'+t.wrong+'</div>':"");
+  return '<div class="q"><div class="qt">'+esc(q[0])+'</div><div class="opts">'+opts+'</div>'+fb+'</div>';
+}
+function firstTry(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).filter((_,i)=>{const a=st.ans[sec+i];return a&&a.ok&&a.t.length===0;}).length;}
+function allDone(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).every((_,i)=>st.ans[sec+i]&&st.ans[sec+i].ok);}
+function nextAfter(id){const i=C.order.findIndex(x=>x.id===id);return i>-1?C.order[i+1]||null:null;}
+function pillsHtml(ST,st){return '<div class="steps">'+ST.map((s,i)=>'<button class="pill '+(i===st.step?"on":st.seen.includes(i)?"seen":"")+'" data-act="go" data-i="'+i+'"><span class="ico">'+s[0]+'</span>'+esc(s[1])+'</button>').join("")+'</div>';}
+function frame(ST,st,b){
+  $("#app").innerHTML=topbar(["path",t.backPath])+pillsHtml(ST,st)+'<div class="card">'+b+'</div>';
+  $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
+  $("#next").textContent=st.step===ST.length-1?t.finish:t.next;
+  const on=document.querySelector(".pill.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"center"});}catch(e){}
+}
+function lesson(){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id);
+  if(!st.seen.includes(st.step))st.seen.push(st.step);
+  let b="";
+  switch(st.step){
+  case 0:
+    b=hero(L.id,t.lessonWord+(C.code==="id"?" · "+(unitOf(L.id)<=4?"A1":"A2"):""),esc(L.title)+" "+L.emoji)+
+      '<div class="box blue"><h3>'+esc(t.today)+'</h3><ul class="clean">'+L.goals.map(g=>"<li>"+esc(g)+"</li>").join("")+'</ul></div>'+
+      '<div class="box yellow"><h3>'+esc(t.warm)+'</h3><div class="rich">'+L.warm.html+'</div>'+(L.warm.say?'<div class="row">'+L.warm.say.map(s=>sayBtn(s)).join("")+'</div>':"")+'</div>';
+    break;
+  case 1:
+    b='<span class="eyebrow">'+esc(t.listenEb)+'</span><h2>'+esc(t.listenH)+'</h2>'+
+      '<div class="box blue"><p>'+t.listenHelp+'</p></div>'+
+      '<div class="row"><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
+      L.dialogues.map((d,di)=>{const show=st.reveal["d"+di],tr=st.reveal["t"+di];
+        return '<div class="dlg" data-dlg="'+di+'"><h3>'+d.ico+' '+esc(d.title)+'</h3><p class="muted">'+esc(d.sit)+'</p>'+
+        '<div class="row"><button class="btn sm primary" data-act="play" data-d="'+di+'">'+esc(t.play)+'</button><button class="btn sm" data-act="reveal" data-k="d'+di+'">'+esc(show?t.hide:t.show)+'</button>'+(show?'<button class="btn sm '+(tr?"on":"")+'" data-act="reveal" data-k="t'+di+'">'+esc(t.transl)+'</button>':"")+'</div>'+
+        d.lines.map(l=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl'+(show?"":" blur")+'">'+esc(l[2])+'</div>'+(show&&tr?'<div class="tr">'+esc(l[3])+'</div>':"")+'</div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>';}).join("")+
+      '<h3>'+esc(t.questions)+'</h3><div>'+L.listenQ.map((_,i)=>qBlock("listenQ",i)).join("")+'</div>';
+    break;
+  case 2:{
+    const r=L.read;
+    b='<span class="eyebrow">'+esc(t.readEb)+'</span><h2>'+esc(r.title||(r.from?"Message — "+r.from:""))+'</h2><p class="muted">'+esc(t.readHelp)+'</p>'+
+      (r.kind==="msg"?'<div class="phone"><div class="bubble"><div class="from">'+esc(r.from)+'</div>'+esc(r.text)+'</div></div>':'<div class="doc">'+esc(r.text)+'</div>')+
+      '<p class="muted small">💡 '+esc(r.gloss)+'</p><div class="row">'+sayBtn(r.text,t.hearText)+'</div>'+
+      '<h3>'+esc(t.tf)+'</h3><div>'+L.readQ.map((_,i)=>qBlock("readQ",i)).join("")+'</div>';
+    break;}
+  case 3:{
+    srsAddLesson(id);
+    const w=L.words[st.card],known=st.known.includes(st.card);
+    b='<span class="eyebrow">'+esc(t.wordsEb)+'</span><h2>'+esc(t.wordsH(L.words.length))+'</h2>'+
+      (L.grid?'<h3>'+esc(L.grid.title)+'</h3><p class="muted">'+esc(t.tapListen)+'</p><div class="grid">'+L.grid.items.map(g=>'<button class="cell" data-act="say" data-t="'+esc(g[1])+'"><b>'+esc(g[0])+'</b><span>'+esc(g[2])+'</span></button>').join("")+'</div><h3>'+esc(t.flashH)+'</h3>':"")+
+      '<p class="muted">'+esc(t.flashHelp)+'</p>'+
+      '<button class="flash'+(flipped?" flip":"")+'" data-act="flip" aria-label="Flip"><div class="face front"><span class="emoji">'+w[0]+'</span><span class="word">'+esc(w[1])+'</span><span class="muted small">'+esc(t.tapFlip)+'</span></div><div class="face back"><span class="word" style="font-size:24px">'+esc(w[2])+'</span><span class="muted small">'+(w[3]?esc(t.w3)+'<b>'+esc(w[3])+'</b>':"")+'</span></div></button>'+
+      '<div class="row" style="justify-content:center">'+sayBtn(w[1],t.hear)+'</div>'+
+      '<div class="row between"><button class="btn sm" data-act="card" data-d="-1" aria-label="←">←</button><button class="btn sm '+(known?"":"primary")+'" data-act="know">'+esc(known?t.again:t.know)+'</button><button class="btn sm" data-act="card" data-d="1" aria-label="→">→</button></div>'+
+      '<div class="dots">'+L.words.map((_,i)=>'<span class="dot '+(i===st.card?"cur":st.known.includes(i)?"known":"")+'"></span>').join("")+'</div>'+
+      '<p class="muted center">'+st.known.length+' / '+L.words.length+' '+esc(t.known)+'</p>';
+    break;}
+  case 4:
+    b='<span class="eyebrow">'+esc(t.ruleEb)+'</span><h2>'+esc(L.rule.title)+'</h2><div class="rich">'+L.rule.html+'</div>'+
+      '<div class="box red"><p>⚠️ '+L.rule.tip+'</p></div>'+
+      '<h3>'+esc(t.yourTurn)+'</h3><div>'+L.ruleQ.map((_,i)=>qBlock("ruleQ",i)).join("")+'</div>'+
+      '<div class="box green"><h3>'+esc(t.pron)+'</h3><p>'+L.pron.text+'</p><div class="row">'+L.pron.say.map(s=>sayBtn(s)).join("")+'</div></div>';
+    break;
+  case 5:{
+    const B=L.blanks,used=st.blanks.filter(x=>x!==null),full=st.blanks.every(x=>x!==null),good=st.blanks.every((v,i)=>v===i);
+    const order=perm(B.chips.length,id+"chips");
+    b='<span class="eyebrow">'+esc(t.practEb)+'</span><h2>'+esc(t.fillH)+'</h2><p class="muted">'+esc(t.fillHelp)+'</p>'+
+      '<div class="gaps">'+B.lines.map(l=>"<div>"+l.map(p=>{if(typeof p==="string")return esc(p);const v=st.blanks[p];
+        return '<button class="gap'+(st.checked&&v!==null?(v===p?" ok":" ko"):"")+'" data-act="ungap" data-i="'+p+'" aria-label="'+(p+1)+'">'+(v===null?"&nbsp;":esc(B.chips[v]))+'</button>';}).join("")+"</div>").join("")+'</div>'+
+      '<div class="chips">'+order.map(i=>'<button class="chip" data-act="chip" data-i="'+i+'"'+(used.includes(i)?" disabled":"")+'>'+esc(B.chips[i])+'</button>').join("")+'</div>'+
+      '<div class="row"><button class="btn primary sm" data-act="check"'+(full?"":" disabled")+'>'+esc(t.check)+'</button><button class="btn sm" data-act="regap">'+esc(t.restart)+'</button></div>'+
+      (st.checked?'<div class="fb '+(good?"ok":"ko")+' pop">'+esc(good?t.perfect:t.misplaced)+'</div>':"")+
+      '<div class="box yellow"><h3>'+esc(t.speakH)+'</h3><p>'+esc(L.speak)+'</p></div><div class="box blue"><h3>'+esc(t.writeH)+'</h3><p>'+esc(L.write)+'</p></div>';
+    break;}
+  case 6:{
+    const sc=firstTry(id,"quiz"),n=L.quiz.length,dn=allDone(id,"quiz");
+    b='<span class="eyebrow">'+esc(t.quizEb)+'</span><h2>'+esc(t.nq(n))+'</h2><div>'+L.quiz.map((_,i)=>qBlock("quiz",i)).join("")+'</div>'+
+      (dn?'<div class="box '+(sc>=n-1?"green":sc>=n-2?"yellow":"red")+' pop"><h3>'+esc(t.firstTry)+' : '+sc+' / '+n+'</h3><p>'+esc(sc===n?t.quizTop:sc>=n-2?t.quizGood:t.quizLow)+'</p></div>':"")+
+      '<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>';
+    break;}
+  case 7:{
+    let tot=0,ok=0;QSECS.forEach(s=>{tot+=L[s].length;ok+=firstTry(id,s);});
+    const nx=nextAfter(id);
+    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(st.cando.length===L.cando.length?"🥇":"🥈")+'</span><div><h2>'+esc(t.lessonDone(L.id))+'</h2><p class="muted">'+ok+' / '+tot+' '+esc(t.rightFirst)+'</p></div></div>'+
+      '<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>'+
+      '<div class="box yellow"><h3>'+esc(t.hw)+'</h3><ul class="clean">'+L.homework.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul></div>'+
+      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc(t.nextItem+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
+    break;}
+  }
+  frame(t.steps,st,b);
+}
+function finishLesson(id){const st=ls(id);if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);
+  const L=LESSONS[id];if(L.quiz&&L.quiz.length&&firstTry(id,"quiz")===L.quiz.length)P.stat.perfect=(P.stat.perfect||0)+1;}}
+
+/* =====================================================================
+   14. Récap (parcours français)
+   ===================================================================== */
+const RSTEPS=[["📝","Résumé"],["🎮","Quiz"],["🗣️","Défi"]];
+function recap(){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id);
+  if(!st.seen.includes(st.step))st.seen.push(st.step);
+  const hideEn=st.reveal.hideEn;let b="";
+  if(st.step===0){
+    b=hero("🔁","Révision",esc(L.short))+
+      '<div class="box blue"><p>Before the next lessons, let\'s look back at what you learned. Tap 🔊 to listen and repeat out loud.</p><p class="small">Challenge: hide the English and try to translate each sentence in your head.</p></div>'+
+      '<div class="row"><button class="btn sm '+(hideEn?"on":"")+'" data-act="reveal" data-k="hideEn">'+(hideEn?"👀 Show English":"🙈 Hide English")+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
+      L.parts.map(p=>'<div class="box yellow"><h3>'+LESSONS[p.lesson].emoji+' '+p.lesson+' · '+esc(p.title)+'</h3><div class="stack">'+
+        p.phrases.map(x=>'<div class="phr"><div><div class="tl">'+esc(x[0])+'</div><div class="tr'+(hideEn?" blur":"")+'">'+esc(x[1])+'</div></div><button class="say" data-act="say" data-t="'+esc(x[0])+'" aria-label="Écouter">🔊</button></div>').join("")+
+        '</div><div class="box red" style="margin-top:6px"><p>🧠 '+p.rule+'</p></div><div class="row"><button class="btn sm" data-act="open" data-id="'+p.lesson+'">Open lesson '+p.lesson+' →</button></div></div>').join("");
+  }else if(st.step===1){
+    const sc=firstTry(id,"quiz"),n=L.quiz.length,dn=allDone(id,"quiz");
+    b='<span class="eyebrow">🎮 Quiz · '+esc(L.short)+'</span><h2>'+n+' mixed questions</h2><p class="muted">Questions from both lessons. Wrong? Try again!</p><div>'+L.quiz.map((_,i)=>qBlock("quiz",i)).join("")+'</div>'+
+      (dn?'<div class="box '+(sc>=n-1?"green":sc>=n-3?"yellow":"red")+' pop"><h3>First-try score: '+sc+' / '+n+'</h3><p>'+(sc>=n-1?"🏆 Parfait ! You're ready for what's next.":sc>=n-3?"👏 Très bien ! Have one more look at the Résumé.":"💪 Go back to the two lessons, then try again tomorrow.")+'</p></div>':"");
+  }else{
+    const nx=nextAfter(id),cd=[];(L.after||[]).forEach(a=>(LESSONS[a].cando||[]).forEach(c=>cd.push(c)));
+    b='<span class="eyebrow">🗣️ Défi · Speaking challenge</span><div class="box yellow"><h3>Your mission</h3><p>'+esc(L.challenge)+'</p></div>'+
+      '<h3>✅ Je sais… · I can…</h3><p class="muted small">Tick what feels easy. If something isn\'t ticked, open that lesson again: that\'s normal!</p><div class="stack">'+cd.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>'+
+      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">Next: '+esc(itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">↺ Redo this review</button></div>';
+  }
+  frame(RSTEPS,st,b);
+}
+
+/* =====================================================================
+   15. Mini-test d'unité en 3 parties (parcours français)
+   ===================================================================== */
+const TSTEPS=[["🎧","Écoute"],["📖","Lecture"],["🧠","Langue"],["🏅","Résultat"]],EPASS=12;
+function tAll(L){return [].concat(L.listen.map((q,i)=>["listen",i,q]),L.readT.map((q,i)=>["readT",i,q]),L.lang.map((q,i)=>["lang",i,q]));}
+function tQ(sec,i){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),q=L[sec][i],k_=sec+i,a=st.ans[k_],res=st.submitted;
+  const order=q[1].length>2?perm(q[1].length,id+k_):q[1].map((_,k)=>k);
+  const opts=order.map(k=>{let c="opt";if(res){if(k===q[2])c+=" right";else if(k===a)c+=" wrong";}else if(k===a)c+=" chosen";
+    return '<button class="'+c+'" data-act="eans" data-sec="'+sec+'" data-i="'+i+'" data-k="'+k+'"'+(res?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("");
+  const play=sec==="listen"?'<div class="row"><button class="btn sm primary" data-act="say" data-t="'+esc(q[5])+'">▶ Écouter</button><span class="muted small">Listen as many times as you need.</span></div>':"";
+  return '<div class="q"><div class="qt">'+(i+1)+'. '+esc(q[0])+'</div>'+play+'<div class="opts">'+opts+'</div></div>';
+}
+function exam(){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id);
+  if(!st.seen.includes(st.step))st.seen.push(st.step);
+  const all=tAll(L),answered=all.filter(x=>st.ans[x[0]+x[1]]!=null).length;
+  let b="";
+  if(st.step===0)b=hero(L.unit,"Évaluation",esc(L.short))+'<div class="box blue"><p><b>20 questions, 20 points.</b> You need <b>'+EPASS+' / 20</b> to validate the unit. One answer per question: you can change it until you see your result. No time limit, no stress 🙂</p></div>'+
+    '<div class="row"><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
+    '<h3>🎧 Part 1 · Listening (5 points)</h3><p class="muted small">Press ▶ Écouter, then choose the answer. No text to read here!</p><div>'+L.listen.map((_,i)=>tQ("listen",i)).join("")+'</div>';
+  else if(st.step===1){const r=L.read;b='<span class="eyebrow">📖 Part 2 · Reading (5 points)</span><h2>A message from '+esc(r.from)+'</h2>'+
+    '<div class="phone"><div class="bubble"><div class="from">'+esc(r.from)+'</div>'+esc(r.text)+'</div></div><p class="muted small">💡 '+esc(r.gloss)+'</p><div>'+L.readT.map((_,i)=>tQ("readT",i)).join("")+'</div>';}
+  else if(st.step===2)b='<span class="eyebrow">🧠 Part 3 · Language (10 points)</span><h2>Grammar and words</h2><div>'+L.lang.map((_,i)=>tQ("lang",i)).join("")+'</div>';
+  else if(!st.submitted){
+    b='<span class="eyebrow">🏅 Résultat</span><h2>Ready?</h2><p>You answered <b>'+answered+' / 20</b> questions.</p>'+
+      (answered<20?'<div class="box yellow"><p>⚠️ '+(20-answered)+' question(s) without an answer will count as wrong. Use the tabs at the top to go back.</p></div>':'<div class="box green"><p>✅ All questions answered. Good luck!</p></div>')+
+      '<div class="row"><button class="btn primary" data-act="esubmit">See my result</button></div>';
+  }else{
+    const sc=sec=>L[sec].filter((q,i)=>st.ans[sec+i]===q[2]).length;
+    const tot=sc("listen")+sc("readT")+sc("lang"),pass=tot>=EPASS,wrong=all.filter(x=>st.ans[x[0]+x[1]]!==x[2][2]);
+    const rev=[...new Set(wrong.map(x=>x[2][4]))].filter(x=>LESSONS[x]).sort(),nx=nextAfter(id);
+    b='<span class="eyebrow">🏅 Résultat</span><div class="big">'+tot+' / 20</div>'+
+      '<div class="stamp '+(pass?"ok":"ko")+' pop">'+(pass?"Unité "+L.unit+" validée ✓":"Pas encore validée")+'</div>'+
+      '<p class="center">'+(tot===20?"🏆 Parfait ! A flawless score.":pass?"👏 Bravo ! You can move on to the next unit.":"💪 Almost! Review the lessons below and try again. You need "+EPASS+" / 20.")+'</p>'+
+      '<div class="secs"><div class="sec"><b>'+sc("listen")+'/5</b>🎧 Listening</div><div class="sec"><b>'+sc("readT")+'/5</b>📖 Reading</div><div class="sec"><b>'+sc("lang")+'/10</b>🧠 Language</div></div>'+
+      (rev.length?'<div class="box yellow"><h3>📚 To review</h3><div class="row">'+rev.map(x=>'<button class="btn sm" data-act="open" data-id="'+x+'">'+LESSONS[x].emoji+' '+x+' · '+esc(LESSONS[x].title)+'</button>').join("")+'</div></div>':"")+
+      (wrong.length?'<h3>❌ Your mistakes</h3><p class="muted small">They are also in your mistake notebook (🔁 Réviser).</p><div class="stack">'+wrong.map(x=>{const q=x[2],a=st.ans[x[0]+x[1]];return '<div class="mist"><b>'+esc(q[0])+'</b>'+(x[0]==="listen"?'<span class="muted small">🎧 « '+esc(q[5])+' »</span>':"")+'<span>Your answer: '+(a==null?"—":esc(q[1][a]))+' · Right answer: <b>'+esc(q[1][q[2]])+'</b></span><span class="muted small">'+esc(q[3])+'</span></div>';}).join("")+'</div>':"")+
+      '<div class="row">'+(pass&&nx?'<button class="btn primary sm" data-act="open" data-id="'+nx.id+'">Next: '+esc(itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">↺ Take the test again</button></div>'+
+      (st.best!=null?'<p class="muted small">Best score: '+st.best+' / 20</p>':"");
+  }
+  frame(TSTEPS,st,b);
+}
+
+/* =====================================================================
+   16. Tests du parcours indonésien : tes akhir, kuis kilat, ujian
+   ===================================================================== */
+const PASS=0.8;
+function qref(r){return qResolve(r);}
+function lessonRefs(n){const out=[];C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson").forEach(it=>["quiz","ruleQ"].forEach(s=>LESSONS[it.id][s].forEach((_,i)=>out.push("L|"+it.id+"|"+s+"|"+i))));return out;}
+function testRefs(n){return (TESTS[n]||[]).map((_,i)=>"T|"+n+"|"+i);}
+function pickN(arr,k,seed){return perm(arr.length,seed).slice(0,k).map(i=>arr[i]);}
+function buildPick(key,seed){
+  const m=key.split("-");
+  if(m[0]==="test")return pickN(testRefs(+m[1]),99,seed);
+  if(m[0]==="kilat"){const n=+m[1];const A=lessonRefs(n);let B=[];for(let u=1;u<n;u++)B=B.concat(lessonRefs(u),testRefs(u));
+    const mix=B.length?pickN(A,4,seed+"a").concat(pickN(B,4,seed+"b")):pickN(A,8,seed);return pickN(mix,99,seed+"m");}
+  const L=C.levels.find(l=>l.key===m[1]);let pool=[];L.units.forEach(u=>pool=pool.concat(testRefs(u)));return pickN(pool,20,seed);
+}
+function newRun(key){const tt=P.T[key];tt.seed=key+":"+Date.now();tt.pick=buildPick(key,tt.seed);tt.ans={};tt.sub=false;tt.counted=false;}
+function tstate(key){let tt=P.T[key];if(!tt)tt=P.T[key]={best:null,tries:0,passed:false};if(!tt.pick||tt.pick.some(r=>!qref(r)))newRun(key);return tt;}
+function bankTitle(key){const m=key.split("-");
+  if(m[0]==="test"){const u=C.units.find(x=>x.n===+m[1]);return ["🧪","Tes akhir unit "+m[1],u.name+" · "+(TESTS[m[1]]||[]).length+" questions · objectif 80 %"];}
+  if(m[0]==="kilat")return ["⚡","Kuis kilat",+m[1]===1?"Révision express de l'unité 1 · 8 questions":"Révision express, unités 1 à "+m[1]+" · 8 questions"];
+  const L=C.levels.find(l=>l.key===m[1]);return ["🎓","Ujian akhir "+m[1].toUpperCase(),"Examen final du niveau · "+L.sub+" · 20 questions"];}
+function lessonLabel(id){const L=LESSONS[id];return L?"Leçon "+id+" · "+L.title:"";}
+function bankView(){
+  const key=ROUTE.id,kind=key.split("-")[0],tt=tstate(key),qs=tt.pick.map(qref),n=qs.length,immediate=kind==="kilat";
+  const answered=Object.keys(tt.ans).length,right=qs.filter((x,i)=>tt.ans[i]===x.q[2]).length,finished=immediate?answered===n:tt.sub;
+  const [ico,title,sub]=bankTitle(key);
+  const intro=kind==="kilat"?"8 questions tirées de ce que tu as déjà vu, dont la moitié des unités précédentes pour ne rien oublier. Une seule réponse par question, la correction s'affiche tout de suite."
+    :kind==="test"?"Toutes les notions de l'unité. Réponds à tout, puis touche <b>Periksa jawaban</b>. Objectif : <b>80 %</b> pour valider l'unité."
+    :"20 questions tirées au hasard dans les tests du niveau. Objectif : <b>80 %</b>. Chaque essai donne une nouvelle série.";
+  let h=hero(ico,sub,esc(title));
+  if(!finished)h+='<div class="box blue"><p>'+intro+'</p>'+(tt.best!==null?'<p class="small muted">Meilleur score : '+tt.best+' / '+n+' · '+tt.tries+' essai'+(tt.tries>1?"s":"")+'</p>':"")+'</div>';
+  const scoreBox=()=>{const pct=right/n,ok=pct>=PASS;
+    const miss=[...new Set(qs.map((x,i)=>tt.ans[i]!==x.q[2]?x.lesson:null).filter(x=>x&&LESSONS[x]))];
+    return '<div class="box '+(ok?"green":pct>=0.6?"yellow":"red")+' pop"><div class="score"><span class="big">'+right+'/'+n+'</span><div><h3>'+
+      (kind==="kilat"?(pct===1?"Sempurna! 🏆":pct>=0.75?"Bagus! 👏":"Encore un effort 💪"):ok?"Lulus! Unité validée 🎉":pct>=0.6?"Hampir! Presque…":"Belum lulus")+'</h3><p class="small">'+Math.round(pct*100)+' %'+(kind!=="kilat"?" · objectif 80 %":"")+'</p></div></div>'+
+      (miss.length?'<p class="small">À revoir (les questions ratées sont aussi dans ton carnet d\'erreurs) :</p><div class="row">'+miss.map(id=>'<button class="btn sm" data-act="open" data-id="'+id+'">↻ '+esc(lessonLabel(id))+'</button>').join("")+'</div>':'<p class="small">Aucune erreur. Tu peux passer à la suite.</p>')+
+      '<div class="row"><button class="btn primary sm" data-act="tnew">'+(kind==="kilat"?"⚡ Nouvelle série":"↺ Recommencer le test")+'</button><button class="btn sm" data-act="tab" data-v="path">← Jalur</button></div></div>';};
+  if(finished)h+=scoreBox();
+  h+='<div>'+qs.map((x,i)=>{
+    const q=x.q,a=tt.ans[i],reveal=immediate?a!==undefined:tt.sub;
+    const order=q[1].length>2?perm(q[1].length,tt.seed+"|"+i):q[1].map((_,k)=>k);
+    const opts=order.map(k=>{let c="opt";if(reveal){if(k===q[2])c+=" right";else if(k===a)c+=" wrong";}else if(k===a)c+=" sel";
+      return '<button class="'+c+'" data-act="tans" data-i="'+i+'" data-k="'+k+'"'+(reveal?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("");
+    const fb=!reveal?"":a===q[2]?'<div class="fb ok pop">✅ Betul! '+esc(q[3])+'</div>'
+      :'<div class="fb ko pop">❌ Réponse : <b>'+esc(q[1][q[2]])+'</b>. '+esc(q[3])+(LESSONS[x.lesson]?'<div class="redo"><button class="linkbtn small" data-act="open" data-id="'+x.lesson+'">↻ Revoir '+esc(lessonLabel(x.lesson))+'</button></div>':"")+'</div>';
+    return '<div class="q"><span class="qnum">'+(i+1)+' / '+n+'</span><div class="qt">'+esc(q[0])+'</div><div class="opts">'+opts+'</div>'+fb+'</div>';}).join("")+'</div>';
+  if(!immediate&&!tt.sub)h+='<div class="row"><button class="btn primary" data-act="tsub"'+(answered===n?"":" disabled")+'>Periksa jawaban ('+answered+' / '+n+')</button></div>';
+  if(finished)h+=scoreBox();
+  $("#app").innerHTML=topbar(["path",t.backPath])+'<div class="card">'+h+'</div>';
+}
+function finishRun(key){
+  const tt=P.T[key],kind=key.split("-")[0];if(tt.counted)return;
+  const qs=tt.pick.map(qref),n=qs.length;let right=0;
+  qs.forEach((x,i)=>{const ok=tt.ans[i]===x.q[2];rec(ok);if(ok)right++;else addMist(tt.pick[i]);});
+  tt.counted=true;tt.tries++;tt.best=tt.best===null?right:Math.max(tt.best,right);
+  if(kind==="kilat"){gain(2*right);toast("⚡ "+right+" / "+n+" · +"+(2*right)+" XP");return;}
+  if(right/n>=PASS&&!tt.passed){tt.passed=true;const g=kind==="ujian"?100:50;gain(g);toast("🎉 Lulus! +"+g+" XP");}
+}
+
+/* =====================================================================
+   17. Réviser : vocabulaire (révision espacée) et carnet d'erreurs
+   ===================================================================== */
+function review(){
+  if(RS)return RS.kind==="srs"?srsSession():mistSession();
+  const due=srsDue(),cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),mist=mistValid();
+  const cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"];
+  let h=topbar()+hero("🔁",C.name,esc(t.revTitle))+
+    '<div class="card plain"><p class="muted small">'+esc(t.revIntro)+'</p>'+
+    (tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p>'+esc(t.revEmpty)+'</p>')+
+    '<div class="stack">'+(due.length?'<button class="btn primary block" data-act="srsgo">'+esc(t.revStart(Math.min(due.length,20)))+'</button>':'<div class="box green"><b>'+esc(t.revNone)+'</b><span class="small">'+esc(t.revNoneSub)+'</span></div>')+
+    (tot>=4?'<button class="btn block" data-act="srsfree">'+esc(t.freeStart)+'</button>':"")+'</div></div>'+
+    '<h2>🩹 '+esc(t.mistTitle)+'</h2><div class="card plain"><p class="muted small">'+esc(t.mistIntro)+'</p>'+
+    (mist.length?'<p><b>'+esc(t.mistN(mist.length))+'</b></p><button class="btn primary block" data-act="mistgo">'+esc(t.mistStart(mist.length))+'</button>':'<div class="box green"><b>'+esc(t.mistEmpty)+'</b></div>')+'</div>';
+  $("#app").innerHTML=h;
+}
+function srsStart(free){
+  let keys;
+  if(free){keys=shuffle(Object.keys(P.srs).filter(k=>srsWord(k))).slice(0,10);}
+  else keys=srsDue().slice(0,20);
+  if(!keys.length)return;
+  RS={kind:"srs",free:!!free,queue:keys.map(k=>({k,retry:false})),i:0,ok:0,n:0,cur:null};prepCard();render();
+}
+function prepCard(){
+  const it=RS.queue[RS.i];if(!it){RS.cur=null;return;}
+  const W=srsWord(it.k),c=P.srs[it.k],b=c?c.b:0;
+  let type=b<=1?"rec":b<=3?(Math.random()<.5?"rec":"prod"):(["prod","ear","rec"])[Math.floor(Math.random()*3)];
+  if(type==="ear"&&!voice())type="prod";
+  const field=type==="prod"?1:2,pool=C.allWords.filter(x=>x.k!==it.k&&x.w[field]!==W.w[field]);
+  const opts=[W.w[field]];shuffle(pool).some(x=>{if(!opts.includes(x.w[field]))opts.push(x.w[field]);return opts.length>=4;});
+  RS.cur={W,type,opts:shuffle(opts),right:W.w[field],ans:null};
+  if(type==="ear")setTimeout(()=>speak(W.w[1]),250);
+}
+function srsSession(){
+  const total=RS.queue.length;
+  if(!RS.cur){
+    const h=topbar()+'<div class="card"><span class="eyebrow">🔁 '+esc(t.revTitle)+'</span><div class="badge"><span class="medal">'+(RS.ok===RS.n?"🏆":"🌟")+'</span><div><h2>'+esc(t.revDoneH)+'</h2><p class="muted">'+esc(t.revDoneP(RS.ok,RS.n))+'</p></div></div>'+
+      '<div class="row"><button class="btn primary sm" data-act="rshome">'+esc(t.backHome)+'</button>'+(srsDue().length?'<button class="btn sm" data-act="srsgo">'+esc(t.revStart(Math.min(srsDue().length,20)))+'</button>':"")+'</div></div>';
+    $("#app").innerHTML=h;return;
+  }
+  const c=RS.cur,w=c.W.w,q=c.type==="rec"?t.qMeaning:c.type==="prod"?t.qWord:t.qEar;
+  let h=topbar()+'<div class="progressline"><button class="linkbtn" data-act="rsend" aria-label="Stop">✕</button><div class="meter green"><i style="width:'+Math.round(100*RS.i/total)+'%"></i></div><span class="small muted">'+(RS.i+1)+'/'+total+'</span></div>'+
+    '<div class="card"><span class="eyebrow">'+esc(q)+'</span>';
+  if(c.type==="rec")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word">'+esc(w[1])+'</span>'+sayBtn(w[1],t.hear)+'</div>';
+  else if(c.type==="prod")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:24px">'+esc(w[2])+'</span></div>';
+  else h+='<div class="rcard"><span class="emoji">🎧</span><button class="btn primary" data-act="say" data-t="'+esc(w[1])+'">'+esc(t.play)+'</button></div>';
+  h+='<div class="opts">'+c.opts.map((o,i)=>{let cl="opt";if(c.ans!=null){if(o===c.right)cl+=" right";else if(i===c.ans)cl+=" wrong";}
+    return '<button class="'+cl+'" data-act="srsans" data-i="'+i+'"'+(c.ans!=null?" disabled":"")+'>'+esc(o)+'</button>';}).join("")+'</div>';
+  if(c.ans!=null){const ok=c.opts[c.ans]===c.right;
+    h+='<div class="fb '+(ok?"ok":"ko")+' pop">'+(ok?"✅ ":"❌ ")+'<b>'+esc(w[1])+'</b> = '+esc(w[2])+(w[3]?' <span class="muted">· '+esc(t.w3)+esc(w[3])+'</span>':"")+'</div>'+
+      '<div class="row between">'+sayBtn(w[1],t.hear)+'<button class="btn primary" data-act="srsnext">'+esc(t.nextQ)+'</button></div>';}
+  h+='</div>';
+  $("#app").innerHTML=h;
+}
+function srsAnswer(i){
+  const c=RS.cur;if(c.ans!=null)return;c.ans=i;const ok=c.opts[i]===c.right,it=RS.queue[RS.i],card=P.srs[it.k],today=dkey();
+  rec(ok);P.stat.rev=(P.stat.rev||0)+1;if(!it.retry){RS.n++;if(ok)RS.ok++;}
+  if(ok){gain(it.retry?1:3);if(!RS.free&&!it.retry&&card){card.b=Math.min(card.b+1,7);card.d=addDays(today,INTERVALS[card.b]);card.n++;}}
+  else{if(card){card.b=1;card.d=today;card.x++;}if(!it.retry)RS.queue.push({k:it.k,retry:true});}
+  if(c.type!=="ear")speak(c.W.w[1]);
+}
+function mistStart(){const list=shuffle(mistValid()).slice(0,10);if(!list.length)return;RS={kind:"mist",queue:list,i:0,ok:0,n:0,ans:null};render();}
+function mistSession(){
+  const total=RS.queue.length,ref=RS.queue[RS.i];
+  if(!ref){$("#app").innerHTML=topbar()+'<div class="card"><span class="eyebrow">🩹 '+esc(t.mistTitle)+'</span><div class="badge"><span class="medal">'+(RS.ok===RS.n?"🏆":"🌟")+'</span><div><h2>'+esc(t.revDoneH)+'</h2><p class="muted">'+esc(t.revDoneP(RS.ok,RS.n))+'</p></div></div><div class="row"><button class="btn primary sm" data-act="rshome">'+esc(t.backHome)+'</button></div></div>';return;}
+  const x=qResolve(ref),q=x.q,seed=ref,order=q[1].length>2?perm(q[1].length,seed):q[1].map((_,k)=>k),a=RS.ans;
+  let h=topbar()+'<div class="progressline"><button class="linkbtn" data-act="rsend" aria-label="Stop">✕</button><div class="meter"><i style="width:'+Math.round(100*RS.i/total)+'%"></i></div><span class="small muted">'+(RS.i+1)+'/'+total+'</span></div>'+
+    '<div class="card"><span class="eyebrow">🩹 '+esc(t.mistTitle)+(LESSONS[x.lesson]?' · '+esc(x.lesson):"")+'</span>'+
+    (x.audio?'<div class="row"><button class="btn sm primary" data-act="say" data-t="'+esc(x.audio)+'">'+esc(t.play)+'</button></div>':"")+
+    '<div class="qt">'+esc(q[0])+'</div><div class="opts">'+order.map(k=>{let c="opt";if(a!=null){if(k===q[2])c+=" right";else if(k===a)c+=" wrong";}
+      return '<button class="'+c+'" data-act="mistans" data-k="'+k+'"'+(a!=null?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("")+'</div>';
+  if(a!=null){const ok=a===q[2];
+    h+='<div class="fb '+(ok?"ok":"ko")+' pop">'+(ok?t.right:"❌ "+esc(t.answer)+"<b>"+esc(q[1][q[2]])+"</b>. ")+esc(q[3])+'</div><div class="row between">'+
+      (LESSONS[x.lesson]?'<button class="btn sm" data-act="open" data-id="'+x.lesson+'">'+esc(t.reviewLesson+x.lesson)+'</button>':"<span></span>")+'<button class="btn primary" data-act="mistnext">'+esc(t.nextQ)+'</button></div>';}
+  $("#app").innerHTML=h+'</div>';
+}
+
+/* =====================================================================
+   18. Statistiques
+   ===================================================================== */
+function fmtTime(sec){const m=Math.round(sec/60);return m<60?m+" "+t.min:Math.floor(m/60)+" "+t.h+" "+pad(m%60);}
+function stats(){
+  const s=streakInfo(),lv=levelOf(P.xp),days=Object.values(P.days),sec=days.reduce((a,d)=>a+(d.sec||0),0),q=days.reduce((a,d)=>a+(d.q||0),0),ok=days.reduce((a,d)=>a+(d.ok||0),0);
+  const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=C.ui==="fr"?0:1;
+  const today=dkey(),wd=(new Date().getDay()+6)%7,start=addDays(today,-(15*7+wd));
+  let heat="";for(let i=0;i<16*7;i++){const k=addDays(start,i),x=P.days[k]?P.days[k].xp:0,fut=k>today;
+    heat+='<i class="'+(fut?"fut":x>=P.goal?"l3":x>=P.goal/2?"l2":x>0?"l1":"")+(k===today?" today":"")+'" title="'+k+' · '+x+' XP"></i>';}
+  let h=topbar()+hero(t.level+" "+lv.n,C.name,esc(t.statsTitle))+
+    '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
+    '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
+    '<div class="card plain"><h3>'+esc(t.level)+' '+lv.n+' → '+(lv.n+1)+'</h3><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div><p class="small muted">'+P.xp+' / '+lv.hi+' XP</p></div>'+
+    '<div class="card plain"><h3>'+esc(t.last7)+'</h3>'+weekBars()+'</div>'+
+    '<div class="card plain"><h3>'+esc(t.heat)+'</h3><div class="heat">'+heat+'</div></div>'+
+    '<div class="card plain"><h3>'+esc(t.vocab)+'</h3>'+(tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p class="muted small">'+esc(t.revEmpty)+'</p>')+'</div>'+
+    '<div class="card plain"><h3>'+esc(t.unitsProg)+'</h3><div class="stack">'+C.units.map(u=>{const ls_=u.items.filter(i=>i.type==="lesson"||i.type==="soon"),d=ls_.filter(i=>i.type==="lesson"&&itemDone(i)).length;
+      const tst=u.items.find(i=>i.type==="bank"||i.type==="exam");
+      return '<div><div class="row between"><b class="small">Unit '+u.n+' · '+esc(u.name)+'</b><span class="small muted">'+d+'/'+ls_.length+(tst&&itemDone(tst)?" · 🧪✓":"")+'</span></div><div class="meter'+(d===ls_.length?" green":"")+'"><i style="width:'+Math.round(100*d/Math.max(1,ls_.length))+'%"></i></div></div>';}).join("")+'</div></div>'+
+    '<div class="card plain"><h3>'+esc(t.tests)+'</h3><div class="stack">'+C.order.filter(i=>["bank","exam","ujian","kilat"].includes(i.type)).map(it=>{
+      const best=it.type==="exam"?(P.L[it.id]&&P.L[it.id].best):(P.T[it.id]&&P.T[it.id].best),n=it.type==="exam"?20:it.type==="kilat"?8:it.type==="ujian"?20:(TESTS[it.id.split("-")[1]]||[]).length;
+      return '<div class="row between"><span class="small">'+esc(itemTitle(it.id))+'</span><span class="small"><b>'+(best!=null?best+" / "+n+(itemDone(it)&&it.type!=="kilat"?" ✓":""):'<span class="muted">'+esc(t.none)+'</span>')+'</b></span></div>';}).join("")+'</div></div>'+
+    '<h2>'+esc(t.badges)+'</h2><div class="badges">'+BADGES.map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+b[1]+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
+  $("#app").innerHTML=h;
+}
+
+/* =====================================================================
+   19. Profil, réglages, compte, sauvegarde
+   ===================================================================== */
+function me(){
+  const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
+  let h=topbar()+'<h1>'+esc(t.meTitle)+'</h1>'+
+    '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
+    '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
+    '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button></div>'+
+    '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
+    '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
+    '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'"><span class="avatar" style="background:'+COURSES[p.course].theme+'">'+esc((p.name||"?").slice(0,1).toUpperCase())+'</span><span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
+      (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
+    '<button class="btn sm" data-act="newprof">'+esc(t.addProf)+'</button></div>'+
+    '<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+    '<div class="card plain"><h3>'+esc(t.backup)+'</h3><div class="row"><button class="btn sm" data-act="export">'+esc(t.exp)+'</button><button class="btn sm" data-act="import">'+esc(t.imp)+'</button></div></div>'+
+    (installEvt&&!standalone()?'<button class="btn primary" data-act="install">'+esc(t.install)+'</button>':isIOS&&!standalone()?'<p class="small muted">'+t.iosInstall+'</p>':"")+
+    '<div class="row" style="justify-content:center"><button class="linkbtn small" data-act="reset">'+esc(confirm_==="reset"?t.resetConfirm:t.reset)+'</button></div>'+
+    '<p class="small muted center">'+esc(t.about)+'</p>';
+  $("#app").innerHTML=h;
+  const inp=$("#pname");if(inp)inp.addEventListener("change",()=>{P.name=inp.value.trim().slice(0,24)||P.name;save();});
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="kita-belajar-"+dkey()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+$("#importfile").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d||!d.profiles)throw 0;Object.values(d.profiles).forEach(p=>{fixProfile(p);const mine=DB.profiles[p.id];if(!mine||(p.updated||0)>=(mine.updated||0))DB.profiles[p.id]=p;});
+    if(!DB.cur||!DB.profiles[DB.cur])DB.cur=d.cur||Object.keys(DB.profiles)[0];P=DB.profiles[DB.cur];await loadCourse(P.course);save();toast(t.impOk);go("home");}catch(err){toast(t.impKo);}};
+  r.readAsText(f);e.target.value="";
+});
+
+/* =====================================================================
+   20. Synchronisation optionnelle (Supabase), comme ZCENE
+   ===================================================================== */
+const CFG=window.KB_CONFIG||{};
+const SYNC={on:!!(CFG.supabaseUrl&&CFG.supabaseKey),sb:null,user:null,state:"",busy:false,sent:false};
+function accountHtml(){
+  if(!SYNC.on)return '<p class="small muted">'+esc(t.accountOff)+'</p>';
+  if(!SYNC.sb)return '<p class="small muted">…</p>';
+  if(SYNC.user)return '<p class="small">'+esc(t.logged(SYNC.user.email||""))+'</p><p class="small">'+esc(SYNC.state==="err"?t.syncErr:t.synced)+'</p><button class="btn sm" data-act="logout">'+esc(t.logout)+'</button>';
+  return '<div class="field"><label for="semail">'+esc(t.email)+'</label><input class="input" id="semail" type="email" autocomplete="email"></div><button class="btn sm primary" data-act="login">'+esc(t.sendLink)+'</button>'+(SYNC.sent?'<p class="small">'+esc(t.linkSent)+'</p>':"");
+}
+async function syncInit(){
+  if(!SYNC.on)return;
+  try{
+    await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
+    SYNC.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+    const {data}=await SYNC.sb.auth.getSession();SYNC.user=data&&data.session?data.session.user:null;
+    SYNC.sb.auth.onAuthStateChange((ev,s)=>{const was=SYNC.user;SYNC.user=s?s.user:null;if(SYNC.user&&!was)syncPull();if(ROUTE.v==="me")render();});
+    if(SYNC.user)await syncPull();
+  }catch(e){SYNC.state="err";}
+}
+async function syncPull(){
+  if(!SYNC.sb||!SYNC.user)return;
+  try{
+    const {data,error}=await SYNC.sb.from("learn_state").select("data").eq("user_id",SYNC.user.id).maybeSingle();
+    if(error)throw error;
+    const remote=data&&data.data;let changed=false;
+    if(remote&&remote.profiles){Object.values(remote.profiles).forEach(p=>{fixProfile(p);const mine=DB.profiles[p.id];if(!mine||(p.updated||0)>(mine.updated||0)){DB.profiles[p.id]=p;changed=true;}});
+      (remote.deleted||[]).forEach(id=>{if(DB.profiles[id]&&id!==DB.cur){delete DB.profiles[id];changed=true;}});}
+    if(changed){if(!DB.cur||!DB.profiles[DB.cur])DB.cur=remote.cur||Object.keys(DB.profiles)[0];P=DB.profiles[DB.cur];if(P){await loadCourse(P.course);}try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}ROUTE=parseHash();render();}
+    SYNC.state="ok";await syncPush();
+  }catch(e){SYNC.state="err";}
+}
+async function syncPush(){
+  if(!SYNC.sb||!SYNC.user||SYNC.busy)return;SYNC.busy=true;
+  try{const {error}=await SYNC.sb.from("learn_state").upsert({user_id:SYNC.user.id,data:DB,updated_at:new Date().toISOString()});SYNC.state=error?"err":"ok";}
+  catch(e){SYNC.state="err";}
+  SYNC.busy=false;
+}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")syncPush();else if(SYNC.user)syncPull();});
+
+/* =====================================================================
+   21. Événements
+   ===================================================================== */
+function applyTheme(){const r=document.documentElement;if(DB.theme==="auto")delete r.dataset.theme;else r.dataset.theme=DB.theme;}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const a=el.dataset.act,i=+el.dataset.i;
+  const st=ROUTE.v==="lesson"?ls(ROUTE.id):null;
+  if(a!=="reset"&&a!=="delprof")confirm_=null;
+  switch(a){
+    /* navigation */
+    case "tab":go(el.dataset.v);return;
+    case "open":openItem(el.dataset.id);return;
+    case "say":hush();speak(el.dataset.t,el.dataset.w);return;
+    /* accueil */
+    case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
+    case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
+      const p=newProfile(W.name||(W.course==="id"?"Pelajar":"Élève"),W.course);DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
+      await loadCourse(P.course);save();go("home");return;}
+    /* leçon */
+    case "go":hush();st.step=i;flipped=false;window.scrollTo(0,0);break;
+    case "play":{hush();const lines=LESSONS[ROUTE.id].dialogues[+el.dataset.d].lines,d=+el.dataset.d;
+      const hl=k=>document.querySelectorAll('[data-dlg="'+d+'"] .line').forEach((x,j)=>x.classList.toggle("speaking",j===k));
+      lines.forEach((l,k)=>speak(l[2],l[1],()=>hl(k),k===lines.length-1?()=>hl(-1):null));return;}
+    case "slow":P.slow=!P.slow;break;
+    case "reveal":st.reveal[el.dataset.k]=!st.reveal[el.dataset.k];break;
+    case "ans":{const sec=el.dataset.sec,k=+el.dataset.k,id=sec+i,q=LESSONS[ROUTE.id][sec][i];
+      const r=st.ans[id]||(st.ans[id]={t:[],ok:false});if(r.ok)return;
+      if(k===q[2]){r.ok=true;gain(r.t.length?5:10);rec(true);}
+      else if(!r.t.includes(k)){if(!r.t.length){rec(false);addMist("L|"+ROUTE.id+"|"+sec+"|"+i);}r.t.push(k);}
+      break;}
+    case "flip":flipped=!flipped;break;
+    case "card":{const n=LESSONS[ROUTE.id].words.length;st.card=(st.card+ +el.dataset.d+n)%n;flipped=false;break;}
+    case "know":{const n=LESSONS[ROUTE.id].words.length;
+      if(st.known.includes(st.card)){st.known=st.known.filter(x=>x!==st.card);srsKnow(ROUTE.id,st.card,false);}
+      else{st.known.push(st.card);srsKnow(ROUTE.id,st.card,true);gain(2);st.card=(st.card+1)%n;flipped=false;}break;}
+    case "chip":{const s=st.blanks.indexOf(null);if(s>-1){st.blanks[s]=i;st.checked=false;}break;}
+    case "ungap":st.blanks[i]=null;st.checked=false;break;
+    case "check":st.checked=true;if(st.blanks.every((v,k)=>v===k)&&!st.bdone){st.bdone=true;gain(20);}break;
+    case "regap":st.blanks=st.blanks.map(()=>null);st.checked=false;break;
+    case "cando":st.cando=st.cando.includes(i)?st.cando.filter(x=>x!==i):st.cando.concat(i);break;
+    case "redo":{const keep=P.L[ROUTE.id]||{};P.L[ROUTE.id]=Object.assign(fresh(ROUTE.id),{done:!!keep.done},keep.best!=null?{best:keep.best,passed:keep.passed}:{});flipped=false;window.scrollTo(0,0);break;}
+    case "finishto":finishLesson(ROUTE.id);openItem(el.dataset.id);return;
+    /* mini-test FR */
+    case "eans":if(st.submitted)return;st.ans[el.dataset.sec+i]=+el.dataset.k;break;
+    case "esubmit":{const id=ROUTE.id,L=LESSONS[id];st.submitted=true;let tot=0;
+      tAll(L).forEach(x=>{const ok=st.ans[x[0]+x[1]]===x[2][2];rec(ok);if(ok)tot++;else addMist("E|"+id+"|"+x[0]+"|"+x[1]);});
+      st.best=st.best==null?tot:Math.max(st.best,tot);
+      if(tot>=EPASS&&!st.passed){st.passed=true;st.done=true;gain(50);toast("🎉 +50 XP");}else gain(tot);
+      window.scrollTo(0,0);break;}
+    /* tests ID */
+    case "tans":{const tt=tstate(ROUTE.id),kind=ROUTE.id.split("-")[0];
+      if(kind==="kilat"){if(tt.ans[i]!==undefined)return;tt.ans[i]=+el.dataset.k;if(Object.keys(tt.ans).length===tt.pick.length)finishRun(ROUTE.id);}
+      else{if(tt.sub)return;tt.ans[i]=+el.dataset.k;}break;}
+    case "tsub":{const tt=tstate(ROUTE.id);if(Object.keys(tt.ans).length<tt.pick.length)return;tt.sub=true;finishRun(ROUTE.id);window.scrollTo(0,0);break;}
+    case "tnew":newRun(ROUTE.id);window.scrollTo(0,0);break;
+    /* révisions */
+    case "srsgo":srsStart(false);window.scrollTo(0,0);return;
+    case "srsfree":srsStart(true);window.scrollTo(0,0);return;
+    case "srsans":srsAnswer(i);break;
+    case "srsnext":RS.i++;prepCard();window.scrollTo(0,0);break;
+    case "mistgo":mistStart();window.scrollTo(0,0);return;
+    case "mistans":{if(RS.ans!=null)return;const ref=RS.queue[RS.i],x=qResolve(ref),k=+el.dataset.k;RS.ans=k;RS.n++;const ok=k===x.q[2];rec(ok);
+      if(ok){RS.ok++;P.mist=P.mist.filter(r=>r!==ref);P.stat.fixed=(P.stat.fixed||0)+1;gain(5);}break;}
+    case "mistnext":RS.i++;RS.ans=null;window.scrollTo(0,0);break;
+    case "rsend":RS=null;window.scrollTo(0,0);break;
+    case "rshome":RS=null;go("home");return;
+    /* réglages */
+    case "goal":P.goal=+el.dataset.g;{const d=day();d.goal=d.xp>=P.goal;}break;
+    case "theme":DB.theme=el.dataset.th;applyTheme();break;
+    case "useprof":{P=DB.profiles[el.dataset.p];DB.cur=P.id;await loadCourse(P.course);save();go("home");return;}
+    case "delprof":{const id=el.dataset.p;if(confirm_==="del"+id){delete DB.profiles[id];DB.deleted=(DB.deleted||[]).concat(id);confirm_=null;}else confirm_="del"+id;break;}
+    case "newprof":W={name:"",course:null};go("newprofile");return;
+    case "export":exportData();return;
+    case "import":$("#importfile").click();return;
+    case "reset":if(confirm_==="reset"){const keep={id:P.id,name:P.name,course:P.course,created:P.created,goal:P.goal,slow:P.slow};P=DB.profiles[P.id]=Object.assign(newProfile(P.name,P.course),keep);confirm_=null;toast(t.resetDone);}else confirm_="reset";break;
+    case "install":if(installEvt){installEvt.prompt();try{await installEvt.userChoice;}catch(err){}installEvt=null;}break;
+    case "noinstall":DB.noInstall=true;break;
+    case "login":{const em=(($("#semail")||{}).value||"").trim();if(!em||!SYNC.sb)return;
+      const {error}=await SYNC.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error){toast(error.message);return;}SYNC.sent=true;break;}
+    case "logout":await syncPush();await SYNC.sb.auth.signOut();SYNC.user=null;break;
+  }
+  render();
+});
+$("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
+$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:t.steps.length;
+  if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
+  if(L.kind==="test"){if(!st.submitted)return;}else finishLesson(id);
+  st.step=0;go("path");});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(ROUTE.v==="home"||ROUTE.v==="me")render();});
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(ROUTE.v==="me")render();};}catch(e){}
+
+/* =====================================================================
+   22. Démarrage
+   ===================================================================== */
+async function boot(){
+  applyTheme();
+  if(P){try{await loadCourse(P.course);}catch(e){P=null;}}
+  ROUTE=parseHash();render();
+  syncInit();
+  if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+window.KB={get DB(){return DB;},get P(){return P;},go,render};
+boot();
+})();

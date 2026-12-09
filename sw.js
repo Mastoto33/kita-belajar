@@ -1,0 +1,40 @@
+/* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
+const V = 'kb-v1';
+const CORE = ['./', 'index.html', 'app.js', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
+  'courses/id/a1u12.js', 'courses/id/a1u34.js', 'courses/id/a2u5.js', 'courses/id/a2u6.js', 'courses/id/a2u7.js', 'courses/id/a2u89.js', 'courses/id/tests.js',
+  'courses/fr/u1.js', 'courses/fr/u2.js', 'courses/fr/recaps.js', 'courses/fr/tests.js'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('kb-') && k !== V).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  // Compte et synchronisation : jamais en cache
+  if (u.hostname.endsWith('supabase.co')) return;
+
+  // L'appli elle-même : réseau d'abord (pour recevoir les nouvelles leçons), cache si hors ligne
+  if (u.origin === self.location.origin) {
+    e.respondWith(fetch(r).then(res => {
+      if (res.ok) { const cl = res.clone(); caches.open(V).then(c => c.put(r, cl)); }
+      return res;
+    }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));
+    return;
+  }
+
+  // Polices et bibliothèque de connexion : cache, mis à jour en arrière-plan
+  if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname) || u.hostname === 'cdn.jsdelivr.net') {
+    e.respondWith(caches.open(V).then(c => c.match(r).then(m => {
+      const f = fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; }).catch(() => m);
+      return m || f;
+    })));
+  }
+});

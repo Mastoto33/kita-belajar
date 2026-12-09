@@ -1,0 +1,51 @@
+# Kita Belajar
+
+*Kita belajar* : « on apprend ensemble ». Une appli web installable pour apprendre deux langues avec le même moteur :
+
+- 🇮🇩 **Bahasa Indonesia** (A1 → A2) pour les francophones, interface en français. Leçons tirées des cours BIPA A1 et A2.
+- 🇫🇷 **Français** (A1) pour les anglophones, interface en anglais.
+
+Chaque personne crée son profil et choisit sa langue. Plusieurs profils peuvent cohabiter sur le même appareil.
+
+## Ce que fait l'appli
+
+L'appli est organisée en cinq onglets (les noms sont dans la langue apprise) :
+
+- **Accueil** (*Beranda*) : objectif du jour en XP, série de jours 🔥, niveau, la leçon à reprendre, les mots à réviser et les erreurs à corriger, l'activité de la semaine.
+- **Parcours** (*Jalur*) : niveaux, unités, leçons, récaps et tests. Tout est ouvert, rien n'est bloqué.
+- **Réviser** (*Ulang*) :
+  - *révision espacée du vocabulaire* : chaque mot vu dans une leçon entre dans une boîte de Leitner et revient après 1, 2, 4, 8, 16, 32, 64 jours ; un mot raté repart au début. Trois types de cartes : reconnaître le sens, retrouver le mot, comprendre à l'oreille ;
+  - *carnet d'erreurs* : toute question ratée dans une leçon ou un test y arrive et y reste jusqu'à ce qu'elle soit réussie.
+- **Progrès** (*Kemajuan*) : XP, niveau, séries, temps d'étude, taux de réussite, carte d'activité sur 16 semaines, état du vocabulaire, avancement par unité, scores des tests, badges.
+- **Moi** (*Saya*) : prénom, objectif quotidien, audio lent, thème clair ou sombre, profils, compte et synchronisation, export et import de la progression.
+
+Une leçon suit 8 étapes : Mulai (objectifs, échauffement) · Dengar (dialogues audio, texte caché) · Baca (lecture) · Kosakata (vocabulaire et cartes) · Aturan (grammaire, prononciation) · Latihan (texte à trous, expression orale et écrite) · Kuis · Selesai (« je sais… », devoirs).
+
+Tests : *tes akhir unit*, *kuis kilat* et *ujian akhir* pour l'indonésien ; récaps et mini-tests en 3 parties (écoute, lecture, langue) pour le français.
+
+L'audio utilise la synthèse vocale de l'appareil (voix indonésienne ou française à installer si besoin).
+
+## Installer sur smartphone
+
+- **Android (Chrome)** : ouvrir le site, puis le bouton « Installer l'appli » de l'accueil, ou menu ⋮ › *Installer l'application*.
+- **iPhone / iPad (Safari)** : bouton *Partager* › *Sur l'écran d'accueil*.
+
+Une fois ouverte, l'appli marche sans réseau.
+
+## Structure
+
+- `index.html` : la coquille et le style (batik pour l'indonésien, plaque de rue parisienne pour le français).
+- `app.js` : le moteur (profils, leçons, tests, révisions, statistiques, badges, synchronisation).
+- `courses/id/*.js`, `courses/fr/*.js` : le contenu des cours. Format d'une question : `[question, [options], index de la bonne réponse, explication]`.
+- `sw.js`, `site.webmanifest`, icônes : l'appli installable et hors ligne.
+- `config.js` : clés publiques Supabase (vides = sans compte).
+- `supabase/schema.sql` : la table de synchronisation.
+- `SETUP.md` : mise en ligne et comptes.
+
+## Ajouter une leçon
+
+1. Ajouter un objet `LESSONS["10.1"] = {...}` dans un fichier de `courses/id/` (même forme que les leçons existantes), et ses questions de test dans `courses/id/tests.js` (`TESTS[10] = [...]`).
+2. Ajouter l'unité dans `COURSES.id.units` et son numéro dans le niveau voulu (`COURSES.id.levels`), dans `app.js`.
+3. Ajouter le fichier dans `COURSES.id.files` (app.js) et dans `CORE` (sw.js), puis augmenter la version `V` de `sw.js`.
+
+Pour le français, le principe est le même : les titres prévus sont déjà listés dans `COURSES.fr.units` et apparaissent comme « bientôt » tant que la leçon n'existe pas.
