@@ -57,7 +57,8 @@ const COURSES={
    ===================================================================== */
 const I18N={
  fr:{
-  tabs:[["🏠","Beranda"],["🗺️","Jalur"],["🔁","Ulang"],["📈","Kemajuan"],["👤","Saya"]],
+  tabs:[["🏠","Beranda"],["📖","Belajar"],["🗺️","Jelajah"],["📜","Sejarah"],["👤","Saya"]],
+  tabsBase:[["🏠","Beranda"],["🗺️","Jalur"],["🔁","Ulang"],["📈","Kemajuan"],["👤","Saya"]],
   steps:[["🎯","Mulai"],["🎧","Dengar"],["📖","Baca"],["🧺","Kosakata"],["🧠","Aturan"],["✏️","Latihan"],["🎮","Kuis"],["🏁","Selesai"]],
   prev:"← Kembali",next:"Lanjut →",finish:"Selesai ✓",backPath:"← Jalur",
   hi:n=>"Halo, "+n+" !",hiSub:"Selamat belajar 🌺",
@@ -230,6 +231,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
@@ -362,10 +364,11 @@ function parseHash(){
   let m;
   if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile"].includes(h))return {v:h};
+  if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures"].includes(h))return {v:h};
   return {v:"home"};
 }
-function routeHash(r){return r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
 function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
   if(r.v!=="review")RS=null;
   if(r.v==="lesson"||r.v==="bank"){P.last=r.id;}
@@ -374,18 +377,23 @@ function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confi
 function openItem(id){if(LESSONS[id])go({v:"lesson",id});else go({v:"bank",id});}
 addEventListener("popstate",()=>{hush();ROUTE=parseHash();RS=null;flipped=false;render();});
 
-const ICONS=[
- '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
- '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>',
- '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></svg>',
- '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
- '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'];
+const ICONS={
+ home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
+ path:'<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>',
+ learn:'<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5V20"/></svg>',
+ review:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></svg>',
+ stats:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M2 15q3-2 5 0t5 0"/><path d="M12 17q3-2.5 5-.5t5-.5"/><path d="M6 12c1.5-3 4-4 7-3.5 2 .3 3-1 5-.5"/><circle cx="16" cy="5" r="1.6"/></svg>',
+ history:'<svg viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M6 17V9M10 17V9M14 17V9M18 17V9M4 9h16L12 4z"/></svg>',
+ me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
+function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
+function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats")return "path";if(v==="provinces"||v==="facts"||v==="prov")return "map";if(v==="figures")return "history";}return v;}
 function tabs(){
-  const map=["home","path","review","stats","me"],cur=ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
-  const due=P?srsDue().length+mistValid().length:0;
-  $("#tabs-in").innerHTML=t.tabs.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[i]+'</span>'+esc(x[1])+(map[i]==="review"&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
+  const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
+  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review";
+  $("#tabs-in").innerHTML=labels.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[plat&&map[i]==="path"?"learn":map[i]]+'</span>'+esc(x[1])+(map[i]===badge&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
 }
-function render(){render0();afterRender();}
+function render(){render0();afterRender();if(ROUTE.v==="map")animMap();}
 function render0(){
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
@@ -400,9 +408,121 @@ function render0(){
   if(v==="review")return review();
   if(v==="stats")return stats();
   if(v==="me")return me();
+  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();}
+  else if(["map","provinces","facts","prov","history","figures"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="bank")return bankView();
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():lesson();}
 }
+
+/* =====================================================================
+   Plateforme pays : Jelajah (carte, provinces, chiffres), Sejarah, Mon Indonésie
+   ===================================================================== */
+const PLAT=()=>C&&C.code==="id"&&!!window.PROV&&!!window.GEO;
+let MAPZ="all",MAPSEL=null,MAPVB=null;
+const ISLOF=k=>{const x=(window.ISLANDS||[]).find(i=>i[2].includes(k));return x||["","",[]];};
+let BB=null;
+function geoBoxes(){if(BB)return BB;BB={};GEO.p.forEach(p=>{const n=p.d.match(/-?\d+(\.\d+)?/g).map(Number);let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  for(let i=0;i+1<n.length;i+=2){a=Math.min(a,n[i]);c=Math.max(c,n[i]);b=Math.min(b,n[i+1]);d=Math.max(d,n[i+1]);}BB[p.k]=[a,b,c,d];});return BB;}
+function vbFor(keys,pad){const bb=geoBoxes();let a=1e9,b=1e9,c=-1e9,d=-1e9;keys.forEach(k=>{const x=bb[k];if(!x)return;a=Math.min(a,x[0]);b=Math.min(b,x[1]);c=Math.max(c,x[2]);d=Math.max(d,x[3]);});
+  pad=pad==null?.12:pad;let w=c-a,h=d-b;const r=GEO.w/GEO.h;
+  if(w/h<r*.75){const nw=h*r*.75;a-=(nw-w)/2;w=nw;}else if(w/h>r){const nh=w/r;b-=(nh-h)/2;h=nh;}
+  return [a-w*pad,b-h*pad,w*(1+2*pad),h*(1+2*pad)].map(v=>+v.toFixed(1));}
+function provUnitsDone(k){const p=PROV[k];if(!p||!p.units)return false;
+  return p.units.some(n=>{const u=C.units.find(x=>x.n===n);return u&&u.items.some(i=>i.type==="lesson"&&itemDone(i));});}
+function provSeen(k){return !!(P.prov&&P.prov[k])||provUnitsDone(k);}
+function seenCount(){return GEO.p.filter(p=>provSeen(p.k)).length;}
+const ROUTE_LUCAS=["ID-JK","ID-JB","ID-YO","ID-JI","ID-BA"];
+function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});
+  let s='<svg class="jmap'+(o.cls?" "+o.cls:"")+'" id="'+(o.id||"")+'" viewBox="'+vb.join(" ")+'" role="img" aria-label="Carte des provinces d\'Indonésie">';
+  s+='<g class="sea" aria-hidden="true"><path d="M-200 '+(GEO.h*.2)+'q60-8 120 0t120 0" /></g><g class="pvs">';
+  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"");
+    s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="prov" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
+  s+='</g>';
+  if(o.route){const pts=ROUTE_LUCAS.map(k=>c[k]).filter(Boolean);let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}
+    s+='<path class="route" d="'+d+'"/>'+pts.map(p=>'<circle class="stop" cx="'+p[0]+'" cy="'+p[1]+'" r="1.6"/>').join("");}
+  if(o.sel&&c[o.sel])s+='<circle class="pin" cx="'+c[o.sel][0]+'" cy="'+c[o.sel][1]+'" r="2.2"/>';
+  return s+'</svg>';}
+function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
+function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["stats","Progrès"]],cur);}
+function jelajahNav(cur){return subnav([["map","Carte"],["provinces","Provinces"],["facts","En chiffres"]],cur);}
+function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"]],cur);}
+function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
+  return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+(p.vig?vig(p.vig,"pv-vig"):'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')+
+    '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc(p.lead?("Capitale : "+p.cap):("Capitale : "+p.cap+" · fiche à venir"))+'</span></span>'+(provSeen(k)?'<span class="seen-dot" title="Explorée">'+ik("check")+'</span>':'<span class="go">→</span>')+'</button>';}
+
+function jelajah(){
+  const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?GEO.p.map(p=>p.k):isl[2];
+  const vb=MAPZ==="all"?[0,0,GEO.w,GEO.h]:vbFor(keys);
+  let h=hero("38 provinces","Jelajah","Explorer l'Indonésie","h1")+jelajahNav("map")+
+   '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
+   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,route:true,cls:"draw"})+
+   '<div class="legend small"><span><i class="lg full"></i>Fiche complète</span><span><i class="lg seen"></i>Explorée</span><span><i class="lg rt"></i>Le voyage de Lucas</span></div></div>';
+  h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
+  if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
+    h+='<div class="card plain psel"><div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
+      (p.lead?'<p>'+esc(p.lead)+'</p>':'<p class="muted">Capitale : <b>'+esc(p.cap)+'</b>. La fiche détaillée arrivera après la région pilote, Java.</p>')+
+      '<div class="row"><button class="btn '+(p.lead?"primary":"")+'" data-act="openprov" data-k="'+MAPSEL+'">'+(p.lead?"Ouvrir la fiche":"Voir l'essentiel")+' →</button></div></div>';}
+  else h+='<p class="small muted">Touche une province, ou une île pour zoomer. La région pilote est <b>Java</b> : ses six fiches sont complètes.</p>';
+  h+='<h2>Région pilote · Java</h2><div class="stack">'+ISLANDS[1][2].map(k=>provCard(k)).join("")+'</div>'+
+   '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
+  $("#app").innerHTML=h;}
+function provinces(){
+  let h=hero(seenCount()+" / 38","Jelajah","Les provinces","h1")+jelajahNav("provinces");
+  ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
+  $("#app").innerHTML=h;}
+function provView(){
+  const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");
+  P.prov=P.prov||{};if(!P.prov[k]){P.prov[k]=dkey();save();}
+  let h=topbar(["map","← Carte"])+'<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
+   '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>';
+  if(!p.lead){h+='<div class="box empty">'+vig("rest")+'<h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
+    const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
+    $("#app").innerHTML=h;return;}
+  h+=(p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
+   '<div class="tiles facts4"><div class="tile"><b>'+esc(p.pop)+'</b><span>habitants</span></div><div class="tile"><b>'+esc(p.area)+'</b><span>superficie</span></div><div class="tile"><b>'+esc(p.lang)+'</b><span>langue régionale</span></div></div>'+
+   '<p class="small muted">Estimations BPS 2023, arrondies.</p>'+
+   '<h2>À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
+   '<h2>Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard"><b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
+   '<h2>Quelques mots d\'ici</h2><div class="card plain phr">'+p.phrases.map(x=>'<div class="row between"><b lang="'+(C.lang)+'">'+esc(x[0])+'</b><span class="small muted">'+esc(x[1])+'</span></div>').join("")+'</div>'+
+   '<h2>Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place"><span class="pdot"></span><div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
+  if(p.units&&p.units.length){h+='<h2>Dans tes leçons</h2><div class="stack">'+p.units.map(n=>{const u=C.units.find(x=>x.n===n);if(!u)return "";const f=u.items.find(i=>i.type==="lesson");
+    return '<button class="todo" data-act="openunit" data-n="'+n+'">'+unitVig(n,"uv")+'<span class="t"><b>Unité '+n+' · '+esc(u.title||u.name||"")+'</b><span class="small muted">'+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length+' / '+u.items.filter(i=>i.type==="lesson").length+' leçons faites</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
+  const ev=HISTORY.filter(e=>e.p===k),fg=FIGURES.filter(f=>f.p===k);
+  if(ev.length||fg.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("")+(fg.length?'<div class="fgrid">'+fg.map(figCard).join("")+'</div>':"");
+  $("#app").innerHTML=h;}
+const FIC={isl:'<path d="M3 17q3-2 6 0t6 0t6 0"/><path d="M7 14c0-4 2-7 5-7s5 3 5 7"/><path d="M12 7V4"/>',ppl:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20a6 6 0 0 1 12 0M14.5 20a4.5 4.5 0 0 1 7 0"/>',
+ lang:'<path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M15 9h5v8h-1v3l-3-3h-4v-3"/>',eth:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
+ map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',dist:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',area:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16" opacity=".4"/>',
+ vol:'<path d="M2 20l6-10h3l2 3 2-3h1l6 10z"/><path d="M10 6q1-3 3-2t2-2"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',peak:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8V4l3 1-3 1"/>',
+ java:'<path d="M3 13c3-2 6-2 9-1s6 1 9-1"/><circle cx="12" cy="12" r="1.5"/>',rel:'<path d="M12 3v4M6 21V11l6-4 6 4v10"/><path d="M10 21v-5h4v5"/>'};
+function facts(){
+  let h=hero("","Jelajah","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
+   '<div class="fgrid2">'+FACTS.map(f=>'<div class="fact"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FIC[f.ic]+'</svg><b>'+esc(f.v)+'</b><span>'+esc(f.l)+'</span>'+(f.s?'<i>'+esc(f.s)+'</i>':"")+'</div>').join("")+'</div>'+
+   '<h2>Symboles de la nation</h2><div class="stack">'+SYMBOLS.map(x=>'<div class="place"><span class="pdot"></span><div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>'+
+   '<h2>Patrimoine immatériel UNESCO</h2><div class="heri">'+HERITAGE.map(x=>'<span><b>'+esc(x[0])+'</b><i>'+esc(x[1])+' · '+x[2]+'</i></span>').join("")+'</div>'+
+   '<p class="small muted credit">Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.</p>';
+  $("#app").innerHTML=h;}
+function evCard(e){const f=e.f!=null?FIGURES[e.f]:null;
+  return '<details class="ev"><summary><span class="yr">'+esc(e.y)+'</span><b>'+esc(e.t)+'</b></summary><p>'+e.h+'</p>'+((e.p&&PROV[e.p])||f?'<div class="row">'+(e.p&&PROV[e.p]?'<button class="btn sm" data-act="openprov" data-k="'+e.p+'">'+ik("pin")+' '+esc(PROV[e.p].n)+'</button>':"")+(f?'<button class="btn sm" data-act="tab" data-v="figures">'+esc(f.n)+'</button>':"")+'</div>':"")+'</details>';}
+function history_(){
+  let h=hero(HISTORY.length+" dates","Sejarah","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
+   '<p class="muted">Des premiers humains de Java à la nouvelle capitale : les grandes étapes, en quelques lignes chacune. Touche une date pour la lire.</p><div class="tline">';
+  ERAS.forEach(er=>{const ev=HISTORY.filter(e=>e.e===er[0]);if(!ev.length)return;h+='<h2 class="era"><span>'+esc(er[1])+'</span></h2>'+ev.map(evCard).join("");});
+  $("#app").innerHTML=h+'</div>';}
+function initials(n){return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");}
+function figCard(f){return '<details class="fig"><summary><span class="mono">'+esc(initials(f.n))+'</span><span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
+function figures(){
+  $("#app").innerHTML=hero(FIGURES.length+" portraits","Sejarah","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
+function myIndo(){const n=seenCount();
+  return '<div class="card plain myindo"><div class="row between"><h3>Mon Indonésie</h3><span class="tag">'+n+' / 38</span></div>'+mapSvg({inert:true,cls:"mini"})+
+   '<p class="small muted">Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s\'y passe.</p><div class="meter"><i style="width:'+Math.round(n/38*100)+'%"></i></div><button class="btn sm" data-act="tab" data-v="map">Explorer la carte →</button></div>';}
+function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=full[(new Date().getDate())%full.length],p=PROV[k];
+  return '<h2>À découvrir</h2>'+provCard(k,true);}
+function animMap(){const m=$("#imap"),tg=document.querySelector(".vbtarget");if(!m||!tg)return;
+  const to=tg.dataset.vb.split(" ").map(Number),from=(MAPVB||to).slice();MAPVB=to;
+  if(from.join()===to.join()||(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){m.setAttribute("viewBox",to.join(" "));return;}
+  const t0=performance.now(),D=650;(function step(now){const x=Math.min(1,(now-t0)/D),e=1-Math.pow(1-x,3);
+    m.setAttribute("viewBox",from.map((v,i)=>(v+(to[i]-v)*e).toFixed(2)).join(" "));if(x<1)requestAnimationFrame(step);})(t0);}
 
 /* ---------- icônes au trait : remplacent les émojis de l'interface ---------- */
 const IK={
@@ -438,6 +558,7 @@ seed:'<path d="M12 21v-9"/><path d="M12 12c0-4-3-6.5-7.5-6.5C4.5 9.5 7.5 12 12 1
 phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
 home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
 map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
 chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 warn:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.5"/>',
@@ -521,7 +642,7 @@ function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class
 function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="0 0 64 64" aria-hidden="true"><g class=\"pet\"><ellipse cx=\"20\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 20 20)\"/><ellipse cx=\"44\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 44 20)\"/><ellipse cx=\"20\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 20 44)\"/><ellipse cx=\"44\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 44 44)\"/></g><circle class=\"ldot\" cx=\"32\" cy=\"32\" r=\"4.5\"/></svg>';}
 function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
-const TABORD=["home","path","review","stats","me"];
+const TABORD=["home","path","review","stats","map","provinces","facts","prov","history","figures","me"];
 function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
 function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
 function afterRender(){
@@ -642,7 +763,7 @@ function home(){
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
   if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
   if(!due&&!mist&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
-  h+='</div>'+wordOfDay()+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
+  h+='</div>'+wordOfDay()+(PLAT()?homeDiscover():"")+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
   $("#app").innerHTML=h;
 }
 /* salutation selon l'heure, comme on le fait vraiment en Indonésie */
@@ -695,7 +816,7 @@ function itemBtn0(it){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
+  let h=topbar()+belajarNav("path")+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
   if(C.bank)h+='<div class="box blue deco"><h3>Bagaimana caranya? · Comment ça marche</h3><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
@@ -1065,7 +1186,7 @@ function review(){
   if(RS)return RS.kind==="srs"?srsSession():mistSession();
   const due=srsDue(),cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),mist=mistValid();
   const cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"];
-  let h=topbar()+hero("🔁",C.name,esc(t.revTitle))+
+  let h=topbar()+belajarNav("review")+hero("🔁",C.name,esc(t.revTitle))+
     '<div class="card plain"><p class="muted small">'+esc(t.revIntro)+'</p>'+
     (tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p>'+esc(t.revEmpty)+'</p>')+
     '<div class="stack">'+(due.length?'<button class="btn primary block" data-act="srsgo">'+esc(t.revStart(Math.min(due.length,20)))+'</button>':'<div class="box green empty">'+vig("rest")+'<b>'+esc(t.revNone)+'</b><span class="small">'+esc(t.revNoneSub)+'</span></div>')+
@@ -1158,7 +1279,7 @@ function stats(){
   const today=dkey(),wd=(new Date().getDay()+6)%7,start=addDays(today,-(15*7+wd));
   let heat="";for(let i=0;i<16*7;i++){const k=addDays(start,i),x=P.days[k]?P.days[k].xp:0,fut=k>today;
     heat+='<i class="'+(fut?"fut":x>=P.goal?"l3":x>=P.goal/2?"l2":x>0?"l1":"")+(k===today?" today":"")+'" title="'+k+' · '+x+' XP"></i>';}
-  let h=topbar()+hero(t.level+" "+lv.n,C.name,esc(t.statsTitle))+
+  let h=topbar()+belajarNav("stats")+hero(t.level+" "+lv.n,C.name,esc(t.statsTitle))+
     '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
     '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
     '<div class="card plain"><h3>'+esc(t.level)+' '+lv.n+' → '+(lv.n+1)+'</h3><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div><p class="small muted">'+P.xp+' / '+lv.hi+' XP</p></div>'+
@@ -1180,7 +1301,7 @@ function stats(){
    ===================================================================== */
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
-  let h=topbar()+'<h1>'+esc(t.meTitle)+'</h1>'+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+  let h=topbar()+'<h1>'+esc(t.meTitle)+'</h1>'+(PLAT()?myIndo():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -1262,6 +1383,10 @@ document.addEventListener("click",async e=>{
   switch(a){
     /* navigation */
     case "tab":if(el.dataset.v==="path")path.scrolled=false;go(el.dataset.v);return;
+    case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
+    case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
+    case "openprov":go({v:"prov",id:el.dataset.k});return;
+    case "openunit":{const u=C.units.find(x=>x.n===+el.dataset.n);if(!u)return;const ls_=u.items.filter(i=>i.type==="lesson"),f=ls_.find(i=>!itemDone(i))||ls_[0];if(f)openItem(f.id);return;}
     case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}
     case "open":openItem(el.dataset.id);return;
     case "say":hush();speak(el.dataset.t,el.dataset.w);return;
