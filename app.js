@@ -12,7 +12,7 @@
 const COURSES={
   id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
     pitch:{dewi:1.2,sari:1.08,ratna:1.12,lucas:0.85,raka:0.95,made:0.9,other:1},
-    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
+    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
     levels:[
       {key:"ja1",name:"Jalan Bahasa · A1",sub:"Pemula · Débutant · BIPA 1",units:[101,102,103,104,105],jalan:true,desc:"Une leçon courte par jour, une révision tous les 7 jours. De zéro à tes premières vraies conversations, de l'aéroport de Jakarta jusqu'à Yogyakarta."},
       {key:"a1",name:"Atelier BIPA A1",sub:"Pemula · Débutant",units:[1,2,3,4],desc:"Se présenter, parler de sa famille, de l'heure, des transports, de son week-end et de sa maison."},
@@ -20,9 +20,9 @@ const COURSES={
     units:[
       {n:101,label:"Minggu 1",name:"Tiba di Jakarta",sub:"Leçons 1 à 7 · saluer, se présenter, ini et itu",color:"#B8262B"},
       {n:102,label:"Minggu 2",name:"Di kos Bu Sari",sub:"Leçons 8 à 14 · pronoms, famille, métier, nombres",color:"#2F6B4F"},
-      {n:103,label:"Minggu 3",name:"Pasar dan warung",sub:"Leçons 15 à 21 · bientôt",color:"#9A3A12"},
-      {n:104,label:"Minggu 4",name:"Bandung",sub:"Leçons 22 à 28 · bientôt",color:"#1F3A5F"},
-      {n:105,label:"Minggu 5",name:"Yogyakarta",sub:"Leçons 29 à 35 · bientôt",color:"#7B4FA6"},
+      {n:103,label:"Minggu 3",name:"Pasar dan warung",sub:"Leçons 15 à 21 · compter, commander, marchander",color:"#9A3A12"},
+      {n:104,label:"Minggu 4",name:"Bandung",sub:"Leçons 22 à 28 · l'heure, les dates, le train",color:"#1F3A5F"},
+      {n:105,label:"Minggu 5",name:"Yogyakarta",sub:"Leçons 29 à 35 · chemin, consignes, maison",color:"#7B4FA6"},
       {n:1,name:"Kenalan!",sub:"Faire connaissance",color:"#2F6B4F"},
       {n:2,name:"Siapa dia?",sub:"Identité et famille",color:"#C8102E"},
       {n:3,name:"Waktu dan perjalanan",sub:"L'heure et le train",color:"#1F3A5F"},
