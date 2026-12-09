@@ -132,13 +132,14 @@ const s = {
 "50 mots appris": "50 kata dipelajari", "Panier plein": "Keranjang penuh", "150 mots appris": "150 kata dipelajari", "Trésor de mots": "Harta kata",
 "25 mots maîtrisés": "25 kata dikuasai", "Mémoire d'éléphant": "Ingatan gajah", "100 cartes révisées": "100 kartu diulang", "Réviseur": "Rajin mengulang",
 "Objectif du jour atteint 7 fois": "Target harian tercapai 7 kali", "Objectif x7": "Target x7", "1000 XP gagnés": "1000 XP diraih", "20 erreurs corrigées": "20 kesalahan diperbaiki", "Plus d'erreurs": "Tukang perbaiki",
+"Mots": "Kata", "Langue officielle": "Bahasa resmi", "indonésien": "bahasa Indonesia",
 "Mon Indonésie": "Indonesiaku", "Carte des provinces d'Indonésie": "Peta provinsi Indonesia",
 "Explorer la carte →": "Jelajahi peta →", "Ma liste": "Daftarku", "Ouvrir le catalogue →": "Buka katalog →",
 "Compte et synchronisation": "Akun dan sinkronisasi", "Objectif quotidien": "Target harian",
 "Tranquille": "Santai", "Régulier": "Teratur", "Sérieux": "Serius", "Intense": "Intens", "Tester": "Tes", "Audio lent": "Audio pelan",
 "Aucune voix indonésienne installée. Sur Android : Paramètres › Synthèse vocale › ajouter l'indonésien. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.": "Belum ada suara bahasa Indonesia. Android: Setelan › Text-to-speech › tambahkan bahasa Indonesia. iPhone: Pengaturan › Aksesibilitas › Konten Lisan › Suara.",
 "Pas de voix indonésienne sur cet appareil. Lis à voix haute 😉": "Tidak ada suara bahasa Indonesia di perangkat ini. Bacalah dengan suara keras!",
-"Les fiches et les leçons sont encore rédigées en français : leur traduction arrive petit à petit.": "Pelajaran masih ditulis dalam bahasa Prancis: terjemahannya menyusul sedikit demi sedikit.",
+"Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.": "Pelajaran masih dijelaskan dalam bahasa Prancis: terjemahannya menyusul sedikit demi sedikit.",
 "Apparence": "Tampilan", "Clair": "Terang", "Sombre": "Gelap", "Profils sur cet appareil": "Profil di perangkat ini", "+ Ajouter un profil": "+ Tambah profil",
 "Utiliser": "Pakai", "actif": "aktif", "Supprimer": "Hapus", "Touche encore pour supprimer": "Ketuk lagi untuk menghapus", "Sauvegarde": "Cadangan",
 "Exporter ma progression": "Ekspor kemajuanku", "Importer une sauvegarde": "Impor cadangan", "Sauvegarde importée ✓": "Cadangan diimpor ✓", "Fichier non reconnu.": "Berkas tidak dikenali.",
@@ -376,6 +377,7 @@ const s = {
 "🗣️ Défi · Speaking challenge": "🗣️ Défi · Tantangan berbicara"
 };
 const re = [
+  [/^(\d+(?: ?[-–à] ?\d+)?) j$/, "$1 hari"],
   [/^Objectif du jour (\d+)%$/, "Target hari ini $1%"],
   [/^(\d+) \/ (\d+) XP aujourd'hui$/, "$1 / $2 XP hari ini"],
   [/^Encore (\d+) XP pour l'atteindre\.$/, "$1 XP lagi."],

@@ -1,9 +1,9 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
-const V = 'kb-v28';
+const V = 'kb-v29';
 const IMG = 'kbimg-1';
 const CORE = ['./', 'index.html', 'app.js', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
   'courses/id/jalan-w01.js', 'courses/id/jalan-w02.js', 'courses/id/jalan-w03.js', 'courses/id/jalan-w04.js', 'courses/id/jalan-w05.js', 'courses/id/jalan-w06.js', 'courses/id/jalan-w07.js', 'courses/id/jalan-w08.js', 'courses/id/jalan-w09.js', 'courses/id/jalan-w10.js', 'courses/id/jalan-w11.js', 'courses/id/jalan-w12.js', 'courses/id/jalan-w13.js', 'courses/id/jalan-w14.js', 'courses/id/jalan-w15.js', 'courses/id/jalan-w16.js', 'courses/id/jalan-extra.js', 'courses/id/jalan-bipa.js',
-  'countries/id/geo.js', 'countries/id/provinces.js', 'countries/id/provinces2.js', 'countries/id/history.js', 'countries/id/figures.js', 'countries/id/facts.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/credits.js', 'i18n/en.js', 'i18n/id.js',
+  'countries/id/geo.js', 'countries/id/provinces.js', 'countries/id/provinces2.js', 'countries/id/history.js', 'countries/id/figures.js', 'countries/id/facts.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/credits.js', 'i18n/en.js', 'i18n/id.js', 'countries/id/i18n/en.js', 'countries/id/i18n/id.js',
   'courses/fr/u1.js', 'courses/fr/u2.js', 'courses/fr/recaps.js', 'courses/fr/tests.js'];
 
 self.addEventListener('install', e => {

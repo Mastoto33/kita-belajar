@@ -159,6 +159,7 @@ const s = {
 "1000 XP gagnés": "1000 XP earned",
 "20 erreurs corrigées": "20 mistakes fixed", "Plus d'erreurs": "Fixer",
 /* profil */
+"Mots": "Words", "Langue officielle": "Official language", "indonésien": "Indonesian",
 "Mon Indonésie": "My Indonesia",
 "Carte des provinces d'Indonésie": "Map of Indonesia's provinces",
 "Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s'y passe.": "A province fills with colour when you open its profile or finish a lesson set there.",
@@ -173,7 +174,7 @@ const s = {
 "Aucune voix indonésienne installée. Sur Android : Paramètres › Synthèse vocale › ajouter l'indonésien. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.": "No Indonesian voice installed. Android: Settings › Text-to-speech › add Indonesian. iPhone: Settings › Accessibility › Spoken Content › Voices.",
 "Pas de voix indonésienne sur cet appareil. Lis à voix haute 😉": "No Indonesian voice on this device. Read it out loud!",
 "Langue de l'appli": "App language",
-"Les fiches et les leçons sont encore rédigées en français : leur traduction arrive petit à petit.": "Profiles and lessons are still written in French: their translation is coming step by step.",
+"Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.": "The lessons are still explained in French: their translation is coming bit by bit.",
 "Apparence": "Appearance", "Auto": "Auto", "Clair": "Light", "Sombre": "Dark",
 "Profils sur cet appareil": "Profiles on this device",
 "+ Ajouter un profil": "+ Add a profile",
@@ -384,6 +385,7 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+  [/^(\d+(?: ?[-–à] ?\d+)?) j$/, "$1 d"],
   [/^(\d+) favoris$/, "$1 favourites"],
   [/^(\d+) itinéraires$/, "$1 itineraries"],
   [/^Itinéraire · (.+)$/, (m, a) => "Itinerary · " + a.replace(/jours?/, "days").replace(/ à /, " to ").replace(/ et plus/, " or more")],

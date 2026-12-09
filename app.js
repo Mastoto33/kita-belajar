@@ -230,9 +230,22 @@ async function loadCourse(code){
     buildCourse(c);
   }
   if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=UIL;
+}
+/* ---------- contenus traduits (countries/id/i18n/<l>.js : texte français -> traduction) ---------- */
+const CTXSKIP=new Set(["k","w","c","g","tg","ic","e","p","cap","vig","id","f","src","units","pop","area","d","fk","n0"]);
+async function applyCtx(l){
+  (window.CATALOG||[]).forEach(x=>{if(!x.fk)x.fk=x.n;});
+  if(window.CTXL&&window.CTXL!=="fr"&&window.CTXL!==l){location.reload();return;}
+  window.CTXL=l;if(l==="fr")return;
+  if(!(window.CTX&&window.CTX[l])){try{await loadScript("countries/id/i18n/"+l+".js");}catch(e){return;}}
+  const D=(window.CTX||{})[l];if(!D)return;
+  const tr=(o,seen)=>{if(!o||typeof o!=="object"||seen.has(o))return;seen.add(o);
+    for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"){if(!CTXSKIP.has(k)&&D[v]!=null)o[k]=D[v];}else if(v&&typeof v==="object"){if(!CTXSKIP.has(k))tr(v,seen);}}};
+  const seen=new Set();["ISLANDS","PROV","ERAS","HISTORY","FIGURES","FACTS","SYMBOLS","HERITAGE","IDCARD","CATTAGS","CATALOG","CATGROUPS","ITINS"].forEach(K=>tr(window[K],seen));
 }
 /* ---------- langue de l'interface : traduction du rendu (dictionnaires i18n/en.js, i18n/id.js) ---------- */
 let UIL="fr",UID=null;
@@ -582,11 +595,11 @@ function classes(){
 let CATF={c:"all",tag:null,mine:false};
 const GLAB={food:"À goûter",nature:"Nature",heritage:"Patrimoine",city:"Ville",arts:"Arts"};
 function catLab(it){return GLAB[it.g]||(it.c==="food"?"À goûter":"À voir");}
-function favOf(i){return isFav("c:"+CATALOG[i].n)?1:0;}
+function favOf(i){return isFav("c:"+CATALOG[i].fk)?1:0;}
 function catCard(it,i){const p=PROV[it.k]||{},f=favOf(i);
   return '<div class="ccat" data-name="'+esc((it.n+" "+(p.n||"")+" "+it.h).toLowerCase())+'"><button class="ccat-b" data-act="opencat" data-i="'+i+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig(it.c==="food"?"pasar":"bromo")+'</span>')+
    '<span class="ccat-t"><span class="eyebrow">'+catLab(it)+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
-   favBtn("c:"+it.n)+'</div>';}
+   favBtn("c:"+it.fk)+'</div>';}
 function catalog(){
   const tags=CATF.c==="all"?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
   let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||(x.g||x.c)===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
@@ -610,7 +623,7 @@ function catView(){
    '<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>'+(food?"Le conseil":"Sur place")+'</h3><p>'+esc(it.tip)+'</p></div>';
   if(food){const say="Saya mau "+it.n.toLowerCase().replace(/ (semarang|madura|makassar|aceh)$/,"")+" satu, ya.";
     h+='<div class="card plain say1"><span class="eyebrow">Pour commander</span><b lang="id">'+esc(say)+'</b><span class="small muted">« J\'en voudrais une portion, s\'il vous plaît. » Et si ça pique trop : <b>tidak pedas</b>, sans piment.</span>'+sayBtn(say,"Écouter")+'</div>';}
-  h+=favBar("c:"+it.n);
+  h+=favBar("c:"+it.fk);
   h+='<h2>Où ?</h2><div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:it.k,inert:true,seen:false,cls:"mini"})+'</div>'+(PROV[it.k]?provCard(it.k):"");
   const rel=CATALOG.map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&(x.k===it.k||ISLOF(x.k)[0]===isl[0])).sort((a,b)=>(b[0].k===it.k)-(a[0].k===it.k)).slice(0,4);
   if(rel.length)h+='<h2>Dans les environs</h2><div class="catgrid">'+rel.map(([x,j])=>catCard(x,j)).join("")+'</div>';
@@ -620,7 +633,7 @@ const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.
 function favs(){if(!P.favs)P.favs={};if(P.fav){const done=[];Object.keys(P.fav).forEach(n=>{P.favs["c:"+n]=Date.now();if(P.fav[n]===2)done.push("c:"+n);});if(done.length)cols().push({id:uid(),n:"Déjà goûté ou visité",items:done});delete P.fav;}return P.favs;}
 function cols(){if(!P.cols)P.cols=[];return P.cols;}
 function isFav(k){return !!favs()[k];}
-function catIdx(n){return CATALOG.findIndex(x=>x.n===n);}
+function catIdx(n){return CATALOG.findIndex(x=>x.fk===n);}
 function favInfo(k){const ty=k[0],id=k.slice(2);
   if(ty==="p"&&PROV[id])return {ty:"p",t:PROV[id].n,s:"Région · "+ISLOF(id)[1],w:MED().prov[id],act:'data-act="openprov" data-k="'+id+'"'};
   if(ty==="c"){const i=catIdx(id);if(i<0)return null;const x=CATALOG[i];return {ty:x.c==="food"?"f":"l",t:x.n,s:catLab(x)+" · "+((PROV[x.k]||{}).n||""),w:x.w,act:'data-act="opencat" data-i="'+i+'"'};}
@@ -1611,7 +1624,7 @@ function me(){
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
-    '<div class="card plain"><h3>Langue de l\'appli</h3><div class="seg notr">'+UILANGS.map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les fiches et les leçons sont encore rédigées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
+    '<div class="card plain"><h3>Langue de l\'appli</h3><div class="seg notr">'+UILANGS.map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
     '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'">'+avatarHtml(p)+'<span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
       (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
@@ -1728,7 +1741,7 @@ document.addEventListener("click",async e=>{
     case "open":openItem(el.dataset.id);return;
     case "say":hush();speak(el.dataset.t,el.dataset.w);return;
     /* accueil */
-    case "uilang":DB.ui=el.dataset.l;if(P){P.ui=DB.ui;}await uiSet(DB.ui);save();if(P){await loadCourse(P.course);}render();return;
+    case "uilang":DB.ui=el.dataset.l;if(P){P.ui=DB.ui;}await uiSet(DB.ui);save();if(window.CTXL&&window.CTXL!==DB.ui&&window.CTXL!=="fr"){location.reload();return;}if(P){await loadCourse(P.course);}render();return;
     case "uireset":delete DB.ui;W.course=null;save();render();return;
     case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
