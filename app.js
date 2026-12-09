@@ -399,6 +399,39 @@ function render0(){
 }
 
 /* ---------- identité : logo, transitions, confettis ---------- */
+/* Paysages au trait : Indonésie (volcan, rizières, stupa, cocotier) et France (toits de Paris, tour Eiffel, Seine) */
+const SCN={
+id:'<svg class="scene" viewBox="0 0 360 120" aria-hidden="true">'+
+ '<circle class="sun" cx="270" cy="30" r="11"/>'+
+ '<g class="ln">'+
+ '<path pathLength="1" d="M196 112q18-18 34-36q6-5 12 0q16 18 34 36" class="far"/>'+
+ '<path pathLength="1" class="solid" d="M104 112q42-22 66-60q9-9 20 0q24 38 66 60"/>'+
+ '<path pathLength="1" d="M168 55q6 4 11 0t12 0"/>'+
+ '<path pathLength="1" d="M180 42q-7-7 0-13t0-13" class="smoke"/>'+
+ '<path pathLength="1" d="M0 112q46-22 104-16"/><path pathLength="1" d="M0 101q40-18 86-14"/><path pathLength="1" d="M0 90q34-14 68-11"/>'+
+ '<path pathLength="1" d="M40 79v-6M48 79v-8M56 78v-6"/>'+
+ '<path pathLength="1" d="M74 77q0-11 9-13q9 2 9 13z"/><path pathLength="1" d="M83 64v-6"/><path pathLength="1" d="M70 77h26"/>'+
+ '<path pathLength="1" d="M330 112q6-28-2-54"/>'+
+ '<path pathLength="1" d="M328 58q-12-10-28-4M328 58q-4-14-20-18M328 58q8-14 24-12M328 58q14-4 26 8M328 58q2-12 12-18"/>'+
+ '<path pathLength="1" d="M214 28l5 4 5-4M232 20l4 3 4-3"/>'+
+ '<path pathLength="1" d="M0 112h360"/>'+
+ 
+ '</g></svg>',
+fr:'<svg class="scene" viewBox="0 0 360 120" aria-hidden="true">'+
+ '<circle class="sun" cx="70" cy="30" r="11"/>'+
+ '<g class="ln">'+
+ '<path pathLength="1" d="M8 112V76h64v36"/><path pathLength="1" d="M8 76l7-12h50l7 12"/><path pathLength="1" d="M24 64v-8h6v8M52 64v-10h6v10"/>'+
+ '<path pathLength="1" d="M18 86h8v8h-8zM36 86h8v8h-8zM54 86h8v8h-8z"/><path pathLength="1" d="M14 98h52"/>'+
+ '<path pathLength="1" d="M80 112V84h46v28"/><path pathLength="1" d="M80 84l6-10h34l6 10"/><path pathLength="1" d="M92 92h7v7h-7zM108 92h7v7h-7z"/>'+
+ '<path pathLength="1" d="M244 112q14-38 24-92M296 112q-14-38-24-92"/><path pathLength="1" d="M268 20h4M270 20v-10"/>'+
+ '<path pathLength="1" d="M252 84h36M259 58h22M264 38h12"/><path pathLength="1" d="M254 112q16-20 32 0"/>'+
+ '<path pathLength="1" d="M150 60l4 3 4-3M170 50l4 3 4-3"/>'+
+ '<path pathLength="1" d="M318 112V94h34v18"/><path pathLength="1" d="M321 94q14-22 28 0"/><path pathLength="1" d="M335 75v-6"/><path pathLength="1" d="M312 112V98h6M352 98h6v14"/>'+
+ '<path pathLength="1" d="M0 112h360"/>'+
+ '<path pathLength="1" d="M130 117q8-3 16 0t16 0t16 0M196 117q8-3 16 0t16 0"/>'+
+ '</g></svg>'};
+function scene(c){return SCN[c||C.code]||"";}
+function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class="scene"','class="scene fr"')+'</div>';}
 let LOGON=0;
 function logo(cls){const id="km"+(++LOGON);
   return '<svg class="logo '+(cls||"")+'" viewBox="6 6 52 52" aria-hidden="true"><defs><mask id="'+id+'"><rect width="64" height="64" fill="#fff"/><path d="M23 17v20M37.5 17 24.5 27.5 38 37" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><path mask="url(#'+id+')" d="M21 7h22a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H26l-11 9.5c-1.3 1.1-3.2.1-3-1.6l1-9.4A14 14 0 0 1 7 33V21A14 14 0 0 1 21 7z" fill="currentColor"/><circle class="ldot" cx="46" cy="34" r="3.6"/></svg>';}
@@ -415,10 +448,10 @@ function afterRender(){
       else if(a>=0&&b>=0)dir=b>a?"fwd":b<a?"back":"";
       else if((r.v==="lesson"||r.v==="bank")&&o.v!==r.v)dir="up";
       else if((o.v==="lesson"||o.v==="bank")&&b>=0)dir="back";}
-    app.classList.remove("enter","fwd","back","up");void app.offsetWidth;app.classList.add("enter");if(dir)app.classList.add(dir);
-    clearTimeout(ENT);ENT=setTimeout(()=>app.classList.remove("enter","fwd","back","up"),900);
+    app.classList.remove("enter","d-fwd","d-back","d-up");void app.offsetWidth;app.classList.add("enter");if(dir)app.classList.add("d-"+dir);
+    clearTimeout(ENT);ENT=setTimeout(()=>app.classList.remove("enter","d-fwd","d-back","d-up"),900);
     LASTK=k;LASTR=r;
-  }else{app.classList.remove("enter","fwd","back","up");}
+  }else{app.classList.remove("enter","d-fwd","d-back","d-up");}
   if(HIT){try{document.querySelectorAll(HIT).forEach(x=>{x.classList.remove("hit");void x.offsetWidth;x.classList.add("hit");});}catch(e){}HIT=null;}
 }
 function burst(n){
@@ -467,7 +500,7 @@ function authForm(){
 }
 function authView(){
   document.documentElement.dataset.course="id";
-  $("#app").innerHTML=brandHero("Selamat datang · Bienvenue · Welcome")+
+  $("#app").innerHTML=brandHero("Selamat datang · Bienvenue · Welcome")+duoScene()+
   '<p class="muted">Indonésien et français, avec ta progression gardée sur ton compte et retrouvée sur tous tes appareils.<br><span class="small">Indonesian and French, with your progress saved to your account on every device.</span></p>'+
   '<div class="card plain"><h2>Connexion · Sign in</h2>'+authForm()+'</div>'+
   '<p class="center"><button class="linkbtn small" data-act="guest">Continuer sans compte · Continue without an account</button></p>';
@@ -496,7 +529,7 @@ function welcome(){
   document.documentElement.dataset.course=W.course||"id";
   const canBack=Object.keys(DB.profiles).length>0;
   $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
-  brandHero("Kita belajar = « on apprend ensemble » · “we learn together”")+
+  brandHero("Kita belajar = « on apprend ensemble » · “we learn together”")+duoScene()+
   '<div class="card plain"><h2>Ton profil · Your profile</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
   '<div class="field"><label for="wname">Prénom · First name</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
   '<div class="stack"><button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>J\'apprends l\'indonésien</b><span class="muted small">Bahasa Indonesia, A1 → A2 · interface en français</span></span></button>'+
@@ -512,7 +545,7 @@ function welcome(){
 function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
-  '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+
+  '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+'<div class="scenewrap">'+scene()+'</div>'+
   '<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
    '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
    '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+

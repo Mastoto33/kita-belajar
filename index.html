@@ -356,7 +356,7 @@ body{transition:background-color .35s ease,color .35s ease}
 @keyframes fromL{from{opacity:0;transform:translateX(-22px)}}
 @keyframes fromB{from{opacity:0;transform:translateY(26px) scale(.985)}}
 .app.enter>*{animation:rise .42s var(--ease) both}
-.app.enter.fwd>*{animation-name:fromR} .app.enter.back>*{animation-name:fromL} .app.enter.up>*{animation-name:fromB;animation-duration:.5s}
+.app.enter.d-fwd>*{animation-name:fromR} .app.enter.d-back>*{animation-name:fromL} .app.enter.d-up>*{animation-name:fromB;animation-duration:.5s}
 .app.enter>:nth-child(2){animation-delay:.04s}.app.enter>:nth-child(3){animation-delay:.08s}.app.enter>:nth-child(4){animation-delay:.12s}
 .app.enter>:nth-child(5){animation-delay:.16s}.app.enter>:nth-child(6){animation-delay:.2s}.app.enter>:nth-child(n+7){animation-delay:.24s}
 .app.enter>.sheet{animation:none}
@@ -433,6 +433,22 @@ button.todo:hover,.pickc:hover{border-color:var(--ink)}
 .wp{font-size:12.5px;color:var(--muted);font-style:italic}
 .wotd p{color:var(--muted);font-size:14px}
 .hello h1{font-size:clamp(21px,5.6vw,25px)}
+
+/* paysages au trait : Indonésie et France */
+.scene{width:100%;height:auto;display:block;color:var(--ink);overflow:visible}
+.scene .ln path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.scene .ln .far{stroke:var(--muted);opacity:.7}
+.scene .ln .solid{fill:var(--bg)}
+.scene .sun{fill:var(--accent)} .scene.fr .sun,[data-course="fr"] .scene .sun{fill:var(--red)}
+.scene .smoke{animation:smoke 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes smoke{50%{transform:translateX(3px) scaleY(1.08);opacity:.6}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes sunup{from{transform:translateY(26px);opacity:0}}
+.scenewrap{margin:-6px 0 -4px;padding:0 2px}
+.app.enter .scene .ln path,.duoscene .scene .ln path{stroke-dasharray:1;animation:draw 1.8s .1s var(--ease) both}
+.app.enter .scene .ln .smoke,.duoscene .scene .ln .smoke{animation:draw 1.8s .1s var(--ease) both,smoke 4s 2s ease-in-out infinite}
+.app.enter .scene .sun,.duoscene .scene .sun{animation:sunup 1.2s .5s var(--spring) both}
+.duoscene{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;margin:-4px 0 2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
