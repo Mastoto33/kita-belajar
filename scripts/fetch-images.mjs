@@ -14,7 +14,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const slug = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const strip = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function j(u) { for (let i = 0; i < 4; i++) { const r = await fetch(u, { headers: { 'User-Agent': UA } }); if (r.ok) return r.json(); await sleep(1500 * (i + 1)); } throw new Error('HTTP ' + u); }
+async function j(u) { for (let i = 0; i < 4; i++) { let r; try { r = await fetch(u, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); } catch (e) { await sleep(2000); continue; } if (r.ok) return r.json(); await sleep(1500 * (i + 1)); } throw new Error('HTTP ' + u); }
 const IMG = {}; let ok = 0, ko = [];
 for (const t of titles) {
   const f = OUT + '/' + slug(t) + '.jpg';
@@ -27,7 +27,7 @@ for (const t of titles) {
     const ii = cp.imageinfo[0], m = ii.extmetadata || {}, lic = (m.LicenseShortName || {}).value || '';
     if (!lic || /fair use|non-free/i.test(lic)) throw new Error('licence non libre');
     const src = ii.thumburl || ii.url; if (/\.(svg|tif|tiff|pdf|webm|ogv)$/i.test(ii.url) && !ii.thumburl) throw new Error('format');
-    const r = await fetch(src, { headers: { 'User-Agent': UA } }); if (!r.ok) throw new Error('img ' + r.status);
+    const r = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('img ' + r.status);
     fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
     let by = strip((m.Artist || {}).value) || 'Wikimedia Commons'; if (by.length > 60) by = by.slice(0, 57) + '…';
     IMG[t] = { f, by, lic, url: ii.descriptionurl, ratio: +(ii.width / ii.height).toFixed(3) }; ok++;

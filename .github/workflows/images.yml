@@ -6,10 +6,11 @@ on:
     paths: ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
 permissions:
   contents: write
-concurrency: { group: images, cancel-in-progress: false }
+concurrency: { group: images, cancel-in-progress: true }
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
