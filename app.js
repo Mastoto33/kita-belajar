@@ -384,7 +384,7 @@ function render0(){
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
   $("#tabs").hidden=inLesson||v==="welcome"||v==="newprofile";$("#nav").hidden=!inLesson;$("#bar").hidden=inLesson||v==="welcome"||v==="newprofile";
-  document.body.classList.toggle("has-tabs",!$("#tabs").hidden);
+  document.body.classList.toggle("has-tabs",!$("#tabs").hidden);document.body.classList.toggle("in-lesson",inLesson);
   if(P){save();checkBadges();}
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
@@ -432,9 +432,7 @@ fr:'<svg class="scene" viewBox="0 0 360 120" aria-hidden="true">'+
  '</g></svg>'};
 function scene(c){return SCN[c||C.code]||"";}
 function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class="scene"','class="scene fr"')+'</div>';}
-let LOGON=0;
-function logo(cls){const id="km"+(++LOGON);
-  return '<svg class="logo '+(cls||"")+'" viewBox="6 6 52 52" aria-hidden="true"><defs><mask id="'+id+'"><rect width="64" height="64" fill="#fff"/><path d="M23 17v20M37.5 17 24.5 27.5 38 37" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><path mask="url(#'+id+')" d="M21 7h22a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H26l-11 9.5c-1.3 1.1-3.2.1-3-1.6l1-9.4A14 14 0 0 1 7 33V21A14 14 0 0 1 21 7z" fill="currentColor"/><circle class="ldot" cx="46" cy="34" r="3.6"/></svg>';}
+function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="0 0 64 64" aria-hidden="true"><g class=\"pet\"><ellipse cx=\"20\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 20 20)\"/><ellipse cx=\"44\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 44 20)\"/><ellipse cx=\"20\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 20 44)\"/><ellipse cx=\"44\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 44 44)\"/></g><circle class=\"ldot\" cx=\"32\" cy=\"32\" r=\"4.5\"/></svg>';}
 function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
 const TABORD=["home","path","review","stats","me"];
@@ -702,8 +700,11 @@ function pillsHtml(ST,st){
     '</div><span class="xp">⭐ '+P.xp+'</span></div>'+
     '<div class="stepname"><span>'+s0(ST[st.step])+'</span><span class="muted small">'+esc(t.step)+' '+(st.step+1)+' / '+ST.length+'</span></div>';}
 function s0(s){return '<span class="emo">'+s[0]+'</span> '+esc(s[1]);}
+/* dialogues en bulles : le premier qui parle à gauche, l'autre à droite */
+function chatSides(){document.querySelectorAll(".dlg").forEach(d=>{const who=[];d.querySelectorAll(".line").forEach(l=>{const w=(l.querySelector(".who")||{}).textContent||"";if(!who.includes(w))who.push(w);l.classList.add(who.indexOf(w)%2?"r":"l");});});}
 function frame(ST,st,b){
   $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card">'+b+'</div>'+sheetHtml();
+  chatSides();
   $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
   $("#next").textContent=st.step===ST.length-1?t.finish:t.next;
   $("#nav").classList.toggle("under",!!st.sheet);
