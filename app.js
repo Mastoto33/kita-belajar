@@ -381,8 +381,9 @@ function checkBadges(){
 let ROUTE={v:"home"},flipped=false,confirm_=null,RS=null,installEvt=null;
 function parseHash(){
   const h=decodeURIComponent((location.hash||"").slice(1));
-  if(!P)return {v:"welcome"};
   let m;
+  if((m=/^u\/([A-Za-z0-9_-]+)$/.exec(h)))return {v:"u",id:m[1]};
+  if(!P)return {v:"welcome"};
   if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
   if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
@@ -391,7 +392,7 @@ function parseHash(){
   if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs"].includes(h))return {v:h};
   return {v:"home"};
 }
-function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
 let NAVD=0;
 function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
   if(r.v!=="review")RS=null;
@@ -432,6 +433,7 @@ function barNav(){const root=["home","path","map","history","me"].includes(ROUTE
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 function render(){render0();afterRender();if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
+  if(ROUTE.v==="u")return pubView();
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
   $("#tabs").hidden=inLesson||v==="welcome"||v==="newprofile";$("#nav").hidden=!inLesson;$("#bar").hidden=inLesson||v==="welcome"||v==="newprofile";
@@ -652,6 +654,39 @@ function favCard(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b
   return '<div class="card plain"><div class="row between"><h3>Mes favoris</h3><span class="tag">'+all.length+'</span></div>'+
    (all.length?'<div class="minilist">'+all.slice(0,6).map(favRow).join("")+'</div>':'<p class="small muted">Les régions, plats, lieux et itinéraires que tu ajoutes avec le cœur apparaissent ici.</p>')+
    '<div class="row"><button class="btn sm" data-act="tab" data-v="favs">Mes favoris et collections →</button></div></div>';}
+/* ---------- photo de profil et profil partageable ---------- */
+function avatarHtml(p,cls){p=p||P;return p&&p.photo?'<img class="avatar ph'+(cls?" "+cls:"")+'" src="'+p.photo+'" alt="">':'<span class="avatar'+(cls?" "+cls:"")+'">'+esc(((p&&p.name)||"?").slice(0,1).toUpperCase())+'</span>';}
+function pickPhoto(){const f=document.createElement("input");f.type="file";f.accept="image/*";
+  f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const rd=new FileReader();
+    rd.onload=()=>{const im=new Image();im.onload=()=>{const S=200,cv=document.createElement("canvas");cv.width=cv.height=S;const x=cv.getContext("2d"),m=Math.min(im.width,im.height);
+      x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);P.photo=cv.toDataURL("image/jpeg",.82);save();render();toast("Photo enregistrée");};im.src=rd.result;};rd.readAsDataURL(file);};
+  f.click();}
+function smallPhoto(){return new Promise(res=>{if(!P.photo)return res("");const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");cv.width=cv.height=56;cv.getContext("2d").drawImage(im,0,0,56,56);res(cv.toDataURL("image/jpeg",.7));};im.onerror=()=>res("");im.src=P.photo;});}
+function b64u(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function unb64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)));}
+function shareCfg(){if(!P.pub)P.pub={badges:true,favs:true,prog:true,photo:true};return P.pub;}
+async function shareLink(){const o=shareCfg(),d={v:1,n:P.name||"",c:C.code};
+  if(o.prog){d.l=lessonsDone();d.t=C.units.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0);d.s=streakInfo().best;}
+  if(o.badges)d.b=BADGES.filter(b=>P.badges[b[0]]).map(b=>b[0]);
+  if(o.favs&&PLAT())d.f=Object.keys(favs()).map(k=>{const f=favInfo(k);return f?[f.ty,f.t]:null;}).filter(Boolean).slice(0,24);
+  if(o.photo)d.p=await smallPhoto();
+  return location.origin+location.pathname+"#u/"+b64u(JSON.stringify(d));}
+function shareCard(){const o=shareCfg(),opt=[["photo","Ma photo"],["prog","Ma progression"],["badges","Mes badges"],["favs","Mes favoris (intérêts)"]];
+  return '<div class="card plain"><div class="row between"><h3>Mon profil public</h3>'+ik("share")+'</div><p class="small muted">Partage un lien vers ta carte de profil : personne ne voit rien tant que tu n\'envoies pas le lien. Choisis ce qu\'elle montre :</p>'+
+   '<div class="chips">'+opt.map(x=>'<button class="chip'+(o[x[0]]?" on":"")+'" data-act="pubopt" data-o="'+x[0]+'">'+(o[x[0]]?"✓ ":"")+esc(x[1])+'</button>').join("")+'</div>'+
+   '<div class="row"><button class="btn primary" data-act="pubshare">'+ik("share")+' Partager mon profil</button><button class="btn" data-act="pubpreview">Aperçu</button></div></div>';}
+const FTYL={p:"Région",f:"Plat",l:"Lieu",i:"Itinéraire"};
+function pubView(){let d=null;try{d=JSON.parse(unb64u(ROUTE.id));}catch(e){}
+  $("#tabs").hidden=!P;$("#bar").hidden=!P;
+  if(!d){$("#app").innerHTML='<div class="box empty">'+vig("rest")+'<p class="muted">Ce lien de profil n\'est pas valide.</p></div>';return;}
+  const cn=(COURSES[d.c]||{}).name||"";
+  let h='<div class="pubcard"><div class="pubtop">'+(d.p?'<img class="avatar ph xl" src="'+esc(d.p)+'" alt="">':'<span class="avatar xl">'+esc((d.n||"?").slice(0,1).toUpperCase())+'</span>')+
+   '<div><span class="eyebrow">Kita Belajar</span><h1>'+esc(d.n||"Pelajar")+'</h1><p class="small muted">Apprend : '+esc(cn)+'</p></div></div>';
+  if(d.l!=null)h+='<div class="tiles"><div class="tile"><b>'+d.l+(d.t?" / "+d.t:"")+'</b><span>leçons terminées</span></div><div class="tile"><b>'+(d.s||0)+'</b><span>meilleure série (jours)</span></div><div class="tile"><b>'+((d.b||[]).length)+'</b><span>badges</span></div></div>';
+  if(d.b&&d.b.length)h+='<h2>Badges</h2><div class="badges">'+BADGES.filter(b=>d.b.includes(b[0])).map(b=>'<div class="bdg"><span class="e">'+b[1]+'</span><b>'+esc(b[2][0])+'</b><span>'+esc(b[3][0])+'</span></div>').join("")+'</div>';
+  if(d.f&&d.f.length)h+='<h2>Centres d\'intérêt</h2><div class="chips">'+d.f.map(f=>'<span class="chip sm static">'+esc(f[1])+' <span class="cnt">'+esc(FTYL[f[0]]||"")+'</span></span>').join("")+'</div>';
+  h+='</div>'+(P?'<p class="center"><button class="btn" data-act="tab" data-v="me">Retour à mon profil</button></p>':'<p class="center"><button class="btn primary" data-act="tab" data-v="home">Découvrir Kita Belajar →</button></p>');
+  $("#app").innerHTML=h;}
 /* ---------- itinéraires ---------- */
 function itinPts(it){const c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});const ks=[];it.s.forEach(s=>{if(ks[ks.length-1]!==s[1])ks.push(s[1]);});return ks.map(k=>c[k]).filter(Boolean);}
 function routePath(pts){if(!pts.length)return "";let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}return d;}
@@ -1013,7 +1048,7 @@ function welcome(){
 function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
-  '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+'<div class="scenewrap">'+scene()+'</div>'+
+  '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+'<div class="scenewrap">'+scene()+'</div>'+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
     const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?JSTEPS.length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
@@ -1570,15 +1605,15 @@ function stats(){
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
-  let h=topbar()+'<header class="mehead"><span class="avatar big">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</span><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo()+favCard():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?myIndo()+favCard():"")+shareCard()+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
     '<div class="card plain"><h3>Langue de l\'appli</h3><div class="seg notr">'+UILANGS.filter(x=>x[0]!==C.code).map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les fiches et les leçons sont encore rédigées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
-    '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'"><span class="avatar">'+esc((p.name||"?").slice(0,1).toUpperCase())+'</span><span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
+    '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'">'+avatarHtml(p)+'<span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
       (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
     '<button class="btn sm" data-act="newprof">'+esc(t.addProf)+'</button></div>'+
     '<div class="card plain"><h3>'+esc(t.backup)+'</h3><div class="row"><button class="btn sm" data-act="export">'+esc(t.exp)+'</button><button class="btn sm" data-act="import">'+esc(t.imp)+'</button></div></div>'+
@@ -1676,6 +1711,11 @@ document.addEventListener("click",async e=>{
     case "colren":{const c=cols().find(x=>x.id===el.dataset.c);if(!c)break;const n=prompt("Nouveau nom",c.n);if(n&&n.trim())c.n=n.trim().slice(0,40);save();break;}
     case "coldel":{const id=el.dataset.c;if(confirm_!=="col"+id){confirm_="col"+id;break;}P.cols=cols().filter(x=>x.id!==id);FAVF.col=null;confirm_=null;save();break;}
     case "favty":FAVF.ty=el.dataset.t;break;
+    case "photo":pickPhoto();return;
+    case "photodel":delete P.photo;save();break;
+    case "pubopt":{const o=shareCfg();o[el.dataset.o]=!o[el.dataset.o];save();break;}
+    case "pubpreview":{const u=await shareLink();location.hash=u.split("#")[1];return;}
+    case "pubshare":{const u=await shareLink();try{if(navigator.share){await navigator.share({title:"Mon profil Kita Belajar",url:u});return;}await navigator.clipboard.writeText(u);toast("Lien copié : colle-le où tu veux");}catch(e){prompt("Copie ce lien :",u);}return;}
     case "openit":go({v:"it",id:el.dataset.id});return;
     case "toc":{const x=document.getElementById(el.dataset.id);if(x)window.scrollTo({top:x.getBoundingClientRect().top+scrollY-70,behavior:"smooth"});return;}
     case "gpick":if(!GM||GM.pick!=null)return;GM.pick=el.dataset.k;if(GM.pick===GM.qs[GM.i].k){GM.score++;fx(true);}else fx(false);break;
