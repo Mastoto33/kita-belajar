@@ -12,10 +12,11 @@
 const COURSES={
   id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
     pitch:{dewi:1.2,sari:1.08,ratna:1.12,lucas:0.85,raka:0.95,made:0.9,other:1},
-    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/jalan-extra.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
+    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/jalan-w11.js","courses/id/jalan-w12.js","courses/id/jalan-w13.js","courses/id/jalan-w14.js","courses/id/jalan-w15.js","courses/id/jalan-w16.js","courses/id/jalan-extra.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
     levels:[
       {key:"ja1",name:"Jalan Bahasa · A1",sub:"Pemula · Débutant · BIPA 1",units:[101,102,103,104,105],jalan:true,desc:"Une leçon courte par jour, une révision tous les 7 jours. De zéro à tes premières vraies conversations, de l'aéroport de Jakarta jusqu'à Yogyakarta."},
       {key:"ja2",name:"Jalan Bahasa · A2",sub:"Dasar · Élémentaire · BIPA 2",units:[106,107,108,109,110],jalan:true,desc:"Les affixes au cœur de la langue (meN-, -kan, -i, ke-an, ter-, le passif), la santé, les sentiments, les vœux et le récit. De Yogyakarta au Bromo, à Surabaya et à Bali."},
+      {key:"ja3",name:"Jalan Bahasa · B1",sub:"Madya · Intermédiaire · BIPA 3",units:[111,112,113,114,115,116],jalan:true,desc:"Raconter, argumenter, faire des hypothèses et passer du registre familier au formel. De Lombok à Kalimantan, jusqu'à l'ouverture de l'agence de Lucas à Jakarta, avec un examen blanc final."},
       {key:"a1",name:"Atelier BIPA A1",sub:"Pemula · Débutant",units:[1,2,3,4],desc:"Se présenter, parler de sa famille, de l'heure, des transports, de son week-end et de sa maison."},
       {key:"a2",name:"Atelier BIPA A2",sub:"Dasar · Élémentaire",units:[5,6,7,8,9],desc:"Les affixes (me-, ke-an, ter-, di-, per-an, pe-an), la routine, la santé, le sport, les souhaits et le cinéma."}],
     units:[
@@ -29,6 +30,12 @@ const COURSES={
       {n:108,label:"Minggu 8",name:"Surabaya dan Madura",sub:"Leçons 50 à 56 · santé, ke-an, e-mail formel",color:"#1E6E6E"},
       {n:109,label:"Minggu 9",name:"Ubud",sub:"Leçons 57 à 63 · consignes, -kan et -i, ressentis",color:"#5E7D2F"},
       {n:110,label:"Minggu 10",name:"Pantai dan upacara",sub:"Leçons 64 à 70 · passif, ter-, vœux, récit",color:"#B5651D"},
+      {n:111,label:"Minggu 11",name:"Lombok dan Flores",sub:"Leçons 71 à 77 · imprévus, memper-, -kan et -i",color:"#0E7C86"},
+      {n:112,label:"Minggu 12",name:"Sulawesi Selatan",sub:"Leçons 78 à 84 · traditions, relatives, agar, meskipun",color:"#7A4E2D"},
+      {n:113,label:"Minggu 13",name:"Jakarta, bahasa gaul",sub:"Leçons 85 à 91 · langue des jeunes, particules, registres",color:"#B8262B"},
+      {n:114,label:"Minggu 14",name:"Sumatra",sub:"Leçons 92 à 98 · avis, débat, discours rapporté",color:"#2F6B4F"},
+      {n:115,label:"Minggu 15",name:"Kalimantan",sub:"Leçons 99 à 105 · hypothèses, regrets, pe-/per-, saling",color:"#3D5A2A"},
+      {n:116,label:"Minggu 16",name:"Kantor baru",sub:"Leçons 106 à 112 · registre formel, discours, examen B1",color:"#1F3A5F"},
       {n:1,name:"Kenalan!",sub:"Faire connaissance",color:"#2F6B4F"},
       {n:2,name:"Siapa dia?",sub:"Identité et famille",color:"#C8102E"},
       {n:3,name:"Waktu dan perjalanan",sub:"L'heure et le train",color:"#1F3A5F"},
