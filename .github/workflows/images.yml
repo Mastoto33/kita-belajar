@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: node scripts/fetch-images.mjs
+      - run: timeout 18m node scripts/fetch-images.mjs || true
       - name: Enregistrer les photos
         run: |
           git config user.name "kita-belajar-bot"

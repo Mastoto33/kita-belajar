@@ -16,24 +16,55 @@ const strip = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function j(u) { for (let i = 0; i < 4; i++) { let r; try { r = await fetch(u, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); } catch (e) { await sleep(2000); continue; } if (r.ok) return r.json(); await sleep(1500 * (i + 1)); } throw new Error('HTTP ' + u); }
 const IMG = {}; let ok = 0, ko = [];
-for (const t of titles) {
-  const f = OUT + '/' + slug(t) + '.jpg';
-  if (old[t] && fs.existsSync(old[t].f)) { IMG[t] = old[t]; continue; }
+const T0 = Date.now(), LIMIT = 15 * 60 * 1000;
+const write = () => {
+  fs.writeFileSync(CRED, '/* Photos libres téléchargées depuis Wikimedia Commons par scripts/fetch-images.mjs : fichier, auteur, licence. */\nwindow.IMG=' + JSON.stringify(IMG, null, 0).replace(/},"/g, '},\n"') + ';\n');
+  fs.writeFileSync(OUT + '/RAPPORT.txt', 'Images : ' + Object.keys(IMG).length + ' / ' + titles.size + ' (nouvelles : ' + ok + ')\n\nSans image :\n' + ko.join('\n') + '\n');
+};
+const todo = [];
+for (const t of titles) { if (old[t] && fs.existsSync(old[t].f)) IMG[t] = old[t]; else todo.push(t); }
+console.log('déjà là', Object.keys(IMG).length, 'à chercher', todo.length);
+// 1. image principale de chaque article, par lots de 40
+const file = {};
+for (let i = 0; i < todo.length; i += 40) {
+  const part = todo.slice(i, i + 40);
   try {
-    const q = await j('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&titles=' + encodeURIComponent(t));
-    const pg = Object.values(q.query.pages)[0]; const name = pg && pg.pageimage; if (!name) throw new Error('pas d\'image');
-    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=' + W + '&titles=' + encodeURIComponent('File:' + name));
-    const cp = Object.values(c.query.pages)[0]; if (!cp || cp.missing !== undefined || !cp.imageinfo) throw new Error('pas sur Commons');
-    const ii = cp.imageinfo[0], m = ii.extmetadata || {}, lic = (m.LicenseShortName || {}).value || '';
+    const q = await j('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&titles=' + encodeURIComponent(part.join('|')));
+    const back = {}; part.forEach(t => back[t] = t);
+    (q.query.normalized || []).forEach(n => { back[n.to] = back[n.from] || n.from; });
+    (q.query.redirects || []).forEach(n => { back[n.to] = back[n.from] || n.from; });
+    Object.values(q.query.pages).forEach(pg => { if (pg.pageimage) file[back[pg.title] || pg.title] = pg.pageimage; });
+  } catch (e) { console.log('lot', i, e.message); }
+}
+console.log('images trouvées', Object.keys(file).length);
+// 2. licence, auteur et vignette, par lots de 40 fichiers
+const info = {};
+const names = [...new Set(Object.values(file))];
+for (let i = 0; i < names.length; i += 40) {
+  const part = names.slice(i, i + 40);
+  try {
+    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=' + W + '&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
+    const norm = {}; (c.query.normalized || []).forEach(n => norm[n.to] = n.from);
+    Object.values(c.query.pages).forEach(pg => { if (pg.imageinfo) info[(norm[pg.title] || pg.title).replace(/^File:/, '')] = pg.imageinfo[0]; });
+  } catch (e) { console.log('lot commons', i, e.message); }
+}
+// 3. téléchargement
+for (const t of todo) {
+  if (Date.now() - T0 > LIMIT) { ko.push(t + ' : temps écoulé, au prochain passage'); continue; }
+  const f = OUT + '/' + slug(t) + '.jpg';
+  try {
+    const name = file[t]; if (!name) throw new Error('pas d\'image');
+    const ii = info[name] || info[name.replace(/_/g, ' ')]; if (!ii) throw new Error('pas sur Commons');
+    const m = ii.extmetadata || {}, lic = (m.LicenseShortName || {}).value || '';
     if (!lic || /fair use|non-free/i.test(lic)) throw new Error('licence non libre');
     const src = ii.thumburl || ii.url; if (/\.(svg|tif|tiff|pdf|webm|ogv)$/i.test(ii.url) && !ii.thumburl) throw new Error('format');
     const r = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('img ' + r.status);
     fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
     let by = strip((m.Artist || {}).value) || 'Wikimedia Commons'; if (by.length > 60) by = by.slice(0, 57) + '…';
     IMG[t] = { f, by, lic, url: ii.descriptionurl, ratio: +(ii.width / ii.height).toFixed(3) }; ok++;
-    await sleep(300);
+    if (ok % 10 === 0) { write(); console.log(ok, 'images'); }
+    await sleep(150);
   } catch (e) { ko.push(t + ' : ' + e.message); }
 }
-fs.writeFileSync(CRED, '/* Photos libres téléchargées depuis Wikimedia Commons par scripts/fetch-images.mjs : fichier, auteur, licence. */\nwindow.IMG=' + JSON.stringify(IMG, null, 0).replace(/},"/g, '},\n"') + ';\n');
-fs.writeFileSync('img/id/RAPPORT.txt', 'Images : ' + Object.keys(IMG).length + ' / ' + titles.size + ' (nouvelles : ' + ok + ')\n\nSans image :\n' + ko.join('\n') + '\n');
+write();
 console.log('ok', ok, 'total', Object.keys(IMG).length, '/', titles.size); if (ko.length) console.log(ko.join('\n'));
