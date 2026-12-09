@@ -238,7 +238,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
@@ -662,30 +662,29 @@ const WPMEM={};
 function wpStrip(h){const d=document.createElement("div");d.innerHTML=h||"";return (d.textContent||"").replace(/\s+/g," ").trim();}
 function wpGet(title){
   if(!title)return Promise.resolve(null);
+  const loc=window.IMG&&IMG[title];if(loc)return Promise.resolve({src:loc.f,by:loc.by,lic:loc.lic,url:loc.url,ratio:loc.ratio});
   if(WPMEM[title])return WPMEM[title];
-  const ck="kbwp:"+title;try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c&&Date.now()-c.t<30*864e5)return WPMEM[title]=Promise.resolve(c.r);}catch(e){}
+  const ck="kbwp2:"+title;try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c&&Date.now()-c.t<(c.r?30:1)*864e5)return WPMEM[title]=Promise.resolve(c.r);}catch(e){}
   return WPMEM[title]=(async()=>{
     try{
-      const s=await (await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))).json();
-      const o=s.originalimage,th=s.thumbnail;if(!o||!th)throw 0;
-      const file=decodeURIComponent(o.source.split("/").pop());
-      const q=await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata|url&iiextmetadatafilter=Artist|LicenseShortName|Credit&titles="+encodeURIComponent("File:"+file))).json();
-      const pg=Object.values((q.query||{}).pages||{})[0];if(!pg||pg.missing!=null||!pg.imageinfo)throw 0;
-      const ii=pg.imageinfo[0],m=ii.extmetadata||{},lic=(m.LicenseShortName||{}).value||"";
+      const q=await (await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=name&titles="+encodeURIComponent(title))).json();
+      const pg=Object.values((q.query||{}).pages||{})[0],name=pg&&pg.pageimage;if(!name)throw 0;
+      const c=await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=960&titles="+encodeURIComponent("File:"+name))).json();
+      const cp=Object.values((c.query||{}).pages||{})[0];if(!cp||cp.missing!=null||!cp.imageinfo)throw 0;
+      const ii=cp.imageinfo[0],m=ii.extmetadata||{},lic=(m.LicenseShortName||{}).value||"";
       if(!lic||/fair use|non-free/i.test(lic))throw 0;
-      const w=Math.min(900,o.width),src=o.width<=th.width?o.source:th.source.replace(/\/\d+px-/,"/"+w+"px-");
       let by=wpStrip((m.Artist||{}).value)||"Wikimedia Commons";if(by.length>60)by=by.slice(0,57)+"…";
-      const r={src,by,lic,url:ii.descriptionurl,ratio:o.width/o.height};
+      const r={src:ii.thumburl||ii.url,by,lic,url:ii.descriptionurl,ratio:ii.width/ii.height};
       try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),r}));}catch(e){}
       return r;
-    }catch(e){try{localStorage.setItem(ck,JSON.stringify({t:Date.now()-29*864e5,r:null}));}catch(_){}return null;}
+    }catch(e){try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),r:null}));}catch(_){}return null;}
   })();
 }
 function wimg(title,cls,fb){return title?'<figure class="wp '+(cls||"")+'" data-wp="'+esc(title)+'">'+(fb||"")+'</figure>':(fb||"");}
 function hydrateWp(){
   document.querySelectorAll("figure.wp[data-wp]:not([data-done])").forEach(f=>{f.dataset.done="1";
     wpGet(f.dataset.wp).then(r=>{if(!r||!f.isConnected)return;const im=new Image();im.alt="";im.decoding="async";
-      im.onload=()=>f.classList.add("has");im.src=r.src;f.prepend(im);
+      im.onload=()=>f.classList.add("has");im.onerror=()=>{im.remove();const c=f.querySelector("figcaption");if(c)c.remove();};im.src=r.src;f.prepend(im);
       const cap=document.createElement(f.closest("button,a")?"figcaption":"figcaption");
       cap.innerHTML=f.closest("button,a")?esc(r.by)+" · "+esc(r.lic):'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.by)+" · "+esc(r.lic)+'</a>';
       f.appendChild(cap);});});

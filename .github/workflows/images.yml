@@ -1,0 +1,25 @@
+name: Photos libres (Wikimedia Commons)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['countries/id/media.js', 'countries/id/catalog.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
+permissions:
+  contents: write
+concurrency: { group: images, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/fetch-images.mjs
+      - name: Enregistrer les photos
+        run: |
+          git config user.name "kita-belajar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img countries/id/credits.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Photos libres mises à jour depuis Wikimedia Commons"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

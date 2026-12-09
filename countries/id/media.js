@@ -20,5 +20,6 @@ item:{"Ondel-ondel":"Ondel-ondel","Kerak telor":"Kerak telor","Gambang kromong":
  "Kraton et Taman Sari":"Taman Sari (Yogyakarta)","Prambanan":"Prambanan","Merapi":"Mount Merapi",
  "Bromo":"Mount Bromo","Ijen":"Ijen","Surabaya":"House of Sampoerna"},
 hist:["Java Man","Srivijaya","Borobudur","Majapahit","Great Mosque of Demak","Fort Belgica","Dutch East India Company","Dutch East Indies","Java War","Cultivation System","Aceh War","Budi Utomo","Youth Pledge","Japanese occupation of the Dutch East Indies","Proclamation of Indonesian Independence","Indonesian National Revolution","Asian–African Conference","","New Order (Indonesia)","Fall of Suharto","1999 East Timorese independence referendum","Baiturrahman Grand Mosque","Nusantara (city)"],
+extra:["Lake Toba","Borobudur","Bornean orangutan","Tana Toraja Regency","Pura Ulun Danu Bratan","Banda Islands","Raja Ampat Islands","Subak (irrigation)"],
 fig:["Gajah Mada","Diponegoro","Cut Nyak Dhien","Kartini","Ki Hajar Dewantara","Sukarno","Mohammad Hatta","Hamengkubuwono IX","Suharto","Pramoedya Ananta Toer","Abdurrahman Wahid"]
 };
