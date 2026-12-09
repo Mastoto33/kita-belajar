@@ -227,7 +227,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
@@ -366,13 +366,14 @@ function parseHash(){
   return {v:"home"};
 }
 function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+let NAVD=0;
 function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
   if(r.v!=="review")RS=null;
   if(r.v==="lesson"||r.v==="bank"){P.last=r.id;}
-  try{const h=routeHash(r);if(location.hash!==h)history.pushState(null,"",h);}catch(e){}
+  try{const h=routeHash(r);if(location.hash!==h){history.pushState(null,"",h);NAVD++;}}catch(e){}
   window.scrollTo(0,0);render();}
 function openItem(id){if(LESSONS[id])go({v:"lesson",id});else go({v:"bank",id});}
-addEventListener("popstate",()=>{hush();ROUTE=parseHash();RS=null;flipped=false;render();});
+addEventListener("popstate",()=>{hush();NAVD=Math.max(0,NAVD-1);ROUTE=parseHash();RS=null;flipped=false;render();});
 
 const ICONS={
  home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
@@ -385,11 +386,23 @@ const ICONS={
  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
 function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
 function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat")return "map";if(v==="figures"||v==="quiz")return "history";}return v;}
+const SUBS={path:[["path","Parcours"],["review","Réviser"],["stats","Progrès"],["classes","Ma prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],history:[["history","Frise"],["figures","Figures"],["quiz","Quiz"]]};
+const LABEL={home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",catalog:"À goûter, à voir",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Sejarah",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
-  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review";
-  $("#tabs-in").innerHTML=labels.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[plat&&map[i]==="path"?"learn":map[i]]+'</span>'+esc(x[1])+(map[i]===badge&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
+  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",sv=ROUTE.v==="prov"?"provinces":ROUTE.v==="cat"?"catalog":ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
+  $("#tabs-in").innerHTML='<button class="side-brand" data-act="tab" data-v="home">'+logo()+'<span class="wm">kita<span>belajar</span></span></button><button class="side-search" data-act="tab" data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Rechercher…</button>'+
+   labels.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[plat&&map[i]==="path"?"learn":map[i]]+'</span>'+esc(x[1])+(map[i]===badge&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>'+
+    (plat&&SUBS[map[i]]?'<div class="subs'+(map[i]===cur?" open":"")+'">'+SUBS[map[i]].map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'">'+esc(y[1])+'</button>').join("")+'</div>':"")).join("");
 }
+function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
+  if(top!=="home"&&top!==v||["prov","cat"].includes(v))c.push([top,LABEL[top]]);
+  if(v==="prov"){c.push(["provinces","Provinces"]);c.push([null,PROV[ROUTE.id]?PROV[ROUTE.id].n:""]);}
+  else if(v==="cat"){c.push(["catalog","À goûter, à voir"]);c.push([null,CATALOG[+ROUTE.id]?CATALOG[+ROUTE.id].n:""]);}
+  else if(v!=="home")c.push([null,LABEL[v]||""]);
+  return c;}
+function barNav(){const root=["home","path","map","history","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
+  const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 function render(){render0();afterRender();if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
@@ -399,7 +412,8 @@ function render0(){
   if(P){save();checkBadges();}
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
-  tabs();barStats();
+  tabs();barStats();barNav();
+  $("#app").classList.toggle("read",["prov","cat","lesson","bank","history"].includes(v));
   if(v==="home")return home();
   if(v==="path")return path();
   if(v==="review")return review();
@@ -473,7 +487,7 @@ function provinces(){
 function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");
   P.prov=P.prov||{};if(!P.prov[k]){P.prov[k]=dkey();save();}
-  let h=topbar(["map","← Carte"])+'<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
+  let h='<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
    '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>';
   if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
@@ -538,18 +552,20 @@ function classes(){
    '<p class="small muted">En attendant, continue ton parcours : les cours en direct s\'appuieront dessus.</p><button class="btn" data-act="tab" data-v="path">Reprendre le parcours →</button>';}
 /* ---------- catalogue : plats et incontournables (façon catalogue d'artistes de ZCENE) ---------- */
 let CATF={c:"all",tag:null,mine:false};
+const GLAB={food:"À goûter",nature:"Nature",heritage:"Patrimoine",city:"Ville",arts:"Arts"};
+function catLab(it){return GLAB[it.g]||(it.c==="food"?"À goûter":"À voir");}
 function favOf(i){return (P.fav||{})[CATALOG[i].n]||0;}
 function catCard(it,i){const p=PROV[it.k]||{},f=favOf(i);
   return '<div class="ccat" data-name="'+esc((it.n+" "+(p.n||"")+" "+it.h).toLowerCase())+'"><button class="ccat-b" data-act="opencat" data-i="'+i+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig(it.c==="food"?"pasar":"bromo")+'</span>')+
-   '<span class="ccat-t"><span class="eyebrow">'+(it.c==="food"?"À goûter":"À voir")+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
+   '<span class="ccat-t"><span class="eyebrow">'+catLab(it)+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
    '<button class="heart'+(f?" on":"")+(f===2?" done":"")+'" data-act="fav" data-i="'+i+'" aria-label="'+(f?"Retirer de ma liste":"Ajouter à ma liste")+'">'+(f===2?ik("check"):'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')+'</button></div>';}
 function catalog(){
-  const tags=CATF.c==="all"?[]:CATTAGS[CATF.c];
-  let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||x.c===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
+  const tags=CATF.c==="all"?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
+  let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||(x.g||x.c)===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
   const nf=CATALOG.filter(x=>x.c==="food").length,np=CATALOG.length-nf,nm=CATALOG.filter((x,i)=>favOf(i)).length;
   let h=hero(CATALOG.length+" fiches","Jelajah","À goûter, à voir","h1")+jelajahNav("catalog")+
    '<div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="catq" class="input" type="search" placeholder="Chercher un plat, un lieu, une province…" autocomplete="off"></div>'+
-   '<div class="chips isl">'+[["all","Tout",CATALOG.length],["food","Plats",nf],["place","Incontournables",np]].map(x=>'<button class="chip'+(CATF.c===x[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+x[0]+'">'+x[1]+' <span class="cnt">'+x[2]+'</span></button>').join("")+
+   '<div class="chips isl">'+[["all","Tout",CATALOG.length]].concat((window.CATGROUPS||[]).map(g=>[g[0],g[1],CATALOG.filter(x=>x.g===g[0]).length])).map(x=>'<button class="chip'+(CATF.c===x[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+x[0]+'">'+x[1]+' <span class="cnt">'+x[2]+'</span></button>').join("")+
    '<button class="chip'+(CATF.mine?" on":"")+'" data-act="catmine">Ma liste <span class="cnt">'+nm+'</span></button></div>'+
    (tags.length?'<div class="chips tags">'+tags.map(t_=>'<button class="chip sm'+(CATF.tag===t_[0]?" on":"")+'" data-act="cattag" data-g="'+t_[0]+'">'+esc(t_[1])+'</button>').join("")+'</div>':"")+
    '<div class="catgrid">'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>'+
@@ -559,8 +575,8 @@ function catalog(){
 function catView(){
   const i=+ROUTE.id,it=CATALOG[i];if(!it)return go("catalog");const p=PROV[it.k]||{},isl=ISLOF(it.k),f=favOf(i),food=it.c==="food";
   const tl=(CATTAGS[it.c]||[]).filter(t_=>it.tg.includes(t_[0]));
-  let h=topbar(["catalog","← À goûter, à voir"])+wimg(it.w,"hero big",'<div class="cat-ph big">'+vig(food?"pasar":"bromo","lhero")+'</div>')+
-   '<header class="head"><div class="row between"><span class="eyebrow">'+(food?"À goûter":"À voir")+' · '+esc(p.n||"")+'</span></div><h1>'+esc(it.n)+'</h1></header>'+
+  let h=wimg(it.w,"hero big",'<div class="cat-ph big">'+vig(food?"pasar":"bromo","lhero")+'</div>')+
+   '<header class="head"><div class="row between"><span class="eyebrow">'+catLab(it)+' · '+esc(p.n||"")+'</span></div><h1>'+esc(it.n)+'</h1></header>'+
    (tl.length?'<div class="chips">'+tl.map(t_=>'<span class="chip sm static">'+esc(t_[1])+'</span>').join("")+'</div>':"")+
    '<p class="lead">'+esc(it.h)+'</p>'+
    '<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>'+(food?"Le conseil":"Sur place")+'</h3><p>'+esc(it.tip)+'</p></div>';
@@ -581,7 +597,7 @@ let SIDX=null;
 function norm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
 function searchIndex(){if(SIDX)return SIDX;const I=[];
   if(PLAT()){Object.keys(PROV).forEach(k=>{const p=PROV[k];I.push({g:"Provinces",t:p.n,s:"Capitale : "+p.cap+" · "+ISLOF(k)[1],a:'data-act="openprov" data-k="'+k+'"',x:norm(p.n+" "+p.cap+" "+(p.lang||"")+" "+(p.lead||"")+" "+(p.culture||[]).map(c=>c[0]).join(" ")+" "+(p.places||[]).map(c=>c[0]).join(" "))});});
-    CATALOG.forEach((c,i)=>I.push({g:c.c==="food"?"À goûter":"À voir",t:c.n,s:(PROV[c.k]||{}).n||"",a:'data-act="opencat" data-i="'+i+'"',x:norm(c.n+" "+c.h+" "+((PROV[c.k]||{}).n||""))}));
+    CATALOG.forEach((c,i)=>I.push({g:catLab(c),t:c.n,s:(PROV[c.k]||{}).n||"",a:'data-act="opencat" data-i="'+i+'"',x:norm(c.n+" "+c.h+" "+((PROV[c.k]||{}).n||""))}));
     HISTORY.forEach(e=>I.push({g:"Histoire",t:e.t,s:e.y,a:'data-act="tab" data-v="history"',x:norm(e.t+" "+e.y+" "+e.h)}));
     FIGURES.forEach(f=>I.push({g:"Figures",t:f.n,s:f.d+" · "+f.r,a:'data-act="tab" data-v="figures"',x:norm(f.n+" "+f.r+" "+f.h)}));}
   C.lessonIds.forEach(id=>{const L=LESSONS[id];if(!L)return;I.push({g:"Leçons",t:itemTitle(id),s:L.sub||"",a:'data-act="open" data-id="'+id+'"',x:norm(itemTitle(id)+" "+(L.sub||"")+" "+(L.words||[]).map(w=>w&&w[1]+" "+w[2]).join(" "))});});
@@ -1555,6 +1571,7 @@ document.addEventListener("click",async e=>{
     case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
     case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
     case "openprov":go({v:"prov",id:el.dataset.k});return;
+    case "back":{if(NAVD>0){history.back();return;}const v=ROUTE.v;go(v==="prov"?"map":v==="cat"?"catalog":tabOf(v)!==v?tabOf(v):"home");return;}
     case "shint":{const i=$("#gq");if(i){i.value=el.dataset.q;searchRun(el.dataset.q);}return;}
     case "tournext":TOUR++;tourShow();return;
     case "tourend":tourEnd();return;

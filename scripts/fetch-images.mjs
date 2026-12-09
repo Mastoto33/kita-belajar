@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const UA = 'KitaBelajar-image-sync/1.0 (static educational site)';
 const OUT = 'img/id', CRED = 'countries/id/credits.js', W = 960;
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['countries/id/media.js', 'countries/id/catalog.js']) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
+for (const f of ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js']) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
 const M = ctx.window.MEDIA || {}, CAT = ctx.window.CATALOG || [];
 const titles = new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...CAT.map(c => c.w)].filter(Boolean));
 let old = {}; try { const c2 = { window: {} }; vm.createContext(c2); vm.runInContext(fs.readFileSync(CRED, 'utf8'), c2); old = c2.window.IMG || {}; } catch (e) {}
