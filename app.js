@@ -448,7 +448,7 @@ const ROUTE_LUCAS=["ID-JK","ID-JB","ID-YO","ID-JI","ID-BA"];
 function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});
   let s='<svg class="jmap'+(o.cls?" "+o.cls:"")+'" id="'+(o.id||"")+'" viewBox="'+vb.join(" ")+'" role="img" aria-label="Carte des provinces d\'Indonésie">';
   s+='<g class="sea" aria-hidden="true"><path d="M-200 '+(GEO.h*.2)+'q60-8 120 0t120 0" /></g><g class="pvs">';
-  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
+  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.hl&&o.hl.includes(p.k)?" hl":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
     s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="'+(o.act||"prov")+'" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
   s+='</g>';
   if(o.route){const pts=ROUTE_LUCAS.map(k=>c[k]).filter(Boolean);let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}
@@ -468,7 +468,7 @@ function jelajah(){
   const vb=MAPZ==="all"?[0,0,GEO.w,GEO.h]:vbFor(keys);
   let h=hero("38 provinces","Jelajah","Explorer l'Indonésie","h1")+jelajahNav("map")+
    '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
-   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,route:true,cls:"draw"})+
+   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,route:true,cls:"draw"})+
    '<div class="legend small"><span><i class="lg seen"></i>Explorée</span><span><i class="lg rt"></i>Le voyage de Lucas</span></div></div>';
   h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
   if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
