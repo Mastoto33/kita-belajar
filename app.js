@@ -96,7 +96,7 @@ const I18N={
   boxes:["Nouveaux","En cours","Bien ancrés","Maîtrisés"],
   /* stats */
   statsTitle:"Ta progression",total:"XP au total",best:"Meilleure série",time:"Temps d'étude",acc:"Réussite",
-  heat:"Ton activité (16 semaines)",last7:"Les 7 derniers jours",vocab:"Ton vocabulaire",unitsProg:"Unités",tests:"Tests",badges:"Badges",
+  heat:"Ton mois",last7:"Les 7 derniers jours",vocab:"Ton vocabulaire",unitsProg:"Unités",tests:"Tests",badges:"Badges",
   min:"min",h:"h",none:"Pas encore passé",days:["L","M","M","J","V","S","D"],
   /* réglages */
   meTitle:"Mon profil",name:"Prénom",goal:"Objectif quotidien",goals:[["🌱 Tranquille",20],["🙂 Régulier",40],["💪 Sérieux",70],["🔥 Intense",100]],
@@ -154,7 +154,7 @@ const I18N={
   mistStart:n=>"▶ Fix "+Math.min(n,10)+" mistake"+(n>1?"s":""),mistEmpty:"No mistakes waiting. Parfait ! 🏆",answer:"Answer: ",reviewLesson:"↻ Review lesson ",
   boxes:["New","Learning","Solid","Mastered"],
   statsTitle:"Your progress",total:"total XP",best:"Best streak",time:"Study time",acc:"Accuracy",
-  heat:"Your activity (16 weeks)",last7:"Last 7 days",vocab:"Your vocabulary",unitsProg:"Units",tests:"Tests",badges:"Badges",
+  heat:"Your month",last7:"Last 7 days",vocab:"Your vocabulary",unitsProg:"Units",tests:"Tests",badges:"Badges",
   min:"min",h:"h",none:"Not taken yet",days:["M","T","W","T","F","S","S"],
   meTitle:"My profile",name:"First name",goal:"Daily goal",goals:[["🌱 Easy",20],["🙂 Regular",40],["💪 Serious",70],["🔥 Intense",100]],
   audio:"Audio",slowLbl:"Slow audio",voiceOk:v=>"Voice found: "+v,voiceKo:"No French voice installed. Android: Settings › Text-to-speech › add French. iPhone/iPad: Settings › Accessibility › Spoken Content › Voices.",test:"🔊 Test",
@@ -1539,22 +1539,27 @@ function fmtTime(sec){const m=Math.round(sec/60);return m<60?m+" "+t.min:Math.fl
 function stats(){
   const s=streakInfo(),lv=levelOf(P.xp),days=Object.values(P.days),sec=days.reduce((a,d)=>a+(d.sec||0),0),q=days.reduce((a,d)=>a+(d.q||0),0),ok=days.reduce((a,d)=>a+(d.ok||0),0);
   const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=C.ui==="fr"?0:1;
-  const today=dkey(),wd=(new Date().getDay()+6)%7,start=addDays(today,-(15*7+wd));
-  let heat="";for(let i=0;i<16*7;i++){const k=addDays(start,i),x=P.days[k]?P.days[k].xp:0,fut=k>today;
-    heat+='<i class="'+(fut?"fut":x>=P.goal?"l3":x>=P.goal/2?"l2":x>0?"l1":"")+(k===today?" today":"")+'" title="'+k+' · '+x+' XP"></i>';}
-  let h=topbar()+hero(t.level+" "+lv.n,PLAT()?"Belajar":C.name,esc(t.statsTitle),"h1")+belajarNav("stats")+
+  const today=dkey(),td=new Date(),m0=new Date(td.getFullYear(),td.getMonth(),1),off=(m0.getDay()+6)%7,nd=new Date(td.getFullYear(),td.getMonth()+1,0).getDate();
+  let cal='<div class="cal">'+t.days.map(d=>'<b>'+d+'</b>').join("")+'<i class="pad"></i>'.repeat(off);let actN=0,goalN=0;
+  for(let d=1;d<=nd;d++){const k=dkey(new Date(td.getFullYear(),td.getMonth(),d)),x=P.days[k]?P.days[k].xp:0,fut=k>today;if(x>0)actN++;if(x>=P.goal)goalN++;
+    cal+='<i class="'+(fut?"fut":x>=P.goal?"l3":x>0?"l1":"")+(k===today?" today":"")+'" title="'+k+' · '+x+' XP">'+d+'</i>';}
+  cal+='</div><div class="legend small"><span><i class="lg c3"></i>Objectif atteint</span><span><i class="lg c1"></i>Un peu de travail</span><span><i class="lg c0"></i>Pas d\'activité</span></div><p class="small muted">Ce mois-ci : '+actN+' jour'+(actN>1?"s":"")+' d\'activité, objectif atteint '+goalN+' fois.</p>';
+  const allL=C.units.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),doneL=lessonsDone(),pctAll=allL?Math.round(100*doneL/allL):0;
+  const lvBars=C.levels.map(l=>{const us=C.units.filter(u=>l.units.includes(u.n)),n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0),pc=n?Math.round(100*d/n):0;
+    return '<div><div class="row between"><b class="small">'+esc(l.name)+'</b><span class="small muted">'+pc+' % · '+d+' / '+n+'</span></div><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div></div>';}).join("");
+  let h=topbar()+hero(pctAll+" %",PLAT()?"Belajar":C.name,esc(t.statsTitle),"h1")+belajarNav("stats")+
     '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
     '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
-    '<div class="card plain"><h3>'+esc(t.level)+' '+lv.n+' → '+(lv.n+1)+'</h3><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div><p class="small muted">'+P.xp+' / '+lv.hi+' XP</p></div>'+
+    '<div class="card plain pgall"><div class="ring big" style="--p:'+pctAll+'"><b>'+pctAll+'%</b></div><div class="stack"><h3>Ton parcours</h3><p class="small muted">'+doneL+' leçon'+(doneL>1?"s":"")+' terminée'+(doneL>1?"s":"")+' sur '+allL+'</p>'+lvBars+'</div></div>'+
     '<div class="card plain"><h3>'+esc(t.last7)+'</h3>'+weekBars()+'</div>'+
-    '<div class="card plain"><h3>'+esc(t.heat)+'</h3><div class="heat">'+heat+'</div></div>'+
+    '<div class="card plain"><h3>'+esc(t.heat)+'</h3>'+cal+'</div>'+
     '<div class="card plain"><h3>'+esc(t.vocab)+'</h3>'+(tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p class="muted small">'+esc(t.revEmpty)+'</p>')+'</div>'+
     '<div class="card plain"><h3>'+esc(t.unitsProg)+'</h3><div class="stack">'+C.units.map(u=>{const ls_=u.items.filter(i=>i.type==="lesson"||i.type==="soon"),d=ls_.filter(i=>i.type==="lesson"&&itemDone(i)).length;
       const tst=u.items.find(i=>i.type==="bank"||i.type==="exam");
-      return '<div><div class="row between"><b class="small">Unit '+u.n+' · '+esc(u.name)+'</b><span class="small muted">'+d+'/'+ls_.length+(tst&&itemDone(tst)?" · 🧪✓":"")+'</span></div><div class="meter'+(d===ls_.length?" green":"")+'"><i style="width:'+Math.round(100*d/Math.max(1,ls_.length))+'%"></i></div></div>';}).join("")+'</div></div>'+
-    '<div class="card plain"><h3>'+esc(t.tests)+'</h3><div class="stack">'+C.order.filter(i=>["bank","exam","ujian","kilat"].includes(i.type)).map(it=>{
+      return '<div><div class="row between"><b class="small">'+esc(u.label||("Unit "+u.n))+' · '+esc(u.name)+'</b><span class="small muted">'+Math.round(100*d/Math.max(1,ls_.length))+' % · '+d+'/'+ls_.length+(tst&&itemDone(tst)?" · 🧪✓":"")+'</span></div><div class="meter'+(d===ls_.length?" green":"")+'"><i style="width:'+Math.round(100*d/Math.max(1,ls_.length))+'%"></i></div></div>';}).join("")+'</div></div>'+
+    (C.order.some(i=>["bank","exam","ujian","kilat"].includes(i.type))?'<div class="card plain"><h3>'+esc(t.tests)+'</h3><div class="stack">'+C.order.filter(i=>["bank","exam","ujian","kilat"].includes(i.type)).map(it=>{
       const best=it.type==="exam"?(P.L[it.id]&&P.L[it.id].best):(P.T[it.id]&&P.T[it.id].best),n=it.type==="exam"?20:it.type==="kilat"?8:it.type==="ujian"?20:(TESTS[it.id.split("-")[1]]||[]).length;
-      return '<div class="row between"><span class="small">'+esc(itemTitle(it.id))+'</span><span class="small"><b>'+(best!=null?best+" / "+n+(itemDone(it)&&it.type!=="kilat"?" ✓":""):'<span class="muted">'+esc(t.none)+'</span>')+'</b></span></div>';}).join("")+'</div></div>'+
+      return '<div class="row between"><span class="small">'+esc(itemTitle(it.id))+'</span><span class="small"><b>'+(best!=null?best+" / "+n+(itemDone(it)&&it.type!=="kilat"?" ✓":""):'<span class="muted">'+esc(t.none)+'</span>')+'</b></span></div>';}).join("")+'</div></div>':"")+
     '<h2>'+esc(t.badges)+'</h2><div class="badges">'+BADGES.map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+b[1]+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
   $("#app").innerHTML=h;
 }
@@ -1566,7 +1571,7 @@ function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
   let h=topbar()+'<header class="mehead"><span class="avatar big">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</span><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?seenCount()+" / 38":wordsLearned())+'</b><span>'+(PLAT()?"provinces":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo()+favCard():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo()+favCard():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
