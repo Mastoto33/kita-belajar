@@ -62,8 +62,6 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15;
 h1{font-size:clamp(22px,6vw,28px);font-weight:700} h2{font-size:19px;font-weight:600} h3{font-size:15.5px;font-weight:600}
 p{margin:0} .muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
 b,strong{font-weight:600}
-.flagbar{height:3px;position:sticky;top:0;z-index:25;background:var(--flag)}
-[data-course="fr"] .flagbar{background:var(--flag)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .xp,.chipstat{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);padding:3px 10px;border-radius:999px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -148,9 +146,8 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .badge{display:flex;align-items:center;gap:14px} .medal{font-size:30px;filter:saturate(.7)}
 .stack{display:flex;flex-direction:column;gap:8px}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:30;text-align:center}
-.pop{animation:pop .25s ease}
-@keyframes pop{0%{opacity:.4;transform:translateY(2px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.pop{animation:fbin .25s ease}
+@keyframes fbin{0%{opacity:.4;transform:translateY(2px)}100%{opacity:1;transform:none}}
 
 /* ================= Parcours ================= */
 .lvl-head{margin-top:12px;display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
@@ -271,11 +268,10 @@ button.lesson:hover{border-color:var(--ink)}
   .tab{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;font-size:15px}
   .tab.on{background:var(--ink);color:var(--bg)} .tab.on .ico{background:none;padding:0}
   .tab .dotn{position:static;margin-left:auto}
-  .flagbar{margin-left:-220px}
 }
 
 /* ================= Leçon : en-tête, questions une à une, panneau de validation ================= */
-.lhead{display:flex;align-items:center;gap:10px;position:sticky;top:3px;z-index:6;background:var(--bg);padding:6px 0}
+.lhead{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding:6px 0}
 .close{border:none;background:none;font-size:18px;color:var(--muted);width:32px;height:32px;border-radius:8px;flex:none}
 .segs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
 .sg{height:8px;border:none;border-radius:99px;background:var(--line);padding:0}
@@ -319,12 +315,130 @@ button.lesson:hover{border-color:var(--ink)}
 /* connexion */
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.loading{display:grid;place-items:center;min-height:60vh;font-family:var(--display);font-size:20px;color:var(--muted)}
+.loading{display:grid;place-items:center;min-height:70vh;color:var(--ink)}
+.loading .logo{width:64px;height:64px;animation:breathe 1.4s ease-in-out infinite}
+
+/* ================= Identité : logo, barre d'en-tête, mouvement =================
+   Le symbole : une bulle de dialogue (on parle !) avec un K découpé qui laisse voir le fond,
+   et un point (titik) à la couleur du parcours : rouge pour le bahasa, bleu pour le français. */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.4,.5,1)}
+body{transition:background-color .35s ease,color .35s ease}
+.logo{width:26px;height:26px;flex:none;color:var(--ink);overflow:visible}
+.logo .ldot{fill:var(--accent);transform-box:fill-box;transform-origin:center;transition:fill .35s ease}
+.wm{font:700 19px/1 var(--display);letter-spacing:-.035em;color:var(--ink);white-space:nowrap}
+.wm span{color:var(--muted);font-weight:600;margin-left:.22em}
+.bar{position:sticky;top:0;z-index:25;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);padding:env(safe-area-inset-top,0px) 0 0}
+.bar{border-bottom:1px solid var(--line)}
+.bar-in{max-width:640px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.brand{display:flex;align-items:center;gap:9px;border:0;background:none;padding:0;color:var(--ink)}
+.brand:active .logo{transform:scale(.9)} .brand .logo{transition:transform .25s var(--spring)}
+.brand.hit .ldot{animation:hop .5s var(--spring)}
+.bar-r{display:flex;align-items:center;gap:6px}
+.bar-r .chipstat,.bar-r .xp{font-size:13px;padding:2px 9px}
+.bar-r .cflag{font-size:15px;line-height:1;filter:saturate(.8)}
+@media (min-width:960px){.bar{margin-left:-220px;padding-left:220px}.tabs{z-index:26}}
+
+/* écran d'accueil : la marque en grand */
+.brandhero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:22px 0 4px}
+.brandhero .logo{width:64px;height:64px;animation:logoin .6s var(--spring) both}
+.brandhero .logo .ldot{animation:dotin .55s .4s var(--spring) both}
+.brandhero .wm{font-size:clamp(34px,10vw,44px)}
+.brandhero .tagline{color:var(--muted);font-size:14px;margin-top:-6px}
+.brandhero .duo{display:flex;gap:6px}
+.brandhero .duo i{width:22px;height:4px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.brandhero .duo i:first-child{background:linear-gradient(180deg,#C8102E 0 50%,#fff 50%)}
+.brandhero .duo i:last-child{background:linear-gradient(90deg,#2B4A9B 0 33.3%,#fff 33.3% 66.6%,#C8323C 66.6%)}
+
+/* transitions entre écrans : les blocs arrivent l'un après l'autre */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fromR{from{opacity:0;transform:translateX(22px)}}
+@keyframes fromL{from{opacity:0;transform:translateX(-22px)}}
+@keyframes fromB{from{opacity:0;transform:translateY(26px) scale(.985)}}
+.app.enter>*{animation:rise .42s var(--ease) both}
+.app.enter.fwd>*{animation-name:fromR} .app.enter.back>*{animation-name:fromL} .app.enter.up>*{animation-name:fromB;animation-duration:.5s}
+.app.enter>:nth-child(2){animation-delay:.04s}.app.enter>:nth-child(3){animation-delay:.08s}.app.enter>:nth-child(4){animation-delay:.12s}
+.app.enter>:nth-child(5){animation-delay:.16s}.app.enter>:nth-child(6){animation-delay:.2s}.app.enter>:nth-child(n+7){animation-delay:.24s}
+.app.enter>.sheet{animation:none}
+/* jauges qui se remplissent à l'arrivée */
+@keyframes grow{from{transform:scaleX(0)}} @keyframes growy{from{transform:scaleY(0)}} @keyframes ringin{from{--p:0}}
+.meter i{transform-origin:left center}
+.app.enter .meter i{animation:grow .9s .15s var(--ease) both}
+.app.enter .week .b{transform-origin:bottom;animation:growy .7s var(--ease) both}
+.app.enter .week .col:nth-child(2) .b{animation-delay:.04s}.app.enter .week .col:nth-child(3) .b{animation-delay:.08s}.app.enter .week .col:nth-child(4) .b{animation-delay:.12s}
+.app.enter .week .col:nth-child(5) .b{animation-delay:.16s}.app.enter .week .col:nth-child(6) .b{animation-delay:.2s}.app.enter .week .col:nth-child(7) .b{animation-delay:.24s}
+.app.enter .ring{animation:ringin 1.1s .1s var(--ease) both}
+.app.enter .heat i{animation:fbin .5s ease both}
+/* appui : tout ce qui se touche s'enfonce un peu, puis rebondit */
+.btn,.opt,.lesson,.todo,.chip,.tok,.pickc,.say,.cell,.check,.tab,.prof,.sg{transition:transform .18s var(--spring),border-color .15s,background-color .2s,box-shadow .15s,color .15s}
+:is(.btn,.opt,.lesson,.todo,.chip,.tok,.pickc,.say,.cell,.check):active:not([disabled]){transform:scale(.97)}
+.btn.primary:hover:not([disabled]){filter:brightness(1.06)}
+button.todo:hover,.pickc:hover{border-color:var(--ink)}
+/* réponses : petit saut si juste, secousse si faux */
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes hop{40%{transform:translateY(-6px) scale(1.15)}}
+.hit.right,.hit.ok,.hit.on,.hit.known,.tok.hit,.chip.hit{animation:pop .35s var(--spring)}
+.hit.wrong,.hit.ko{animation:shake .35s ease}
+.check.on .tick{animation:pop .3s var(--spring)}
+/* onglets : la pastille glisse sous l'icône active */
+.tab .ico{position:relative;padding:3px 14px;border-radius:999px}
+.tab.on .ico{background:none!important;color:var(--bg)}
+.tab .ico::before{content:"";position:absolute;inset:0;border-radius:999px;background:var(--ink);transform:scale(0);opacity:0;transition:transform .3s var(--spring),opacity .2s;z-index:-1}
+.tab .ico svg{position:relative}
+.tab.on .ico::before{transform:none;opacity:1}
+.tab .ico{isolation:isolate}
+.tab.on svg{stroke-width:2}
+@media (min-width:960px){.tab .ico::before{display:none}.tab.on .ico{color:inherit;padding:0}.tab .ico{padding:0}}
+/* panneau de validation, toast */
+@keyframes sheetup{from{transform:translateY(100%)}}
+.sheet{animation:sheetup .32s var(--ease) both!important}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
+.toast:not([hidden]){animation:drop .35s var(--spring) both}
+/* parcours : un chemin (jalan) qui relie les leçons */
+.trail{position:relative;padding-left:26px}
+.trail::before{content:"";position:absolute;left:9px;top:18px;bottom:18px;width:2px;border-radius:2px;background:var(--line)}
+.trail>.lesson::after{content:"";position:absolute;left:-23px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--line);box-sizing:border-box;transition:background-color .3s}
+.trail>.lesson.done::after,.trail>.lesson.pass::after{background:var(--green);border-color:var(--green)}
+.trail>.lesson.soon::after{border-style:dashed}
+.trail>.lesson.cur::after{background:var(--accent);border-color:var(--accent);animation:beacon 2.2s ease-out infinite}
+@keyframes beacon{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.uhead.hit~.stack>*{animation:rise .35s var(--ease) both}
+.uhead.hit~.stack>:nth-child(2){animation-delay:.03s}.uhead.hit~.stack>:nth-child(3){animation-delay:.06s}.uhead.hit~.stack>:nth-child(4){animation-delay:.09s}.uhead.hit~.stack>:nth-child(n+5){animation-delay:.12s}
+/* fête : confettis aux couleurs du parcours */
+.confetti{position:fixed;left:50%;top:38%;width:0;height:0;z-index:60;pointer-events:none}
+.confetti i{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--c);animation:conf 1.15s cubic-bezier(.1,.8,.3,1) var(--d) both}
+.confetti i.o{border-radius:50%;width:7px;height:7px}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 60px)) rotate(var(--r))}}
+@keyframes logoin{0%{opacity:0;transform:scale(.6) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes dotin{0%{opacity:0;transform:translateY(-18px)}100%{opacity:1;transform:none}}
+@keyframes breathe{50%{transform:scale(.92);opacity:.7}}
+.medal,.stamp,.big{animation:pop .5s .15s var(--spring) both}
+@media (prefers-reduced-motion: reduce){.app.enter>*,.confetti{animation:none!important}}
+/* accueil : la prochaine leçon en carte encre, le mot du jour */
+.todo.main{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none;position:relative;overflow:hidden;padding:16px}
+.todo.main .muted{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.todo.main .ico{background:color-mix(in srgb,var(--bg) 14%,transparent);filter:none}
+.todo.main .go{background:var(--accent);color:var(--accent-ink);padding:6px 12px;border-radius:999px;position:relative}
+.todo.main .meter{background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.todo.main .logo.wmark{position:absolute;right:-18px;bottom:-26px;width:110px;height:110px;color:var(--bg);opacity:.07;pointer-events:none}
+.todo.main .logo.wmark .ldot{fill:var(--bg)}
+.todo.main .t,.todo.main .ico{position:relative}
+[data-theme="dark"] .todo.main .go{color:#131211}
+.wotd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.wotd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.wrow{display:flex;align-items:center;gap:12px}
+.wem{font-size:26px;filter:saturate(.7)}
+.ww{display:block;font:600 24px/1.15 var(--display);letter-spacing:-.01em}
+.wp{font-size:12.5px;color:var(--muted);font-style:italic}
+.wotd p{color:var(--muted);font-size:14px}
+.hello h1{font-size:clamp(21px,5.6vw,25px)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="flagbar" aria-hidden="true"></div>
-<main class="app" id="app"><div class="loading">Kita Belajar…</div></main>
+<header class="bar" id="bar" hidden><div class="bar-in"><button class="brand" data-act="tab" data-v="home" aria-label="Kita Belajar"><svg class="logo " viewBox="6 6 52 52" aria-hidden="true"><defs><mask id="kmh"><rect x="0" y="0" width="64" height="64" fill="#fff"/><path d="M23 17v20M37.5 17 24.5 27.5 38 37" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><path mask="url(#kmh)" d="M21 7h22a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H26l-11 9.5c-1.3 1.1-3.2.1-3-1.6l1-9.4A14 14 0 0 1 7 33V21A14 14 0 0 1 21 7z" fill="currentColor"/><circle class="ldot" cx="46" cy="34" r="3.6"/></svg><span class="wm">kita<span>belajar</span></span></button><div class="bar-r" id="barR"></div></div></header>
+<main class="app" id="app"><div class="loading"><svg class="logo " viewBox="6 6 52 52" aria-hidden="true"><defs><mask id="kml"><rect x="0" y="0" width="64" height="64" fill="#fff"/><path d="M23 17v20M37.5 17 24.5 27.5 38 37" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><path mask="url(#kml)" d="M21 7h22a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H26l-11 9.5c-1.3 1.1-3.2.1-3-1.6l1-9.4A14 14 0 0 1 7 33V21A14 14 0 0 1 21 7z" fill="currentColor"/><circle class="ldot" cx="46" cy="34" r="3.6"/></svg></div></main>
 <div class="nav" id="nav" hidden><div class="nav-in"><button class="btn" id="prev">←</button><button class="btn primary" id="next">→</button></div></div>
 <nav class="tabs" id="tabs" hidden><div class="tabs-in" id="tabs-in"></div></nav>
 <div class="toast" id="toast" role="status" hidden></div>

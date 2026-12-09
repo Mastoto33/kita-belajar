@@ -259,7 +259,7 @@ function day(k){k=k||dkey();return P.days[k]||(P.days[k]={xp:0,sec:0,q:0,ok:0,go
 function gain(n){
   if(!P||!n)return;P.xp+=n;const d=day();d.xp+=n;
   if(ROUTE&&ROUTE.v==="lesson"&&LESSONS[ROUTE.id]){const st=P.L[ROUTE.id];if(st)st.xpg=(st.xpg||0)+n;}
-  if(!d.goal&&d.xp>=P.goal){d.goal=true;setTimeout(()=>toast("🎯 "+t.goalDone),900);}
+  if(!d.goal&&d.xp>=P.goal){d.goal=true;setTimeout(()=>{toast("🎯 "+t.goalDone);burst(18);},900);}
 }
 let AC=null;
 function fx(ok){
@@ -371,15 +371,16 @@ function tabs(){
   const due=P?srsDue().length+mistValid().length:0;
   $("#tabs-in").innerHTML=t.tabs.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[i]+'</span>'+esc(x[1])+(map[i]==="review"&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
 }
-function render(){
+function render(){render0();afterRender();}
+function render0(){
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
-  $("#tabs").hidden=inLesson||v==="welcome"||v==="newprofile";$("#nav").hidden=!inLesson;
+  $("#tabs").hidden=inLesson||v==="welcome"||v==="newprofile";$("#nav").hidden=!inLesson;$("#bar").hidden=inLesson||v==="welcome"||v==="newprofile";
   document.body.classList.toggle("has-tabs",!$("#tabs").hidden);
   if(P){save();checkBadges();}
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
-  tabs();
+  tabs();barStats();
   if(v==="home")return home();
   if(v==="path")return path();
   if(v==="review")return review();
@@ -389,13 +390,45 @@ function render(){
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():lesson();}
 }
 
+/* ---------- identité : logo, transitions, confettis ---------- */
+let LOGON=0;
+function logo(cls){const id="km"+(++LOGON);
+  return '<svg class="logo '+(cls||"")+'" viewBox="6 6 52 52" aria-hidden="true"><defs><mask id="'+id+'"><rect width="64" height="64" fill="#fff"/><path d="M23 17v20M37.5 17 24.5 27.5 38 37" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><path mask="url(#'+id+')" d="M21 7h22a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H26l-11 9.5c-1.3 1.1-3.2.1-3-1.6l1-9.4A14 14 0 0 1 7 33V21A14 14 0 0 1 21 7z" fill="currentColor"/><circle class="ldot" cx="46" cy="34" r="3.6"/></svg>';}
+function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
+let HIT=null,LASTK=null,LASTR=null,ENT=0;
+const TABORD=["home","path","review","stats","me"];
+function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
+function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
+function afterRender(){
+  const app=$("#app"),k=viewKey(),r={v:ROUTE.v,id:ROUTE.id,step:ROUTE.v==="lesson"&&P&&P.L[ROUTE.id]?P.L[ROUTE.id].step:0};
+  if(k!==LASTK){let dir="";const o=LASTR;
+    if(o){const a=TABORD.indexOf(o.v),b=TABORD.indexOf(r.v);
+      if(o.v===r.v&&o.id===r.id&&r.v==="lesson")dir=r.step>o.step?"fwd":r.step<o.step?"back":"";
+      else if(a>=0&&b>=0)dir=b>a?"fwd":b<a?"back":"";
+      else if((r.v==="lesson"||r.v==="bank")&&o.v!==r.v)dir="up";
+      else if((o.v==="lesson"||o.v==="bank")&&b>=0)dir="back";}
+    app.classList.remove("enter","fwd","back","up");void app.offsetWidth;app.classList.add("enter");if(dir)app.classList.add(dir);
+    clearTimeout(ENT);ENT=setTimeout(()=>app.classList.remove("enter","fwd","back","up"),900);
+    LASTK=k;LASTR=r;
+  }else{app.classList.remove("enter","fwd","back","up");}
+  if(HIT){try{document.querySelectorAll(HIT).forEach(x=>{x.classList.remove("hit");void x.offsetWidth;x.classList.add("hit");});}catch(e){}HIT=null;}
+}
+function burst(n){
+  if(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cs=C&&C.code==="fr"?["#2B4A9B","#C8323C","#E6DFD3","#C79A3B"]:["#A8322E","#C8102E","#E6DFD3","#C79A3B"];
+  const w=document.createElement("div");w.className="confetti";w.setAttribute("aria-hidden","true");
+  w.innerHTML=[...Array(n||34)].map((_,k)=>{const a=Math.random()*Math.PI*2,d=70+Math.random()*130;
+    return '<i class="'+(k%3?"":"o")+'" style="--c:'+cs[k%cs.length]+';--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d-40)+'px;--r:'+Math.round(Math.random()*540)+'deg;--d:'+(Math.random()*.2).toFixed(2)+'s"></i>';}).join("");
+  document.body.appendChild(w);setTimeout(()=>w.remove(),1600);
+}
+
 /* ---------- petits composants ---------- */
 function hero(badge,sub,title,h){h=h||"h2";
   return '<header class="head"><span class="flagline" aria-hidden="true"></span><div class="row between"><span class="eyebrow">'+esc(sub)+'</span>'+(badge!==""&&badge!=null?'<span class="tag">'+esc(badge)+'</span>':"")+'</div><'+h+'>'+title+'</'+h+'></header>';}
 function sayBtn(s,label,who){return '<button class="btn sm" data-act="say" data-t="'+esc(s)+'"'+(who?' data-w="'+who+'"':'')+'>🔊 '+esc(label||s)+'</button>';}
-function topbar(back){const s=streakInfo().cur;
-  return '<div class="top">'+(back?'<button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button>':'<span class="eyebrow">'+C.flag+' '+esc(C.name)+'</span>')+
-    '<span class="row" style="gap:6px"><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span></span></div>';}
+function topbar(back){return back?'<div class="top"><button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button></div>':"";}
+function barStats(){if(!P||!C)return;const s=streakInfo().cur;
+  $("#barR").innerHTML='<span class="cflag" title="'+esc(C.name)+'">'+C.flag+'</span><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span>';}
 function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
@@ -426,7 +459,7 @@ function authForm(){
 }
 function authView(){
   document.documentElement.dataset.course="id";
-  $("#app").innerHTML='<header class="head"><span class="flagline duo" aria-hidden="true"></span><span class="eyebrow">Selamat datang · Bienvenue · Welcome</span><h1>Kita Belajar</h1></header>'+
+  $("#app").innerHTML=brandHero("Selamat datang · Bienvenue · Welcome")+
   '<p class="muted">Indonésien et français, avec ta progression gardée sur ton compte et retrouvée sur tous tes appareils.<br><span class="small">Indonesian and French, with your progress saved to your account on every device.</span></p>'+
   '<div class="card plain"><h2>Connexion · Sign in</h2>'+authForm()+'</div>'+
   '<p class="center"><button class="linkbtn small" data-act="guest">Continuer sans compte · Continue without an account</button></p>';
@@ -455,8 +488,7 @@ function welcome(){
   document.documentElement.dataset.course=W.course||"id";
   const canBack=Object.keys(DB.profiles).length>0;
   $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
-  '<header class="head"><span class="flagline duo" aria-hidden="true"></span><span class="eyebrow">Selamat datang · Bienvenue · Welcome</span><h1>Kita Belajar</h1></header>'+
-  '<p class="muted">Kita belajar = « on apprend ensemble » · “we learn together”.</p>'+
+  brandHero("Kita belajar = « on apprend ensemble » · “we learn together”")+
   '<div class="card plain"><h2>Ton profil · Your profile</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
   '<div class="field"><label for="wname">Prénom · First name</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
   '<div class="stack"><button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>J\'apprends l\'indonésien</b><span class="muted small">Bahasa Indonesia, A1 → A2 · interface en français</span></span></button>'+
@@ -472,7 +504,7 @@ function welcome(){
 function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
-  '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(t.hi(P.name||""))+'</h1><p class="muted">'+t.hiSub+'</p></div></div>'+
+  '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+
   '<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
    '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
    '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+
@@ -480,13 +512,25 @@ function home(){
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
     const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
-    h+='<button class="todo main" data-act="open" data-id="'+nx.id+'"><span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(L&&L.sub||"")+'</span>'+(started&&nst?'<span class="meter mini"><i style="width:'+pc+'%"></i></span>':"")+'</span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
+    h+='<button class="todo main" data-act="open" data-id="'+nx.id+'">'+logo("wmark")+'<span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(L&&L.sub||"")+'</span>'+(started&&nst?'<span class="meter mini"><i style="width:'+pc+'%"></i></span>':"")+'</span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
   h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
   if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
   if(!due&&!mist&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
-  h+='</div><h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
+  h+='</div>'+wordOfDay()+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
   $("#app").innerHTML=h;
+}
+/* salutation selon l'heure, comme on le fait vraiment en Indonésie */
+function greet(){const h=new Date().getHours();
+  if(C.code==="id")return h<11?["Selamat pagi","☀️ pagi = le matin, jusqu'à 11 h environ"]:h<15?["Selamat siang","🌤️ siang = le milieu de journée, de 11 h à 15 h"]:h<18?["Selamat sore","🌇 sore = l'après-midi, de 15 h à la tombée de la nuit"]:["Selamat malam","🌙 malam = le soir et la nuit"];
+  return h<18?["Bonjour","☀️ Until about 6 pm, the French say « Bonjour »."]:["Bonsoir","🌙 In the evening, the French say « Bonsoir »."];}
+/* mot du jour : tiré des leçons déjà ouvertes, change chaque jour */
+function wordOfDay(){
+  const ids=C.lessonIds.filter(id=>P.L[id]&&(P.L[id].done||(P.L[id].seen||[]).length>1));if(!ids.length)ids.push(C.lessonIds[0]);
+  const pool=[].concat(...ids.map(id=>(LESSONS[id]&&LESSONS[id].words||[]).filter(w=>w&&w[1]&&String(w[1]).length<=24)));if(!pool.length)return "";
+  let hsh=0;for(const ch of dkey()+P.id)hsh=(hsh*31+ch.charCodeAt(0))>>>0;const w=pool[hsh%pool.length];
+  return '<div class="wotd"><div class="row between"><span class="eyebrow">'+(C.code==="id"?"Kata hari ini · Mot du jour":"Mot du jour · Word of the day")+'</span><button class="say" data-act="say" data-t="'+esc(w[1])+'" aria-label="🔊">🔊</button></div>'+
+    '<div class="wrow"><span class="wem">'+w[0]+'</span><div><b class="ww">'+esc(w[1])+'</b><span class="wp">'+esc(w[3]||"")+'</span></div></div><p>'+esc(w[2])+'</p></div>';
 }
 function weekBars(){
   const today=dkey(),ks=[...Array(7)].map((_,i)=>addDays(today,i-6)),mx=Math.max(P.goal,...ks.map(k=>P.days[k]?P.days[k].xp:0));
@@ -536,7 +580,7 @@ function path(){
       const open=P.open&&P.open[n]!=null?P.open[n]:!!(CUR&&u.items.some(i=>i.id===CUR.id));
       h+='<div class="unit'+(open?" open":"")+'" id="unit-'+n+'"><button class="uhead" data-act="unit" data-n="'+n+'" aria-expanded="'+open+'"><span class="ucol" style="background:'+u.color+'"></span><span class="ut"><b>Unit '+n+' · '+esc(u.name)+'</b><span class="muted small">'+esc(u.sub)+'</span></span><span class="ucount">'+dn+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
         '<div class="meter mini'+(dn===les.length?" green":"")+'"><i style="width:'+Math.round(100*dn/Math.max(1,les.length))+'%"></i></div>'+
-        (open?'<div class="stack">'+u.items.map(itemBtn).join("")+'</div>':"")+'</div>';});
+        (open?'<div class="stack trail">'+u.items.map(itemBtn).join("")+'</div>':"")+'</div>';});
   });
   $("#app").innerHTML=h;
   const cur=document.querySelector(".lesson.cur");if(cur&&!path.scrolled){path.scrolled=true;try{cur.scrollIntoView({block:"center"});}catch(e){}}
@@ -700,7 +744,7 @@ function lesson(){
   }
   frame(t.steps,st,b);
 }
-function finishLesson(id){const st=ls(id);if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);
+function finishLesson(id){const st=ls(id);if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);burst();
   const L=LESSONS[id];if(L.quiz&&L.quiz.length&&firstTry(id,"quiz")===L.quiz.length)P.stat.perfect=(P.stat.perfect||0)+1;}}
 
 /* =====================================================================
@@ -831,7 +875,7 @@ function finishRun(key){
   qs.forEach((x,i)=>{const ok=tt.ans[i]===x.q[2];rec(ok);if(ok)right++;else addMist(tt.pick[i]);});
   tt.counted=true;tt.tries++;tt.best=tt.best===null?right:Math.max(tt.best,right);
   if(kind==="kilat"){gain(2*right);toast("⚡ "+right+" / "+n+" · +"+(2*right)+" XP");return;}
-  if(right/n>=PASS&&!tt.passed){tt.passed=true;const g=kind==="ujian"?100:50;gain(g);toast("🎉 Lulus! +"+g+" XP");}
+  if(right/n>=PASS&&!tt.passed){tt.passed=true;const g=kind==="ujian"?100:50;gain(g);toast("🎉 Lulus! +"+g+" XP");burst();}
 }
 
 /* =====================================================================
@@ -1032,7 +1076,7 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")
 function applyTheme(){const r=document.documentElement;if(DB.theme==="auto")delete r.dataset.theme;else r.dataset.theme=DB.theme;}
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
-  const a=el.dataset.act,i=+el.dataset.i;
+  const a=el.dataset.act,i=+el.dataset.i;HIT=hitSel(el);
   const st=ROUTE.v==="lesson"?ls(ROUTE.id):null;
   if(a!=="reset"&&a!=="delprof")confirm_=null;
   switch(a){
@@ -1086,7 +1130,7 @@ document.addEventListener("click",async e=>{
     case "esubmit":{const id=ROUTE.id,L=LESSONS[id];st.submitted=true;let tot=0;
       tAll(L).forEach(x=>{const ok=st.ans[x[0]+x[1]]===x[2][2];rec(ok);if(ok)tot++;else addMist("E|"+id+"|"+x[0]+"|"+x[1]);});
       st.best=st.best==null?tot:Math.max(st.best,tot);
-      if(tot>=EPASS&&!st.passed){st.passed=true;st.done=true;gain(50);toast("🎉 +50 XP");}else gain(tot);
+      if(tot>=EPASS&&!st.passed){st.passed=true;st.done=true;gain(50);toast("🎉 +50 XP");burst();}else gain(tot);
       window.scrollTo(0,0);break;}
     /* tests ID */
     case "tans":{const tt=tstate(ROUTE.id),kind=ROUTE.id.split("-")[0];
