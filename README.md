@@ -34,7 +34,7 @@ Une fois ouverte, l'appli marche sans réseau.
 
 ## Structure
 
-- `index.html` : la coquille et le style (batik pour l'indonésien, plaque de rue parisienne pour le français).
+- `index.html` : la coquille et le style (charte minimaliste blanc et beige ; rouge et blanc pour l’indonésien, bleu-blanc-rouge pour le français).
 - `app.js` : le moteur (profils, leçons, tests, révisions, statistiques, badges, synchronisation).
 - `courses/id/*.js`, `courses/fr/*.js` : le contenu des cours. Format d'une question : `[question, [options], index de la bonne réponse, explication]`.
 - `sw.js`, `site.webmanifest`, icônes : l'appli installable et hors ligne.

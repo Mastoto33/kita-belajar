@@ -8,11 +8,9 @@
 /* =====================================================================
    1. Parcours
    ===================================================================== */
-const SKY_ID='<svg class="sky" viewBox="0 0 680 120" aria-hidden="true"><circle cx="560" cy="34" r="18" fill="#C8102E"/><path d="M0 120V92l70-52 18 10 16-12 78 82z" fill="var(--hill)"/><path d="M88 50l-6-22 10 8 4-16 6 18 10-6-6 20z" fill="var(--hill2)" opacity=".7"/><path d="M130 120l120-70 30 14 150 56z" fill="var(--hill2)"/><g fill="var(--batik)"><path d="M300 120v-14h20v-12h20v-12h20v-12h14l6-16 6 16h14v12h20v12h20v12h20v14z"/><circle cx="330" cy="92" r="4"/><circle cx="430" cy="92" r="4"/><circle cx="350" cy="80" r="4"/><circle cx="410" cy="80" r="4"/></g><g stroke="var(--green)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M610 120c2-30 0-46-6-62"/><path d="M604 58c-14-10-26-8-34 0M604 58c-6-14-18-20-30-18M604 58c8-14 22-18 34-12M604 58c14-6 28 0 34 12M604 58c0-12 6-20 14-24"/><path d="M40 120c-2-22 0-34 4-46"/><path d="M44 74c-10-8-20-6-26 0M44 74c-4-10-12-16-22-14M44 74c6-10 16-14 26-10M44 74c10-4 20 0 26 8"/></g></svg>';
-const SKY_FR='<svg class="sky" viewBox="0 0 680 110" aria-hidden="true"><circle cx="118" cy="30" r="15" fill="var(--yellow)"/><path d="M0 110V68h58V52h52v24h66V46h44V34h30v42h84V56h62v22h44v32z" fill="var(--roof)"/><path d="M548 110V72h48V56h42v22h42v32z" fill="var(--roof)"/><g fill="var(--red)"><rect x="70" y="42" width="8" height="10"/><rect x="90" y="44" width="6" height="8"/><rect x="188" y="36" width="8" height="10"/><rect x="262" y="24" width="7" height="10"/><rect x="352" y="46" width="8" height="10"/><rect x="606" y="46" width="8" height="10"/></g><g fill="var(--accent)"><path d="M498 4h6l5 50 16 56h-12l-9-26h-6l-9 26h-12l16-56z"/><rect x="487" y="52" width="28" height="4"/><rect x="481" y="78" width="40" height="4"/></g></svg>';
 
 const COURSES={
-  id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,sky:SKY_ID,bank:true,theme:"#3A2315",
+  id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
     pitch:{dewi:1.2,sari:1.08,antoine:0.85,other:1},
     files:["courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
     levels:[
@@ -28,7 +26,7 @@ const COURSES={
       {n:7,name:"Badan dan olahraga",sub:"Santé, ke-an, sport, impératif",color:"#7B4FA6"},
       {n:8,name:"Santai dan cerita",sub:"Souhaits et récits en ter-",color:"#D9A441"},
       {n:9,name:"Film dan kata",sub:"Passif, goûts et noms en per-/pe-",color:"#C8102E"}]},
-  fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,sky:SKY_FR,bank:false,theme:"#1B3F8B",
+  fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,bank:false,theme:"#2B4A9B",
     pitch:{ayu:1.25,lea:1.12,antoine:0.85,other:1},
     files:["courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],
     levels:[{key:"a1",name:"Niveau A1",sub:"Débutant · Beginner",units:[1,2,3,4,5,6],desc:"From zero to your first real conversations: greetings, numbers, family, daily life, food, the city, plans and memories."}],
@@ -211,7 +209,6 @@ async function loadCourse(code){
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c.theme;
 }
 function buildCourse(c){
   c.units.forEach(u=>{
@@ -341,15 +338,22 @@ function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confi
 function openItem(id){if(LESSONS[id])go({v:"lesson",id});else go({v:"bank",id});}
 addEventListener("popstate",()=>{hush();ROUTE=parseHash();RS=null;flipped=false;render();});
 
+const ICONS=[
+ '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'];
 function tabs(){
   const map=["home","path","review","stats","me"],cur=ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
   const due=P?srsDue().length+mistValid().length:0;
-  $("#tabs-in").innerHTML=t.tabs.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+x[0]+'</span>'+esc(x[1])+(map[i]==="review"&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
+  $("#tabs-in").innerHTML=t.tabs.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[i]+'</span>'+esc(x[1])+(map[i]==="review"&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
 }
 function render(){
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
-  $("#tabs").hidden=inLesson||v==="welcome";$("#nav").hidden=!inLesson;
+  $("#tabs").hidden=inLesson||v==="welcome"||v==="newprofile";$("#nav").hidden=!inLesson;
+  document.body.classList.toggle("has-tabs",!$("#tabs").hidden);
   if(P){save();checkBadges();}
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
@@ -365,8 +369,7 @@ function render(){
 
 /* ---------- petits composants ---------- */
 function hero(badge,sub,title,h){h=h||"h2";
-  return C.code==="id"?'<div class="kain solo"><span class="lvl">'+esc(badge)+'</span><div class="in"><div class="sub">'+esc(sub)+'</div><'+h+'>'+title+'</'+h+'></div></div>'
-    :'<div class="plaque"><span class="arr">'+esc(badge)+'</span><div class="sub">'+esc(sub)+'</div><'+h+'>'+title+'</'+h+'></div>';}
+  return '<header class="head"><span class="flagline" aria-hidden="true"></span><div class="row between"><span class="eyebrow">'+esc(sub)+'</span>'+(badge!==""&&badge!=null?'<span class="tag">'+esc(badge)+'</span>':"")+'</div><'+h+'>'+title+'</'+h+'></header>';}
 function sayBtn(s,label,who){return '<button class="btn sm" data-act="say" data-t="'+esc(s)+'"'+(who?' data-w="'+who+'"':'')+'>🔊 '+esc(label||s)+'</button>';}
 function topbar(back){const s=streakInfo().cur;
   return '<div class="top">'+(back?'<button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button>':'<span class="eyebrow">'+C.flag+' '+esc(C.name)+'</span>')+
@@ -395,7 +398,7 @@ function welcome(){
   document.documentElement.dataset.course=W.course||"id";
   const canBack=Object.keys(DB.profiles).length>0;
   $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
-  '<div>'+'<div class="kain"><span class="lvl">ID·FR</span><div class="in"><div class="sub">Selamat datang · Bienvenue · Welcome</div><h1>Kita Belajar</h1></div></div>'+SKY_ID+'</div>'+
+  '<header class="head"><span class="flagline duo" aria-hidden="true"></span><span class="eyebrow">Selamat datang · Bienvenue · Welcome</span><h1>Kita Belajar</h1></header>'+
   '<p class="muted">Kita belajar = « on apprend ensemble » · “we learn together”.</p>'+
   '<div class="card plain"><h2>Qui apprend ? · Who is learning?</h2>'+
   '<div class="field"><label for="wname">Prénom · First name</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
@@ -413,8 +416,8 @@ function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
   '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(t.hi(P.name||""))+'</h1><p class="muted">'+t.hiSub+'</p></div></div>'+
-  '<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'"><div>'+pct+'%<small>'+esc(t.dayGoal)+'</small></div></div>'+
-   '<div class="stack" style="gap:4px"><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
+  '<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
+   '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
    '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+
   '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
@@ -459,13 +462,12 @@ function itemBtn(it){
   return '<button class="lesson '+cls+(tt&&tt.passed?" pass":"")+'" data-act="open" data-id="'+key+'"><span class="em">'+ico+'</span><span class="t">'+esc(title)+'<br><span class="muted small sub2">'+esc(sub)+'</span></span><span class="state">'+st+'</span></button>';
 }
 function path(){
-  let h=topbar()+'<div>'+(C.code==="id"?'<div class="kain"><span class="lvl">A1·A2</span><div class="in"><div class="sub">'+esc(C.name)+'</div><h1>'+esc(t.pathTitle)+'</h1></div></div>':
-    '<div class="plaque"><span class="arr">A1</span><div class="sub">'+esc(C.name)+'</div><h1>'+esc(t.pathTitle)+'</h1></div>')+C.sky+'</div><p class="muted">'+esc(t.pathIntro)+'</p>';
+  let h=topbar()+hero(C.code==="id"?"A1 · A2":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
   if(C.bank)h+='<div class="box blue deco"><h3>Bagaimana caranya? · Comment ça marche</h3><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
-    h+='<div class="lvl-head"><div class="in"><div class="sub">'+esc(lv.sub)+'</div><h2>'+esc(lv.name)+'</h2><p>'+esc(lv.desc)+'</p><div class="bar"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div><p class="small">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</p></div></div>';
+    h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
     lv.units.forEach(n=>{const u=C.units.find(x=>x.n===n),les=u.items.filter(i=>i.type==="lesson"||i.type==="soon");
       h+='<div class="unit" id="unit-'+n+'"><div class="uhead"><span class="ucol" style="background:'+u.color+'"></span><h3>Unit '+n+' · '+esc(u.name)+'</h3><span class="ucount">'+les.filter(i=>i.type==="lesson"&&itemDone(i)).length+'/'+les.length+'</span></div><p class="muted small">'+esc(u.sub)+'</p>'+
         u.items.map(itemBtn).join("")+'</div>';});
@@ -821,7 +823,7 @@ function me(){
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button></div>'+
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
-    '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'"><span class="avatar" style="background:'+COURSES[p.course].theme+'">'+esc((p.name||"?").slice(0,1).toUpperCase())+'</span><span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
+    '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'"><span class="avatar">'+esc((p.name||"?").slice(0,1).toUpperCase())+'</span><span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
       (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
     '<button class="btn sm" data-act="newprof">'+esc(t.addProf)+'</button></div>'+
     '<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
