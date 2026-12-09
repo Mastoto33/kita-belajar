@@ -231,7 +231,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
@@ -365,7 +365,7 @@ function parseHash(){
   if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
   if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures"].includes(h))return {v:h};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz"].includes(h))return {v:h};
   return {v:"home"};
 }
 function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
@@ -387,13 +387,13 @@ const ICONS={
  history:'<svg viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M6 17V9M10 17V9M14 17V9M18 17V9M4 9h16L12 4z"/></svg>',
  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
 function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats")return "path";if(v==="provinces"||v==="facts"||v==="prov")return "map";if(v==="figures")return "history";}return v;}
+function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game")return "map";if(v==="figures"||v==="quiz")return "history";}return v;}
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
   const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review";
   $("#tabs-in").innerHTML=labels.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[plat&&map[i]==="path"?"learn":map[i]]+'</span>'+esc(x[1])+(map[i]===badge&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>').join("");
 }
-function render(){render0();afterRender();if(ROUTE.v==="map")animMap();}
+function render(){render0();afterRender();if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
@@ -408,8 +408,8 @@ function render0(){
   if(v==="review")return review();
   if(v==="stats")return stats();
   if(v==="me")return me();
-  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();}
-  else if(["map","provinces","facts","prov","history","figures"].includes(v)){ROUTE={v:"home"};return home();}
+  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();}
+  else if(["map","provinces","facts","prov","history","figures","game","quiz"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="bank")return bankView();
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():lesson();}
 }
@@ -417,6 +417,7 @@ function render0(){
 /* =====================================================================
    Plateforme pays : Jelajah (carte, provinces, chiffres), Sejarah, Mon Indonésie
    ===================================================================== */
+const MED=()=>(window.MEDIA||{prov:{},item:{},hist:[],fig:[]});
 const PLAT=()=>C&&C.code==="id"&&!!window.PROV&&!!window.GEO;
 let MAPZ="all",MAPSEL=null,MAPVB=null;
 const ISLOF=k=>{const x=(window.ISLANDS||[]).find(i=>i[2].includes(k));return x||["","",[]];};
@@ -435,8 +436,8 @@ const ROUTE_LUCAS=["ID-JK","ID-JB","ID-YO","ID-JI","ID-BA"];
 function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});
   let s='<svg class="jmap'+(o.cls?" "+o.cls:"")+'" id="'+(o.id||"")+'" viewBox="'+vb.join(" ")+'" role="img" aria-label="Carte des provinces d\'Indonésie">';
   s+='<g class="sea" aria-hidden="true"><path d="M-200 '+(GEO.h*.2)+'q60-8 120 0t120 0" /></g><g class="pvs">';
-  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"");
-    s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="prov" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
+  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
+    s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="'+(o.act||"prov")+'" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
   s+='</g>';
   if(o.route){const pts=ROUTE_LUCAS.map(k=>c[k]).filter(Boolean);let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}
     s+='<path class="route" d="'+d+'"/>'+pts.map(p=>'<circle class="stop" cx="'+p[0]+'" cy="'+p[1]+'" r="1.6"/>').join("");}
@@ -444,10 +445,10 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
   return s+'</svg>';}
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
 function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["stats","Progrès"]],cur);}
-function jelajahNav(cur){return subnav([["map","Carte"],["provinces","Provinces"],["facts","En chiffres"]],cur);}
-function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"]],cur);}
+function jelajahNav(cur){return subnav([["map","Carte"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
+function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"],["quiz","Quiz"]],cur);}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
-  return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+(p.vig?vig(p.vig,"pv-vig"):'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')+
+  return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc(p.lead?("Capitale : "+p.cap):("Capitale : "+p.cap+" · fiche à venir"))+'</span></span>'+(provSeen(k)?'<span class="seen-dot" title="Explorée">'+ik("check")+'</span>':'<span class="go">→</span>')+'</button>';}
 
 function jelajah(){
@@ -459,7 +460,7 @@ function jelajah(){
    '<div class="legend small"><span><i class="lg full"></i>Fiche complète</span><span><i class="lg seen"></i>Explorée</span><span><i class="lg rt"></i>Le voyage de Lucas</span></div></div>';
   h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
   if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
-    h+='<div class="card plain psel"><div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
+    h+='<div class="card plain psel">'+wimg(MED().prov[MAPSEL],"hero")+'<div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
       (p.lead?'<p>'+esc(p.lead)+'</p>':'<p class="muted">Capitale : <b>'+esc(p.cap)+'</b>. La fiche détaillée arrivera après la région pilote, Java.</p>')+
       '<div class="row"><button class="btn '+(p.lead?"primary":"")+'" data-act="openprov" data-k="'+MAPSEL+'">'+(p.lead?"Ouvrir la fiche":"Voir l'essentiel")+' →</button></div></div>';}
   else h+='<p class="small muted">Touche une province, ou une île pour zoomer. La région pilote est <b>Java</b> : ses six fiches sont complètes.</p>';
@@ -475,16 +476,16 @@ function provView(){
   P.prov=P.prov||{};if(!P.prov[k]){P.prov[k]=dkey();save();}
   let h=topbar(["map","← Carte"])+'<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
    '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>';
-  if(!p.lead){h+='<div class="box empty">'+vig("rest")+'<h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
+  if(!p.lead){h+=wimg(MED().prov[k],"hero big")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
-  h+=(p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
+  h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
    '<div class="tiles facts4"><div class="tile"><b>'+esc(p.pop)+'</b><span>habitants</span></div><div class="tile"><b>'+esc(p.area)+'</b><span>superficie</span></div><div class="tile"><b>'+esc(p.lang)+'</b><span>langue régionale</span></div></div>'+
    '<p class="small muted">Estimations BPS 2023, arrondies.</p>'+
    '<h2>À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
-   '<h2>Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard"><b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
+   '<h2>Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard">'+wimg(MED().item[c[0]],"thumb")+'<b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
    '<h2>Quelques mots d\'ici</h2><div class="card plain phr">'+p.phrases.map(x=>'<div class="row between"><b lang="'+(C.lang)+'">'+esc(x[0])+'</b><span class="small muted">'+esc(x[1])+'</span></div>').join("")+'</div>'+
-   '<h2>Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place"><span class="pdot"></span><div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
+   '<h2>Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place ph">'+wimg(MED().item[x[0]],"sq",'<span class="pdot"></span>')+'<div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
   if(p.units&&p.units.length){h+='<h2>Dans tes leçons</h2><div class="stack">'+p.units.map(n=>{const u=C.units.find(x=>x.n===n);if(!u)return "";const f=u.items.find(i=>i.type==="lesson");
     return '<button class="todo" data-act="openunit" data-n="'+n+'">'+unitVig(n,"uv")+'<span class="t"><b>Unité '+n+' · '+esc(u.title||u.name||"")+'</b><span class="small muted">'+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length+' / '+u.items.filter(i=>i.type==="lesson").length+' leçons faites</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
   const ev=HISTORY.filter(e=>e.p===k),fg=FIGURES.filter(f=>f.p===k);
@@ -502,27 +503,98 @@ function facts(){
    '<h2>Patrimoine immatériel UNESCO</h2><div class="heri">'+HERITAGE.map(x=>'<span><b>'+esc(x[0])+'</b><i>'+esc(x[1])+' · '+x[2]+'</i></span>').join("")+'</div>'+
    '<p class="small muted credit">Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.</p>';
   $("#app").innerHTML=h;}
-function evCard(e){const f=e.f!=null?FIGURES[e.f]:null;
-  return '<details class="ev"><summary><span class="yr">'+esc(e.y)+'</span><b>'+esc(e.t)+'</b></summary><p>'+e.h+'</p>'+((e.p&&PROV[e.p])||f?'<div class="row">'+(e.p&&PROV[e.p]?'<button class="btn sm" data-act="openprov" data-k="'+e.p+'">'+ik("pin")+' '+esc(PROV[e.p].n)+'</button>':"")+(f?'<button class="btn sm" data-act="tab" data-v="figures">'+esc(f.n)+'</button>':"")+'</div>':"")+'</details>';}
+function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.indexOf(e)];
+  return '<details class="ev'+(wt?" hasimg":"")+'"><summary>'+wimg(wt,"evt")+'<span class="evs"><span class="yr">'+esc(e.y)+'</span><b>'+esc(e.t)+'</b></span></summary><p>'+e.h+'</p>'+((e.p&&PROV[e.p])||f?'<div class="row">'+(e.p&&PROV[e.p]?'<button class="btn sm" data-act="openprov" data-k="'+e.p+'">'+ik("pin")+' '+esc(PROV[e.p].n)+'</button>':"")+(f?'<button class="btn sm" data-act="tab" data-v="figures">'+esc(f.n)+'</button>':"")+'</div>':"")+'</details>';}
 function history_(){
   let h=hero(HISTORY.length+" dates","Sejarah","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
    '<p class="muted">Des premiers humains de Java à la nouvelle capitale : les grandes étapes, en quelques lignes chacune. Touche une date pour la lire.</p><div class="tline">';
   ERAS.forEach(er=>{const ev=HISTORY.filter(e=>e.e===er[0]);if(!ev.length)return;h+='<h2 class="era"><span>'+esc(er[1])+'</span></h2>'+ev.map(evCard).join("");});
   $("#app").innerHTML=h+'</div>';}
 function initials(n){return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");}
-function figCard(f){return '<details class="fig"><summary><span class="mono">'+esc(initials(f.n))+'</span><span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
+function figCard(f){return '<details class="fig"><summary>'+wimg(MED().fig[FIGURES.indexOf(f)],"face",'<span class="mono">'+esc(initials(f.n))+'</span>')+'<span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
 function figures(){
   $("#app").innerHTML=hero(FIGURES.length+" portraits","Sejarah","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
 function myIndo(){const n=seenCount();
   return '<div class="card plain myindo"><div class="row between"><h3>Mon Indonésie</h3><span class="tag">'+n+' / 38</span></div>'+mapSvg({inert:true,cls:"mini"})+
    '<p class="small muted">Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s\'y passe.</p><div class="meter"><i style="width:'+Math.round(n/38*100)+'%"></i></div><button class="btn sm" data-act="tab" data-v="map">Explorer la carte →</button></div>';}
 function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=full[(new Date().getDate())%full.length],p=PROV[k];
-  return '<h2>À découvrir</h2>'+provCard(k,true);}
+  return '<h2>À découvrir</h2>'+provCard(k,true)+'<div class="gplay"><button class="todo" data-act="tab" data-v="game"><span class="ico">'+ik("pin")+'</span><span class="t"><b>Où est-ce ?</b><span class="small muted">Retrouve lieux et villes sur la carte</span></span><span class="go">→</span></button><button class="todo" data-act="tab" data-v="quiz"><span class="ico">'+ik("clock")+'</span><span class="t"><b>Avant ou après ?</b><span class="small muted">Remets l\'histoire dans l\'ordre</span></span><span class="go">→</span></button></div>';}
 function animMap(){const m=$("#imap"),tg=document.querySelector(".vbtarget");if(!m||!tg)return;
   const to=tg.dataset.vb.split(" ").map(Number),from=(MAPVB||to).slice();MAPVB=to;
   if(from.join()===to.join()||(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){m.setAttribute("viewBox",to.join(" "));return;}
   const t0=performance.now(),D=650;(function step(now){const x=Math.min(1,(now-t0)/D),e=1-Math.pow(1-x,3);
     m.setAttribute("viewBox",from.map((v,i)=>(v+(to[i]-v)*e).toFixed(2)).join(" "));if(x<1)requestAnimationFrame(step);})(t0);}
+
+/* ---------- jeux : « Où est-ce ? » (carte) et « Avant ou après ? » (frise) ---------- */
+let GM=null;const GN=8;
+function gameNewWhere(){
+  const pool=[];Object.keys(PROV).forEach(k=>{const p=PROV[k];
+    if(p.lead){p.places.forEach(x=>pool.push({t:x[0],sub:x[1],k,wp:MED().item[x[0]],z:"jawa"}));p.culture.forEach(x=>pool.push({t:x[0],sub:x[1],k,wp:MED().item[x[0]],z:"jawa"}));}
+    if(p.cap&&!p.lead)pool.push({t:p.cap,sub:"C'est la capitale d'une province.",k,wp:"",z:"all",cap:1});});
+  const java=shuffle(pool.filter(q=>!q.cap)).slice(0,5),caps=shuffle(pool.filter(q=>q.cap)).slice(0,GN-5);
+  GM={kind:"where",i:0,score:0,qs:shuffle(java.concat(caps)),pick:null};}
+function gameNewOrder(){const qs=[];
+  for(let n=0;n<GN;n++){let a,b;do{a=Math.floor(Math.random()*HISTORY.length);b=Math.floor(Math.random()*HISTORY.length);}while(a===b||Math.abs(a-b)<2||qs.some(q=>q.a===a&&q.b===b));qs.push({a,b});}
+  GM={kind:"order",i:0,score:0,qs,pick:null};}
+function gameEnd(nav,again){const s=GM.score,msg=s===GN?"Sans faute !":s>=GN*.75?"Très bien !":s>=GN/2?"Pas mal !":"On recommence ?";
+  if(!GM.paid){GM.paid=1;gain(s*3);if(s>=GN*.75)setTimeout(()=>burst(),200);}
+  return nav+'<div class="box empty gend">'+vig("rest")+'<span class="eyebrow">Résultat</span><h2>'+s+' / '+GN+'</h2><p>'+msg+' Tu gagnes <b>'+(s*3)+' XP</b>.</p><button class="btn primary" data-act="'+again+'">Rejouer</button></div>';}
+function gameWhere(){
+  if(!GM||GM.kind!=="where")gameNewWhere();
+  const nav=hero("","Jelajah","Où est-ce ?","h1")+jelajahNav("game");
+  if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gwhere");return;}
+  const q=GM.qs[GM.i],isl=ISLOF(q.k),keys=q.cap?isl[2]:ISLANDS[1][2],done=GM.pick!=null,ok=done&&GM.pick===q.k;
+  let h=nav+'<div class="gbar"><span>Question '+(GM.i+1)+' / '+GN+'</span><span class="meter"><i style="width:'+Math.round(GM.i/GN*100)+'%"></i></span><b>'+GM.score+'</b></div>'+
+   '<div class="card plain gq">'+wimg(q.wp,"hero")+'<span class="eyebrow">'+(q.cap?"Une capitale":"Un lieu, une tradition")+'</span><h2>'+esc(q.t)+'</h2>'+
+   '<p class="small muted">'+(q.cap?"Elle se trouve à "+esc(isl[1])+". Touche sa province sur la carte.":"Dans quelle province de Java ? Touche-la sur la carte.")+'</p></div>'+
+   '<div class="mapwrap">'+mapSvg({vb:vbFor(keys,.06),act:done?"":"gpick",seen:false,sel:done&&!ok?q.k:null,good:done?q.k:null,bad:done&&!ok?GM.pick:null,inert:done})+'</div>';
+  if(done)h+='<div class="gfb '+(ok?"ok":"ko")+'"><b>'+(ok?"Bravo !":"Presque…")+'</b><p>'+esc(q.t)+' : <b>'+esc(PROV[q.k].n)+'</b>.'+(q.cap?"":" "+esc(q.sub))+'</p><div class="row"><button class="btn primary" data-act="gnext">'+(GM.i+1<GN?"Suivant →":"Voir mon score")+'</button>'+(PROV[q.k].lead?'<button class="btn" data-act="openprov" data-k="'+q.k+'">Voir la fiche</button>':"")+'</div></div>';
+  $("#app").innerHTML=h;}
+function gameOrder(){
+  if(!GM||GM.kind!=="order")gameNewOrder();
+  const nav=hero("","Sejarah","Avant ou après ?","h1")+sejarahNav("quiz");
+  if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gorder");return;}
+  const q=GM.qs[GM.i],done=GM.pick!=null,first=Math.min(q.a,q.b);
+  const opt=x=>{const e=HISTORY[x],cl=done?(x===first?" good":x===GM.pick?" bad":""):"";
+    return '<button class="gopt'+cl+'" data-act="gorderpick" data-i="'+x+'"'+(done?" disabled":"")+'>'+wimg(MED().hist[x],"evt")+'<span class="t"><b>'+esc(e.t)+'</b>'+(done?'<span class="yr">'+esc(e.y)+'</span>':"")+'</span></button>';};
+  let h=nav+'<div class="gbar"><span>Question '+(GM.i+1)+' / '+GN+'</span><span class="meter"><i style="width:'+Math.round(GM.i/GN*100)+'%"></i></span><b>'+GM.score+'</b></div>'+
+   '<p class="muted">Lequel de ces deux moments est arrivé <b>en premier</b> ?</p><div class="stack">'+opt(q.a)+opt(q.b)+'</div>';
+  if(done){const ok=GM.pick===first;h+='<div class="gfb '+(ok?"ok":"ko")+'"><b>'+(ok?"Exact !":"Eh non…")+'</b><p>'+esc(HISTORY[first].t)+' ('+esc(HISTORY[first].y)+') vient d\'abord.</p><div class="row"><button class="btn primary" data-act="gnext">'+(GM.i+1<GN?"Suivant →":"Voir mon score")+'</button></div></div>';}
+  $("#app").innerHTML=h;}
+
+/* ---------- photos libres : Wikipédia + Wikimedia Commons, avec crédit ---------- */
+const WPMEM={};
+function wpStrip(h){const d=document.createElement("div");d.innerHTML=h||"";return (d.textContent||"").replace(/\s+/g," ").trim();}
+function wpGet(title){
+  if(!title)return Promise.resolve(null);
+  if(WPMEM[title])return WPMEM[title];
+  const ck="kbwp:"+title;try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c&&Date.now()-c.t<30*864e5)return WPMEM[title]=Promise.resolve(c.r);}catch(e){}
+  return WPMEM[title]=(async()=>{
+    try{
+      const s=await (await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))).json();
+      const o=s.originalimage,th=s.thumbnail;if(!o||!th)throw 0;
+      const file=decodeURIComponent(o.source.split("/").pop());
+      const q=await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata|url&iiextmetadatafilter=Artist|LicenseShortName|Credit&titles="+encodeURIComponent("File:"+file))).json();
+      const pg=Object.values((q.query||{}).pages||{})[0];if(!pg||pg.missing!=null||!pg.imageinfo)throw 0;
+      const ii=pg.imageinfo[0],m=ii.extmetadata||{},lic=(m.LicenseShortName||{}).value||"";
+      if(!lic||/fair use|non-free/i.test(lic))throw 0;
+      const w=Math.min(900,o.width),src=o.width<=th.width?o.source:th.source.replace(/\/\d+px-/,"/"+w+"px-");
+      let by=wpStrip((m.Artist||{}).value)||"Wikimedia Commons";if(by.length>60)by=by.slice(0,57)+"…";
+      const r={src,by,lic,url:ii.descriptionurl,ratio:o.width/o.height};
+      try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),r}));}catch(e){}
+      return r;
+    }catch(e){try{localStorage.setItem(ck,JSON.stringify({t:Date.now()-29*864e5,r:null}));}catch(_){}return null;}
+  })();
+}
+function wimg(title,cls,fb){return title?'<figure class="wp '+(cls||"")+'" data-wp="'+esc(title)+'">'+(fb||"")+'</figure>':(fb||"");}
+function hydrateWp(){
+  document.querySelectorAll("figure.wp[data-wp]:not([data-done])").forEach(f=>{f.dataset.done="1";
+    wpGet(f.dataset.wp).then(r=>{if(!r||!f.isConnected)return;const im=new Image();im.alt="";im.decoding="async";
+      im.onload=()=>f.classList.add("has");im.src=r.src;f.prepend(im);
+      const cap=document.createElement(f.closest("button,a")?"figcaption":"figcaption");
+      cap.innerHTML=f.closest("button,a")?esc(r.by)+" · "+esc(r.lic):'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.by)+" · "+esc(r.lic)+'</a>';
+      f.appendChild(cap);});});
+}
 
 /* ---------- icônes au trait : remplacent les émojis de l'interface ---------- */
 const IK={
@@ -642,9 +714,9 @@ function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class
 function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="0 0 64 64" aria-hidden="true"><g class=\"pet\"><ellipse cx=\"20\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 20 20)\"/><ellipse cx=\"44\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 44 20)\"/><ellipse cx=\"20\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 20 44)\"/><ellipse cx=\"44\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 44 44)\"/></g><circle class=\"ldot\" cx=\"32\" cy=\"32\" r=\"4.5\"/></svg>';}
 function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
-const TABORD=["home","path","review","stats","map","provinces","facts","prov","history","figures","me"];
+const TABORD=["home","path","review","stats","map","provinces","facts","game","prov","history","figures","quiz","me"];
 function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
-function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
+function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+((ROUTE.v==="game"||ROUTE.v==="quiz")&&GM?GM.i:"")+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
 function afterRender(){
   const app=$("#app"),k=viewKey(),r={v:ROUTE.v,id:ROUTE.id,step:ROUTE.v==="lesson"&&P&&P.L[ROUTE.id]?P.L[ROUTE.id].step:0};
   if(k!==LASTK){let dir="";const o=LASTR;
@@ -1392,10 +1464,15 @@ document.addEventListener("click",async e=>{
   if(a!=="reset"&&a!=="delprof")confirm_=null;
   switch(a){
     /* navigation */
-    case "tab":if(el.dataset.v==="path")path.scrolled=false;go(el.dataset.v);return;
+    case "tab":if(el.dataset.v==="path")path.scrolled=false;if((el.dataset.v==="game"||el.dataset.v==="quiz")&&GM&&GM.i>=GN)GM=null;go(el.dataset.v);return;
     case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
     case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
     case "openprov":go({v:"prov",id:el.dataset.k});return;
+    case "gpick":if(!GM||GM.pick!=null)return;GM.pick=el.dataset.k;if(GM.pick===GM.qs[GM.i].k){GM.score++;fx(true);}else fx(false);break;
+    case "gorderpick":{if(!GM||GM.pick!=null)return;const q=GM.qs[GM.i];GM.pick=+el.dataset.i;if(GM.pick===Math.min(q.a,q.b)){GM.score++;fx(true);}else fx(false);break;}
+    case "gnext":GM.i++;GM.pick=null;window.scrollTo(0,0);break;
+    case "gwhere":gameNewWhere();window.scrollTo(0,0);break;
+    case "gorder":gameNewOrder();window.scrollTo(0,0);break;
     case "openunit":{const u=C.units.find(x=>x.n===+el.dataset.n);if(!u)return;const ls_=u.items.filter(i=>i.type==="lesson"),f=ls_.find(i=>!itemDone(i))||ls_[0];if(f)openItem(f.id);return;}
     case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}
     case "open":openItem(el.dataset.id);return;

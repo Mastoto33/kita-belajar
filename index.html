@@ -677,6 +677,67 @@ details.more .box{margin-top:10px}
 .myindo .jmap{aspect-ratio:1000/375}
 .myindo .btn{align-self:flex-start}
 @media (min-width:700px){.fgrid{grid-template-columns:1fr 1fr}.fgrid2{grid-template-columns:repeat(3,1fr)}.cgrid{grid-template-columns:repeat(2,1fr)}}
+/* ---------- photos libres ---------- */
+figure.wp{margin:0;position:relative;overflow:hidden}
+figure.wp>img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease)}
+figure.wp.has>img{opacity:1}
+figure.wp.has>.vig,figure.wp.has>.pmono,figure.wp.has>.mono,figure.wp.has>.pdot{display:none}
+figure.wp figcaption{position:absolute;right:6px;bottom:6px;max-width:calc(100% - 12px);font-size:10px;line-height:1.3;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .6s}
+figure.wp.has figcaption{opacity:1}
+figure.wp figcaption a{color:inherit;text-decoration:none}
+figure.wp.hero{border-radius:16px;background:var(--sand);aspect-ratio:16/9;display:none}
+figure.wp.hero.has{display:block}
+figure.wp.hero.big{aspect-ratio:4/3;margin:0 -2px;border-radius:20px}
+figure.wp.hero.big:not(.has){display:block;aspect-ratio:auto;background:none}
+figure.wp.hero.big:not(.has)>img{position:absolute}
+.psel figure.wp.hero{margin:-16px -16px 10px;border-radius:0}
+.app.enter figure.wp.hero.has>img,figure.wp.hero.has>img{animation:kenburns 14s ease-out both}
+@keyframes kenburns{from{transform:scale(1.08)}to{transform:scale(1)}}
+figure.wp.pc{width:74px;height:56px;flex:none;border-radius:12px}
+figure.wp.pc:not(.has){height:auto;overflow:visible}
+figure.wp.pc.has .vig{display:none}
+figure.wp.pc figcaption,figure.wp.thumb figcaption,figure.wp.sq figcaption,figure.wp.evt figcaption,figure.wp.face figcaption{display:none}
+.pcard.big figure.wp.pc{width:100%;height:auto;aspect-ratio:16/8}
+.pcard.big figure.wp.pc figcaption{display:block}
+figure.wp.thumb{margin:-12px -12px 6px;aspect-ratio:3/2;display:none;border-radius:14px 14px 0 0}
+figure.wp.thumb.has{display:block}
+.place.ph{align-items:center}
+figure.wp.sq{width:10px;height:10px;flex:none;overflow:visible;align-self:flex-start;margin-top:6px}
+figure.wp.sq.has{width:64px;height:64px;border-radius:12px;overflow:hidden;margin-top:0;align-self:center}
+.ev summary{flex-direction:row;align-items:center;gap:12px}
+.evs{display:flex;flex-direction:column;gap:1px;min-width:0}
+figure.wp.evt{width:0;height:52px;flex:none;border-radius:10px}
+figure.wp.evt.has{width:68px}
+figure.wp.face{width:46px;height:46px;border-radius:50%;flex:none;overflow:visible}
+figure.wp.face.has{overflow:hidden;border:1.5px solid var(--ink)}
+figure.wp.face>img{object-position:50% 20%}
+.gopt figure.wp.evt.has{width:84px;height:60px}
+/* ---------- jeux ---------- */
+.gbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.gbar .meter{flex:1}
+.gbar b{font-family:var(--display);color:var(--ink);min-width:20px;text-align:right}
+.gq{display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.gq figure.wp.hero{margin:-16px -16px 10px;border-radius:0;aspect-ratio:16/8}
+.jmap .pv.good{fill:var(--green)!important}
+.jmap .pv.bad{fill:var(--red,#C8323C)!important}
+.gfb{border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;animation:rise .35s var(--ease) both;border:1.5px solid}
+.gfb.ok{background:var(--green-soft);border-color:var(--green)} .gfb.ko{background:var(--red-soft,#F9E8E8);border-color:var(--red,#C8323C)}
+.gfb>b{font:600 18px var(--display)} .gfb p{margin:0}
+.gopt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:10px 14px 10px 10px;background:var(--card);text-align:left;width:100%;box-shadow:0 2px 0 var(--line);min-height:64px}
+.gopt:active{transform:translateY(2px);box-shadow:none}
+.gopt .t{display:flex;flex-direction:column}
+.gopt b{font-family:var(--display);font-size:16px}
+.gopt .yr{font-size:12.5px;font-weight:600;color:var(--accent)}
+.gopt.good{border-color:var(--green);background:var(--green-soft)} .gopt.bad{border-color:var(--red,#C8323C);background:var(--red-soft,#F9E8E8)}
+.gopt:disabled{opacity:1;color:inherit}
+.gend h2{font-size:34px}
+.gplay{display:grid;gap:8px}
+@media (min-width:700px){.gplay{grid-template-columns:1fr 1fr}}
+figure.wp.face>img,figure.wp.evt>img,figure.wp.sq>img,figure.wp.pc>img{position:absolute;inset:0;width:100%;height:100%}
+figure.wp.thumb>img,figure.wp.hero>img{position:absolute;inset:0;width:100%;height:100%}
+.phr .row{display:grid!important;grid-template-columns:auto 1fr;gap:12px;align-items:baseline}
+.phr .row>span{text-align:right}
+.phr{align-items:stretch!important}
 </style>
 </head>
 <body>
