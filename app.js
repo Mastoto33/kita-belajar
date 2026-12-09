@@ -11,12 +11,18 @@
 
 const COURSES={
   id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
-    pitch:{dewi:1.2,sari:1.08,antoine:0.85,other:1},
-    files:["courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
+    pitch:{dewi:1.2,sari:1.08,ratna:1.12,lucas:0.85,raka:0.95,made:0.9,other:1},
+    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
     levels:[
-      {key:"a1",name:"Tingkat A1",sub:"Pemula · Débutant",units:[1,2,3,4],desc:"Se présenter, parler de sa famille, de l'heure, des transports, de son week-end et de sa maison."},
-      {key:"a2",name:"Tingkat A2",sub:"Dasar · Élémentaire",units:[5,6,7,8,9],desc:"Les affixes (me-, ke-an, ter-, di-, per-an, pe-an), la routine, la santé, le sport, les souhaits et le cinéma."}],
+      {key:"ja1",name:"Jalan Bahasa · A1",sub:"Pemula · Débutant · BIPA 1",units:[101,102,103,104,105],jalan:true,desc:"Une leçon courte par jour, une révision tous les 7 jours. De zéro à tes premières vraies conversations, de l'aéroport de Jakarta jusqu'à Yogyakarta."},
+      {key:"a1",name:"Atelier BIPA A1",sub:"Pemula · Débutant",units:[1,2,3,4],desc:"Se présenter, parler de sa famille, de l'heure, des transports, de son week-end et de sa maison."},
+      {key:"a2",name:"Atelier BIPA A2",sub:"Dasar · Élémentaire",units:[5,6,7,8,9],desc:"Les affixes (me-, ke-an, ter-, di-, per-an, pe-an), la routine, la santé, le sport, les souhaits et le cinéma."}],
     units:[
+      {n:101,label:"Minggu 1",name:"Tiba di Jakarta",sub:"Leçons 1 à 7 · saluer, se présenter, ini et itu",color:"#B8262B"},
+      {n:102,label:"Minggu 2",name:"Di kos Bu Sari",sub:"Leçons 8 à 14 · pronoms, famille, métier, nombres",color:"#2F6B4F"},
+      {n:103,label:"Minggu 3",name:"Pasar dan warung",sub:"Leçons 15 à 21 · bientôt",color:"#9A3A12"},
+      {n:104,label:"Minggu 4",name:"Bandung",sub:"Leçons 22 à 28 · bientôt",color:"#1F3A5F"},
+      {n:105,label:"Minggu 5",name:"Yogyakarta",sub:"Leçons 29 à 35 · bientôt",color:"#7B4FA6"},
       {n:1,name:"Kenalan!",sub:"Faire connaissance",color:"#2F6B4F"},
       {n:2,name:"Siapa dia?",sub:"Identité et famille",color:"#C8102E"},
       {n:3,name:"Waktu dan perjalanan",sub:"L'heure et le train",color:"#1F3A5F"},
@@ -225,7 +231,9 @@ async function loadCourse(code){
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
-    if(c.bank){
+    if(c.bank&&u.n>100){
+      Object.keys(c.L).filter(id=>c.L[id].kind==="jalan"&&c.L[id].unit===u.n).sort((a,b)=>c.L[a].num-c.L[b].num).forEach(id=>u.items.push({type:"lesson",id}));
+    }else if(c.bank){
       Object.keys(c.L).filter(id=>!c.L[id].kind&&unitOf(id)===u.n).sort((a,b)=>+a.split(".")[1]-+b.split(".")[1]).forEach(id=>u.items.push({type:"lesson",id}));
       if((c.T[u.n]||[]).length)u.items.push({type:"bank",id:"test-"+u.n});
     }else{
@@ -235,7 +243,7 @@ function buildCourse(c){
         if(c.L[id+"t"])u.items.push({type:"exam",id:id+"t"});});
     }
   });
-  if(c.bank)c.levels.forEach(lv=>lv.units.forEach((n,ui)=>{const u=c.units.find(x=>x.n===n);
+  if(c.bank)c.levels.filter(lv=>!lv.jalan).forEach(lv=>lv.units.forEach((n,ui)=>{const u=c.units.find(x=>x.n===n);
     u.items.push(ui===lv.units.length-1?{type:"ujian",id:"ujian-"+lv.key}:{type:"kilat",id:"kilat-"+n});}));
   c.order=[];c.units.forEach(u=>u.items.forEach(it=>{if(it.type!=="soon")c.order.push(it);}));
   c.lessonIds=c.order.filter(it=>it.type==="lesson").map(it=>it.id);
@@ -387,7 +395,7 @@ function render0(){
   if(v==="stats")return stats();
   if(v==="me")return me();
   if(v==="bank")return bankView();
-  if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():lesson();}
+  if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():lesson();}
 }
 
 /* ---------- identité : logo, transitions, confettis ---------- */
@@ -429,7 +437,7 @@ function sayBtn(s,label,who){return '<button class="btn sm" data-act="say" data-
 function topbar(back){return back?'<div class="top"><button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button></div>':"";}
 function barStats(){if(!P||!C)return;const s=streakInfo().cur;
   $("#barR").innerHTML='<span class="cflag" title="'+esc(C.name)+'">'+C.flag+'</span><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span>';}
-function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
+function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
 function itemDone(it){
@@ -511,7 +519,7 @@ function home(){
   '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
-    const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
+    const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?JSTEPS.length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
     h+='<button class="todo main" data-act="open" data-id="'+nx.id+'">'+logo("wmark")+'<span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(L&&L.sub||"")+'</span>'+(started&&nst?'<span class="meter mini"><i style="width:'+pc+'%"></i></span>':"")+'</span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
   h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
@@ -558,7 +566,7 @@ function itemBtn0(it){
   if(it.type==="soon")return '<div class="lesson soon"><span class="num">'+it.id+'</span><span class="t">'+esc(it.title)+'</span><span class="state">'+t.soon+'</span></div>';
   const done=itemDone(it);
   if(it.type==="lesson"){const L=LESSONS[it.id];
-    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+it.id+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+(L.sub?'<br><span class="muted small sub2">'+esc(L.sub)+'</span>':"")+'</span><span class="state">'+(done?t.doneLbl:itemStarted(it)?t.contLbl:t.goLbl)+'</span></button>';}
+    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(L.num||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+(L.sub?'<br><span class="muted small sub2">'+esc(L.sub)+'</span>':"")+'</span><span class="state">'+(done?t.doneLbl:itemStarted(it)?t.contLbl:t.goLbl)+'</span></button>';}
   if(it.type==="recap"){const L=LESSONS[it.id];
     return '<button class="lesson recap'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">🔁</span><span class="t">'+esc(L.short)+'<br><span class="muted small sub2">Quick review before you go on</span></span><span class="state">'+(done?t.doneLbl:"Réviser →")+'</span></button>';}
   if(it.type==="exam"){const L=LESSONS[it.id],st=P.L[it.id],best=st&&st.best!=null?st.best:null;
@@ -570,7 +578,7 @@ function itemBtn0(it){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(C.code==="id"?"A1 · A2":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
+  let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
   if(C.bank)h+='<div class="box blue deco"><h3>Bagaimana caranya? · Comment ça marche</h3><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
@@ -578,7 +586,7 @@ function path(){
     h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
     lv.units.forEach(n=>{const u=C.units.find(x=>x.n===n),les=u.items.filter(i=>i.type==="lesson"||i.type==="soon"),dn=les.filter(i=>i.type==="lesson"&&itemDone(i)).length;
       const open=P.open&&P.open[n]!=null?P.open[n]:!!(CUR&&u.items.some(i=>i.id===CUR.id));
-      h+='<div class="unit'+(open?" open":"")+'" id="unit-'+n+'"><button class="uhead" data-act="unit" data-n="'+n+'" aria-expanded="'+open+'"><span class="ucol" style="background:'+u.color+'"></span><span class="ut"><b>Unit '+n+' · '+esc(u.name)+'</b><span class="muted small">'+esc(u.sub)+'</span></span><span class="ucount">'+dn+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
+      h+='<div class="unit'+(open?" open":"")+'" id="unit-'+n+'"><button class="uhead" data-act="unit" data-n="'+n+'" aria-expanded="'+open+'"><span class="ucol" style="background:'+u.color+'"></span><span class="ut"><b>'+esc(u.label||"Unit "+n)+' · '+esc(u.name)+'</b><span class="muted small">'+esc(u.sub)+'</span></span><span class="ucount">'+dn+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
         '<div class="meter mini'+(dn===les.length?" green":"")+'"><i style="width:'+Math.round(100*dn/Math.max(1,les.length))+'%"></i></div>'+
         (open?'<div class="stack trail">'+u.items.map(itemBtn).join("")+'</div>':"")+'</div>';});
   });
@@ -687,14 +695,14 @@ function lesson(){
         return '<div class="dlg" data-dlg="'+di+'"><h3>'+d.ico+' '+esc(d.title)+'</h3><p class="muted">'+esc(d.sit)+'</p>'+
         '<div class="row"><button class="btn sm primary" data-act="play" data-d="'+di+'">'+esc(t.play)+'</button><button class="btn sm" data-act="reveal" data-k="d'+di+'">'+esc(show?t.hide:t.show)+'</button>'+(show?'<button class="btn sm '+(tr?"on":"")+'" data-act="reveal" data-k="t'+di+'">'+esc(t.transl)+'</button>':"")+'</div>'+
         d.lines.map(l=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl'+(show?"":" blur")+'">'+esc(l[2])+'</div>'+(show&&tr?'<div class="tr">'+esc(l[3])+'</div>':"")+'</div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>';}).join("")+
-      '<h3>'+esc(t.questions)+'</h3>qFlow("listenQ")';
+      '<h3>'+esc(t.questions)+'</h3>'+qFlow("listenQ");
     break;
   case 2:{
     const r=L.read;
     b='<span class="eyebrow">'+esc(t.readEb)+'</span><h2>'+esc(r.title||(r.from?"Message — "+r.from:""))+'</h2><p class="muted">'+esc(t.readHelp)+'</p>'+
       (r.kind==="msg"?'<div class="phone"><div class="bubble"><div class="from">'+esc(r.from)+'</div>'+esc(r.text)+'</div></div>':'<div class="doc">'+esc(r.text)+'</div>')+
       '<p class="muted small">💡 '+esc(r.gloss)+'</p><div class="row">'+sayBtn(r.text,t.hearText)+'</div>'+
-      '<h3>'+esc(t.tf)+'</h3>qFlow("readQ")';
+      '<h3>'+esc(t.tf)+'</h3>'+qFlow("readQ");
     break;}
   case 3:{
     srsAddLesson(id);
@@ -711,7 +719,7 @@ function lesson(){
   case 4:
     b='<span class="eyebrow">'+esc(t.ruleEb)+'</span><h2>'+esc(L.rule.title)+'</h2><div class="rich">'+L.rule.html+'</div>'+
       '<div class="box red"><p>⚠️ '+L.rule.tip+'</p></div>'+
-      '<h3>'+esc(t.yourTurn)+'</h3>qFlow("ruleQ")'+
+      '<h3>'+esc(t.yourTurn)+'</h3>'+qFlow("ruleQ")+
       '<div class="box green"><h3>'+esc(t.pron)+'</h3><p>'+L.pron.text+'</p><div class="row">'+L.pron.say.map(s=>sayBtn(s)).join("")+'</div></div>';
     break;
   case 5:{
@@ -773,6 +781,56 @@ function recap(){
       '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">Next: '+esc(itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">↺ Redo this review</button></div>';
   }
   frame(RSTEPS,st,b);
+}
+
+/* =====================================================================
+   14 bis. Jalan Bahasa : leçon courte façon Assimil (dialogue, notes, exercices, défi)
+   Phase d'imprégnation jusqu'à la leçon 49, puis deuxième vague : la leçon N reprend la leçon N-49 en version active.
+   ===================================================================== */
+const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JWAVE=50;
+function jById(n){return Object.keys(LESSONS).map(k=>LESSONS[k]).find(x=>x.kind==="jalan"&&x.num===n)||null;}
+function jalan(){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),active=L.num>=JWAVE;
+  if(!st.seen.includes(st.step))st.seen.push(st.step);
+  let b="";
+  if(st.step===0){
+    const hideFr=st.reveal.hideFr,noteAt={};(L.notes||[]).forEach((n,k)=>{if(n.l!=null)(noteAt[n.l]=noteAt[n.l]||[]).push(k+1);});
+    b=hero(L.review?"🔁":String(L.num),(L.review?"Ulangan · Révision":"Pelajaran "+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji)+
+      (L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
+      '<div class="row"><button class="btn sm primary" data-act="play" data-d="0">'+esc(t.play)+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm '+(hideFr?"on":"")+'" data-act="reveal" data-k="hideFr">'+(hideFr?"👀 Afficher le français":"🙈 Cacher le français")+'</button></div>'+
+      L.dialogues.map((d,di)=>'<div class="dlg" data-dlg="'+di+'">'+(d.title?'<h3>'+d.ico+' '+esc(d.title)+'</h3>':"")+(d.sit?'<p class="muted small">'+esc(d.sit)+'</p>':"")+
+        d.lines.map((l,li)=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl">'+esc(l[2])+(di===0&&noteAt[li]?' <sup class="muted">'+noteAt[li].join(",")+'</sup>':"")+'</div><div class="tr'+(hideFr?" blur":"")+'">'+esc(l[3])+'</div></div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>').join("")+
+      (L.pron?'<div class="box green"><h3>'+esc(t.pron)+'</h3><div class="rich">'+L.pron.html+'</div><div class="row">'+L.pron.say.map(s=>sayBtn(s)).join("")+'</div></div>':"")+
+      '<p class="small muted">Méthode : écoute le dialogue deux fois, lis-le avec la traduction, puis répète chaque phrase à voix haute.</p>';
+  }else if(st.step===1){
+    srsAddLesson(id);
+    b='<span class="eyebrow">📝 Catatan · Notes</span><h2>'+(L.review?"Ce qu'il faut retenir":"Comprendre le dialogue")+'</h2>'+
+      (L.notes||[]).map((n,k)=>'<div class="box'+(n.c?" yellow":"")+'"><h3>'+(k+1)+' · '+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+
+      '<h3>🧺 Kosakata · Les mots de la leçon</h3><p class="muted small">'+esc(t.tapListen)+' Ils partent dans tes révisions.</p><div class="grid">'+
+      (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></button>').join("")+'</div>'+
+      (L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"");
+  }else if(st.step===2){
+    const ex=L.ex1||[];
+    b='<span class="eyebrow">✏️ Latihan · Exercices</span><h2>Exercice 1 · Terjemahkan</h2><p class="muted">'+(active?"Traduis en indonésien, à voix haute ou par écrit, puis touche la phrase pour voir la réponse.":"Traduis chaque phrase dans ta tête, puis touche-la pour vérifier.")+'</p><div class="stack">'+
+      ex.map((x,k)=>{const o=st.reveal["x"+k],q=active?x[1]:x[0],a=active?x[0]:x[1];
+        return '<button class="phr" data-act="reveal" data-k="x'+k+'" style="text-align:left"><div><div class="tl">'+(k+1)+'. '+esc(q)+'</div><div class="tr'+(o?"":" blur")+'">'+esc(o?a:"· · ·")+'</div></div></button>';}).join("")+'</div>'+
+      '<h2>Exercice 2 · Lengkapi</h2><p class="muted">Choisis le mot qui complète la phrase.</p>'+qFlow("quiz");
+  }else if(st.step===3){
+    const w=active&&!L.review?jById(L.num-JWAVE+1):null;
+    b='<span class="eyebrow">💪 Tantangan · Défi</span>'+challenge(id)+
+      (w?'<div class="box blue"><h3>🌊 Gelombang kedua · Deuxième vague</h3><p class="small">Reprends la leçon '+w.num+' en version active : lis le français, dis la phrase en indonésien, puis touche pour vérifier.</p><div class="stack">'+
+        w.dialogues[0].lines.map((l,k)=>{const o=st.reveal["w"+k];return '<button class="phr" data-act="reveal" data-k="w'+k+'" style="text-align:left"><div><div class="tr">'+esc(l[3])+'</div><div class="tl'+(o?"":" blur")+'">'+esc(o?l[2]:"· · ·")+'</div></div></button>';}).join("")+
+        '</div><div class="row"><button class="btn sm" data-act="open" data-id="'+w.id+'">Ouvrir la leçon '+w.num+' →</button></div></div>':
+       !active&&!L.review?'<div class="box"><p class="small muted">🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.</p></div>':"");
+  }else{
+    const sc=firstTry(id,"quiz"),n=(L.quiz||[]).length,nx=nextAfter(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
+    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉")+'</span><div><h2>'+(L.review?"Ulangan selesai!":"Pelajaran "+L.num+" selesai!")+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
+      '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
+      (L.cando?'<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>':"")+
+      '<div class="box yellow"><p class="small">Assimil conseille une leçon par jour, pas plus : la régularité compte plus que la quantité. Demain, réécoute ce dialogue une fois avant d\'attaquer le suivant.</p></div>'+
+      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc(t.nextItem+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
+  }
+  frame(JSTEPS,st,b);
 }
 
 /* =====================================================================
@@ -840,7 +898,7 @@ function bankTitle(key){const m=key.split("-");
   if(m[0]==="test"){const u=C.units.find(x=>x.n===+m[1]);return ["🧪","Tes akhir unit "+m[1],u.name+" · "+(TESTS[m[1]]||[]).length+" questions · objectif 80 %"];}
   if(m[0]==="kilat")return ["⚡","Kuis kilat",+m[1]===1?"Révision express de l'unité 1 · 8 questions":"Révision express, unités 1 à "+m[1]+" · 8 questions"];
   const L=C.levels.find(l=>l.key===m[1]);return ["🎓","Ujian akhir "+m[1].toUpperCase(),"Examen final du niveau · "+L.sub+" · 20 questions"];}
-function lessonLabel(id){const L=LESSONS[id];return L?"Leçon "+id+" · "+L.title:"";}
+function lessonLabel(id){const L=LESSONS[id];return L?"Leçon "+(L.num||id)+" · "+L.title:"";}
 function bankView(){
   const key=ROUTE.id,kind=key.split("-")[0],tt=tstate(key),qs=tt.pick.map(qref),n=qs.length,immediate=kind==="kilat";
   const answered=Object.keys(tt.ans).length,right=qs.filter((x,i)=>tt.ans[i]===x.q[2]).length,finished=immediate?answered===n:tt.sub;
@@ -1172,7 +1230,7 @@ document.addEventListener("click",async e=>{
   render();
 });
 $("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);st.sheet=null;if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
-$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:t.steps.length;
+$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?JSTEPS.length:t.steps.length;
   st.sheet=null;if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
   if(L.kind==="test"){if(!st.submitted)return;}else finishLesson(id);
   st.step=0;go("path");});
