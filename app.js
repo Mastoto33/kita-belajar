@@ -12,7 +12,7 @@
 const COURSES={
   id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
     pitch:{dewi:1.2,sari:1.08,ratna:1.12,lucas:0.85,raka:0.95,made:0.9,other:1},
-    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
+    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/jalan-extra.js","courses/id/a1u12.js","courses/id/a1u34.js","courses/id/a2u5.js","courses/id/a2u6.js","courses/id/a2u7.js","courses/id/a2u89.js","courses/id/tests.js"],
     levels:[
       {key:"ja1",name:"Jalan Bahasa · A1",sub:"Pemula · Débutant · BIPA 1",units:[101,102,103,104,105],jalan:true,desc:"Une leçon courte par jour, une révision tous les 7 jours. De zéro à tes premières vraies conversations, de l'aéroport de Jakarta jusqu'à Yogyakarta."},
       {key:"ja2",name:"Jalan Bahasa · A2",sub:"Dasar · Élémentaire · BIPA 2",units:[106,107,108,109,110],jalan:true,desc:"Les affixes au cœur de la langue (meN-, -kan, -i, ke-an, ter-, le passif), la santé, les sentiments, les vœux et le récit. De Yogyakarta au Bromo, à Surabaya et à Bali."},
