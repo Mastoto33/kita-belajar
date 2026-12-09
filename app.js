@@ -229,7 +229,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=UIL;
@@ -387,10 +387,11 @@ function parseHash(){
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
   if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
   if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search"].includes(h))return {v:h};
+  if((m=/^it\/([a-z0-9-]+)$/.exec(h))&&window.ITINS&&ITINS.some(x=>x.id===m[1]))return {v:"it",id:m[1]};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs"].includes(h))return {v:h};
   return {v:"home"};
 }
-function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
 let NAVD=0;
 function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
   if(r.v!=="review")RS=null;
@@ -410,20 +411,21 @@ const ICONS={
  history:'<svg viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M6 17V9M10 17V9M14 17V9M18 17V9M4 9h16L12 4z"/></svg>',
  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
 function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat")return "map";if(v==="figures"||v==="quiz")return "history";}return v;}
-const SUBS={path:[["path","Parcours"],["review","Réviser"],["stats","Progrès"],["classes","Ma prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],history:[["history","Frise"],["figures","Figures"],["quiz","Quiz"]]};
-const LABEL={home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",catalog:"À goûter, à voir",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Sejarah",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
+function tabOf(v){if(v==="lesson"||v==="bank")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it")return "map";if(v==="favs")return "me";if(v==="figures"||v==="quiz")return "history";}return v;}
+const SUBS={path:[["path","Parcours"],["review","Réviser"],["stats","Progrès"],["classes","Ma prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["itins","Itinéraires"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],history:[["history","Frise"],["figures","Figures"],["quiz","Quiz"]]};
+const LABEL={home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Sejarah",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
-  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",sv=ROUTE.v==="prov"?"provinces":ROUTE.v==="cat"?"catalog":ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
+  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",sv=ROUTE.v==="prov"?"provinces":ROUTE.v==="cat"?"catalog":ROUTE.v==="it"?"itins":ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
   $("#tabs-in").innerHTML='<button class="side-brand" data-act="tab" data-v="home">'+logo()+'<span class="wm">kita<span>belajar</span></span></button><button class="side-search" data-act="tab" data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Rechercher…</button>'+
    labels.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[plat&&map[i]==="path"?"learn":map[i]]+'</span>'+esc(x[1])+(map[i]===badge&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>'+
     (plat&&SUBS[map[i]]?'<div class="subs'+(map[i]===cur?" open":"")+'">'+SUBS[map[i]].map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'">'+esc(y[1])+'</button>').join("")+'</div>':"")).join("");
 }
 function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
-  if(top!=="home"&&top!==v||["prov","cat"].includes(v))c.push([top,LABEL[top]]);
+  if(top!=="home"&&top!==v||["prov","cat","it"].includes(v))c.push([top,LABEL[top]]);
   if(v==="prov"){c.push(["provinces","Provinces"]);c.push([null,PROV[ROUTE.id]?PROV[ROUTE.id].n:""]);}
   else if(v==="cat"){c.push(["catalog","À goûter, à voir"]);c.push([null,CATALOG[+ROUTE.id]?CATALOG[+ROUTE.id].n:""]);}
+  else if(v==="it"){const it=(window.ITINS||[]).find(x=>x.id===ROUTE.id);c.push(["itins","Itinéraires"]);c.push([null,it?it.t:""]);}
   else if(v!=="home")c.push([null,LABEL[v]||""]);
   return c;}
 function barNav(){const root=["home","path","map","history","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
@@ -446,7 +448,7 @@ function render0(){
   if(v==="stats")return stats();
   if(v==="me")return me();
   if(v==="search")return searchView();
-  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();}
+  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
   else if(["map","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="bank")return bankView();
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():lesson();}
@@ -468,34 +470,33 @@ function vbFor(keys,pad){const bb=geoBoxes();let a=1e9,b=1e9,c=-1e9,d=-1e9;keys.
   return [a-w*pad,b-h*pad,w*(1+2*pad),h*(1+2*pad)].map(v=>+v.toFixed(1));}
 function provUnitsDone(k){const p=PROV[k];if(!p||!p.units)return false;
   return p.units.some(n=>{const u=C.units.find(x=>x.n===n);return u&&u.items.some(i=>i.type==="lesson"&&itemDone(i));});}
-function provSeen(k){return !!(P.prov&&P.prov[k])||provUnitsDone(k);}
+function provSeen(k){return isFav("p:"+k);}
 function seenCount(){return GEO.p.filter(p=>provSeen(p.k)).length;}
-const ROUTE_LUCAS=["ID-JK","ID-JB","ID-YO","ID-JI","ID-BA"];
 function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});
   let s='<svg class="jmap'+(o.cls?" "+o.cls:"")+'" id="'+(o.id||"")+'" viewBox="'+vb.join(" ")+'" role="img" aria-label="Carte des provinces d\'Indonésie">';
   s+='<g class="sea" aria-hidden="true"><path d="M-200 '+(GEO.h*.2)+'q60-8 120 0t120 0" /></g><g class="pvs">';
   GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.hl&&o.hl.includes(p.k)?" hl":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
     s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="'+(o.act||"prov")+'" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
   s+='</g>';
-  if(o.route){const pts=ROUTE_LUCAS.map(k=>c[k]).filter(Boolean);let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}
+  if(o.path){const pts=o.pts;let d=o.path;
     s+='<path class="route" d="'+d+'"/>'+pts.map(p=>'<circle class="stop" cx="'+p[0]+'" cy="'+p[1]+'" r="1.6"/>').join("");}
   if(o.sel&&c[o.sel])s+='<circle class="pin" cx="'+c[o.sel][0]+'" cy="'+c[o.sel][1]+'" r="2.2"/>';
   return s+'</svg>';}
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
 function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["stats","Progrès"],["classes","Ma prof"]],cur);}
-function jelajahNav(cur){return subnav([["map","Carte"],["catalog","À goûter, à voir"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
+function jelajahNav(cur){return subnav([["map","Carte"],["catalog","À goûter, à voir"],["itins","Itinéraires"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
 function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"],["quiz","Quiz"]],cur);}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>'))+
-    '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot" title="Explorée">'+ik("check")+'</span>':'<span class="go">→</span>')+'</button>';}
+    '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot fav" title="Dans mes favoris">'+HEART+'</span>':'<span class="go">→</span>')+'</button>';}
 
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?GEO.p.map(p=>p.k):isl[2];
   const vb=MAPZ==="all"?[0,0,GEO.w,GEO.h]:vbFor(keys);
   let h=hero("38 provinces","Jelajah","Explorer l'Indonésie","h1")+jelajahNav("map")+
    '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
-   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,route:true,cls:"draw"})+
-   '<div class="legend small"><span><i class="lg seen"></i>Explorée</span><span><i class="lg rt"></i>Le voyage de Lucas</span></div></div>';
+   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,cls:"draw"})+
+   (seenCount()?'<div class="legend small"><span><i class="lg seen"></i>Mes régions favorites</span></div>':"")+'</div>';
   h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
   if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
     h+='<div class="card plain psel">'+wimg(MED().prov[MAPSEL],"hero")+'<div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
@@ -507,14 +508,13 @@ function jelajah(){
    '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
   $("#app").innerHTML=h;}
 function provinces(){
-  let h=hero(seenCount()+" / 38","Jelajah","Les provinces","h1")+jelajahNav("provinces");
+  let h=hero("38 provinces","Jelajah","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
 function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");
-  P.prov=P.prov||{};if(!P.prov[k]){P.prov[k]=dkey();save();}
   let h='<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
-   '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>';
+   '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>'+favBar("p:"+k);
   if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
@@ -559,7 +559,7 @@ function figures(){
   $("#app").innerHTML=hero(FIGURES.length+" portraits","Sejarah","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
 function myIndo(){const n=seenCount();
   return '<div class="card plain myindo"><div class="row between"><h3>Mon Indonésie</h3><span class="tag">'+n+' / 38</span></div>'+mapSvg({inert:true,cls:"mini"})+
-   '<p class="small muted">Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s\'y passe.</p><div class="meter"><i style="width:'+Math.round(n/38*100)+'%"></i></div><button class="btn sm" data-act="tab" data-v="map">Explorer la carte →</button></div>';}
+   '<p class="small muted">'+(n?"Tes régions favorites sont en couleur.":"Touche le cœur sur la fiche d'une région : elle se colore ici.")+'</p><button class="btn sm" data-act="tab" data-v="map">Explorer la carte →</button></div>';}
 function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=full[(new Date().getDate())%full.length],p=PROV[k];
   const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"),Pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"),f1=F[dd%F.length],p1=Pl[(dd*7)%Pl.length];
   return '<h2>À découvrir</h2>'+provCard(k,true)+'<div class="row between"><h2>À goûter, à voir</h2><button class="linkbtn" data-act="tab" data-v="catalog">Tout voir →</button></div><div class="catgrid">'+catCard(f1[0],f1[1])+catCard(p1[0],p1[1])+'</div>'+'<div class="gplay"><button class="todo" data-act="tab" data-v="game"><span class="ico">'+ik("pin")+'</span><span class="t"><b>Où est-ce ?</b><span class="small muted">Retrouve lieux et villes sur la carte</span></span><span class="go">→</span></button><button class="todo" data-act="tab" data-v="quiz"><span class="ico">'+ik("clock")+'</span><span class="t"><b>Avant ou après ?</b><span class="small muted">Remets l\'histoire dans l\'ordre</span></span><span class="go">→</span></button></div>';}
@@ -580,11 +580,11 @@ function classes(){
 let CATF={c:"all",tag:null,mine:false};
 const GLAB={food:"À goûter",nature:"Nature",heritage:"Patrimoine",city:"Ville",arts:"Arts"};
 function catLab(it){return GLAB[it.g]||(it.c==="food"?"À goûter":"À voir");}
-function favOf(i){return (P.fav||{})[CATALOG[i].n]||0;}
+function favOf(i){return isFav("c:"+CATALOG[i].n)?1:0;}
 function catCard(it,i){const p=PROV[it.k]||{},f=favOf(i);
   return '<div class="ccat" data-name="'+esc((it.n+" "+(p.n||"")+" "+it.h).toLowerCase())+'"><button class="ccat-b" data-act="opencat" data-i="'+i+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig(it.c==="food"?"pasar":"bromo")+'</span>')+
    '<span class="ccat-t"><span class="eyebrow">'+catLab(it)+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
-   '<button class="heart'+(f?" on":"")+(f===2?" done":"")+'" data-act="fav" data-i="'+i+'" aria-label="'+(f?"Retirer de ma liste":"Ajouter à ma liste")+'">'+(f===2?ik("check"):'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')+'</button></div>';}
+   favBtn("c:"+it.n)+'</div>';}
 function catalog(){
   const tags=CATF.c==="all"?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
   let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||(x.g||x.c)===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
@@ -608,15 +608,67 @@ function catView(){
    '<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>'+(food?"Le conseil":"Sur place")+'</h3><p>'+esc(it.tip)+'</p></div>';
   if(food){const say="Saya mau "+it.n.toLowerCase().replace(/ (semarang|madura|makassar|aceh)$/,"")+" satu, ya.";
     h+='<div class="card plain say1"><span class="eyebrow">Pour commander</span><b lang="id">'+esc(say)+'</b><span class="small muted">« J\'en voudrais une portion, s\'il vous plaît. » Et si ça pique trop : <b>tidak pedas</b>, sans piment.</span>'+sayBtn(say,"Écouter")+'</div>';}
-  h+='<div class="row catact"><button class="btn'+(f===1?" on":"")+'" data-act="fav" data-i="'+i+'" data-m="1">'+(f===1?"Dans ma liste ✓":"Ajouter à ma liste")+'</button><button class="btn'+(f===2?" on":"")+'" data-act="fav" data-i="'+i+'" data-m="2">'+(food?(f===2?"Goûté ✓":"Déjà goûté"):(f===2?"Visité ✓":"Déjà visité"))+'</button></div>';
+  h+=favBar("c:"+it.n);
   h+='<h2>Où ?</h2><div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:it.k,inert:true,seen:false,cls:"mini"})+'</div>'+(PROV[it.k]?provCard(it.k):"");
   const rel=CATALOG.map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&(x.k===it.k||ISLOF(x.k)[0]===isl[0])).sort((a,b)=>(b[0].k===it.k)-(a[0].k===it.k)).slice(0,4);
   if(rel.length)h+='<h2>Dans les environs</h2><div class="catgrid">'+rel.map(([x,j])=>catCard(x,j)).join("")+'</div>';
   $("#app").innerHTML=h;}
-function catMine(){const L=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>favOf(i));
-  return '<div class="card plain"><div class="row between"><h3>Ma liste</h3><span class="tag">'+L.length+'</span></div>'+
-   (L.length?'<div class="minilist">'+L.slice(0,8).map(([x,i])=>'<button class="mini-it" data-act="opencat" data-i="'+i+'">'+wimg(x.w,"sq",'<span class="pdot"></span>')+'<span><b>'+esc(x.n)+'</b><span class="small muted">'+(favOf(i)===2?(x.c==="food"?"Goûté":"Visité"):(x.c==="food"?"À goûter":"À voir"))+'</span></span></button>').join("")+'</div>':'<p class="small muted">Les plats et lieux que tu ajoutes avec le cœur apparaissent ici.</p>')+
-   '<button class="btn sm" data-act="tab" data-v="catalog">Ouvrir le catalogue →</button></div>';}
+/* ---------- favoris et collections (régions, plats, lieux, itinéraires) ---------- */
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+function favs(){if(!P.favs)P.favs={};if(P.fav){const done=[];Object.keys(P.fav).forEach(n=>{P.favs["c:"+n]=Date.now();if(P.fav[n]===2)done.push("c:"+n);});if(done.length)cols().push({id:uid(),n:"Déjà goûté ou visité",items:done});delete P.fav;}return P.favs;}
+function cols(){if(!P.cols)P.cols=[];return P.cols;}
+function isFav(k){return !!favs()[k];}
+function catIdx(n){return CATALOG.findIndex(x=>x.n===n);}
+function favInfo(k){const ty=k[0],id=k.slice(2);
+  if(ty==="p"&&PROV[id])return {ty:"p",t:PROV[id].n,s:"Région · "+ISLOF(id)[1],w:MED().prov[id],act:'data-act="openprov" data-k="'+id+'"'};
+  if(ty==="c"){const i=catIdx(id);if(i<0)return null;const x=CATALOG[i];return {ty:x.c==="food"?"f":"l",t:x.n,s:catLab(x)+" · "+((PROV[x.k]||{}).n||""),w:x.w,act:'data-act="opencat" data-i="'+i+'"'};}
+  if(ty==="i"){const x=(window.ITINS||[]).find(z=>z.id===id);if(!x)return null;return {ty:"i",t:x.t,s:"Itinéraire · "+x.d,w:x.w,act:'data-act="openit" data-id="'+id+'"'};}
+  return null;}
+function favBtn(k,cls){const on=isFav(k);return '<button class="heart'+(on?" on":"")+(cls?" "+cls:"")+'" data-act="fv" data-k="'+esc(k)+'" aria-label="'+(on?"Retirer des favoris":"Ajouter aux favoris")+'" title="'+(on?"Retirer des favoris":"Ajouter aux favoris")+'">'+HEART+'</button>';}
+let COLPICK=null;
+function favBar(k){const on=isFav(k),inC=cols().filter(c=>c.items.includes(k));
+  let h='<div class="favbar"><button class="btn'+(on?" on":"")+'" data-act="fv" data-k="'+esc(k)+'">'+HEART+(on?"Dans mes favoris":"Ajouter aux favoris")+'</button><button class="btn" data-act="colpick" data-k="'+esc(k)+'">'+ik("plus")+(inC.length?"Collections · "+inC.length:"Ajouter à une collection")+'</button></div>';
+  if(COLPICK===k)h+='<div class="card plain colpick"><span class="eyebrow">Mes collections</span><div class="chips">'+cols().map(c=>'<button class="chip'+(c.items.includes(k)?" on":"")+'" data-act="colt" data-c="'+c.id+'" data-k="'+esc(k)+'">'+esc(c.n)+' <span class="cnt">'+c.items.length+'</span></button>').join("")+'</div>'+
+    '<div class="row"><input class="input" id="newcol" maxlength="40" placeholder="Nouvelle collection : Voyage 2027, Street food…"><button class="btn sm primary" data-act="colnew" data-k="'+esc(k)+'">Créer</button></div></div>';
+  return h;}
+function favRow(k){const f=favInfo(k);if(!f)return "";return '<button class="mini-it" '+f.act+'>'+wimg(f.w,"sq",'<span class="pdot"></span>')+'<span><b>'+esc(f.t)+'</b><span class="small muted">'+esc(f.s)+'</span></span></button>';}
+let FAVF={ty:"all",col:null};
+const FAVTY=[["all","Tout"],["p","Régions"],["f","Plats"],["l","Lieux"],["i","Itinéraires"]];
+function favsView(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
+  const col=FAVF.col&&cols().find(c=>c.id===FAVF.col);
+  let h=hero(all.length+" favoris","Saya",col?col.n:"Mes favoris","h1");
+  if(col){const L=col.items.filter(k=>favInfo(k));
+    h+='<div class="row"><button class="btn sm" data-act="colback">'+ik("back")+' Tous mes favoris</button><button class="btn sm" data-act="colren" data-c="'+col.id+'">Renommer</button><button class="btn sm danger" data-act="coldel" data-c="'+col.id+'">'+(confirm_==="col"+col.id?"Touche encore pour supprimer":"Supprimer la collection")+'</button></div>'+
+      (L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Collection vide : ajoute des régions, des plats, des lieux ou des itinéraires depuis leur fiche.</p></div>');
+    $("#app").innerHTML=h;return;}
+  const cnt=t_=>t_==="all"?all.length:all.filter(k=>favInfo(k).ty===t_).length;
+  h+='<div class="chips isl">'+FAVTY.map(x=>'<button class="chip'+(FAVF.ty===x[0]?" on":"")+'" data-act="favty" data-t="'+x[0]+'">'+x[1]+' <span class="cnt">'+cnt(x[0])+'</span></button>').join("")+'</div>';
+  const L=all.filter(k=>FAVF.ty==="all"||favInfo(k).ty===FAVF.ty);
+  h+=L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Touche le cœur sur une région, un plat, un lieu ou un itinéraire pour le retrouver ici.</p><button class="btn" data-act="tab" data-v="catalog">Parcourir le catalogue →</button></div>';
+  h+='<h2>Mes collections</h2><p class="small muted">Range tes favoris par projet ou par envie : un prochain voyage, une liste de plats à tester, des cadeaux d\'artisanat…</p><div class="colgrid">'+cols().map(c=>'<button class="colc" data-act="colopen" data-c="'+c.id+'"><b>'+esc(c.n)+'</b><span class="small muted">'+c.items.length+' élément'+(c.items.length>1?"s":"")+'</span></button>').join("")+'</div>'+
+    '<div class="row"><input class="input" id="newcol" maxlength="40" placeholder="Nouvelle collection"><button class="btn sm primary" data-act="colnew">Créer</button></div>';
+  $("#app").innerHTML=h;}
+function favCard(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
+  return '<div class="card plain"><div class="row between"><h3>Mes favoris</h3><span class="tag">'+all.length+'</span></div>'+
+   (all.length?'<div class="minilist">'+all.slice(0,6).map(favRow).join("")+'</div>':'<p class="small muted">Les régions, plats, lieux et itinéraires que tu ajoutes avec le cœur apparaissent ici.</p>')+
+   '<div class="row"><button class="btn sm" data-act="tab" data-v="favs">Mes favoris et collections →</button></div></div>';}
+/* ---------- itinéraires ---------- */
+function itinPts(it){const c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});const ks=[];it.s.forEach(s=>{if(ks[ks.length-1]!==s[1])ks.push(s[1]);});return ks.map(k=>c[k]).filter(Boolean);}
+function routePath(pts){if(!pts.length)return "";let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}return d;}
+function itinCard(it){return '<div class="ccat itc"><button class="ccat-b" data-act="openit" data-id="'+it.id+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<span class="ccat-t"><span class="eyebrow">'+esc(it.d)+' · '+esc(it.lv)+'</span><b>'+esc(it.t)+'</b></span></button>'+favBtn("i:"+it.id)+'</div>';}
+function itins(){const L=window.ITINS||[];
+  $("#app").innerHTML=hero(L.length+" itinéraires","Jelajah","Itinéraires","h1")+jelajahNav("itins")+
+   '<p class="muted">Des circuits éprouvés, tirés des guides de voyage de référence, avec le temps à prévoir à chaque étape. Mets-les en favoris, puis range-les dans tes collections.</p><div class="catgrid itgrid">'+L.map(itinCard).join("")+'</div>';}
+function itinView(){const it=(window.ITINS||[]).find(x=>x.id===ROUTE.id);if(!it)return go("itins");
+  const ks=[...new Set(it.s.map(s=>s[1]))],pts=itinPts(it);
+  let h=wimg(it.w,"hero big",'<div class="cat-ph big">'+vig("bromo","lhero")+'</div>')+
+   '<header class="head"><div class="row between"><span class="eyebrow">Itinéraire · '+esc(it.d)+'</span><span class="tag">'+esc(it.lv)+'</span></div><h1>'+esc(it.t)+'</h1></header>'+
+   '<p class="lead">'+esc(it.h)+'</p>'+favBar("i:"+it.id)+
+   '<div class="pmap">'+mapSvg({vb:vbFor(ks,.12),inert:true,seen:false,cls:"mini",hl:ks,path:routePath(pts),pts})+'</div>'+
+   '<h2>Étapes</h2><ol class="steps-it">'+it.s.map((s,i)=>'<li><span class="n">'+(i+1)+'</span><div><div class="row between"><b>'+esc(s[0])+'</b><span class="tag">'+esc(s[2])+'</span></div><p class="small muted">'+esc(s[3])+'</p>'+(PROV[s[1]]?'<button class="linkbtn small" data-act="openprov" data-k="'+s[1]+'">'+esc(PROV[s[1]].n)+' →</button>':"")+'</div></li>').join("")+'</ol>'+
+   '<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>Le conseil</h3><p>'+esc(it.tip)+'</p></div>'+
+   '<p class="small muted credit">Source : <a href="'+esc(it.src[1])+'" target="_blank" rel="noopener">'+esc(it.src[0])+'</a>. Durées indicatives, à adapter à ton rythme.</p>';
+  $("#app").innerHTML=h;}
 
 /* ---------- recherche globale ---------- */
 let SIDX=null;
@@ -624,6 +676,7 @@ function norm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[�
 function searchIndex(){if(SIDX)return SIDX;const I=[];
   if(PLAT()){Object.keys(PROV).forEach(k=>{const p=PROV[k];I.push({g:"Provinces",t:p.n,s:"Capitale : "+p.cap+" · "+ISLOF(k)[1],a:'data-act="openprov" data-k="'+k+'"',x:norm(p.n+" "+p.cap+" "+(p.lang||"")+" "+(p.lead||"")+" "+(p.culture||[]).map(c=>c[0]).join(" ")+" "+(p.places||[]).map(c=>c[0]).join(" "))});});
     CATALOG.forEach((c,i)=>I.push({g:catLab(c),t:c.n,s:(PROV[c.k]||{}).n||"",a:'data-act="opencat" data-i="'+i+'"',x:norm(c.n+" "+c.h+" "+((PROV[c.k]||{}).n||""))}));
+    (window.ITINS||[]).forEach(x=>I.push({g:"Itinéraires",t:x.t,s:x.d,a:'data-act="openit" data-id="'+x.id+'"',x:norm(x.t+" "+x.h+" "+x.s.map(z=>z[0]+" "+z[3]).join(" "))}));
     HISTORY.forEach(e=>I.push({g:"Histoire",t:e.t,s:e.y,a:'data-act="tab" data-v="history"',x:norm(e.t+" "+e.y+" "+e.h)}));
     FIGURES.forEach(f=>I.push({g:"Figures",t:f.n,s:f.d+" · "+f.r,a:'data-act="tab" data-v="figures"',x:norm(f.n+" "+f.r+" "+f.h)}));}
   C.lessonIds.forEach(id=>{const L=LESSONS[id];if(!L)return;I.push({g:"Leçons",t:itemTitle(id),s:L.sub||"",a:'data-act="open" data-id="'+id+'"',x:norm(itemTitle(id)+" "+(L.sub||"")+" "+(L.words||[]).map(w=>w&&w[1]+" "+w[2]).join(" "))});});
@@ -723,6 +776,7 @@ function hydrateWp(){
 
 /* ---------- icônes au trait : remplacent les émojis de l'interface ---------- */
 const IK={
+ plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>',
 spk:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
 play:'<path d="M8 5.5l11 6.5-11 6.5z"/>',
 slow:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l-4-4"/>',
@@ -839,7 +893,7 @@ function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class
 function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="0 0 64 64" aria-hidden="true"><g class=\"pet\"><ellipse cx=\"20\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 20 20)\"/><ellipse cx=\"44\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 44 20)\"/><ellipse cx=\"20\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 20 44)\"/><ellipse cx=\"44\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 44 44)\"/></g><circle class=\"ldot\" cx=\"32\" cy=\"32\" r=\"4.5\"/></svg>';}
 function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
-const TABORD=["home","path","review","stats","classes","map","catalog","cat","provinces","facts","game","prov","history","figures","quiz","me"];
+const TABORD=["home","path","review","stats","classes","map","catalog","cat","itins","it","provinces","facts","game","prov","history","figures","quiz","me"];
 function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
 function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+((ROUTE.v==="game"||ROUTE.v==="quiz")&&GM?GM.i:"")+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
 function afterRender(){
@@ -1512,7 +1566,7 @@ function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
   let h=topbar()+'<header class="mehead"><span class="avatar big">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</span><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?seenCount()+" / 38":wordsLearned())+'</b><span>'+(PLAT()?"provinces":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo()+catMine():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?seenCount()+" / 38":wordsLearned())+'</b><span>'+(PLAT()?"provinces":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo()+favCard():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -1600,7 +1654,7 @@ document.addEventListener("click",async e=>{
     case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
     case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
     case "openprov":go({v:"prov",id:el.dataset.k});return;
-    case "back":{if(NAVD>0){history.back();return;}const v=ROUTE.v;go(v==="prov"?"map":v==="cat"?"catalog":tabOf(v)!==v?tabOf(v):"home");return;}
+    case "back":{if(NAVD>0){history.back();return;}const v=ROUTE.v;go(v==="prov"?"map":v==="cat"?"catalog":v==="it"?"itins":v==="favs"?"me":tabOf(v)!==v?tabOf(v):"home");return;}
     case "shint":{const i=$("#gq");if(i){i.value=el.dataset.q;searchRun(el.dataset.q);}return;}
     case "tournext":TOUR++;tourShow();return;
     case "tourend":tourEnd();return;
@@ -1608,8 +1662,16 @@ document.addEventListener("click",async e=>{
     case "catc":CATF.c=el.dataset.c;CATF.tag=null;CATF.mine=false;break;
     case "cattag":CATF.tag=CATF.tag===el.dataset.g?null:el.dataset.g;break;
     case "catmine":CATF.mine=!CATF.mine;CATF.c="all";CATF.tag=null;break;
-    case "fav":{const n=CATALOG[+el.dataset.i].n,m=+(el.dataset.m||1);P.fav=P.fav||{};const cur=P.fav[n]||0;
-      if(el.dataset.m)P.fav[n]=cur===m?0:m;else P.fav[n]=cur?0:1;if(!P.fav[n])delete P.fav[n];if(P.fav[n]===2)gain(2);save();break;}
+    case "fv":{const k=el.dataset.k,F=favs();if(F[k])delete F[k];else{F[k]=Date.now();toast("Ajouté à tes favoris");}save();break;}
+    case "colpick":COLPICK=COLPICK===el.dataset.k?null:el.dataset.k;break;
+    case "colt":{const c=cols().find(x=>x.id===el.dataset.c),k=el.dataset.k;if(!c)break;const j=c.items.indexOf(k);if(j>=0)c.items.splice(j,1);else{c.items.push(k);favs()[k]=favs()[k]||Date.now();}save();break;}
+    case "colnew":{const inp=$("#newcol"),n=(inp&&inp.value||"").trim();if(!n)return;const c={id:uid(),n:n.slice(0,40),items:el.dataset.k?[el.dataset.k]:[]};if(el.dataset.k)favs()[el.dataset.k]=favs()[el.dataset.k]||Date.now();cols().push(c);save();toast("Collection créée");break;}
+    case "colopen":FAVF.col=el.dataset.c;window.scrollTo(0,0);break;
+    case "colback":FAVF.col=null;break;
+    case "colren":{const c=cols().find(x=>x.id===el.dataset.c);if(!c)break;const n=prompt("Nouveau nom",c.n);if(n&&n.trim())c.n=n.trim().slice(0,40);save();break;}
+    case "coldel":{const id=el.dataset.c;if(confirm_!=="col"+id){confirm_="col"+id;break;}P.cols=cols().filter(x=>x.id!==id);FAVF.col=null;confirm_=null;save();break;}
+    case "favty":FAVF.ty=el.dataset.t;break;
+    case "openit":go({v:"it",id:el.dataset.id});return;
     case "toc":{const x=document.getElementById(el.dataset.id);if(x)window.scrollTo({top:x.getBoundingClientRect().top+scrollY-70,behavior:"smooth"});return;}
     case "gpick":if(!GM||GM.pick!=null)return;GM.pick=el.dataset.k;if(GM.pick===GM.qs[GM.i].k){GM.score++;fx(true);}else fx(false);break;
     case "gorderpick":{if(!GM||GM.pick!=null)return;const q=GM.qs[GM.i];GM.pick=+el.dataset.i;if(GM.pick===Math.min(q.a,q.b)){GM.score++;fx(true);}else fx(false);break;}
