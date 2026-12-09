@@ -476,17 +476,17 @@ function provView(){
   P.prov=P.prov||{};if(!P.prov[k]){P.prov[k]=dkey();save();}
   let h=topbar(["map","← Carte"])+'<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
    '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>';
-  if(!p.lead){h+=wimg(MED().prov[k],"hero big")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
+  if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
   h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
-   '<div class="tiles facts4"><div class="tile"><b>'+esc(p.pop)+'</b><span>habitants</span></div><div class="tile"><b>'+esc(p.area)+'</b><span>superficie</span></div><div class="tile"><b>'+esc(p.lang)+'</b><span>langue régionale</span></div></div>'+
-   '<p class="small muted">Estimations BPS 2023, arrondies.</p>'+
-   '<h2>À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
-   '<h2>Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard">'+wimg(MED().item[c[0]],"thumb")+'<b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
-   '<h2>Quelques mots d\'ici</h2><div class="card plain phr">'+p.phrases.map(x=>'<div class="row between"><b lang="'+(C.lang)+'">'+esc(x[0])+'</b><span class="small muted">'+esc(x[1])+'</span></div>').join("")+'</div>'+
-   '<h2>Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place ph">'+wimg(MED().item[x[0]],"sq",'<span class="pdot"></span>')+'<div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
-  if(p.units&&p.units.length){h+='<h2>Dans tes leçons</h2><div class="stack">'+p.units.map(n=>{const u=C.units.find(x=>x.n===n);if(!u)return "";const f=u.items.find(i=>i.type==="lesson");
+   '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"],["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"]].concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
+   '<h2 id="s-id">Fiche d\'identité</h2>'+idCard([["Capitale",p.cap],["Île",isl[1]],["Population",p.pop+" hab."],["Superficie",p.area],["Langue régionale",p.lang],["Langue officielle","indonésien"]],"Estimations BPS 2023, arrondies.")+
+   '<h2 id="s-sav">À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
+   '<h2 id="s-cul">Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard">'+wimg(MED().item[c[0]],"thumb")+'<b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
+   '<h2 id="s-mot">Quelques mots d\'ici</h2><div class="card plain phr">'+p.phrases.map(x=>'<div class="row between"><b lang="'+(C.lang)+'">'+esc(x[0])+'</b><span class="small muted">'+esc(x[1])+'</span></div>').join("")+'</div>'+
+   '<h2 id="s-place">Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place ph">'+wimg(MED().item[x[0]],"sq",'<span class="pdot"></span>')+'<div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
+  if(p.units&&p.units.length){h+='<h2 id="s-les">Dans tes leçons</h2><div class="stack">'+p.units.map(n=>{const u=C.units.find(x=>x.n===n);if(!u)return "";const f=u.items.find(i=>i.type==="lesson");
     return '<button class="todo" data-act="openunit" data-n="'+n+'">'+unitVig(n,"uv")+'<span class="t"><b>Unité '+n+' · '+esc(u.title||u.name||"")+'</b><span class="small muted">'+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length+' / '+u.items.filter(i=>i.type==="lesson").length+' leçons faites</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
   const ev=HISTORY.filter(e=>e.p===k),fg=FIGURES.filter(f=>f.p===k);
   if(ev.length||fg.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("")+(fg.length?'<div class="fgrid">'+fg.map(figCard).join("")+'</div>':"");
@@ -498,11 +498,13 @@ const FIC={isl:'<path d="M3 17q3-2 6 0t6 0t6 0"/><path d="M7 14c0-4 2-7 5-7s5 3 
  java:'<path d="M3 13c3-2 6-2 9-1s6 1 9-1"/><circle cx="12" cy="12" r="1.5"/>',rel:'<path d="M12 3v4M6 21V11l6-4 6 4v10"/><path d="M10 21v-5h4v5"/>'};
 function facts(){
   let h=hero("","Jelajah","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
+   wimg("Subak (irrigation)","hero")+'<h2>Fiche d\'identité</h2>'+idCard(window.IDCARD||[],"Sources : BPS, gouvernement indonésien, 2024.")+'<h2>Les grands chiffres</h2>'+
    '<div class="fgrid2">'+FACTS.map(f=>'<div class="fact"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FIC[f.ic]+'</svg><b>'+esc(f.v)+'</b><span>'+esc(f.l)+'</span>'+(f.s?'<i>'+esc(f.s)+'</i>':"")+'</div>').join("")+'</div>'+
    '<h2>Symboles de la nation</h2><div class="stack">'+SYMBOLS.map(x=>'<div class="place"><span class="pdot"></span><div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>'+
    '<h2>Patrimoine immatériel UNESCO</h2><div class="heri">'+HERITAGE.map(x=>'<span><b>'+esc(x[0])+'</b><i>'+esc(x[1])+' · '+x[2]+'</i></span>').join("")+'</div>'+
    '<p class="small muted credit">Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.</p>';
   $("#app").innerHTML=h;}
+function idCard(rows,src){return '<dl class="idcard">'+rows.map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>'+(src?'<p class="small muted">'+esc(src)+'</p>':"");}
 function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.indexOf(e)];
   return '<details class="ev'+(wt?" hasimg":"")+'"><summary>'+wimg(wt,"evt")+'<span class="evs"><span class="yr">'+esc(e.y)+'</span><b>'+esc(e.t)+'</b></span></summary><p>'+e.h+'</p>'+((e.p&&PROV[e.p])||f?'<div class="row">'+(e.p&&PROV[e.p]?'<button class="btn sm" data-act="openprov" data-k="'+e.p+'">'+ik("pin")+' '+esc(PROV[e.p].n)+'</button>':"")+(f?'<button class="btn sm" data-act="tab" data-v="figures">'+esc(f.n)+'</button>':"")+'</div>':"")+'</details>';}
 function history_(){
@@ -528,7 +530,7 @@ function animMap(){const m=$("#imap"),tg=document.querySelector(".vbtarget");if(
 /* ---------- cours avec la prof : emplacement réservé (visio, agenda, résumés) ---------- */
 function classes(){
   const F=[["clock","Agenda des cours","Tes prochains cours, rappelés la veille."],["phone","Rejoindre en visio","Un bouton pour entrer dans le Google Meet du cours, au bon moment."],["note","Résumé de chaque séance","Ce qu'on a vu, les mots nouveaux, ajoutés à tes révisions."],["pencil","Exercices de la prof","Des devoirs choisis pour toi, corrigés dans l'appli."]];
-  $("#app").innerHTML=belajarNav("classes")+hero("Bientôt","Belajar","Cours avec ma prof","h1")+
+  $("#app").innerHTML=hero("Bientôt","Belajar","Cours avec ma prof","h1")+belajarNav("classes")+
    '<div class="box empty">'+vig("duo")+'<h3>Des cours en direct, avec une vraie prof</h3><p class="muted">Bientôt, tu pourras suivre ici des cours particuliers d\'indonésien en visio, et retrouver tout ce qui va avec au même endroit que tes leçons.</p></div>'+
    '<div class="stack">'+F.map(f=>'<div class="todo soon"><span class="ico">'+ik(f[0])+'</span><span class="t"><b>'+esc(f[1])+'</b><span class="small muted">'+esc(f[2])+'</span></span><span class="tag">Bientôt</span></div>').join("")+'</div>'+
    '<p class="small muted">En attendant, continue ton parcours : les cours en direct s\'appuieront dessus.</p><button class="btn" data-act="tab" data-v="path">Reprendre le parcours →</button>';}
@@ -840,10 +842,6 @@ function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
   '<div class="hello"><button class="avatar" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+'<div class="scenewrap">'+scene()+'</div>'+
-  '<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
-   '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
-   '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+
-  '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
     const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?JSTEPS.length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
@@ -852,7 +850,10 @@ function home(){
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
   if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
   if(!due&&!mist&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
-  h+='</div>'+wordOfDay()+(PLAT()?homeDiscover():"")+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
+  h+='</div>'+'<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
+   '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
+   '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+
+  '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+(PLAT()?homeDiscover():"")+wordOfDay()+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
   $("#app").innerHTML=h;
 }
 /* salutation selon l'heure, comme on le fait vraiment en Indonésie */
@@ -905,8 +906,8 @@ function itemBtn0(it){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+belajarNav("path")+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
-  if(C.bank)h+='<div class="box blue deco"><h3>Bagaimana caranya? · Comment ça marche</h3><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div>';
+  let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",PLAT()?"Belajar":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
+  if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
@@ -1275,7 +1276,7 @@ function review(){
   if(RS)return RS.kind==="srs"?srsSession():mistSession();
   const due=srsDue(),cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),mist=mistValid();
   const cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"];
-  let h=topbar()+belajarNav("review")+hero("🔁",C.name,esc(t.revTitle))+
+  let h=topbar()+hero("",PLAT()?"Belajar":C.name,esc(t.revTitle),"h1")+belajarNav("review")+
     '<div class="card plain"><p class="muted small">'+esc(t.revIntro)+'</p>'+
     (tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p>'+esc(t.revEmpty)+'</p>')+
     '<div class="stack">'+(due.length?'<button class="btn primary block" data-act="srsgo">'+esc(t.revStart(Math.min(due.length,20)))+'</button>':'<div class="box green empty">'+vig("rest")+'<b>'+esc(t.revNone)+'</b><span class="small">'+esc(t.revNoneSub)+'</span></div>')+
@@ -1368,7 +1369,7 @@ function stats(){
   const today=dkey(),wd=(new Date().getDay()+6)%7,start=addDays(today,-(15*7+wd));
   let heat="";for(let i=0;i<16*7;i++){const k=addDays(start,i),x=P.days[k]?P.days[k].xp:0,fut=k>today;
     heat+='<i class="'+(fut?"fut":x>=P.goal?"l3":x>=P.goal/2?"l2":x>0?"l1":"")+(k===today?" today":"")+'" title="'+k+' · '+x+' XP"></i>';}
-  let h=topbar()+belajarNav("stats")+hero(t.level+" "+lv.n,C.name,esc(t.statsTitle))+
+  let h=topbar()+hero(t.level+" "+lv.n,PLAT()?"Belajar":C.name,esc(t.statsTitle),"h1")+belajarNav("stats")+
     '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
     '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
     '<div class="card plain"><h3>'+esc(t.level)+' '+lv.n+' → '+(lv.n+1)+'</h3><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div><p class="small muted">'+P.xp+' / '+lv.hi+' XP</p></div>'+
@@ -1390,7 +1391,9 @@ function stats(){
    ===================================================================== */
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
-  let h=topbar()+'<h1>'+esc(t.meTitle)+'</h1>'+(PLAT()?myIndo():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+  const lvm=levelOf(P.xp),stm=streakInfo().cur;
+  let h=topbar()+'<header class="mehead"><span class="avatar big">'+esc((P.name||"?").slice(0,1).toUpperCase())+'</span><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?seenCount()+" / 38":wordsLearned())+'</b><span>'+(PLAT()?"provinces":esc(t.words))+'</span></div></div>'+(PLAT()?myIndo():"")+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -1475,6 +1478,7 @@ document.addEventListener("click",async e=>{
     case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
     case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
     case "openprov":go({v:"prov",id:el.dataset.k});return;
+    case "toc":{const x=document.getElementById(el.dataset.id);if(x)window.scrollTo({top:x.getBoundingClientRect().top+scrollY-70,behavior:"smooth"});return;}
     case "gpick":if(!GM||GM.pick!=null)return;GM.pick=el.dataset.k;if(GM.pick===GM.qs[GM.i].k){GM.score++;fx(true);}else fx(false);break;
     case "gorderpick":{if(!GM||GM.pick!=null)return;const q=GM.qs[GM.i];GM.pick=+el.dataset.i;if(GM.pick===Math.min(q.a,q.b)){GM.score++;fx(true);}else fx(false);break;}
     case "gnext":GM.i++;GM.pick=null;window.scrollTo(0,0);break;

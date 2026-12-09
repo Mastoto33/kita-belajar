@@ -739,6 +739,21 @@ figure.wp.thumb>img,figure.wp.hero>img{position:absolute;inset:0;width:100%;heig
 .phr .row>span{text-align:right}
 .phr{align-items:stretch!important}
 .todo.soon{opacity:.85;border-style:dashed}
+/* ---------- harmonisation des pages ---------- */
+.mehead{display:flex;align-items:center;gap:14px}
+.avatar.big{width:58px;height:58px;font-size:24px;flex:none;border:1.5px solid var(--ink)}
+.toc{position:sticky;top:56px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:8px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.toc a:hover{color:var(--ink);border-color:var(--ink)}
+h2[id]{scroll-margin-top:110px}
+.idcard{margin:0;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.idcard>div{display:grid;grid-template-columns:38% 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.idcard>div:first-child{border-top:0}
+.idcard dt{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.idcard dd{margin:0;font-weight:500}
+.idcard>div:nth-child(odd){background:color-mix(in srgb,var(--sand) 40%,var(--card))}
+details.more>.box{margin-top:6px}
 </style>
 </head>
 <body>

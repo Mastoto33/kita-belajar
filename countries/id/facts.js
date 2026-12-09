@@ -25,3 +25,17 @@ window.HERITAGE=[
 ["Wayang","Théâtre de marionnettes",2003],["Keris","Poignard rituel",2005],["Batik","Textile à la cire",2009],["Angklung","Instrument en bambou",2010],
 ["Saman","Danse assise d'Aceh",2011],["Noken","Sac tressé de Papouasie",2012],["Pencak silat","Art martial",2019],["Pantun","Poème en quatrains",2020],["Gamelan","Orchestre",2021],["Jamu","Médecine des plantes",2023],["Kebaya","Corsage brodé",2024]
 ];
+window.IDCARD=[
+["Nom officiel","République d'Indonésie (Republik Indonesia)"],
+["Régime","République présidentielle"],
+["Président","Prabowo Subianto (depuis octobre 2024)"],
+["Capitale","Jakarta, transfert en cours vers Nusantara"],
+["Langue officielle","Indonésien (bahasa Indonesia)"],
+["Monnaie","Roupie indonésienne (IDR)"],
+["Fête nationale","17 août (Proclamation de 1945)"],
+["Devise","Bhinneka Tunggal Ika, « Unis dans la diversité »"],
+["Population","≈ 281 millions d'habitants (2024)"],
+["Superficie terrestre","≈ 1,9 million de km²"],
+["Fuseaux horaires","WIB (UTC+7), WITA (UTC+8), WIT (UTC+9)"],
+["Indicatif · domaine","+62 · .id"]
+];
