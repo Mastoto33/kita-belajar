@@ -458,7 +458,7 @@ button.todo:hover,.pickc:hover{border-color:var(--ink)}
 @keyframes kawin{0%{opacity:0;transform:rotate(-90deg) scale(.4)}100%{opacity:1;transform:none}}
 .loading .logo{animation:spin 2.4s var(--ease) infinite}
 @keyframes spin{50%{transform:rotate(90deg) scale(.9)}100%{transform:rotate(180deg)}}
-.brand:hover .logo,.brand.hit .logo{transform:rotate(45deg)}
+.brand.hit .logo{transform:rotate(90deg)}
 .brand .logo{transition:transform .5s var(--spring)}
 .todo.main .logo.wmark{right:-26px;bottom:-30px;width:120px;height:120px;opacity:.09}
 /* commandes tactiles : un léger rebord sous chaque bouton, qui s'enfonce à l'appui */
@@ -542,6 +542,41 @@ button.todo:hover,.pickc:hover{border-color:var(--ink)}
 .in-lesson .app>.card>.eyebrow:first-child{display:none}
 .in-lesson .tiles.sum{grid-template-columns:repeat(3,1fr)}
 [data-course="fr"] .logo .ldot{fill:url(#kbtri);stroke:var(--line);stroke-width:.6;transform:scale(1.3)}
+
+/* icônes au trait */
+.ik{width:1.1em;height:1.1em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block}
+kb-i{display:contents}
+.ik.i-flame{color:var(--red)} .ik.i-star{color:var(--yellow)} .ik.i-check{color:var(--green)} .ik.i-cross{color:var(--red)} .ik.i-medal{color:var(--yellow)}
+.say .ik{width:18px;height:18px;vertical-align:middle}
+.todo .ico .ik,.stepname .emo .ik{width:18px;height:18px;color:var(--accent)}
+.todo.main .ico .ik{color:var(--bg)}
+.medal .ik{width:44px;height:44px;stroke-width:1.4}
+.bdg .e .ik{width:26px;height:26px;stroke-width:1.5}
+.lesson .em{display:none}
+
+/* vignettes au trait */
+.vig{display:block;width:100%;height:auto;color:var(--ink);overflow:visible}
+.vig .ln path,.vig .ln circle{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.vig .ln .solid{fill:var(--bg)}
+.vig .sun{fill:var(--accent)} [data-course="fr"] .vig .sun{fill:var(--red)}
+.uhead .vig.uv{width:58px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:2px}
+.uhead .vig.uv .ln path,.uhead .vig.uv .ln circle{stroke-width:1.2}
+.vig.lhero{max-width:260px;margin:4px 0 -4px}
+.app.enter .vig .ln path,.app.enter .vig .ln circle{stroke-dasharray:1;animation:draw 1.6s .1s var(--ease) both}
+.app.enter .vig .sun{animation:sunup 1s .5s var(--spring) both}
+.uhead.hit .vig .ln path{stroke-dasharray:1;animation:draw 1s var(--ease) both}
+.box.empty{align-items:center;text-align:center;gap:4px;padding:16px}
+.box.empty .vig{max-width:150px;margin-bottom:4px}
+/* questions de compréhension, notes, « pour aller plus loin » */
+.comp{display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid var(--line)}
+.box.note h3{display:flex;align-items:baseline;gap:10px}
+.nn{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font:600 12.5px/1 var(--display);transform:translateY(-1px)}
+details.more{border:1px dashed var(--line);border-radius:16px;padding:4px 14px}
+details.more[open]{padding-bottom:14px;display:flex;flex-direction:column}
+details.more summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--muted);list-style:none}
+details.more summary::before{content:"+";display:inline-block;width:18px;color:var(--accent);font-weight:700}
+details.more[open] summary::before{content:"–"}
+details.more .box{margin-top:10px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
