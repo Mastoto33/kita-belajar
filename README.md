@@ -5,7 +5,7 @@
 - 🇮🇩 **Bahasa Indonesia** (A1 → A2) pour les francophones, interface en français. Leçons tirées des cours BIPA A1 et A2.
 - 🇫🇷 **Français** (A1) pour les anglophones, interface en anglais.
 
-Chaque personne crée son profil et choisit sa langue. Plusieurs profils peuvent cohabiter sur le même appareil.
+Chaque personne se connecte avec son compte (e-mail et mot de passe, ou lien par e-mail), choisit sa langue et retrouve sa progression sur tous ses appareils.
 
 ## Ce que fait l'appli
 
@@ -19,7 +19,7 @@ L'appli est organisée en cinq onglets (les noms sont dans la langue apprise) :
 - **Progrès** (*Kemajuan*) : XP, niveau, séries, temps d'étude, taux de réussite, carte d'activité sur 16 semaines, état du vocabulaire, avancement par unité, scores des tests, badges.
 - **Moi** (*Saya*) : prénom, objectif quotidien, audio lent, thème clair ou sombre, profils, compte et synchronisation, export et import de la progression.
 
-Une leçon suit 8 étapes : Mulai (objectifs, échauffement) · Dengar (dialogues audio, texte caché) · Baca (lecture) · Kosakata (vocabulaire et cartes) · Aturan (grammaire, prononciation) · Latihan (texte à trous, expression orale et écrite) · Kuis · Selesai (« je sais… », devoirs).
+Une leçon suit 8 étapes, avec une barre de progression en haut, les questions présentées une à une et un bouton *Continuer* en bas d'écran après chaque bonne réponse, puis un défi plus exigeant (phrases à reconstruire, mots à écrire de mémoire) et un bilan (XP, réussite, temps, mots ajoutés aux révisions). Étapes : Mulai (objectifs, échauffement) · Dengar (dialogues audio, texte caché) · Baca (lecture) · Kosakata (vocabulaire et cartes) · Aturan (grammaire, prononciation) · Latihan (texte à trous, expression orale et écrite) · Kuis · Selesai (« je sais… », devoirs).
 
 Tests : *tes akhir unit*, *kuis kilat* et *ujian akhir* pour l'indonésien ; récaps et mini-tests en 3 parties (écoute, lecture, langue) pour le français.
 

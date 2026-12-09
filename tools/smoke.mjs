@@ -9,15 +9,23 @@ page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.te
 const shot = n => page.screenshot({ path: `${shots}/${n}.png`, fullPage: false });
 const click = async sel => { await page.click(sel); await page.waitForTimeout(120); };
 await page.goto(base + '/index.html'); await page.waitForTimeout(800);
+await shot('01-auth');
+await click('[data-act=guest]');
 await shot('01-welcome');
-await page.fill('#wname', 'Antoine');
+await page.fill('#wname', 'Lina');
 await click('[data-act=wcourse][data-c=id]'); await click('[data-act=wgo]'); await page.waitForTimeout(400);
 await shot('02-home-id');
 await click('[data-act=tab][data-v=path]'); await shot('03-path-id');
 await click('[data-act=open][data-id="1.1"]');
 for (let s = 0; s < 8; s++) {
-  for (let guard = 0; guard < 60; guard++) {
-    const b = await page.$('.opt:not([disabled])'); if (!b) break; await b.click(); await page.waitForTimeout(30);
+  for (let guard = 0; guard < 80; guard++) {
+    const sg = await page.$('#sheetgo'); if (sg) { if (guard === 3 && s === 1) await shot('04a-sheet'); await sg.click(); await page.waitForTimeout(60); continue; }
+    const b = await page.$('.qflow:not(.done) .opt:not([disabled])'); if (!b) break; await b.click(); await page.waitForTimeout(40);
+  }
+  if (s === 6) {
+    for (let j = 0; j < 2; j++) { for (let k = 0; k < 12; k++) { const tk = await page.$(`[data-act=chtok][data-j="${j}"]:not([disabled])`); if (!tk) break; await tk.click(); } const c = await page.$(`[data-act=chcheck][data-j="${j}"]`); if (c) await c.click(); }
+    const inp = await page.$('.chin'); if (inp) { await inp.fill('selamat'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); }
+    await page.screenshot({ path: `${shots}/06a-challenge.png`, fullPage: true });
   }
   if (s === 3) { for (let k = 0; k < 5; k++) await click('[data-act=know]'); await shot('04-words'); }
   if (s === 5) { for (let k = 0; k < 20; k++) { const c = await page.$('.chip:not([disabled])'); if (!c) break; await c.click(); } await click('[data-act=check]'); await shot('05-blanks'); }
@@ -41,7 +49,7 @@ await click('[data-act=tsub]'); await shot('13-test-id');
 await page.goto(base + '/index.html#t/kilat-1'); await page.waitForTimeout(300); await shot('13b-kilat');
 await click('[data-act=tab][data-v=stats]'); await shot('14-stats'); await page.screenshot({ path: `${shots}/14b-stats-full.png`, fullPage: true });
 await click('[data-act=tab][data-v=me]'); await shot('15-me');
-await click('[data-act=newprof]'); await page.fill('#wname', 'Ayu'); await click('[data-act=wcourse][data-c=fr]'); await click('[data-act=wgo]'); await page.waitForTimeout(500);
+await click('[data-act=newprof]'); await page.fill('#wname', 'Sari'); await click('[data-act=wcourse][data-c=fr]'); await click('[data-act=wgo]'); await page.waitForTimeout(500);
 await shot('16-home-fr');
 await click('[data-act=tab][data-v=path]'); await shot('17-path-fr'); await page.screenshot({ path: `${shots}/17b-path-fr-full.png`, fullPage: true });
 await click('[data-act=open][data-id="1.2r"]'); await shot('18-recap');

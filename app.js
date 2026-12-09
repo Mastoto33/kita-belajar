@@ -98,7 +98,13 @@ const I18N={
   email:"Ton e-mail",sendLink:"Recevoir le lien de connexion",linkSent:"Lien envoyé ! Ouvre-le sur cet appareil.",logged:e=>"Connecté : "+e,logout:"Se déconnecter",synced:"☁ Synchronisé",syncErr:"⚠ Synchro impossible pour l'instant",
   backup:"Sauvegarde",exp:"⬇ Exporter ma progression",imp:"⬆ Importer une sauvegarde",impOk:"Sauvegarde importée ✓",impKo:"Fichier non reconnu.",
   reset:"Réinitialiser la progression de ce profil",resetConfirm:"Touche encore pour tout effacer",resetDone:"Progression effacée.",
-  about:"Kita Belajar · appli libre, sans publicité. Leçons tirées des cours BIPA A1 et A2."
+  about:"Kita Belajar · appli libre, sans publicité. Leçons tirées des cours BIPA A1 et A2.",
+  chH:"💪 Tantangan · Défi",chHelp:"Plus exigeant : reconstruis la phrase en indonésien, puis écris les mots de mémoire.",buildQ:"Traduis en remettant les mots dans l'ordre :",typeQ:"Écris en indonésien :",
+  chOk:"✓ Betul!",chKo:"Pas encore. La bonne réponse : ",chDone:n=>"Défi : "+n+" réussi(s)",clear:"Effacer",
+  question:"Question",cont2:"Lanjut",okShort:"Betul!",tryAgain:"Pas tout à fait : essaie une autre réponse.",firstTryShort:"juste(s) du premier coup",seeAnswers:"Revoir les réponses",hideAnswers:"Masquer les réponses",
+  sumXp:"XP gagnés",sumAcc:"du premier coup",sumTime:"de travail",sumWords:"mots en révision",step:"Étape",
+  here:"Tu es ici",fx:"Sons et vibrations",typeIt:"Écris le mot en indonésien",typeHint:"Les accents et majuscules ne comptent pas.",checkIt:"Periksa",almost:"Presque ! Attention à l'orthographe : ",countOk:"J'avais juste",
+  keys:"Astuce clavier : 1 à 4 pour répondre, Entrée pour continuer."
  },
  en:{
   tabs:[["🏠","Accueil"],["🗺️","Parcours"],["🔁","Réviser"],["📈","Progrès"],["👤","Moi"]],
@@ -149,7 +155,13 @@ const I18N={
   email:"Your e-mail",sendLink:"Get a sign-in link",linkSent:"Link sent! Open it on this device.",logged:e=>"Signed in: "+e,logout:"Sign out",synced:"☁ Synced",syncErr:"⚠ Sync not possible right now",
   backup:"Backup",exp:"⬇ Export my progress",imp:"⬆ Import a backup",impOk:"Backup imported ✓",impKo:"File not recognised.",
   reset:"Reset this profile's progress",resetConfirm:"Tap again to erase everything",resetDone:"Progress erased.",
-  about:"Kita Belajar · free app, no ads. French A1 course made with love."
+  about:"Kita Belajar · free app, no ads. French A1 course made with love.",
+  chH:"💪 Défi · Challenge",chHelp:"Harder: rebuild the sentence in French, then type the words from memory.",buildQ:"Translate by putting the words in order:",typeQ:"Write in French:",
+  chOk:"✓ Bravo !",chKo:"Not yet. The right answer: ",chDone:n=>"Challenge: "+n+" right",clear:"Clear",
+  question:"Question",cont2:"Continuer",okShort:"Bravo !",tryAgain:"Not quite: try another answer.",firstTryShort:"right on the first try",seeAnswers:"See the answers",hideAnswers:"Hide the answers",
+  sumXp:"XP earned",sumAcc:"first try",sumTime:"of study",sumWords:"words to review",step:"Step",
+  here:"You are here",fx:"Sounds and vibration",typeIt:"Type the word in French",typeHint:"Accents and capitals don't count.",checkIt:"Vérifier",almost:"Almost! Watch the spelling: ",countOk:"I was right",
+  keys:"Keyboard tip: 1 to 4 to answer, Enter to continue."
  }
 };
 
@@ -246,7 +258,16 @@ function speak(s,who,on,off){
 function day(k){k=k||dkey();return P.days[k]||(P.days[k]={xp:0,sec:0,q:0,ok:0,goal:false});}
 function gain(n){
   if(!P||!n)return;P.xp+=n;const d=day();d.xp+=n;
+  if(ROUTE&&ROUTE.v==="lesson"&&LESSONS[ROUTE.id]){const st=P.L[ROUTE.id];if(st)st.xpg=(st.xpg||0)+n;}
   if(!d.goal&&d.xp>=P.goal){d.goal=true;setTimeout(()=>toast("🎯 "+t.goalDone),900);}
+}
+let AC=null;
+function fx(ok){
+  if(!P||P.fx===false)return;
+  try{if(navigator.vibrate)navigator.vibrate(ok?12:[30,40,30]);}catch(e){}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
+    (ok?[[660,0],[880,.09]]:[[220,0],[196,.12]]).forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"sine":"triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.08,t0+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.18);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+.2);});}catch(e){}
 }
 function rec(ok){if(!P)return;const d=day();d.q++;if(ok)d.ok++;}
 function streakInfo(){
@@ -261,6 +282,7 @@ function levelOf(xp){let n=1;while(50*(n+1)*n<=xp)n++;const lo=50*n*(n-1),hi=50*
 let lastAct=Date.now();
 ["click","keydown","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now();},{passive:true}));
 setInterval(()=>{if(!P||document.visibilityState!=="visible"||Date.now()-lastAct>120000)return;day().sec+=20;
+  if(ROUTE.v==="lesson"&&P.L[ROUTE.id])P.L[ROUTE.id].sec=(P.L[ROUTE.id].sec||0)+20;
   try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}},20000);
 
 /* =====================================================================
@@ -393,19 +415,54 @@ function nextItem(){
    10. Accueil (premier lancement) et création de profil
    ===================================================================== */
 let W={name:"",course:null};
+let AUTH={msg:"",err:false,busy:false};
+const needAuth=()=>SYNC.on&&!SYNC.user&&!DB.guest;
+function authForm(){
+  return '<div class="field"><label for="aemail">E-mail</label><input class="input" id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>'+
+   '<div class="field"><label for="apass">Mot de passe · Password</label><input class="input" id="apass" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères min. · 6 characters min."></div>'+
+   '<div class="split"><button class="btn primary" data-act="authin"'+(AUTH.busy?" disabled":"")+'>Se connecter · Sign in</button><button class="btn" data-act="authup"'+(AUTH.busy?" disabled":"")+'>Créer un compte · Sign up</button></div>'+
+   '<div class="or">ou · or</div><button class="btn block" data-act="authlink"'+(AUTH.busy?" disabled":"")+'>✉️ Recevoir un lien de connexion · Email me a link</button>'+
+   (AUTH.msg?'<p class="fb '+(AUTH.err?"ko":"ok")+'">'+esc(AUTH.msg)+'</p>':"");
+}
+function authView(){
+  document.documentElement.dataset.course="id";
+  $("#app").innerHTML='<header class="head"><span class="flagline duo" aria-hidden="true"></span><span class="eyebrow">Selamat datang · Bienvenue · Welcome</span><h1>Kita Belajar</h1></header>'+
+  '<p class="muted">Indonésien et français, avec ta progression gardée sur ton compte et retrouvée sur tous tes appareils.<br><span class="small">Indonesian and French, with your progress saved to your account on every device.</span></p>'+
+  '<div class="card plain"><h2>Connexion · Sign in</h2>'+authForm()+'</div>'+
+  '<p class="center"><button class="linkbtn small" data-act="guest">Continuer sans compte · Continue without an account</button></p>';
+}
+async function authDo(kind){
+  const em=(($("#aemail")||{}).value||"").trim(),pw=(($("#apass")||{}).value||"");
+  if(!em||!/@/.test(em)){AUTH={msg:"Entre ton e-mail · Enter your e-mail",err:true};return;}
+  if(kind!=="link"&&pw.length<6){AUTH={msg:"Mot de passe : 6 caractères minimum · Password: 6 characters minimum",err:true};return;}
+  if(!SYNC.sb){await SYNC.ready;}if(!SYNC.sb){AUTH={msg:"Connexion impossible pour l'instant · Can't reach the server",err:true};return;}
+  AUTH.busy=true;render();
+  const opt={emailRedirectTo:location.origin+location.pathname};let r;
+  try{
+    if(kind==="in")r=await SYNC.sb.auth.signInWithPassword({email:em,password:pw});
+    else if(kind==="up")r=await SYNC.sb.auth.signUp({email:em,password:pw,options:opt});
+    else r=await SYNC.sb.auth.signInWithOtp({email:em,options:opt});
+  }catch(e){r={error:e};}
+  AUTH.busy=false;
+  if(r.error){const m=String(r.error.message||r.error);AUTH={msg:/invalid login/i.test(m)?"E-mail ou mot de passe incorrect · Wrong e-mail or password":m,err:true};return;}
+  if(kind==="up"&&!(r.data&&r.data.session))AUTH={msg:"Compte créé ! Confirme ton e-mail avec le lien reçu, puis connecte-toi. · Account created! Confirm your e-mail, then sign in.",err:false};
+  else if(kind==="link")AUTH={msg:"Lien envoyé ! Ouvre-le sur cet appareil. · Link sent! Open it on this device.",err:false};
+  else AUTH={msg:"",err:false};
+}
 function welcome(){
   $("#tabs").hidden=true;$("#nav").hidden=true;
+  if(needAuth())return authView();
   document.documentElement.dataset.course=W.course||"id";
   const canBack=Object.keys(DB.profiles).length>0;
   $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
   '<header class="head"><span class="flagline duo" aria-hidden="true"></span><span class="eyebrow">Selamat datang · Bienvenue · Welcome</span><h1>Kita Belajar</h1></header>'+
   '<p class="muted">Kita belajar = « on apprend ensemble » · “we learn together”.</p>'+
-  '<div class="card plain"><h2>Qui apprend ? · Who is learning?</h2>'+
+  '<div class="card plain"><h2>Ton profil · Your profile</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
   '<div class="field"><label for="wname">Prénom · First name</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
   '<div class="stack"><button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>J\'apprends l\'indonésien</b><span class="muted small">Bahasa Indonesia, A1 → A2 · interface en français</span></span></button>'+
   '<button class="pickc'+(W.course==="fr"?" on":"")+'" data-act="wcourse" data-c="fr"><span class="flag">🇫🇷</span><span><b>I\'m learning French</b><span class="muted small">Français A1 · interface in English</span></span></button></div>'+
   '<button class="btn primary block" data-act="wgo"'+(W.course?"":" disabled")+'>Mulai · Commencer · Start →</button></div>'+
-  '<p class="small muted center">Ta progression reste sur cet appareil. Your progress stays on this device.</p>';
+  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil. · Without an account, your progress stays on this device.</p>');
   const inp=$("#wname");if(inp)inp.addEventListener("input",()=>{W.name=inp.value;});
 }
 
@@ -422,7 +479,8 @@ function home(){
   '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
-    h+='<button class="todo main" data-act="open" data-id="'+nx.id+'"><span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(LESSONS[nx.id]&&LESSONS[nx.id].sub||"")+'</span></span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
+    const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
+    h+='<button class="todo main" data-act="open" data-id="'+nx.id+'"><span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(L&&L.sub||"")+'</span>'+(started&&nst?'<span class="meter mini"><i style="width:'+pc+'%"></i></span>':"")+'</span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
   h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
   if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
@@ -448,6 +506,11 @@ function installBox(){
    12. Parcours
    ===================================================================== */
 function itemBtn(it){
+  const here=CUR&&CUR.id===it.id?'<span class="here">'+esc(t.here)+'</span>':"";
+  return itemBtn0(it).replace('<span class="t">',here+'<span class="t">').replace(/^<(button|div) class="/,m=>m+(here?"cur ":""));
+}
+let CUR=null;
+function itemBtn0(it){
   if(it.type==="soon")return '<div class="lesson soon"><span class="num">'+it.id+'</span><span class="t">'+esc(it.title)+'</span><span class="state">'+t.soon+'</span></div>';
   const done=itemDone(it);
   if(it.type==="lesson"){const L=LESSONS[it.id];
@@ -462,17 +525,21 @@ function itemBtn(it){
   return '<button class="lesson '+cls+(tt&&tt.passed?" pass":"")+'" data-act="open" data-id="'+key+'"><span class="em">'+ico+'</span><span class="t">'+esc(title)+'<br><span class="muted small sub2">'+esc(sub)+'</span></span><span class="state">'+st+'</span></button>';
 }
 function path(){
+  CUR=nextItem();
   let h=topbar()+hero(C.code==="id"?"A1 · A2":"A1",C.name,esc(t.pathTitle),"h1")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
   if(C.bank)h+='<div class="box blue deco"><h3>Bagaimana caranya? · Comment ça marche</h3><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
     h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
-    lv.units.forEach(n=>{const u=C.units.find(x=>x.n===n),les=u.items.filter(i=>i.type==="lesson"||i.type==="soon");
-      h+='<div class="unit" id="unit-'+n+'"><div class="uhead"><span class="ucol" style="background:'+u.color+'"></span><h3>Unit '+n+' · '+esc(u.name)+'</h3><span class="ucount">'+les.filter(i=>i.type==="lesson"&&itemDone(i)).length+'/'+les.length+'</span></div><p class="muted small">'+esc(u.sub)+'</p>'+
-        u.items.map(itemBtn).join("")+'</div>';});
+    lv.units.forEach(n=>{const u=C.units.find(x=>x.n===n),les=u.items.filter(i=>i.type==="lesson"||i.type==="soon"),dn=les.filter(i=>i.type==="lesson"&&itemDone(i)).length;
+      const open=P.open&&P.open[n]!=null?P.open[n]:!!(CUR&&u.items.some(i=>i.id===CUR.id));
+      h+='<div class="unit'+(open?" open":"")+'" id="unit-'+n+'"><button class="uhead" data-act="unit" data-n="'+n+'" aria-expanded="'+open+'"><span class="ucol" style="background:'+u.color+'"></span><span class="ut"><b>Unit '+n+' · '+esc(u.name)+'</b><span class="muted small">'+esc(u.sub)+'</span></span><span class="ucount">'+dn+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
+        '<div class="meter mini'+(dn===les.length?" green":"")+'"><i style="width:'+Math.round(100*dn/Math.max(1,les.length))+'%"></i></div>'+
+        (open?'<div class="stack">'+u.items.map(itemBtn).join("")+'</div>':"")+'</div>';});
   });
   $("#app").innerHTML=h;
+  const cur=document.querySelector(".lesson.cur");if(cur&&!path.scrolled){path.scrolled=true;try{cur.scrollIntoView({block:"center"});}catch(e){}}
 }
 
 /* =====================================================================
@@ -483,23 +550,80 @@ function ls(id){let st=P.L[id];const L=LESSONS[id];
   if(!st||!Array.isArray(st.blanks)||(L.blanks&&st.blanks.length!==L.blanks.chips.length)){const keep=st||{};st=P.L[id]=Object.assign(fresh(id),keep.done?{done:true}:{},keep.best!=null?{best:keep.best,passed:keep.passed}:{});}
   if(!st.reveal)st.reveal={};if(!st.seen)st.seen=[0];return st;}
 const QSECS=["listenQ","readQ","ruleQ","quiz"];
-function qBlock(sec,i){
+function qBlock(sec,i,flow){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),q=L[sec][i],k_=sec+i,a=st.ans[k_]||{t:[],ok:false};
   const order=q[1].length>2?perm(q[1].length,id+k_):q[1].map((_,k)=>k);
   const opts=order.map(k=>{let c="opt";if(a.ok&&k===q[2])c+=" right";else if(a.t.includes(k))c+=" wrong";
     return '<button class="'+c+'" data-act="ans" data-sec="'+sec+'" data-i="'+i+'" data-k="'+k+'"'+(a.ok||a.t.includes(k)?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("");
-  const fb=a.ok?'<div class="fb ok pop">'+t.right+esc(q[3])+'</div>':(a.t.length?'<div class="fb ko pop">'+t.wrong+'</div>':"");
+  const fb=a.ok?(flow?"":'<div class="fb ok pop">'+t.right+esc(q[3])+'</div>'):(a.t.length&&!a.ok?'<div class="fb ko pop">'+esc(flow?t.tryAgain:t.wrong)+'</div>':"");
   return '<div class="q"><div class="qt">'+esc(q[0])+'</div><div class="opts">'+opts+'</div>'+fb+'</div>';
+}
+/* Questions présentées une à une, comme dans les applis de langue : point de progression,
+   bouton Continuer dans un panneau en bas d'écran, bilan à la fin de la série. */
+function qFlow(sec){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),qs=L[sec]||[];if(!qs.length)return "";
+  if(!st.qi)st.qi={};let i=st.qi[sec]||0;if(i>qs.length)i=st.qi[sec]=qs.length;
+  const dots='<div class="qdots" aria-hidden="true">'+qs.map((_,k)=>{const a=st.ans[sec+k];return '<span class="'+(a&&a.ok?(a.t.length?"meh":"ok"):k===i?"cur":"")+'"></span>';}).join("")+'</div>';
+  if(i>=qs.length){const ft=firstTry(id,sec),open=st.reveal["qa"+sec];
+    return '<div class="qflow done" id="qf-'+sec+'"><div class="row between">'+dots+'<span class="small"><b>'+ft+' / '+qs.length+'</b> '+esc(t.firstTryShort)+'</span></div>'+
+      '<button class="linkbtn small" data-act="reveal" data-k="qa'+sec+'">'+esc(open?t.hideAnswers:t.seeAnswers)+'</button>'+(open?'<div>'+qs.map((_,k)=>qBlock(sec,k)).join("")+'</div>':"")+'</div>';}
+  return '<div class="qflow" id="qf-'+sec+'"><div class="row between"><span class="qnum">'+esc(t.question)+' '+(i+1)+' / '+qs.length+'</span>'+dots+'</div>'+qBlock(sec,i,true)+'</div>';
+}
+/* Défi de fin de leçon : phrases à reconstruire (production guidée) et mots à écrire (rappel actif). */
+const CH={};
+function chData(id){
+  if(CH[id])return CH[id];const L=LESSONS[id];
+  const lines=[];(L.dialogues||[]).forEach(d=>d.lines.forEach(l=>{const tk=String(l[2]).replace(/[«»"“”]/g,"").split(/\s+/).filter(Boolean);if(tk.length>=4&&tk.length<=9)lines.push({tk,tr:l[3],txt:l[2]});}));
+  const pickL=perm(lines.length,id+"ch").slice(0,2).map(k=>lines[k]);
+  const build=pickL.map((x,j)=>{const others=[];lines.forEach(y=>{if(y!==x)y.tk.forEach(w=>{if(!x.tk.some(v=>norm(v)===norm(w))&&!others.some(v=>norm(v)===norm(w)))others.push(w);});});
+    const dis=perm(others.length,id+"d"+j).slice(0,2).map(k=>others[k]);const all=x.tk.concat(dis);return {ans:x.tk,tr:x.tr,txt:x.txt,toks:perm(all.length,id+"t"+j).map(k=>all[k])};});
+  const ws=(L.words||[]).filter(w=>String(w[1]).split(/\s+/).length<=3);
+  const words=perm(ws.length,id+"w").slice(0,3).map(k=>ws[k]);
+  return CH[id]={build,words};
+}
+function chState(st,id){const d=chData(id);if(!st.ch||!st.ch.b||st.ch.b.length!==d.build.length)st.ch={b:d.build.map(()=>({sel:[],res:null})),w:d.words.map(()=>({v:"",res:null}))};return st.ch;}
+function challenge(id){
+  const st=ls(id),d=chData(id),c=chState(st,id);if(!d.build.length&&!d.words.length)return "";
+  let h='<div class="box outline"><h3>'+esc(t.chH)+'</h3><p class="small muted">'+esc(t.chHelp)+'</p></div>';
+  d.build.forEach((b,j)=>{const cs=c.b[j],res=cs.res;
+    h+='<div class="q"><span class="qnum">'+esc(t.buildQ)+'</span><div class="qt">« '+esc(b.tr)+' »</div>'+
+      '<div class="build'+(res===true?" ok":res===false?" ko":"")+'">'+cs.sel.map((k,pos)=>'<button class="tok" data-act="chun" data-j="'+j+'" data-p="'+pos+'"'+(res===true?" disabled":"")+'>'+esc(b.toks[k])+'</button>').join("")+'</div>'+
+      (res===true?"":'<div class="chips">'+b.toks.map((w,k)=>'<button class="tok" data-act="chtok" data-j="'+j+'" data-k="'+k+'"'+(cs.sel.includes(k)?" disabled":"")+'>'+esc(w)+'</button>').join("")+'</div>'+
+       '<div class="row"><button class="btn primary sm" data-act="chcheck" data-j="'+j+'"'+(cs.sel.length?"":" disabled")+'>'+esc(t.check)+'</button><button class="btn sm" data-act="chclear" data-j="'+j+'">'+esc(t.clear)+'</button></div>')+
+      (res===true?'<div class="fb ok pop">'+esc(t.chOk)+' '+sayBtn(b.txt,t.hear)+'</div>':res===false?'<div class="fb ko pop">'+esc(t.chKo)+'<b>'+esc(b.ans.join(" "))+'</b></div>':"")+'</div>';});
+  d.words.forEach((w,j)=>{const cs=c.w[j],res=cs.res;
+    h+='<div class="q"><span class="qnum">'+esc(t.typeQ)+'</span><div class="qt">'+w[0]+' '+esc(w[2])+'</div>'+
+      (res===true?'<div class="typed ok">'+esc(cs.v)+'</div>':'<form class="typeit" onsubmit="return false"><input class="input chin" data-j="'+j+'" autocomplete="off" autocapitalize="off" spellcheck="false" lang="'+C.lang+'" value="'+esc(cs.v)+'"><button class="btn primary" data-act="chtype" data-j="'+j+'">'+esc(t.checkIt)+'</button></form>')+
+      (res===true?'<div class="fb ok pop">'+esc(t.chOk)+' <b>'+esc(w[1])+'</b></div>':res===false?'<div class="fb ko pop">'+esc(t.chKo)+'<b>'+esc(w[1])+'</b></div>':"")+'</div>';});
+  return h;
+}
+function wordMatch(typed,target){
+  const g=norm(typed);if(!g)return {ok:false,near:false};
+  const alts=String(target).split(/[\/·,;()]|\bou\b|\bor\b|\batau\b/).map(norm).filter(Boolean).concat([norm(target)]);
+  const exact=alts.some(a=>a===g||a.replace(/^(le|la|les|l|un|une|des|si|sang) /,"")===g);
+  const near=!exact&&alts.some(a=>a.length>4&&lev(a,g)<=1);return {ok:exact||near,near};
+}
+function sheetHtml(){
+  if(ROUTE.v!=="lesson")return "";const st=P.L[ROUTE.id];if(!st||!st.sheet)return "";
+  const q=LESSONS[ROUTE.id][st.sheet.sec][st.sheet.i],a=st.ans[st.sheet.sec+st.sheet.i],first=a&&a.t.length===0;
+  return '<div class="sheet ok pop" role="status"><div class="sheet-in"><div><b>'+(first?"✓ ":"")+esc(t.okShort)+'</b> <span>'+esc(q[3])+'</span></div><button class="btn primary" data-act="qnext" id="sheetgo">'+esc(t.cont2)+' →</button></div></div>';
 }
 function firstTry(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).filter((_,i)=>{const a=st.ans[sec+i];return a&&a.ok&&a.t.length===0;}).length;}
 function allDone(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).every((_,i)=>st.ans[sec+i]&&st.ans[sec+i].ok);}
 function nextAfter(id){const i=C.order.findIndex(x=>x.id===id);return i>-1?C.order[i+1]||null:null;}
-function pillsHtml(ST,st){return '<div class="steps">'+ST.map((s,i)=>'<button class="pill '+(i===st.step?"on":st.seen.includes(i)?"seen":"")+'" data-act="go" data-i="'+i+'"><span class="ico">'+s[0]+'</span>'+esc(s[1])+'</button>').join("")+'</div>';}
+function pillsHtml(ST,st){
+  return '<div class="lhead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(t.backPath)+'">✕</button><div class="segs">'+
+    ST.map((s,i)=>'<button class="sg'+(i===st.step?" on":i<st.step||st.seen.includes(i)?" seen":"")+'" data-act="go" data-i="'+i+'" aria-label="'+esc(t.step+" "+(i+1)+" · "+s[1])+'" title="'+esc(s[1])+'"></button>').join("")+
+    '</div><span class="xp">⭐ '+P.xp+'</span></div>'+
+    '<div class="stepname"><span>'+s0(ST[st.step])+'</span><span class="muted small">'+esc(t.step)+' '+(st.step+1)+' / '+ST.length+'</span></div>';}
+function s0(s){return '<span class="emo">'+s[0]+'</span> '+esc(s[1]);}
 function frame(ST,st,b){
-  $("#app").innerHTML=topbar(["path",t.backPath])+pillsHtml(ST,st)+'<div class="card">'+b+'</div>';
+  $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card">'+b+'</div>'+sheetHtml();
   $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
   $("#next").textContent=st.step===ST.length-1?t.finish:t.next;
-  const on=document.querySelector(".pill.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"center"});}catch(e){}
+  $("#nav").classList.toggle("under",!!st.sheet);
+  document.querySelectorAll(".chin").forEach(inp=>{const j=+inp.dataset.j;inp.addEventListener("input",()=>{const c=st.ch&&st.ch.w[j];if(c){c.v=inp.value;if(c.res===false)c.res=null;}});
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();const b=inp.parentNode.querySelector("[data-act=chtype]");if(b)b.click();}});});
 }
 function lesson(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id);
@@ -519,14 +643,14 @@ function lesson(){
         return '<div class="dlg" data-dlg="'+di+'"><h3>'+d.ico+' '+esc(d.title)+'</h3><p class="muted">'+esc(d.sit)+'</p>'+
         '<div class="row"><button class="btn sm primary" data-act="play" data-d="'+di+'">'+esc(t.play)+'</button><button class="btn sm" data-act="reveal" data-k="d'+di+'">'+esc(show?t.hide:t.show)+'</button>'+(show?'<button class="btn sm '+(tr?"on":"")+'" data-act="reveal" data-k="t'+di+'">'+esc(t.transl)+'</button>':"")+'</div>'+
         d.lines.map(l=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl'+(show?"":" blur")+'">'+esc(l[2])+'</div>'+(show&&tr?'<div class="tr">'+esc(l[3])+'</div>':"")+'</div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>';}).join("")+
-      '<h3>'+esc(t.questions)+'</h3><div>'+L.listenQ.map((_,i)=>qBlock("listenQ",i)).join("")+'</div>';
+      '<h3>'+esc(t.questions)+'</h3>qFlow("listenQ")';
     break;
   case 2:{
     const r=L.read;
     b='<span class="eyebrow">'+esc(t.readEb)+'</span><h2>'+esc(r.title||(r.from?"Message — "+r.from:""))+'</h2><p class="muted">'+esc(t.readHelp)+'</p>'+
       (r.kind==="msg"?'<div class="phone"><div class="bubble"><div class="from">'+esc(r.from)+'</div>'+esc(r.text)+'</div></div>':'<div class="doc">'+esc(r.text)+'</div>')+
       '<p class="muted small">💡 '+esc(r.gloss)+'</p><div class="row">'+sayBtn(r.text,t.hearText)+'</div>'+
-      '<h3>'+esc(t.tf)+'</h3><div>'+L.readQ.map((_,i)=>qBlock("readQ",i)).join("")+'</div>';
+      '<h3>'+esc(t.tf)+'</h3>qFlow("readQ")';
     break;}
   case 3:{
     srsAddLesson(id);
@@ -543,7 +667,7 @@ function lesson(){
   case 4:
     b='<span class="eyebrow">'+esc(t.ruleEb)+'</span><h2>'+esc(L.rule.title)+'</h2><div class="rich">'+L.rule.html+'</div>'+
       '<div class="box red"><p>⚠️ '+L.rule.tip+'</p></div>'+
-      '<h3>'+esc(t.yourTurn)+'</h3><div>'+L.ruleQ.map((_,i)=>qBlock("ruleQ",i)).join("")+'</div>'+
+      '<h3>'+esc(t.yourTurn)+'</h3>qFlow("ruleQ")'+
       '<div class="box green"><h3>'+esc(t.pron)+'</h3><p>'+L.pron.text+'</p><div class="row">'+L.pron.say.map(s=>sayBtn(s)).join("")+'</div></div>';
     break;
   case 5:{
@@ -559,14 +683,16 @@ function lesson(){
     break;}
   case 6:{
     const sc=firstTry(id,"quiz"),n=L.quiz.length,dn=allDone(id,"quiz");
-    b='<span class="eyebrow">'+esc(t.quizEb)+'</span><h2>'+esc(t.nq(n))+'</h2><div>'+L.quiz.map((_,i)=>qBlock("quiz",i)).join("")+'</div>'+
+    b='<span class="eyebrow">'+esc(t.quizEb)+'</span><h2>'+esc(t.nq(n))+'</h2>'+qFlow("quiz")+
       (dn?'<div class="box '+(sc>=n-1?"green":sc>=n-2?"yellow":"red")+' pop"><h3>'+esc(t.firstTry)+' : '+sc+' / '+n+'</h3><p>'+esc(sc===n?t.quizTop:sc>=n-2?t.quizGood:t.quizLow)+'</p></div>':"")+
-      '<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>';
+      challenge(id)+'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>';
     break;}
   case 7:{
     let tot=0,ok=0;QSECS.forEach(s=>{tot+=L[s].length;ok+=firstTry(id,s);});
     const nx=nextAfter(id);
-    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(st.cando.length===L.cando.length?"🥇":"🥈")+'</span><div><h2>'+esc(t.lessonDone(L.id))+'</h2><p class="muted">'+ok+' / '+tot+' '+esc(t.rightFirst)+'</p></div></div>'+
+    const inRev=L.words.filter((_,k)=>P.srs[id+"#"+k]).length,acc=tot?Math.round(100*ok/tot):0;
+    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(acc>=90?"🥇":acc>=70?"🥈":"🥉")+'</span><div><h2>'+esc(t.lessonDone(L.id))+'</h2><p class="muted">'+ok+' / '+tot+' '+esc(t.rightFirst)+'</p></div></div>'+
+      '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+acc+' %</b><span>'+esc(t.sumAcc)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
       '<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>'+
       '<div class="box yellow"><h3>'+esc(t.hw)+'</h3><ul class="clean">'+L.homework.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul></div>'+
       '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc(t.nextItem+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
@@ -594,7 +720,7 @@ function recap(){
         '</div><div class="box red" style="margin-top:6px"><p>🧠 '+p.rule+'</p></div><div class="row"><button class="btn sm" data-act="open" data-id="'+p.lesson+'">Open lesson '+p.lesson+' →</button></div></div>').join("");
   }else if(st.step===1){
     const sc=firstTry(id,"quiz"),n=L.quiz.length,dn=allDone(id,"quiz");
-    b='<span class="eyebrow">🎮 Quiz · '+esc(L.short)+'</span><h2>'+n+' mixed questions</h2><p class="muted">Questions from both lessons. Wrong? Try again!</p><div>'+L.quiz.map((_,i)=>qBlock("quiz",i)).join("")+'</div>'+
+    b='<span class="eyebrow">🎮 Quiz · '+esc(L.short)+'</span><h2>'+n+' mixed questions</h2><p class="muted">Questions from both lessons. Wrong? Try again!</p>'+qFlow("quiz")+
       (dn?'<div class="box '+(sc>=n-1?"green":sc>=n-3?"yellow":"red")+' pop"><h3>First-try score: '+sc+' / '+n+'</h3><p>'+(sc>=n-1?"🏆 Parfait ! You're ready for what's next.":sc>=n-3?"👏 Très bien ! Have one more look at the Résumé.":"💪 Go back to the two lessons, then try again tomorrow.")+'</p></div>':"");
   }else{
     const nx=nextAfter(id),cd=[];(L.after||[]).forEach(a=>(LESSONS[a].cando||[]).forEach(c=>cd.push(c)));
@@ -734,11 +860,11 @@ function srsStart(free){
 function prepCard(){
   const it=RS.queue[RS.i];if(!it){RS.cur=null;return;}
   const W=srsWord(it.k),c=P.srs[it.k],b=c?c.b:0;
-  let type=b<=1?"rec":b<=3?(Math.random()<.5?"rec":"prod"):(["prod","ear","rec"])[Math.floor(Math.random()*3)];
+  let type=b<=1?"rec":b<=3?(Math.random()<.5?"rec":"prod"):(["type","type","ear","prod"])[Math.floor(Math.random()*4)];
   if(type==="ear"&&!voice())type="prod";
   const field=type==="prod"?1:2,pool=C.allWords.filter(x=>x.k!==it.k&&x.w[field]!==W.w[field]);
   const opts=[W.w[field]];shuffle(pool).some(x=>{if(!opts.includes(x.w[field]))opts.push(x.w[field]);return opts.length>=4;});
-  RS.cur={W,type,opts:shuffle(opts),right:W.w[field],ans:null};
+  RS.cur={W,type,opts:shuffle(opts),right:W.w[field],ans:null,typed:""};
   if(type==="ear")setTimeout(()=>speak(W.w[1]),250);
 }
 function srsSession(){
@@ -753,17 +879,30 @@ function srsSession(){
     '<div class="card"><span class="eyebrow">'+esc(q)+'</span>';
   if(c.type==="rec")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word">'+esc(w[1])+'</span>'+sayBtn(w[1],t.hear)+'</div>';
   else if(c.type==="prod")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:24px">'+esc(w[2])+'</span></div>';
+  else if(c.type==="type")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:22px">'+esc(w[2])+'</span></div>';
   else h+='<div class="rcard"><span class="emoji">🎧</span><button class="btn primary" data-act="say" data-t="'+esc(w[1])+'">'+esc(t.play)+'</button></div>';
+  if(c.type==="type"){
+    h+=c.ans==null?'<form class="typeit" data-act="noop" onsubmit="return false"><input class="input" id="typein" autocomplete="off" autocapitalize="off" spellcheck="false" lang="'+C.lang+'" placeholder="'+esc(t.typeIt)+'" value="'+esc(c.typed)+'"><button class="btn primary" data-act="typecheck">'+esc(t.checkIt)+'</button></form><p class="small muted">'+esc(t.typeHint)+'</p>':
+      '<div class="typed '+(c.ok?"ok":"ko")+'">'+esc(c.typed||"—")+'</div>';
+  }else
   h+='<div class="opts">'+c.opts.map((o,i)=>{let cl="opt";if(c.ans!=null){if(o===c.right)cl+=" right";else if(i===c.ans)cl+=" wrong";}
     return '<button class="'+cl+'" data-act="srsans" data-i="'+i+'"'+(c.ans!=null?" disabled":"")+'>'+esc(o)+'</button>';}).join("")+'</div>';
-  if(c.ans!=null){const ok=c.opts[c.ans]===c.right;
+  if(c.ans!=null){const ok=c.type==="type"?c.ok:c.opts[c.ans]===c.right;
     h+='<div class="fb '+(ok?"ok":"ko")+' pop">'+(ok?"✅ ":"❌ ")+'<b>'+esc(w[1])+'</b> = '+esc(w[2])+(w[3]?' <span class="muted">· '+esc(t.w3)+esc(w[3])+'</span>':"")+'</div>'+
-      '<div class="row between">'+sayBtn(w[1],t.hear)+'<button class="btn primary" data-act="srsnext">'+esc(t.nextQ)+'</button></div>';}
+      (c.type==="type"&&c.near?'<p class="small">'+esc(t.almost)+'<b>'+esc(w[1])+'</b></p>':"")+
+      '<div class="row between">'+sayBtn(w[1],t.hear)+(c.type==="type"&&!c.ok?'<button class="btn sm" data-act="typeok">'+esc(t.countOk)+'</button>':"")+'<button class="btn primary" data-act="srsnext">'+esc(t.nextQ)+'</button></div>';}
   h+='</div>';
   $("#app").innerHTML=h;
+  const ti=$("#typein");if(ti){ti.focus();ti.addEventListener("input",()=>{c.typed=ti.value;});ti.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();typeCheck();}});}
 }
-function srsAnswer(i){
-  const c=RS.cur;if(c.ans!=null)return;c.ans=i;const ok=c.opts[i]===c.right,it=RS.queue[RS.i],card=P.srs[it.k],today=dkey();
+function norm(x){return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const tmp=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=tmp;}}return d[n];}
+function typeCheck(){
+  const c=RS.cur;if(!c||c.ans!=null)return;const ti=$("#typein");c.typed=(ti?ti.value:c.typed).trim();if(!c.typed)return;
+  const m=wordMatch(c.typed,c.W.w[1]);c.ok=m.ok;c.near=m.near;srsAnswer(c.ok?0:1,true);render();
+}
+function srsAnswer(i,typed){
+  const c=RS.cur;if(c.ans!=null)return;c.ans=i;const ok=typed?c.ok:c.opts[i]===c.right,it=RS.queue[RS.i],card=P.srs[it.k],today=dkey();fx(ok);
   rec(ok);P.stat.rev=(P.stat.rev||0)+1;if(!it.retry){RS.n++;if(ok)RS.ok++;}
   if(ok){gain(it.retry?1:3);if(!RS.free&&!it.retry&&card){card.b=Math.min(card.b+1,7);card.d=addDays(today,INTERVALS[card.b]);card.n++;}}
   else{if(card){card.b=1;card.d=today;card.x++;}if(!it.retry)RS.queue.push({k:it.k,retry:true});}
@@ -817,20 +956,19 @@ function stats(){
    ===================================================================== */
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
-  let h=topbar()+'<h1>'+esc(t.meTitle)+'</h1>'+
+  let h=topbar()+'<h1>'+esc(t.meTitle)+'</h1>'+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
-    '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button></div>'+
+    '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
     '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'"><span class="avatar">'+esc((p.name||"?").slice(0,1).toUpperCase())+'</span><span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
       (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
     '<button class="btn sm" data-act="newprof">'+esc(t.addProf)+'</button></div>'+
-    '<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><h3>'+esc(t.backup)+'</h3><div class="row"><button class="btn sm" data-act="export">'+esc(t.exp)+'</button><button class="btn sm" data-act="import">'+esc(t.imp)+'</button></div></div>'+
     (installEvt&&!standalone()?'<button class="btn primary" data-act="install">'+esc(t.install)+'</button>':isIOS&&!standalone()?'<p class="small muted">'+t.iosInstall+'</p>':"")+
     '<div class="row" style="justify-content:center"><button class="linkbtn small" data-act="reset">'+esc(confirm_==="reset"?t.resetConfirm:t.reset)+'</button></div>'+
-    '<p class="small muted center">'+esc(t.about)+'</p>';
+    '<p class="small muted center">'+esc(t.keys)+'</p><p class="small muted center">'+esc(t.about)+'</p>';
   $("#app").innerHTML=h;
   const inp=$("#pname");if(inp)inp.addEventListener("change",()=>{P.name=inp.value.trim().slice(0,24)||P.name;save();});
 }
@@ -852,19 +990,20 @@ const CFG=window.KB_CONFIG||{};
 const SYNC={on:!!(CFG.supabaseUrl&&CFG.supabaseKey),sb:null,user:null,state:"",busy:false,sent:false};
 function accountHtml(){
   if(!SYNC.on)return '<p class="small muted">'+esc(t.accountOff)+'</p>';
-  if(!SYNC.sb)return '<p class="small muted">…</p>';
   if(SYNC.user)return '<p class="small">'+esc(t.logged(SYNC.user.email||""))+'</p><p class="small">'+esc(SYNC.state==="err"?t.syncErr:t.synced)+'</p><button class="btn sm" data-act="logout">'+esc(t.logout)+'</button>';
-  return '<div class="field"><label for="semail">'+esc(t.email)+'</label><input class="input" id="semail" type="email" autocomplete="email"></div><button class="btn sm primary" data-act="login">'+esc(t.sendLink)+'</button>'+(SYNC.sent?'<p class="small">'+esc(t.linkSent)+'</p>':"");
+  return authForm();
 }
 async function syncInit(){
   if(!SYNC.on)return;
+  let ok;SYNC.ready=new Promise(r=>ok=r);
   try{
     await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
     SYNC.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
     const {data}=await SYNC.sb.auth.getSession();SYNC.user=data&&data.session?data.session.user:null;
-    SYNC.sb.auth.onAuthStateChange((ev,s)=>{const was=SYNC.user;SYNC.user=s?s.user:null;if(SYNC.user&&!was)syncPull();if(ROUTE.v==="me")render();});
-    if(SYNC.user)await syncPull();
-  }catch(e){SYNC.state="err";}
+    SYNC.sb.auth.onAuthStateChange((ev,s)=>{const was=SYNC.user;SYNC.user=s?s.user:null;if(SYNC.user&&!was){AUTH={msg:"",err:false};DB.guest=false;syncPull();}else if(ROUTE.v==="me"||ROUTE.v==="welcome")render();});
+    ok();
+    if(SYNC.user)await syncPull();else if(ROUTE.v==="welcome")render();
+  }catch(e){SYNC.state="err";ok&&ok();}
 }
 async function syncPull(){
   if(!SYNC.sb||!SYNC.user)return;
@@ -874,12 +1013,13 @@ async function syncPull(){
     const remote=data&&data.data;let changed=false;
     if(remote&&remote.profiles){Object.values(remote.profiles).forEach(p=>{fixProfile(p);const mine=DB.profiles[p.id];if(!mine||(p.updated||0)>(mine.updated||0)){DB.profiles[p.id]=p;changed=true;}});
       (remote.deleted||[]).forEach(id=>{if(DB.profiles[id]&&id!==DB.cur){delete DB.profiles[id];changed=true;}});}
-    if(changed){if(!DB.cur||!DB.profiles[DB.cur])DB.cur=remote.cur||Object.keys(DB.profiles)[0];P=DB.profiles[DB.cur];if(P){await loadCourse(P.course);}try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}ROUTE=parseHash();render();}
-    SYNC.state="ok";await syncPush();
+    if(changed||!P){if(!DB.cur||!DB.profiles[DB.cur])DB.cur=remote&&remote.cur&&DB.profiles[remote.cur]?remote.cur:Object.keys(DB.profiles)[0]||null;P=DB.cur?DB.profiles[DB.cur]:null;if(P){await loadCourse(P.course);}try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+    SYNC.state="ok";if(P)await syncPush();
   }catch(e){SYNC.state="err";}
+  ROUTE=parseHash();render();
 }
 async function syncPush(){
-  if(!SYNC.sb||!SYNC.user||SYNC.busy)return;SYNC.busy=true;
+  if(!SYNC.sb||!SYNC.user||SYNC.busy||!Object.keys(DB.profiles).length)return;SYNC.busy=true;
   try{const {error}=await SYNC.sb.from("learn_state").upsert({user_id:SYNC.user.id,data:DB,updated_at:new Date().toISOString()});SYNC.state=error?"err":"ok";}
   catch(e){SYNC.state="err";}
   SYNC.busy=false;
@@ -897,26 +1037,38 @@ document.addEventListener("click",async e=>{
   if(a!=="reset"&&a!=="delprof")confirm_=null;
   switch(a){
     /* navigation */
-    case "tab":go(el.dataset.v);return;
+    case "tab":if(el.dataset.v==="path")path.scrolled=false;go(el.dataset.v);return;
+    case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}
     case "open":openItem(el.dataset.id);return;
     case "say":hush();speak(el.dataset.t,el.dataset.w);return;
     /* accueil */
     case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
-      const p=newProfile(W.name||(W.course==="id"?"Pelajar":"Élève"),W.course);DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
+      const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
       await loadCourse(P.course);save();go("home");return;}
     /* leçon */
-    case "go":hush();st.step=i;flipped=false;window.scrollTo(0,0);break;
+    case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
     case "play":{hush();const lines=LESSONS[ROUTE.id].dialogues[+el.dataset.d].lines,d=+el.dataset.d;
       const hl=k=>document.querySelectorAll('[data-dlg="'+d+'"] .line').forEach((x,j)=>x.classList.toggle("speaking",j===k));
       lines.forEach((l,k)=>speak(l[2],l[1],()=>hl(k),k===lines.length-1?()=>hl(-1):null));return;}
     case "slow":P.slow=!P.slow;break;
+    case "fxtoggle":P.fx=P.fx===false;if(P.fx)fx(true);break;
     case "reveal":st.reveal[el.dataset.k]=!st.reveal[el.dataset.k];break;
     case "ans":{const sec=el.dataset.sec,k=+el.dataset.k,id=sec+i,q=LESSONS[ROUTE.id][sec][i];
       const r=st.ans[id]||(st.ans[id]={t:[],ok:false});if(r.ok)return;
-      if(k===q[2]){r.ok=true;gain(r.t.length?5:10);rec(true);}
-      else if(!r.t.includes(k)){if(!r.t.length){rec(false);addMist("L|"+ROUTE.id+"|"+sec+"|"+i);}r.t.push(k);}
+      if(k===q[2]){r.ok=true;gain(r.t.length?5:10);rec(true);fx(true);if(!el.closest(".qflow.done"))st.sheet={sec,i};}
+      else if(!r.t.includes(k)){if(!r.t.length){rec(false);addMist("L|"+ROUTE.id+"|"+sec+"|"+i);}r.t.push(k);fx(false);}
       break;}
+    case "chtok":{const c=chState(st,ROUTE.id).b[+el.dataset.j];if(c.res===true)return;c.sel.push(+el.dataset.k);c.res=null;break;}
+    case "chun":{const c=chState(st,ROUTE.id).b[+el.dataset.j];if(c.res===true)return;c.sel.splice(+el.dataset.p,1);c.res=null;break;}
+    case "chclear":{const c=chState(st,ROUTE.id).b[+el.dataset.j];c.sel=[];c.res=null;break;}
+    case "chcheck":{const j=+el.dataset.j,b=chData(ROUTE.id).build[j],c=chState(st,ROUTE.id).b[j];
+      const ok=norm(c.sel.map(k=>b.toks[k]).join(" "))===norm(b.ans.join(" "));const first=c.res==null&&!c.tried;c.tried=true;c.res=ok;rec(ok);fx(ok);if(ok){gain(first?15:5);speak(b.txt);}break;}
+    case "chtype":{e.preventDefault();const j=+el.dataset.j,w=chData(ROUTE.id).words[j],c=chState(st,ROUTE.id).w[j],inp=document.querySelector('.chin[data-j="'+j+'"]');
+      c.v=(inp?inp.value:c.v).trim();if(!c.v)return;const m=wordMatch(c.v,w[1]);const first=!c.tried;c.tried=true;c.res=m.ok;rec(m.ok);fx(m.ok);
+      if(m.ok){gain(first?10:3);speak(w[1]);}break;}
+    case "qnext":{const sh=st.sheet;st.sheet=null;if(sh){st.qi=st.qi||{};st.qi[sh.sec]=sh.i+1;}render();
+      const el2=sh&&document.getElementById("qf-"+sh.sec);if(el2&&el2.scrollIntoView)try{el2.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}return;}
     case "flip":flipped=!flipped;break;
     case "card":{const n=LESSONS[ROUTE.id].words.length;st.card=(st.card+ +el.dataset.d+n)%n;flipped=false;break;}
     case "know":{const n=LESSONS[ROUTE.id].words.length;
@@ -927,7 +1079,7 @@ document.addEventListener("click",async e=>{
     case "check":st.checked=true;if(st.blanks.every((v,k)=>v===k)&&!st.bdone){st.bdone=true;gain(20);}break;
     case "regap":st.blanks=st.blanks.map(()=>null);st.checked=false;break;
     case "cando":st.cando=st.cando.includes(i)?st.cando.filter(x=>x!==i):st.cando.concat(i);break;
-    case "redo":{const keep=P.L[ROUTE.id]||{};P.L[ROUTE.id]=Object.assign(fresh(ROUTE.id),{done:!!keep.done},keep.best!=null?{best:keep.best,passed:keep.passed}:{});flipped=false;window.scrollTo(0,0);break;}
+    case "redo":{const keep=P.L[ROUTE.id]||{};P.L[ROUTE.id]=Object.assign(fresh(ROUTE.id),{done:!!keep.done,sec:keep.sec||0},keep.best!=null?{best:keep.best,passed:keep.passed}:{});flipped=false;window.scrollTo(0,0);break;}
     case "finishto":finishLesson(ROUTE.id);openItem(el.dataset.id);return;
     /* mini-test FR */
     case "eans":if(st.submitted)return;st.ans[el.dataset.sec+i]=+el.dataset.k;break;
@@ -938,7 +1090,7 @@ document.addEventListener("click",async e=>{
       window.scrollTo(0,0);break;}
     /* tests ID */
     case "tans":{const tt=tstate(ROUTE.id),kind=ROUTE.id.split("-")[0];
-      if(kind==="kilat"){if(tt.ans[i]!==undefined)return;tt.ans[i]=+el.dataset.k;if(Object.keys(tt.ans).length===tt.pick.length)finishRun(ROUTE.id);}
+      if(kind==="kilat"){if(tt.ans[i]!==undefined)return;tt.ans[i]=+el.dataset.k;fx(tt.ans[i]===qref(tt.pick[i]).q[2]);if(Object.keys(tt.ans).length===tt.pick.length)finishRun(ROUTE.id);}
       else{if(tt.sub)return;tt.ans[i]=+el.dataset.k;}break;}
     case "tsub":{const tt=tstate(ROUTE.id);if(Object.keys(tt.ans).length<tt.pick.length)return;tt.sub=true;finishRun(ROUTE.id);window.scrollTo(0,0);break;}
     case "tnew":newRun(ROUTE.id);window.scrollTo(0,0);break;
@@ -946,9 +1098,11 @@ document.addEventListener("click",async e=>{
     case "srsgo":srsStart(false);window.scrollTo(0,0);return;
     case "srsfree":srsStart(true);window.scrollTo(0,0);return;
     case "srsans":srsAnswer(i);break;
+    case "typecheck":e.preventDefault();typeCheck();return;
+    case "typeok":{const c=RS.cur,it=RS.queue[RS.i],card=P.srs[it.k];if(c&&!c.ok){c.ok=true;RS.ok++;if(it.retry===false&&card){card.b=Math.min((card.b||1)+1,7);card.d=addDays(dkey(),INTERVALS[card.b]);}RS.queue=RS.queue.filter((x,k)=>!(k>RS.i&&x.k===it.k&&x.retry));gain(3);}break;}
     case "srsnext":RS.i++;prepCard();window.scrollTo(0,0);break;
     case "mistgo":mistStart();window.scrollTo(0,0);return;
-    case "mistans":{if(RS.ans!=null)return;const ref=RS.queue[RS.i],x=qResolve(ref),k=+el.dataset.k;RS.ans=k;RS.n++;const ok=k===x.q[2];rec(ok);
+    case "mistans":{if(RS.ans!=null)return;const ref=RS.queue[RS.i],x=qResolve(ref),k=+el.dataset.k;RS.ans=k;RS.n++;const ok=k===x.q[2];rec(ok);fx(ok);
       if(ok){RS.ok++;P.mist=P.mist.filter(r=>r!==ref);P.stat.fixed=(P.stat.fixed||0)+1;gain(5);}break;}
     case "mistnext":RS.i++;RS.ans=null;window.scrollTo(0,0);break;
     case "rsend":RS=null;window.scrollTo(0,0);break;
@@ -964,18 +1118,29 @@ document.addEventListener("click",async e=>{
     case "reset":if(confirm_==="reset"){const keep={id:P.id,name:P.name,course:P.course,created:P.created,goal:P.goal,slow:P.slow};P=DB.profiles[P.id]=Object.assign(newProfile(P.name,P.course),keep);confirm_=null;toast(t.resetDone);}else confirm_="reset";break;
     case "install":if(installEvt){installEvt.prompt();try{await installEvt.userChoice;}catch(err){}installEvt=null;}break;
     case "noinstall":DB.noInstall=true;break;
-    case "login":{const em=(($("#semail")||{}).value||"").trim();if(!em||!SYNC.sb)return;
-      const {error}=await SYNC.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-      if(error){toast(error.message);return;}SYNC.sent=true;break;}
-    case "logout":await syncPush();await SYNC.sb.auth.signOut();SYNC.user=null;break;
+    case "authin":await authDo("in");break;
+    case "authup":await authDo("up");break;
+    case "authlink":await authDo("link");break;
+    case "guest":DB.guest=true;save();break;
+    case "logout":{await syncPush();try{await SYNC.sb.auth.signOut();}catch(err){}SYNC.user=null;
+      DB={v:1,profiles:{},cur:null,theme:DB.theme,updated:0};P=null;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(err){}go("welcome");return;}
   }
   render();
 });
-$("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
+$("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);st.sheet=null;if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
 $("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:t.steps.length;
-  if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
+  st.sheet=null;if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
   if(L.kind==="test"){if(!st.submitted)return;}else finishLesson(id);
   st.step=0;go("path");});
+addEventListener("keydown",e=>{
+  if(e.target&&/input|textarea|select/i.test(e.target.tagName))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const n=+e.key;
+  if(n>=1&&n<=9){const scope=document.querySelector(".qflow:not(.done)")||document.querySelector(".card");if(!scope)return;
+    const o=scope.querySelectorAll(".opt");if(o[n-1]&&!o[n-1].disabled){e.preventDefault();o[n-1].click();}return;}
+  if(e.key==="Enter"){const b=document.querySelector("#sheetgo,[data-act=srsnext],[data-act=mistnext]");if(b){e.preventDefault();b.click();return;}
+    if(ROUTE.v==="lesson"&&!$("#nav").hidden){e.preventDefault();$("#next").click();}}
+  if(e.key==="Escape"&&ROUTE.v==="lesson"){go("path");}
+});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(ROUTE.v==="home"||ROUTE.v==="me")render();});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(ROUTE.v==="me")render();};}catch(e){}
 

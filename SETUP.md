@@ -9,18 +9,17 @@
 
 Sans aller plus loin, tout fonctionne : la progression est gardée dans le navigateur de chaque appareil. Pense à l'exporter de temps en temps (onglet Moi › Sauvegarde).
 
-## 2. Synchroniser la progression entre appareils (optionnel, 10 minutes)
+## 2. Activer les comptes (10 minutes)
 
-Avec un compte, la progression se retrouve sur le téléphone, la tablette et l'ordinateur. Connexion par lien envoyé par e-mail, sans mot de passe.
+L'appli s'ouvre sur un écran de connexion : e-mail et mot de passe, ou lien envoyé par e-mail, comme ZCENE. Chaque compte garde sa propre progression, retrouvée sur tous ses appareils. Un lien discret permet aussi de continuer sans compte.
 
-Le plus simple est de réutiliser le projet Supabase de ZCENE : la table de Kita Belajar s'ajoute à côté, sans toucher aux autres.
+`config.js` pointe déjà vers le projet Supabase de ZCENE. Il reste à créer la table de Kita Belajar et à autoriser l'adresse du site :
 
-1. Dans Supabase, ouvre le projet › **SQL Editor** › **New query**.
-2. Colle tout le contenu de `supabase/schema.sql`, puis **Run**. La table `learn_state` apparaît dans **Table Editor**.
-3. **Authentication › URL Configuration › Redirect URLs** : ajoute `https://mastoto33.github.io/kita-belajar/`.
-4. **Project Settings › API** : copie le *Project URL* et la clé *anon public*, et colle-les dans `config.js` (ou envoie-les à Claude). Ces deux valeurs sont publiques par conception. **Ne communique jamais la clé `service_role`.**
-5. Ouvre l'appli › **Moi** › *Compte et synchronisation* › entre ton e-mail › ouvre le lien reçu **sur le même appareil**.
+1. Dans Supabase, ouvre le projet de ZCENE › **SQL Editor** › **New query**.
+2. Colle tout le contenu de `supabase/schema.sql`, puis **Run**. La table `learn_state` apparaît dans **Table Editor**, à côté de celles de ZCENE, sans les toucher.
+3. **Authentication › URL Configuration › Redirect URLs** : ajoute `https://mastoto33.github.io/kita-belajar/` (garde celle de ZCENE).
+4. Ouvre l'appli, choisis **Créer un compte**, confirme ton e-mail avec le lien reçu, puis connecte-toi.
 
-Chaque compte garde ses propres profils. Pour deux personnes sur deux téléphones : un compte chacun.
+Les comptes sont partagés avec ZCENE (même projet Supabase) : un compte ZCENE existant se connecte directement à Kita Belajar avec le même e-mail et le même mot de passe, et chaque appli garde ses données dans sa propre table.
 
-Rappel : le service d'e-mail fourni par Supabase n'envoie qu'un petit volume. Pour un usage plus large, branche un vrai service d'envoi (Brevo, Resend) dans **Authentication › Emails › SMTP Settings**.
+Rappel : le service d'e-mail fourni par Supabase n'envoie qu'un petit volume. Pour un usage plus large, branche un vrai service d'envoi (Brevo, Resend) dans **Authentication › Emails › SMTP Settings**. **Ne communique jamais la clé `service_role`.**
