@@ -58,12 +58,12 @@ for (const t of todo) {
     const m = ii.extmetadata || {}, lic = (m.LicenseShortName || {}).value || '';
     if (!lic || /fair use|non-free/i.test(lic)) throw new Error('licence non libre');
     const src = ii.thumburl || ii.url; if (/\.(svg|tif|tiff|pdf|webm|ogv)$/i.test(ii.url) && !ii.thumburl) throw new Error('format');
-    const r = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('img ' + r.status);
+    let r; for (let k = 0; k < 5; k++) { r = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); if (r.status !== 429) break; await sleep(4000 * (k + 1)); } if (!r.ok) throw new Error('img ' + r.status);
     fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
     let by = strip((m.Artist || {}).value) || 'Wikimedia Commons'; if (by.length > 60) by = by.slice(0, 57) + '…';
     IMG[t] = { f, by, lic, url: ii.descriptionurl, ratio: +(ii.width / ii.height).toFixed(3) }; ok++;
     if (ok % 10 === 0) { write(); console.log(ok, 'images'); }
-    await sleep(150);
+    await sleep(600);
   } catch (e) { ko.push(t + ' : ' + e.message); }
 }
 write();
