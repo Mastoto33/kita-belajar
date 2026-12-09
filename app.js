@@ -231,7 +231,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=c.ui;
@@ -450,7 +450,7 @@ function jelajahNav(cur){return subnav([["map","Carte"],["catalog","À goûter, 
 function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"],["quiz","Quiz"]],cur);}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')+
-    '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc(p.lead?("Capitale : "+p.cap):("Capitale : "+p.cap+" · fiche à venir"))+'</span></span>'+(provSeen(k)?'<span class="seen-dot" title="Explorée">'+ik("check")+'</span>':'<span class="go">→</span>')+'</button>';}
+    '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot" title="Explorée">'+ik("check")+'</span>':'<span class="go">→</span>')+'</button>';}
 
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?GEO.p.map(p=>p.k):isl[2];
@@ -458,14 +458,15 @@ function jelajah(){
   let h=hero("38 provinces","Jelajah","Explorer l'Indonésie","h1")+jelajahNav("map")+
    '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
    '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,route:true,cls:"draw"})+
-   '<div class="legend small"><span><i class="lg full"></i>Fiche complète</span><span><i class="lg seen"></i>Explorée</span><span><i class="lg rt"></i>Le voyage de Lucas</span></div></div>';
+   '<div class="legend small"><span><i class="lg seen"></i>Explorée</span><span><i class="lg rt"></i>Le voyage de Lucas</span></div></div>';
   h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
   if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
     h+='<div class="card plain psel">'+wimg(MED().prov[MAPSEL],"hero")+'<div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
       (p.lead?'<p>'+esc(p.lead)+'</p>':'<p class="muted">Capitale : <b>'+esc(p.cap)+'</b>. La fiche détaillée arrivera après la région pilote, Java.</p>')+
       '<div class="row"><button class="btn '+(p.lead?"primary":"")+'" data-act="openprov" data-k="'+MAPSEL+'">'+(p.lead?"Ouvrir la fiche":"Voir l'essentiel")+' →</button></div></div>';}
-  else h+='<p class="small muted">Touche une province, ou une île pour zoomer. La région pilote est <b>Java</b> : ses six fiches sont complètes.</p>';
-  h+='<h2>Région pilote · Java</h2><div class="stack">'+ISLANDS[1][2].map(k=>provCard(k)).join("")+'</div>'+
+  else h+='<p class="small muted">Touche une île pour zoomer, puis une province pour lire sa fiche.</p>';
+  h+=(MAPZ==="all"?'<h2>Les grandes îles</h2><div class="islgrid">'+ISLANDS.map(i=>'<button class="islc" data-act="isl" data-z="'+i[0]+'">'+wimg(({sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"})[i[0]],"cat isl",'<span class="cat-ph">'+mapSvg({vb:vbFor(i[2],.08),inert:true,seen:false,cls:"mini"})+'</span>')+'<span class="ccat-t"><b>'+esc(i[1])+'</b><span class="small muted">'+i[2].length+' province'+(i[2].length>1?"s":"")+' · '+i[2].filter(provSeen).length+' explorée'+(i[2].filter(provSeen).length>1?"s":"")+'</span></span></button>').join("")+'</div>'
+     :'<h2>'+esc(isl[1])+'</h2><div class="stack">'+isl[2].map(k=>provCard(k)).join("")+'</div>')+
    '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
   $("#app").innerHTML=h;}
 function provinces(){
@@ -581,11 +582,11 @@ function catMine(){const L=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>favOf(i));
 /* ---------- jeux : « Où est-ce ? » (carte) et « Avant ou après ? » (frise) ---------- */
 let GM=null;const GN=8;
 function gameNewWhere(){
-  const pool=[];Object.keys(PROV).forEach(k=>{const p=PROV[k];
-    if(p.lead){p.places.forEach(x=>pool.push({t:x[0],sub:x[1],k,wp:MED().item[x[0]],z:"jawa"}));p.culture.forEach(x=>pool.push({t:x[0],sub:x[1],k,wp:MED().item[x[0]],z:"jawa"}));}
-    if(p.cap&&!p.lead)pool.push({t:p.cap,sub:"C'est la capitale d'une province.",k,wp:"",z:"all",cap:1});});
-  const java=shuffle(pool.filter(q=>!q.cap)).slice(0,5),caps=shuffle(pool.filter(q=>q.cap)).slice(0,GN-5);
-  GM={kind:"where",i:0,score:0,qs:shuffle(java.concat(caps)),pick:null};}
+  const pool=[],seen={};const add=q=>{if(!seen[q.t]){seen[q.t]=1;pool.push(q);}};
+  (window.CATALOG||[]).forEach(x=>add({t:x.n,sub:x.h,k:x.k,wp:x.w}));
+  Object.keys(PROV).forEach(k=>{const p=PROV[k];(p.places||[]).forEach(x=>add({t:x[0],sub:x[1],k,wp:MED().item[x[0]]||""}));});
+  const caps=Object.keys(PROV).map(k=>({t:PROV[k].cap,sub:"",k,wp:"",cap:1}));
+  GM={kind:"where",i:0,score:0,qs:shuffle(shuffle(pool).slice(0,GN-3).concat(shuffle(caps).slice(0,3))),pick:null};}
 function gameNewOrder(){const qs=[];
   for(let n=0;n<GN;n++){let a,b;do{a=Math.floor(Math.random()*HISTORY.length);b=Math.floor(Math.random()*HISTORY.length);}while(a===b||Math.abs(a-b)<2||qs.some(q=>q.a===a&&q.b===b));qs.push({a,b});}
   GM={kind:"order",i:0,score:0,qs,pick:null};}
@@ -596,12 +597,12 @@ function gameWhere(){
   if(!GM||GM.kind!=="where")gameNewWhere();
   const nav=hero("","Jelajah","Où est-ce ?","h1")+jelajahNav("game");
   if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gwhere");return;}
-  const q=GM.qs[GM.i],isl=ISLOF(q.k),keys=q.cap?isl[2]:ISLANDS[1][2],done=GM.pick!=null,ok=done&&GM.pick===q.k;
+  const q=GM.qs[GM.i],isl=ISLOF(q.k),keys=isl[2],done=GM.pick!=null,ok=done&&GM.pick===q.k;
   let h=nav+'<div class="gbar"><span>Question '+(GM.i+1)+' / '+GN+'</span><span class="meter"><i style="width:'+Math.round(GM.i/GN*100)+'%"></i></span><b>'+GM.score+'</b></div>'+
    '<div class="card plain gq">'+wimg(q.wp,"hero")+'<span class="eyebrow">'+(q.cap?"Une capitale":"Un lieu, une tradition")+'</span><h2>'+esc(q.t)+'</h2>'+
-   '<p class="small muted">'+(q.cap?"Elle se trouve à "+esc(isl[1])+". Touche sa province sur la carte.":"Dans quelle province de Java ? Touche-la sur la carte.")+'</p></div>'+
+   '<p class="small muted">'+(q.cap?"C'est une capitale de province, à "+esc(isl[1])+". Touche sa province.":"Dans quelle province de "+esc(isl[1])+" ? Touche-la sur la carte.")+'</p></div>'+
    '<div class="mapwrap">'+mapSvg({vb:vbFor(keys,.06),act:done?"":"gpick",seen:false,sel:done&&!ok?q.k:null,good:done?q.k:null,bad:done&&!ok?GM.pick:null,inert:done})+'</div>';
-  if(done)h+='<div class="gfb '+(ok?"ok":"ko")+'"><b>'+(ok?"Bravo !":"Presque…")+'</b><p>'+esc(q.t)+' : <b>'+esc(PROV[q.k].n)+'</b>.'+(q.cap?"":" "+esc(q.sub))+'</p><div class="row"><button class="btn primary" data-act="gnext">'+(GM.i+1<GN?"Suivant →":"Voir mon score")+'</button>'+(PROV[q.k].lead?'<button class="btn" data-act="openprov" data-k="'+q.k+'">Voir la fiche</button>':"")+'</div></div>';
+  if(done)h+='<div class="gfb '+(ok?"ok":"ko")+'"><b>'+(ok?"Bravo !":"Presque…")+'</b><p>'+esc(q.t)+' : <b>'+esc(PROV[q.k].n)+'</b>.'+(q.cap||!q.sub?"":" "+esc(q.sub.length>160?q.sub.slice(0,157)+"…":q.sub))+'</p><div class="row"><button class="btn primary" data-act="gnext">'+(GM.i+1<GN?"Suivant →":"Voir mon score")+'</button>'+(PROV[q.k].lead?'<button class="btn" data-act="openprov" data-k="'+q.k+'">Voir la fiche</button>':"")+'</div></div>';
   $("#app").innerHTML=h;}
 function gameOrder(){
   if(!GM||GM.kind!=="order")gameNewOrder();
@@ -726,7 +727,7 @@ ville:'<circle class="sun" cx="20" cy="14" r="6"/><path d="M0 64h120"/><path d="
 projets:'<circle class="sun" cx="92" cy="18" r="6"/><path d="M0 64h120"/><path d="M28 34h40v30H28z"/><path d="M40 34v-6h16v6"/><path d="M28 46h40"/><path d="M78 38q4-8 12-6q6-6 14 0q8 0 8 8H78z"/>',
 rest:'<circle class="sun" cx="60" cy="14" r="6"/><path d="M0 64h120"/><path d="M20 64q4-24-2-40M100 64q-4-24 2-40"/><path d="M18 24q-10-4-16 2M18 24q4-10 14-8M102 24q10-4 16 2M102 24q-4-10-14-8"/><path d="M22 42q38 18 76 0"/>'
 };
-const VMAP={id:{101:"jakarta",102:"kos",103:"pasar",104:"bandung",105:"jogja",106:"becak",107:"bromo",108:"suramadu",109:"ubud",110:"pantai",1:"duo",2:"kos",3:"bandung",4:"kos",5:"jogja",6:"jour",7:"bromo",8:"pantai",9:"ubud"},fr:{1:"cafe",2:"duo",3:"jour",4:"cafe",5:"ville",6:"projets"}};
+const VMAP={id:{111:"pantai",112:"pantai",113:"jakarta",114:"bromo",115:"ubud",116:"jakarta",101:"jakarta",102:"kos",103:"pasar",104:"bandung",105:"jogja",106:"becak",107:"bromo",108:"suramadu",109:"ubud",110:"pantai",1:"duo",2:"kos",3:"bandung",4:"kos",5:"jogja",6:"jour",7:"bromo",8:"pantai",9:"ubud"},fr:{1:"cafe",2:"duo",3:"jour",4:"cafe",5:"ville",6:"projets"}};
 function vig(k,cls){const d=VG[k];if(!d)return "";return '<svg class="vig '+(cls||"")+'" viewBox="0 0 120 72" aria-hidden="true"><g class="ln">'+d.replace(/<path /g,'<path pathLength="1" ').replace(/<circle class="sun"([^>]*)\/>/,'</g><circle class="sun"$1/><g class="ln">')+'</g></svg>';}
 function unitVig(n,cls){return vig((VMAP[C.code]||{})[n],cls);}
 

@@ -793,6 +793,15 @@ figure.wp.cat.has .cat-ph,figure.wp.hero.has .cat-ph{display:none}
 .mini-it>span{display:flex;flex-direction:column}
 .mini-it figure.wp.sq.has{width:48px;height:48px}
 @media (min-width:700px){.catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.islgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.islc{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;text-align:left;box-shadow:0 2px 0 var(--line)}
+.islc:active{transform:translateY(2px);box-shadow:none}
+figure.wp.cat.isl{aspect-ratio:4/3}
+.islc .cat-ph .jmap{aspect-ratio:auto;width:100%;height:100%}
+.islc:first-child{grid-column:1/-1}
+.islc:first-child figure.wp.cat.isl{aspect-ratio:16/8}
+.jmap .pv.full{fill:var(--bg)}
+@media (min-width:700px){.islgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
