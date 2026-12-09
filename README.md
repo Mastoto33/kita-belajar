@@ -44,7 +44,7 @@ Une fois ouverte, l'appli marche sans réseau.
 
 ## Ajouter une leçon
 
-1. Ajouter un objet `LESSONS["10.1"] = {...}` dans un fichier de `courses/id/` (même forme que les leçons existantes), et ses questions de test dans `courses/id/tests.js` (`TESTS[10] = [...]`).
+1. Indonésien : le parcours unique est Jalan Bahasa (`courses/id/jalan-wNN.js`, leçons `J<num>`, `kind:"jalan"`). `jalan-extra.js` ajoute les questions de compréhension, `jalan-bipa.js` les notions de l'ancien Atelier BIPA (fusionné en décembre 2026). Une nouvelle leçon : `LESSONS["J113"] = {...}` dans un fichier `jalan-wNN.js`.
 2. Ajouter l'unité dans `COURSES.id.units` et son numéro dans le niveau voulu (`COURSES.id.levels`), dans `app.js`.
 3. Ajouter le fichier dans `COURSES.id.files` (app.js) et dans `CORE` (sw.js), puis augmenter la version `V` de `sw.js`.
 
