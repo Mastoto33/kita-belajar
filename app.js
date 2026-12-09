@@ -710,6 +710,15 @@ function authView(){
   '<div class="card plain"><h2>Connexion · Sign in</h2>'+authForm()+'</div>'+
   '<p class="center"><button class="linkbtn small" data-act="guest">Continuer sans compte · Continue without an account</button></p>';
 }
+function authErr(m,kind){
+  if(/invalid login/i.test(m))return "E-mail ou mot de passe incorrect · Wrong e-mail or password";
+  if(/email not confirmed/i.test(m))return "Confirme d'abord ton e-mail avec le lien reçu. · Please confirm your e-mail first.";
+  if(/already registered|already exists/i.test(m))return "Ce compte existe déjà : clique sur « Se connecter ». · This account already exists: tap Sign in.";
+  if(/not authorized|sending.*email|confirmation (mail|email)|smtp/i.test(m))return "Le serveur n'arrive pas à envoyer l'e-mail de confirmation. En attendant, tu peux continuer sans compte. · The server can't send the confirmation e-mail yet; you can go on without an account.";
+  if(/rate limit|too many/i.test(m))return "Trop d'essais d'un coup : réessaie dans une heure, ou continue sans compte. · Too many attempts: try again in an hour.";
+  if(/password/i.test(m)&&/(weak|short|at least|characters)/i.test(m))return "Mot de passe trop faible : 6 caractères minimum. · Password too weak.";
+  if(/fetch|network/i.test(m))return "Pas de connexion au serveur. · Can't reach the server.";
+  return m;}
 async function authDo(kind){
   const em=(($("#aemail")||{}).value||"").trim(),pw=(($("#apass")||{}).value||"");
   if(!em||!/@/.test(em)){AUTH={msg:"Entre ton e-mail · Enter your e-mail",err:true};return;}
@@ -723,7 +732,8 @@ async function authDo(kind){
     else r=await SYNC.sb.auth.signInWithOtp({email:em,options:opt});
   }catch(e){r={error:e};}
   AUTH.busy=false;
-  if(r.error){const m=String(r.error.message||r.error);AUTH={msg:/invalid login/i.test(m)?"E-mail ou mot de passe incorrect · Wrong e-mail or password":m,err:true};return;}
+  if(r.error){AUTH={msg:authErr(String(r.error.message||r.error),kind),err:true};return;}
+  if(kind==="up"&&r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){AUTH={msg:"Ce compte existe déjà : clique sur « Se connecter ». · This account already exists: tap Sign in.",err:true};return;}
   if(kind==="up"&&!(r.data&&r.data.session))AUTH={msg:"Compte créé ! Confirme ton e-mail avec le lien reçu, puis connecte-toi. · Account created! Confirm your e-mail, then sign in.",err:false};
   else if(kind==="link")AUTH={msg:"Lien envoyé ! Ouvre-le sur cet appareil. · Link sent! Open it on this device.",err:false};
   else AUTH={msg:"",err:false};
