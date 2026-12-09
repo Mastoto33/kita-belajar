@@ -203,11 +203,13 @@ function newProfile(name,course){
 }
 function fixProfile(p){
   ["L","T","srs","days","badges"].forEach(k=>{if(!p[k]||typeof p[k]!=="object")p[k]={};});
+  if(!p.ui)p.ui=p.course==="fr"?"en":"fr";
   if(!Array.isArray(p.mist))p.mist=[];if(!p.stat)p.stat={rev:0,perfect:0};if(!p.goal)p.goal=40;if(!p.xp)p.xp=0;
   return p;
 }
 Object.values(DB.profiles).forEach(fixProfile);
 let P=DB.cur&&DB.profiles[DB.cur]||null;
+if(!DB.ui&&P)DB.ui=P.ui;
 let saveT=null;
 function save(){
   if(P)P.updated=Date.now();DB.updated=Date.now();
@@ -230,8 +232,31 @@ async function loadCourse(code){
   if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
-  document.documentElement.lang=c.ui;
+  document.documentElement.lang=UIL;
 }
+/* ---------- langue de l'interface : traduction du rendu (dictionnaires i18n/en.js, i18n/id.js) ---------- */
+let UIL="fr",UID=null;
+const UILANGS=[["fr","Français","Interface en français"],["en","English","Interface in English"],["id","Bahasa Indonesia","Antarmuka dalam bahasa Indonesia"]];
+const LEARNS={fr:["id"],en:["id","fr"],id:["fr"]};
+async function uiSet(l){l=l||"fr";if(l!=="fr"&&!(window.UIT&&window.UIT[l])){try{await loadScript("i18n/"+l+".js");}catch(e){}}
+  UIL=l;const d=(window.UIT||{})[l];UID=l==="fr"||!d?null:{s:d.s||{},re:d.re||[]};document.documentElement.lang=l;}
+function trStr(v){if(!UID)return null;const k=v.trim();if(!k||k.length>400)return null;let r=UID.s[k];
+  if(r==null){for(const x of UID.re){if(x[0].test(k)){r=k.replace(x[0],x[1]);break;}}}
+  return r==null?null:v.replace(k,r);}
+const TRATTR=["placeholder","aria-label","title"];
+function trNode(root){if(!UID||!root)return;
+  if(root.nodeType===3){const r=trStr(root.nodeValue);if(r!=null)root.nodeValue=r;return;}
+  if(root.nodeType!==1||root.closest&&root.closest(".notr"))return;
+  const w=document.createTreeWalker(root,5,{acceptNode:n=>n.nodeType===1&&(n.classList.contains("notr")||n.tagName==="SCRIPT"||n.tagName==="STYLE")?2:1});
+  for(let n=root;n;n=w.nextNode()){
+    if(n.nodeType===3){const r=trStr(n.nodeValue);if(r!=null)n.nodeValue=r;}
+    else TRATTR.forEach(a=>{const v=n.getAttribute(a);if(v){const r=trStr(v);if(r!=null)n.setAttribute(a,r);}});}}
+new MutationObserver(ms=>{if(!UID)return;ms.forEach(m=>m.addedNodes.forEach(trNode));}).observe(document.documentElement,{childList:true,subtree:true});
+function langView(){
+  $("#tabs").hidden=true;$("#nav").hidden=true;$("#bar").hidden=true;document.documentElement.dataset.course="id";
+  $("#app").innerHTML='<div class="notr">'+brandHero("Welcome · Bienvenue · Selamat datang")+duoScene()+
+   '<div class="card plain"><h2>Choose your language</h2><p class="small muted">The language of the app. You can change it later in your profile.</p><div class="stack">'+
+   UILANGS.map(x=>'<button class="pickc" data-act="uilang" data-l="'+x[0]+'"><span class="flag langk">'+x[0].toUpperCase()+'</span><span><b>'+x[1]+'</b><span class="muted small">'+x[2]+'</span></span></button>').join("")+'</div></div></div>';}
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
@@ -410,6 +435,7 @@ function render0(){
   $("#tabs").hidden=inLesson||v==="welcome"||v==="newprofile";$("#nav").hidden=!inLesson;$("#bar").hidden=inLesson||v==="welcome"||v==="newprofile";
   document.body.classList.toggle("has-tabs",!$("#tabs").hidden);document.body.classList.toggle("in-lesson",inLesson);
   if(P){save();checkBadges();}
+  if(!DB.ui&&(!P||v==="welcome"||v==="newprofile")){$("#bar").hidden=true;return langView();}
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
   tabs();barStats();barNav();
@@ -460,7 +486,7 @@ function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistVali
 function jelajahNav(cur){return subnav([["map","Carte"],["catalog","À goûter, à voir"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
 function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"],["quiz","Quiz"]],cur);}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
-  return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')+
+  return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>'))+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot" title="Explorée">'+ik("check")+'</span>':'<span class="go">→</span>')+'</button>';}
 
 function jelajah(){
@@ -915,13 +941,15 @@ function welcome(){
   document.documentElement.dataset.course=W.course||"id";
   const canBack=Object.keys(DB.profiles).length>0;
   $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
-  brandHero("Kita belajar = « on apprend ensemble » · “we learn together”")+duoScene()+
-  '<div class="card plain"><h2>Ton profil · Your profile</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
-  '<div class="field"><label for="wname">Prénom · First name</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
-  '<div class="stack"><button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>J\'apprends l\'indonésien</b><span class="muted small">Bahasa Indonesia, A1 → A2 · interface en français</span></span></button>'+
-  '<button class="pickc'+(W.course==="fr"?" on":"")+'" data-act="wcourse" data-c="fr"><span class="flag">🇫🇷</span><span><b>I\'m learning French</b><span class="muted small">Français A1 · interface in English</span></span></button></div>'+
-  '<button class="btn primary block" data-act="wgo"'+(W.course?"":" disabled")+'>Mulai · Commencer · Start →</button></div>'+
-  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil. · Without an account, your progress stays on this device.</p>');
+  brandHero("Kita belajar = « on apprend ensemble »")+duoScene()+
+  '<div class="card plain"><h2>Ton profil</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
+  '<div class="field"><label for="wname">Prénom</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
+  '<h3 class="wlearn">Quelle langue veux-tu apprendre ?</h3><div class="stack">'+LEARNS[UIL].map(c=>c==="id"
+   ?'<button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>L\'indonésien</b><span class="muted small">'+(UIL==="fr"?"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays":"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.")+'</span></span></button>'
+   :'<button class="pickc'+(W.course==="fr"?" on":"")+'" data-act="wcourse" data-c="fr"><span class="flag">🇫🇷</span><span><b>Le français</b><span class="muted small">'+(UIL==="en"?"Français A1":"Français A1. Les leçons sont encore expliquées en anglais.")+'</span></span></button>').join("")+'</div>'+
+  '<button class="btn primary block" data-act="wgo"'+(W.course?"":" disabled")+'>Commencer →</button>'+
+  '<p class="center"><button class="linkbtn small notr" data-act="uireset">Language · Langue · Bahasa : '+(UILANGS.find(x=>x[0]===UIL)||UILANGS[0])[1]+'</button></p></div>'+
+  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil.</p>');
   const inp=$("#wname");if(inp)inp.addEventListener("input",()=>{W.name=inp.value;});
 }
 
@@ -997,7 +1025,7 @@ function itemBtn0(it){
 function path(){
   CUR=nextItem();
   let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",PLAT()?"Belajar":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>';
-  if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li>🧪 <b>Tes akhir unit</b> à la fin de chaque unité : 80 % pour la valider.</li><li>⚡ <b>Kuis kilat</b> entre les unités : 8 questions qui mélangent l\'unité finie et les précédentes.</li><li>🎓 <b>Ujian akhir</b> à la fin de chaque niveau.</li></ul></div></details>';
+  if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
@@ -1489,6 +1517,7 @@ function me(){
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
+    '<div class="card plain"><h3>Langue de l\'appli</h3><div class="seg notr">'+UILANGS.filter(x=>x[0]!==C.code).map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les fiches et les leçons sont encore rédigées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
     '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'"><span class="avatar">'+esc((p.name||"?").slice(0,1).toUpperCase())+'</span><span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
       (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
@@ -1592,9 +1621,11 @@ document.addEventListener("click",async e=>{
     case "open":openItem(el.dataset.id);return;
     case "say":hush();speak(el.dataset.t,el.dataset.w);return;
     /* accueil */
+    case "uilang":DB.ui=el.dataset.l;if(P){P.ui=DB.ui;}await uiSet(DB.ui);save();if(P){await loadCourse(P.course);}render();return;
+    case "uireset":delete DB.ui;W.course=null;save();render();return;
     case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
-      const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
+      const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);p.ui=UIL;DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
       await loadCourse(P.course);save();go("home");return;}
     /* leçon */
     case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
@@ -1699,6 +1730,7 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(ROUTE.v=
    ===================================================================== */
 async function boot(){
   applyTheme();
+  await uiSet(P?P.ui:DB.ui);
   if(P){try{await loadCourse(P.course);}catch(e){P=null;}}
   ROUTE=parseHash();render();
   syncInit();
