@@ -60,7 +60,7 @@ const COURSES={
    ===================================================================== */
 const I18N={
  fr:{
-  tabs:[["🏠","Beranda"],["📖","Belajar"],["🗺️","Jelajah"],["📜","Sejarah"],["👤","Saya"]],
+  tabs:[["🏠","Beranda"],["📖","Belajar"],["🗺️","Jelajah"],["","Budaya"],["👤","Saya"]],
   tabsBase:[["🏠","Beranda"],["🗺️","Jalur"],["🔁","Ulang"],["📈","Kemajuan"],["👤","Saya"]],
   steps:[["🎯","Mulai"],["🎧","Dengar"],["📖","Baca"],["🧺","Kosakata"],["🧠","Aturan"],["✏️","Latihan"],["🎮","Kuis"],["🏁","Selesai"]],
   prev:"← Kembali",next:"Lanjut →",finish:"Selesai ✓",backPath:"← Jalur",
@@ -254,7 +254,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js"])await loadScript(f);}catch(e){}}
   if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   if(c.lazy&&P)await warmUnits();
@@ -463,7 +463,7 @@ function parseHash(){
   if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
   if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
   if((m=/^it\/([a-z0-9-]+)$/.exec(h))&&window.ITINS&&ITINS.some(x=>x.id===m[1]))return {v:"it",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start"].includes(h))return {v:h};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start","culture","music","trends","spots"].includes(h))return {v:h};
   return {v:"home"};
 }
 function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
@@ -484,11 +484,12 @@ const ICONS={
  stats:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  map:'<svg viewBox="0 0 24 24"><path d="M2 15q3-2 5 0t5 0"/><path d="M12 17q3-2.5 5-.5t5-.5"/><path d="M6 12c1.5-3 4-4 7-3.5 2 .3 3-1 5-.5"/><circle cx="16" cy="5" r="1.6"/></svg>',
  history:'<svg viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M6 17V9M10 17V9M14 17V9M18 17V9M4 9h16L12 4z"/></svg>',
+ culture:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
-function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it")return "map";if(v==="favs")return "me";if(v==="figures"||v==="quiz")return "history";}return v;}
-const SUBS={path:[["path","Parcours"],["review","Réviser"],["stats","Progrès"],["classes","Ma prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["itins","Itinéraires"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],history:[["history","Frise"],["figures","Figures"],["quiz","Quiz"]]};
-const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Sejarah",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
+function tabRoutes(){return PLAT()?["home","path","map","culture","me"]:["home","path","review","stats","me"];}
+function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots")return "map";if(v==="favs"||v==="stats")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
+const SUBS={path:[["path","Parcours"],["review","Réviser"],["classes","Ma prof"]],map:[["map","Carte"],["provinces","Provinces"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["itins","Itinéraires"],["facts","Chiffres"],["game","Jeu"]],culture:[["culture","Actualités"],["music","Musique"],["trends","Tendances"],["history","Histoire"],["figures","Figures"],["quiz","Quiz"]],me:[["me","Profil"],["stats","Progrès"],["favs","Favoris"]]};
+const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",culture:"Budaya",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
   const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",sv=ROUTE.v==="prov"?"provinces":ROUTE.v==="cat"?"catalog":ROUTE.v==="it"?"itins":ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
@@ -503,7 +504,7 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   else if(v==="it"){const it=(window.ITINS||[]).find(x=>x.id===ROUTE.id);c.push(["itins","Itinéraires"]);c.push([null,it?it.t:""]);}
   else if(v!=="home")c.push([null,LABEL[v]||""]);
   return c;}
-function barNav(){const root=["home","path","map","history","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
+function barNav(){const root=["home","path","map","culture","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
@@ -524,7 +525,7 @@ function render0(){
   if(v==="stats")return stats();
   if(v==="me")return me();
   if(v==="search")return searchView();
-  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
+  if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
   else if(["map","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
   if(v==="start")return startView();
@@ -563,9 +564,10 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
   if(o.sel&&c[o.sel])s+='<circle class="pin" cx="'+c[o.sel][0]+'" cy="'+c[o.sel][1]+'" r="2.2"/>';
   return s+'</svg>';}
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
-function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["stats","Progrès"],["classes","Ma prof"]],cur);}
-function jelajahNav(cur){return subnav([["map","Carte"],["catalog","À goûter, à voir"],["itins","Itinéraires"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);}
-function sejarahNav(cur){return subnav([["history","Frise"],["figures","Figures"],["quiz","Quiz"]],cur);}
+function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["classes","Ma prof"]],cur);}
+function sayaNav(cur){if(!PLAT())return "";return subnav([["me","Profil"],["stats","Progrès"],["favs","Favoris"]],cur);}
+function jelajahNav(cur){return subnav([["map","Carte"],["provinces","Provinces"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["itins","Itinéraires"],["facts","Chiffres"],["game","Jeu"]],cur);}
+function sejarahNav(cur){return subnav([["culture","Actualités"],["music","Musique"],["trends","Tendances"],["history","Histoire"],["figures","Figures"],["quiz","Quiz"]],cur);}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>'))+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot fav" title="Dans mes favoris">'+HEART+'</span>':'<span class="go">→</span>')+'</button>';}
@@ -573,7 +575,7 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?GEO.p.map(p=>p.k):isl[2];
   const vb=MAPZ==="all"?[0,0,GEO.w,GEO.h]:vbFor(keys);
-  let h=hero("38 provinces","Jelajah","Explorer l'Indonésie","h1")+jelajahNav("map")+
+  let h=hero("38 provinces","Voyage & découverte","Explorer l'Indonésie","h1")+jelajahNav("map")+
    '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
    '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,cls:"draw"})+
    (seenCount()?'<div class="legend small"><span><i class="lg seen"></i>Mes régions favorites</span></div>':"")+'</div>';
@@ -588,7 +590,7 @@ function jelajah(){
    '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
   $("#app").innerHTML=h;}
 function provinces(){
-  let h=hero("38 provinces","Jelajah","Les provinces","h1")+jelajahNav("provinces");
+  let h=hero("38 provinces","Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
 function provView(){
@@ -618,7 +620,7 @@ const FIC={isl:'<path d="M3 17q3-2 6 0t6 0t6 0"/><path d="M7 14c0-4 2-7 5-7s5 3 
  vol:'<path d="M2 20l6-10h3l2 3 2-3h1l6 10z"/><path d="M10 6q1-3 3-2t2-2"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',peak:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8V4l3 1-3 1"/>',
  java:'<path d="M3 13c3-2 6-2 9-1s6 1 9-1"/><circle cx="12" cy="12" r="1.5"/>',rel:'<path d="M12 3v4M6 21V11l6-4 6 4v10"/><path d="M10 21v-5h4v5"/>'};
 function facts(){
-  let h=hero("","Jelajah","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
+  let h=hero("","Voyage & découverte","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
    wimg("Subak (irrigation)","hero")+'<h2>Fiche d\'identité</h2>'+idCard(window.IDCARD||[],"Sources : BPS, gouvernement indonésien, 2024.")+'<h2>Les grands chiffres</h2>'+
    '<div class="fgrid2">'+FACTS.map(f=>'<div class="fact"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FIC[f.ic]+'</svg><b>'+esc(f.v)+'</b><span>'+esc(f.l)+'</span>'+(f.s?'<i>'+esc(f.s)+'</i>':"")+'</div>').join("")+'</div>'+
    '<h2>Symboles de la nation</h2><div class="stack">'+SYMBOLS.map(x=>'<div class="place"><span class="pdot"></span><div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>'+
@@ -629,14 +631,14 @@ function idCard(rows,src){return '<dl class="idcard">'+rows.map(r=>'<div><dt>'+e
 function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.indexOf(e)];
   return '<details class="ev'+(wt?" hasimg":"")+'"><summary>'+wimg(wt,"evt")+'<span class="evs"><span class="yr">'+esc(e.y)+'</span><b>'+esc(e.t)+'</b></span></summary><p>'+e.h+'</p>'+((e.p&&PROV[e.p])||f?'<div class="row">'+(e.p&&PROV[e.p]?'<button class="btn sm" data-act="openprov" data-k="'+e.p+'">'+ik("pin")+' '+esc(PROV[e.p].n)+'</button>':"")+(f?'<button class="btn sm" data-act="tab" data-v="figures">'+esc(f.n)+'</button>':"")+'</div>':"")+'</details>';}
 function history_(){
-  let h=hero(HISTORY.length+" dates","Sejarah","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
+  let h=hero(HISTORY.length+" dates","Pop-culture & actualités","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
    '<p class="muted">Des premiers humains de Java à la nouvelle capitale : les grandes étapes, en quelques lignes chacune. Touche une date pour la lire.</p><div class="tline">';
   ERAS.forEach(er=>{const ev=HISTORY.filter(e=>e.e===er[0]);if(!ev.length)return;h+='<h2 class="era"><span>'+esc(er[1])+'</span></h2>'+ev.map(evCard).join("");});
   $("#app").innerHTML=h+'</div>';}
 function initials(n){return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");}
 function figCard(f){return '<details class="fig"><summary>'+wimg(MED().fig[FIGURES.indexOf(f)],"face",'<span class="mono">'+esc(initials(f.n))+'</span>')+'<span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
 function figures(){
-  $("#app").innerHTML=hero(FIGURES.length+" portraits","Sejarah","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
+  $("#app").innerHTML=hero(FIGURES.length+" portraits","Pop-culture & actualités","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
 function myIndo(){const n=seenCount();
   return '<div class="card plain myindo"><div class="row between"><h3>Mon Indonésie</h3><span class="tag">'+n+' / 38</span></div>'+mapSvg({inert:true,cls:"mini"})+
    '<p class="small muted">'+(n?"Tes régions favorites sont en couleur.":"Touche le cœur sur la fiche d'une région : elle se colore ici.")+'</p><button class="btn sm" data-act="tab" data-v="map">Explorer la carte →</button></div>';}
@@ -669,7 +671,7 @@ function catalog(){
   const tags=CATF.c==="all"?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
   let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||(x.g||x.c)===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
   const nf=CATALOG.filter(x=>x.c==="food").length,np=CATALOG.length-nf,nm=CATALOG.filter((x,i)=>favOf(i)).length;
-  let h=hero(CATALOG.length+" fiches","Jelajah","À goûter, à voir","h1")+jelajahNav("catalog")+
+  let h=hero(CATALOG.length+" fiches","Voyage & découverte","À goûter, à voir","h1")+jelajahNav("catalog")+
    '<div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="catq" class="input" type="search" placeholder="Chercher un plat, un lieu, une province…" autocomplete="off"></div>'+
    '<div class="chips isl">'+[["all","Tout",CATALOG.length]].concat((window.CATGROUPS||[]).map(g=>[g[0],g[1],CATALOG.filter(x=>x.g===g[0]).length])).map(x=>'<button class="chip'+(CATF.c===x[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+x[0]+'">'+x[1]+' <span class="cnt">'+x[2]+'</span></button>').join("")+
    '<button class="chip'+(CATF.mine?" on":"")+'" data-act="catmine">Ma liste <span class="cnt">'+nm+'</span></button></div>'+
@@ -716,7 +718,7 @@ let FAVF={ty:"all",col:null};
 const FAVTY=[["all","Tout"],["p","Régions"],["f","Plats"],["l","Lieux"],["i","Itinéraires"]];
 function favsView(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
   const col=FAVF.col&&cols().find(c=>c.id===FAVF.col);
-  let h=hero(all.length+" favoris","Saya",col?col.n:"Mes favoris","h1");
+  let h=hero(all.length+" favoris","Saya",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs"));
   if(col){const L=col.items.filter(k=>favInfo(k));
     h+='<div class="row"><button class="btn sm" data-act="colback">'+ik("back")+' Tous mes favoris</button><button class="btn sm" data-act="colren" data-c="'+col.id+'">Renommer</button><button class="btn sm danger" data-act="coldel" data-c="'+col.id+'">'+(confirm_==="col"+col.id?"Touche encore pour supprimer":"Supprimer la collection")+'</button></div>'+
       (L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Collection vide : ajoute des régions, des plats, des lieux ou des itinéraires depuis leur fiche.</p></div>');
@@ -770,7 +772,7 @@ function itinPts(it){const c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});const ks=[];
 function routePath(pts){if(!pts.length)return "";let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}return d;}
 function itinCard(it){return '<div class="ccat itc"><button class="ccat-b" data-act="openit" data-id="'+it.id+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<span class="ccat-t"><span class="eyebrow">'+esc(it.d)+' · '+esc(it.lv)+'</span><b>'+esc(it.t)+'</b></span></button>'+favBtn("i:"+it.id)+'</div>';}
 function itins(){const L=window.ITINS||[];
-  $("#app").innerHTML=hero(L.length+" itinéraires","Jelajah","Itinéraires","h1")+jelajahNav("itins")+
+  $("#app").innerHTML=hero(L.length+" itinéraires","Voyage & découverte","Itinéraires","h1")+jelajahNav("itins")+
    '<p class="muted">Des circuits éprouvés, tirés des guides de voyage de référence, avec le temps à prévoir à chaque étape. Mets-les en favoris, puis range-les dans tes collections.</p><div class="catgrid itgrid">'+L.map(itinCard).join("")+'</div>';}
 function itinView(){const it=(window.ITINS||[]).find(x=>x.id===ROUTE.id);if(!it)return go("itins");
   const ks=[...new Set(it.s.map(s=>s[1]))],pts=itinPts(it);
@@ -807,14 +809,14 @@ function searchView(){
 /* ---------- visite guidée au premier lancement ---------- */
 let TOUR=0;
 const TOURS=[["learn","Belajar","Apprendre la langue","Un parcours de leçons courtes, du premier « Selamat pagi » au niveau B2, avec révisions espacées et progrès."],
- ["map","Jelajah","Explorer le pays","La carte des 38 provinces, leurs fiches, les plats et lieux incontournables, des itinéraires, les chiffres clés et un jeu."],
- ["history","Sejarah","Comprendre l'histoire","Une frise des grandes dates et les figures qui ont fait l'Indonésie, avec un quiz."],
- ["me","Saya","Ton carnet de voyage","Tes favoris (régions, plats, lieux, itinéraires) rangés en collections, ta carte « Mon Indonésie » et ton profil à partager."]];
+ ["map","Jelajah","Voyage & découverte","La carte des 38 provinces, les plats et lieux à voir, de bonnes adresses, des itinéraires et les chiffres clés."],
+ ["culture","Budaya","Pop-culture & actualités","L'actualité du pays, sa musique, ses tendances, et son histoire avec les figures qui l'ont faite."],
+ ["me","Saya","Ton profil","Ta fiche, ta progression détaillée et tes favoris rangés en collections."]];
 function tourHtml(){const x=TOURS[TOUR];
   return '<div class="tour" role="dialog" aria-modal="true" aria-label="Visite guidée"><div class="tour-in"><div class="tour-ic">'+ICONS[x[0]]+'</div><span class="eyebrow">'+(TOUR+1)+' / '+TOURS.length+' · '+esc(x[1])+'</span><h2>'+esc(x[2])+'</h2><p>'+esc(x[3])+'</p>'+
    '<div class="tour-dots">'+TOURS.map((_,i)=>'<i class="'+(i===TOUR?"on":"")+'"></i>').join("")+'</div><div class="row between"><button class="linkbtn" data-act="tourend">Passer</button><button class="btn primary" data-act="'+(TOUR<TOURS.length-1?"tournext":"tourend")+'">'+(TOUR<TOURS.length-1?"Suivant →":"C'est parti")+'</button></div></div></div>';}
 function tourShow(){let t_=document.getElementById("tourbox");if(!t_){t_=document.createElement("div");t_.id="tourbox";document.body.appendChild(t_);}t_.innerHTML=tourHtml();
-  const map=tabRoutes(),cur=["path","map","history","me"][TOUR];document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("tourhl",b.dataset.v===cur));}
+  const map=tabRoutes(),cur=["path","map","culture","me"][TOUR];document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("tourhl",b.dataset.v===cur));}
 function tourEnd(){const t_=document.getElementById("tourbox");if(t_)t_.remove();document.querySelectorAll(".tab.tourhl").forEach(b=>b.classList.remove("tourhl"));DB.tour=1;save();}
 
 /* ---------- jeux : « Où est-ce ? » (carte) et « Avant ou après ? » (frise) ---------- */
@@ -833,7 +835,7 @@ function gameEnd(nav,again){const s=GM.score,msg=s===GN?"Sans faute !":s>=GN*.75
   return nav+'<div class="box empty gend">'+vig("rest")+'<span class="eyebrow">Résultat</span><h2>'+s+' / '+GN+'</h2><p>'+msg+' Tu gagnes <b>'+(s*3)+' XP</b>.</p><button class="btn primary" data-act="'+again+'">Rejouer</button></div>';}
 function gameWhere(){
   if(!GM||GM.kind!=="where")gameNewWhere();
-  const nav=hero("","Jelajah","Où est-ce ?","h1")+jelajahNav("game");
+  const nav=hero("","Voyage & découverte","Où est-ce ?","h1")+jelajahNav("game");
   if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gwhere");return;}
   const q=GM.qs[GM.i],isl=ISLOF(q.k),keys=isl[2],done=GM.pick!=null,ok=done&&GM.pick===q.k;
   let h=nav+'<div class="gbar"><span>Question '+(GM.i+1)+' / '+GN+'</span><span class="meter"><i style="width:'+Math.round(GM.i/GN*100)+'%"></i></span><b>'+GM.score+'</b></div>'+
@@ -844,7 +846,7 @@ function gameWhere(){
   $("#app").innerHTML=h;}
 function gameOrder(){
   if(!GM||GM.kind!=="order")gameNewOrder();
-  const nav=hero("","Sejarah","Avant ou après ?","h1")+sejarahNav("quiz");
+  const nav=hero("","Pop-culture & actualités","Avant ou après ?","h1")+sejarahNav("quiz");
   if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gorder");return;}
   const q=GM.qs[GM.i],done=GM.pick!=null,first=Math.min(q.a,q.b);
   const opt=x=>{const e=HISTORY[x],cl=done?(x===first?" good":x===GM.pick?" bad":""):"";
@@ -1748,7 +1750,7 @@ function stats(){
   const allL=C.units.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),doneL=lessonsDone(),pctAll=allL?Math.round(100*doneL/allL):0;
   const lvBars=C.levels.map(l=>{const us=C.units.filter(u=>l.units.includes(u.n)),n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0),pc=n?Math.round(100*d/n):0;
     return '<div><div class="row between"><b class="small">'+esc(l.name)+'</b><span class="small muted">'+pc+' % · '+d+' / '+n+'</span></div><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div></div>';}).join("");
-  let h=topbar()+hero(pctAll+" %",PLAT()?"Belajar":C.name,esc(t.statsTitle),"h1")+belajarNav("stats")+
+  let h=topbar()+hero(pctAll+" %",PLAT()?"Saya":C.name,esc(t.statsTitle),"h1")+sayaNav("stats")+
     '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
     '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
     '<div class="card plain pgall"><div class="ring big" style="--p:'+pctAll+'"><b>'+pctAll+'%</b></div><div class="stack"><h3>Ton parcours</h3><p class="small muted">'+doneL+' leçon'+(doneL>1?"s":"")+' terminée'+(doneL>1?"s":"")+' sur '+allL+'</p>'+lvBars+'</div></div>'+
@@ -1768,10 +1770,46 @@ function stats(){
 /* =====================================================================
    19. Profil, réglages, compte, sauvegarde
    ===================================================================== */
+/* =====================================================================
+   Pop-culture & actualités · bonnes adresses
+   ===================================================================== */
+const ENX=()=>UIL==="en"||UIL==="id";
+let NEWSF="all",NEWSLOAD=null,NEWSDONE=false;
+function loadNews(){if(window.NEWS)return Promise.resolve();if(!NEWSLOAD)NEWSLOAD=loadScript("countries/id/news.js?d="+dkey()).catch(()=>{});return NEWSLOAD;}
+function ago(iso){const d=Date.parse(iso);if(!d)return "";const h=Math.round((Date.now()-d)/36e5);if(h<1)return "à l'instant";if(h<24)return "il y a "+h+" h";const j=Math.round(h/24);return j===1?"hier":"il y a "+j+" jours";}
+function newsView(){
+  let h=hero("","Pop-culture & actualités","L'Indonésie aujourd'hui","h1")+sejarahNav("culture");
+  if(!window.NEWS){$("#app").innerHTML=h+(NEWSDONE?'<div class="box empty"><h3>Actualités bientôt disponibles</h3><p class="muted">Le fil se met à jour automatiquement plusieurs fois par jour. Reviens un peu plus tard.</p></div>':'<div class="box empty"><p class="muted">Chargement des actualités…</p></div>');
+    if(!NEWSDONE)loadNews().then(()=>{NEWSDONE=true;if(ROUTE.v==="culture")render();});return;}
+  const all=window.NEWS.items||[],langs=[...new Set(all.map(x=>x.l))];
+  const L=all.filter(x=>NEWSF==="all"||x.l===NEWSF);
+  h+='<p class="muted small">Les derniers titres sur l\'Indonésie, repris de médias reconnus. Touche un titre pour lire l\'article sur le site de la source. Mis à jour '+esc(ago(window.NEWS.at))+'.</p>';
+  if(langs.length>1)h+='<div class="chips" role="group" aria-label="Langue">'+[["all","Tout"],["fr","En français"],["en","En anglais"]].filter(x=>x[0]==="all"||langs.includes(x[0])).map(x=>'<button class="chip'+(NEWSF===x[0]?" on":"")+'" data-act="newsf" data-f="'+x[0]+'" aria-pressed="'+(NEWSF===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
+  h+='<div class="stack news">'+L.slice(0,40).map(x=>'<a class="newsi" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · '+esc(ago(x.d))+'</span><b class="nt notr">'+esc(x.t)+'</b>'+(x.x?'<span class="small muted notr">'+esc(x.x)+'</span>':"")+'</a>').join("")+'</div>';
+  h+='<p class="small muted">Sources : '+[...new Set(all.map(x=>x.s))].map(esc).join(", ")+'. Kita Belajar n\'affiche que les titres et un court extrait ; les articles appartiennent à leurs éditeurs.</p>';
+  $("#app").innerHTML=h;}
+function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
+function musicView(){const M=(window.POP||{}).music||[],en=ENX();
+  let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Pop-culture & actualités","La musique indonésienne","h1")+sejarahNav("music")+
+   '<p class="muted">Des légendes que tout le pays connaît aux voix qui font le son d\'aujourd\'hui. Pour chaque artiste, une chanson à écouter en premier.</p>';
+  M.forEach(g=>{h+='<h2>'+esc(en?g.ge:g.g)+'</h2><div class="stack">'+g.items.map(x=>'<article class="card plain arti"><div class="row between"><div><h3 class="notr">'+esc(x.n)+'</h3><span class="small muted">'+esc(x.s)+' · '+esc(x.y)+'</span></div></div><p>'+esc(en?x.en:x.fr)+'</p>'+
+    '<a class="btn sm" href="'+yt(x.n+" "+x.song)+'" target="_blank" rel="noopener">'+ik("play")+'<span>Écouter</span><span class="notr"> · '+esc(x.song)+'</span></a></article>').join("")+'</div>';});
+  $("#app").innerHTML=h;}
+function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
+  let h=hero(T.length+" tendances","Pop-culture & actualités","Ce dont on parle","h1")+sejarahNav("trends")+
+   '<p class="muted">Les phénomènes qui ont fait parler en Indonésie : réseaux sociaux, cuisine, mode et débats. Chaque tendance renvoie à sa source.</p><div class="stack">'+
+   T.map(x=>'<article class="card plain trend"><span class="eyebrow">'+esc(x.d)+'</span><h3>'+esc(x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="small" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></article>').join("")+'</div>';
+  $("#app").innerHTML=h;}
+function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0);
+  let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots")+
+   '<p class="muted">Peu d\'adresses, mais des valeurs sûres : des lieux connus de longue date, chacun avec sa source et la date de notre dernière vérification. Horaires et prix changent : vérifie avant d\'y aller.</p>';
+  S.forEach(c=>{h+='<div class="row between"><h2>'+esc(c.city)+'</h2>'+(PROV[c.k]?'<button class="linkbtn small" data-act="openprov" data-k="'+c.k+'">'+ik("pin")+' '+esc(PROV[c.k].n)+'</button>':"")+'</div><div class="stack">'+
+    c.items.map(x=>'<article class="card plain spot"><div class="row between"><h3 class="notr">'+esc(x.n)+'</h3><span class="tag">'+esc(x.type)+'</span></div><span class="small muted">'+ik("pin")+' '+esc(x.where)+'</span><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">Vérifié en '+esc(x.chk)+' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></span></article>').join("")+'</div>';});
+  $("#app").innerHTML=h;}
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
-  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+
+  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+sayaNav("me")+
    '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?myIndo()+favCard():"")+shareCard()+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
@@ -1865,6 +1903,7 @@ document.addEventListener("click",async e=>{
     case "shint":{const i=$("#gq");if(i){i.value=el.dataset.q;searchRun(el.dataset.q);}return;}
     case "tournext":TOUR++;tourShow();return;
     case "tourend":tourEnd();if(ROUTE.v==="home")render();return;
+    case "newsf":NEWSF=el.dataset.f;break;
     case "tourstart":TOUR=0;tourShow();return;
     case "onbhide":P.onbDone=1;save();render();return;
     case "opencat":go({v:"cat",id:el.dataset.i});return;
