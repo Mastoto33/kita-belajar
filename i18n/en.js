@@ -218,6 +218,10 @@ const s = {
 "J'ai déjà des bases": "I already know some",
 "Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l'A1 au B2.": "A short test (8 min, 8 to 32 questions) puts you at the right place in the course, from A1 to B2.",
 "Plus tard, je veux d'abord explorer": "Later, I want to explore first",
+"Ton kampung": "Your kampung",
+"Série": "Streak",
+"Drapeaux": "Flags",
+"Termine ta première leçon : Lucas pose la première maison du village.": "Finish your first lesson and Lucas builds the first house in the village.",
 "Mon Indonésie": "My Indonesia",
 "Carte des provinces d'Indonésie": "Map of Indonesia's provinces",
 "Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s'y passe.": "A province fills with colour when you open its profile or finish a lesson set there.",
@@ -443,6 +447,8 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+[/^du parcours · (\d+) \/ (\d+) maisons$/,"of the course · $1 / $2 houses"],
+[/^Ton kampung : (\d+) maisons sur (\d+), (\d+) % du parcours, (\d+) drapeaux$/,"Your kampung: $1 of $2 houses, $3% of the course, $4 flags"],
 [/^(.+), choisis ton point de départ\. Tu pourras changer d'avis à tout moment depuis Belajar\.$/,"$1, choose your starting point. You can change your mind any time from Belajar."],
   [/^Badge : (.+)$/, (m, a) => "Badge: " + (window.UIT.en.s[a] || a)],
   [/^8 min · 8 à 32 questions$/, "8 min · 8 to 32 questions"], [/^Point de départ conseillé : leçon (\d+) · (.+)$/, "Suggested starting point: lesson $1 · $2"], [/^Commencer la leçon (\d+)$/, "Start lesson $1"], [/^Voir la leçon (\d+)$/, "See lesson $1"], [/^Ta réponse : (.*) · Réponse :$/, "Your answer: $1 · Answer:"], [/^Ton dernier test conseillait de commencer à la$/, "Your last test suggested starting at"],

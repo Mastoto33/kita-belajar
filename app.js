@@ -1109,7 +1109,7 @@ function welcome(){
 function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
-  '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+'<div class="scenewrap">'+scene()+'</div>'+
+  '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+(PLAT()?village():'<div class="scenewrap">'+scene()+'</div>')+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
     const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?JSTEPS.length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
@@ -1118,11 +1118,63 @@ function home(){
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
   if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
   if(!due&&!mist&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
-  h+='</div>'+'<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
+  h+='</div>';
+  const goalBox='<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
    '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
-   '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div></div>'+
-  '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+(PLAT()?homeDiscover():"")+wordOfDay()+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
+   '<p class="small"><b>'+esc(t.level)+' '+lv.n+'</b> · '+P.xp+' / '+lv.hi+' XP</p><div class="meter"><i style="width:'+Math.round(lv.pct*100)+'%"></i></div></div></div>';
+  if(PLAT())h+='<h2>'+esc(t.week)+'</h2><div class="card plain">'+goalBox.replace(/^<div class="card plain">/,"")+weekBars()+'</div>'+wordOfDay()+homeDiscover()+installBox();
+  else h+=goalBox+'</div>'+
+  '<div class="tiles"><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(s.cur===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'/'+C.lessonIds.length+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+wordOfDay()+'<h2>'+esc(t.week)+'</h2><div class="card plain">'+weekBars()+'</div>'+installBox();
   $("#app").innerHTML=h;
+}
+/* ---------- Kampung : le village qui grandit avec le parcours (option B) ----------
+   Une maison par unité (Minggu), dans la région de la semaine ; maison en chantier
+   pour l'unité en cours ; Lucas se tient devant la dernière maison ; les badges
+   deviennent des drapeaux ; le soleil suit l'heure réelle ; la nuit, les fenêtres
+   s'allument si la série est en cours. Toucher une maison ouvre sa province. */
+const UPROV_FIX={102:"ID-JK",103:"ID-JK",105:"ID-YO",106:"ID-YO"};
+function unitProv(n){if(UPROV_FIX[n]&&PROV[UPROV_FIX[n]])return UPROV_FIX[n];for(const k in PROV)if((PROV[k].units||[]).includes(n))return k;return null;}
+function villageData(){
+  const us=C.units.filter(u=>u.n>=101).map(u=>{const ls=u.items.filter(i=>i.type==="lesson"),d=ls.filter(itemDone).length;return {u,n:ls.length,d};});
+  return us;}
+function village(){
+  const us=villageData(),now=new Date(),hr=now.getHours()+now.getMinutes()/60,day=hr>=6&&hr<18,
+    s=streakInfo(),lit=!day&&s.cur>0,nb=badgesFor().filter(b=>P.badges[b[0]]).length,
+    W=360,H=172,G=156,ink='stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"';
+  /* soleil ou lune sur un arc, de l'est (6 h) à l'ouest (18 h) */
+  const f=day?(hr-6)/12:((hr+6)%24)/12,ax=24+f*(W-48),ay=74-56*Math.sin(Math.PI*f);
+  let sky=day
+    ?'<g class="vsun"><circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="9"/>'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return '<path d="M'+(ax+13*Math.cos(a)).toFixed(1)+' '+(ay+13*Math.sin(a)).toFixed(1)+'L'+(ax+17*Math.cos(a)).toFixed(1)+' '+(ay+17*Math.sin(a)).toFixed(1)+'"/>';}).join("")+'</g>'
+    :'<rect class="vnight" x="0" y="0" width="'+W+'" height="'+H+'" rx="16"/><g class="vstar">'+[[40,22],[92,40],[150,16],[210,34],[268,20],[320,44],[120,62],[300,70]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1"/>').join("")+'</g><path class="vmoon" d="M'+(ax+4).toFixed(1)+' '+(ay-9).toFixed(1)+'a9 9 0 1 0 6 15a7 7 0 1 1 -6 -15z"/>';
+  /* décor au trait : volcan, collines, rizière, cocotiers */
+  let deco='<g '+ink+' class="vdeco"><path d="M196 '+(G-38)+'L232 70q6-5 12 0L284 '+(G-38)+'"/><path d="M232 70q6 6 12 0"/><path d="M0 '+(G-34)+'q60-22 120-6t120-4t120 6"/>'+
+    '<path d="M0 '+G+'H'+W+'"/><path d="M8 '+(G+8)+'h70M110 '+(G+8)+'h90M232 '+(G+8)+'h60" opacity=".5"/>'+
+    palm(14,G)+palm(346,G)+'</g>';
+  /* 22 parcelles : 11 devant, 11 derrière (plus petites) */
+  const slot=i=>i<11?{x:34+i*29.5,y:G,s:1}:{x:48+(i-11)*29.5,y:G-30,s:.72};
+  let back="",front="",cur=-1;us.forEach((o,i)=>{if(o.d>0)cur=i;});
+  let flags=nb;
+  us.forEach((o,i)=>{const p=slot(i),k=unitProv(o.u.n),full=o.d>=o.n&&o.n>0,start=o.d>0;
+    let g='<g transform="translate('+p.x.toFixed(1)+' '+p.y+') scale('+p.s+')">';
+    if(!start)g+='<path '+ink+' d="M-7 0h14" opacity=".28"/>';
+    else{g+=house(full,lit,ink);if(full&&flags>0){flags--;g+='<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="r" d="M12 -34h9v3.5h-9z"/><path class="w" d="M12 -30.5h9v3.5h-9z"/></g>';}}
+    g+='</g>';
+    const lab=(o.u.label||"")+" · "+(o.u.name||"")+(k&&PROV[k]?" · "+PROV[k].n:"")+" · "+o.d+"/"+o.n;
+    const el=(start&&k?'<a href="#p/'+k+'" class="vh" aria-label="'+esc(lab)+'"><title>'+esc(lab)+'</title>'+g+'</a>':g);
+    if(i<11)front+=el;else back+=el;});
+  const lp=cur<0?{x:14,y:G,s:1}:slot(cur),lx=lp.x+(cur<0?6:16*lp.s);
+  const lucas='<g class="vlucas" transform="translate('+lx.toFixed(1)+' '+lp.y+') scale('+lp.s+')"><g '+ink+'><circle cx="0" cy="-15" r="2.6"/><path d="M0 -12.4V-5M0 -5l-2.6 5M0 -5l2.6 5M-3 -10l3 1.6 3 -1.6"/></g><path class="vbag" d="M2.4 -11.5h2.6v4h-2.6z"/></g>';
+  const tot=us.reduce((a,o)=>a+o.n,0),dn=us.reduce((a,o)=>a+o.d,0),pct=tot?Math.round(100*dn/tot):0,built=us.filter(o=>o.d>=o.n&&o.n>0).length;
+  const alt="Ton kampung : "+built+" maisons sur "+us.length+", "+pct+" % du parcours, "+nb+" drapeaux";
+  return '<section class="village'+(day?"":" night")+'" aria-label="'+esc(alt)+'"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(alt)+'">'+sky+deco+back+lucas+front+'</svg>'+
+    '<div class="vbar"><div><span class="eyebrow">Ton kampung</span><b class="vpct">'+pct+' %</b><span class="small muted">du parcours · '+built+' / '+us.length+' maisons</span></div>'+
+    '<div class="vchips"><span title="Série">'+ik("flame")+' '+s.cur+'</span><span title="Drapeaux">'+ik("flag")+' '+nb+'</span><span title="Mots">'+ik("book")+' '+wordsLearned()+'</span></div></div>'+
+    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+(cur<0?'<p class="small muted vhint">Termine ta première leçon : Lucas pose la première maison du village.</p>':'')+'</section>';
+  function palm(x,y){return '<path d="M'+x+' '+y+'q-3-14 2-26M'+(x+2)+' '+(y-26)+'q-9-3-14 4M'+(x+2)+' '+(y-26)+'q9-4 14 3M'+(x+2)+' '+(y-26)+'q-3-7-10-8M'+(x+2)+' '+(y-26)+'q5-7 11-6"/>';}
+  function house(full,lit,ink){
+    const d=full?'':' stroke-dasharray="2.5 2.5"';
+    return '<g '+ink+d+'><path d="M-8 0v-6M8 0v-6M0 0v-6"/><path d="M-11 -6h22"/><path class="vfill" d="M-9 -6v-10h18v10z"/><path class="vfill" d="M-13 -15q6-2 8-6l5-6 5 6q2 4 8 6z"/></g>'+
+      (full?'<rect class="vwin'+(lit?" lit":"")+'" x="-3" y="-13.5" width="6" height="5" rx=".6"/>':'');}
 }
 /* salutation selon l'heure, comme on le fait vraiment en Indonésie */
 function greet(){const h=new Date().getHours();

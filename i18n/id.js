@@ -191,6 +191,10 @@ const s = {
 "J'ai déjà des bases": "Saya sudah punya dasar",
 "Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l'A1 au B2.": "Tes singkat (8 menit, 8 sampai 32 soal) menempatkanmu di titik yang tepat, dari A1 sampai B2.",
 "Plus tard, je veux d'abord explorer": "Nanti saja, saya mau menjelajah dulu",
+"Ton kampung": "Kampungmu",
+"Série": "Beruntun",
+"Drapeaux": "Bendera",
+"Termine ta première leçon : Lucas pose la première maison du village.": "Selesaikan pelajaran pertamamu, dan Lucas membangun rumah pertama di kampung.",
 "Mon Indonésie": "Indonesiaku", "Carte des provinces d'Indonésie": "Peta provinsi Indonesia",
 "Explorer la carte →": "Jelajahi peta →", "Ma liste": "Daftarku", "Ouvrir le catalogue →": "Buka katalog →",
 "Compte et synchronisation": "Akun dan sinkronisasi", "Objectif quotidien": "Target harian",
@@ -435,6 +439,8 @@ const s = {
 "🗣️ Défi · Speaking challenge": "🗣️ Défi · Tantangan berbicara"
 };
 const re = [
+[/^du parcours · (\d+) \/ (\d+) maisons$/,"dari kursus · $1 / $2 rumah"],
+[/^Ton kampung : (\d+) maisons sur (\d+), (\d+) % du parcours, (\d+) drapeaux$/,"Kampungmu: $1 dari $2 rumah, $3% kursus, $4 bendera"],
 [/^(.+), choisis ton point de départ\. Tu pourras changer d'avis à tout moment depuis Belajar\.$/,"$1, pilih titik awalmu. Kamu bisa mengubahnya kapan saja dari Belajar."],
   [/^Badge : (.+)$/, (m, a) => "Lencana: " + (window.UIT.id.s[a] || a)],
   [/^8 min · 8 à 32 questions$/, "8 menit · 8 sampai 32 soal"], [/^Point de départ conseillé : leçon (\d+) · (.+)$/, "Titik awal yang disarankan: pelajaran $1 · $2"], [/^Commencer la leçon (\d+)$/, "Mulai pelajaran $1"], [/^Voir la leçon (\d+)$/, "Lihat pelajaran $1"], [/^Ta réponse : (.*) · Réponse :$/, "Jawabanmu: $1 · Jawaban:"], [/^Ton dernier test conseillait de commencer à la$/, "Tes terakhirmu menyarankan mulai dari"],
