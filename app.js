@@ -1035,10 +1035,11 @@ let W={name:"",course:null};
 let AUTH={msg:"",err:false,busy:false};
 const needAuth=()=>SYNC.on&&!SYNC.user&&!DB.guest;
 function authForm(){
-  return '<div class="field"><label for="aemail">E-mail</label><input class="input" id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>'+
+  return '<button class="btn block gbtn" data-act="authgoogle"'+(AUTH.busy?" disabled":"")+'><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'+(UIL==="en"?"Continue with Google":UIL==="id"?"Lanjutkan dengan Google":"Continuer avec Google")+'</button><div class="or">ou · or</div>'+
+   '<div class="field"><label for="aemail">E-mail</label><input class="input" id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>'+
    '<div class="field"><label for="apass">Mot de passe · Password</label><input class="input" id="apass" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères min. · 6 characters min."></div>'+
    '<div class="split"><button class="btn primary" data-act="authin"'+(AUTH.busy?" disabled":"")+'>Se connecter · Sign in</button><button class="btn" data-act="authup"'+(AUTH.busy?" disabled":"")+'>Créer un compte · Sign up</button></div>'+
-   '<div class="or">ou · or</div><button class="btn block" data-act="authlink"'+(AUTH.busy?" disabled":"")+'>✉️ Recevoir un lien de connexion · Email me a link</button>'+
+   '<div class="or">ou · or</div><button class="btn block" data-act="authlink"'+(AUTH.busy?" disabled":"")+'>Recevoir un lien de connexion · Email me a link</button>'+
    (AUTH.msg?'<p class="fb '+(AUTH.err?"ko":"ok")+'">'+esc(AUTH.msg)+'</p>':"");
 }
 function authView(){
@@ -1057,6 +1058,13 @@ function authErr(m,kind){
   if(/password/i.test(m)&&/(weak|short|at least|characters)/i.test(m))return "Mot de passe trop faible : 6 caractères minimum. · Password too weak.";
   if(/fetch|network/i.test(m))return "Pas de connexion au serveur. · Can't reach the server.";
   return m;}
+async function authGoogle(){
+  if(!SYNC.sb){await SYNC.ready;}if(!SYNC.sb){AUTH={msg:"Connexion impossible pour l'instant · Can't reach the server",err:true};return;}
+  AUTH.busy=true;render();let r;
+  try{r=await SYNC.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});}catch(e){r={error:e};}
+  AUTH.busy=false;
+  if(r&&r.error){const m=String(r.error.message||r.error);AUTH={msg:/provider is not enabled|unsupported provider/i.test(m)?"La connexion Google n'est pas encore activée. Utilise ton e-mail en attendant. · Google sign-in isn't enabled yet: use your e-mail for now.":authErr(m),err:true};}
+}
 async function authDo(kind){
   const em=(($("#aemail")||{}).value||"").trim(),pw=(($("#apass")||{}).value||"");
   if(!em||!/@/.test(em)){AUTH={msg:"Entre ton e-mail · Enter your e-mail",err:true};return;}
@@ -1923,6 +1931,7 @@ document.addEventListener("click",async e=>{
     case "authin":await authDo("in");break;
     case "authup":await authDo("up");break;
     case "authlink":await authDo("link");break;
+    case "authgoogle":await authGoogle();break;
     case "guest":DB.guest=true;save();break;
     case "logout":{await syncPush();try{await SYNC.sb.auth.signOut();}catch(err){}SYNC.user=null;
       DB={v:1,profiles:{},cur:null,theme:DB.theme,updated:0};P=null;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(err){}go("welcome");return;}
