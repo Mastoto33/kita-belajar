@@ -164,5 +164,5 @@
 };
 Object.keys(X).forEach(k=>{window.PROV[k]=Object.assign({},window.PROV[k],X[k]);});})();
 /* Unités B1 de Jalan Bahasa liées aux provinces (111 à 116). */
-(function(){const U={"ID-NB":[111],"ID-NT":[111],"ID-SN":[112],"ID-JK":[113,116],"ID-SB":[114],"ID-SU":[114],"ID-KT":[115],"ID-KS":[115],"ID-KI":[115]};
+(function(){const U={"ID-NB":[111],"ID-NT":[111],"ID-SN":[112],"ID-SB":[114],"ID-SU":[114],"ID-KT":[115],"ID-KS":[115],"ID-KI":[115],"ID-AC":[117],"ID-SS":[118],"ID-BB":[118],"ID-MA":[119],"ID-PD":[120],"ID-PE":[120],"ID-JB":[121],"ID-BT":[121],"ID-JK":[113,116,122]};
 Object.keys(U).forEach(k=>{const p=window.PROV[k];p.units=(p.units||[]).concat(U[k].filter(n=>!(p.units||[]).includes(n)));});})();
