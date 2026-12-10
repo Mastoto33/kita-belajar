@@ -204,4 +204,7 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Ambon, Maluku":{"f":"img/id/ambon-maluku.webp","by":"Kementerian Koordinator Bidang Pembangunan Manusia dan Ke…","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Montase_Ambon.png","ratio":0.667},
 "Ora Beach":{"f":"img/id/ora-beach.webp","by":"Dietmar Rabich","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:R%C3%BCgen,_Beach_at_Sellin_--_2009_--_1173.jpg","ratio":1.333},
 "Sebangau National Park":{"f":"img/id/sebangau-national-park.webp","by":"TN Sebangau","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pos_Joran.jpg","ratio":1.776},
-"Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667}};
+"Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667},
+"National Monument (Indonesia)":{"f":"img/id/national-monument-indonesia.webp","by":"BEST PHOTO","lic":"CC BY 2.0","url":"https://www.flickr.com/photos/51434968@N00/1202039057","ratio":1.337},
+"Pantai Carita":{"f":"img/id/pantai-carita.webp","by":"Tubagus Yudhistira","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/w/index.php?curid=58321359","ratio":0.668},
+"Green Canyon (Indonesia)":{"f":"img/id/green-canyon-indonesia.webp","by":"Ocyid X","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cukang_Taneuh_(Green_Canyon_Indonesia)_01.jpg","ratio":1.565}};
