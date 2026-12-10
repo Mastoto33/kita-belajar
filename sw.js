@@ -1,9 +1,9 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
-const V = 'kb-v48';
+const V = 'kb-v49';
 const IMG = 'kbimg-1';
 const CORE = ['./', 'index.html', 'app.js', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
   'courses/id/dist/index.js', 'courses/id/placement.js',
-  'countries/id/geo.js', 'countries/id/provinces.js', 'countries/id/provinces2.js', 'countries/id/provinces3.js', 'countries/id/history.js', 'countries/id/figures.js', 'countries/id/facts.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/credits.js', 'countries/id/pop.js', 'countries/id/spots.js', 'countries/id/cities.js',
+  'countries/id/geo.js', 'countries/id/provinces.js', 'countries/id/provinces2.js', 'countries/id/provinces3.js', 'countries/id/history.js', 'countries/id/figures.js', 'countries/id/facts.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/credits.js', 'countries/id/pop.js', 'countries/id/spots.js', 'countries/id/cities.js', 'countries/id/mymap.js',
   'courses/fr/u1.js', 'courses/fr/u2.js', 'courses/fr/recaps.js', 'courses/fr/tests.js'];
 
 self.addEventListener('install', e => {

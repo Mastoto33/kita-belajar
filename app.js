@@ -254,7 +254,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js","countries/id/mymap.js"])await loadScript(f);}catch(e){}}
   if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   if(c.lazy&&P)await warmUnits();
@@ -579,10 +579,16 @@ function jelajah(){
   const vb=MAPZ==="all"?[0,0,GEO.w,GEO.h]:vbFor(keys);
   let h=hero("38 provinces","Voyage & découverte","La carte","h1")+jelajahNav("carte")+
    '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
-   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,cls:"draw"})+
+   (window.MYMAP?'<div class="chips"><button class="chip'+(pinsOn()?" on":"")+'" data-act="pins" aria-pressed="'+pinsOn()+'">'+ik("pin")+' Nos lieux <span class="cnt">'+MYMAP.pins.length+'</span></button></div>':"")+
+   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,cls:"draw"}).replace(/<\/svg>$/,pinsSvg(MAPVB||vb)+'</svg>')+
+   (pinsOn()?'<div class="legend small">'+Object.entries(MYMAP.layers).map(([k,v])=>'<span><i class="lg mp-'+k+'"></i>'+esc(ENX()?v[1]:v[0])+'</span>').join("")+'</div>':"")+
    (seenCount()?'<div class="legend small"><span><i class="lg seen"></i>Mes régions favorites</span></div>':"")+'</div>';
   h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
-  if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
+  const mp=MPIN!=null&&window.MYMAP?MYMAP.pins[MPIN]:null;
+  if(mp){const ci=mp.cat?CATALOG.findIndex(x=>x.n===mp.cat):-1,it=ci>=0?CATALOG[ci]:null;
+    h+='<div class="card plain psel">'+(it?wimg(it.w,"hero"):"")+'<div class="row between"><span class="eyebrow">'+esc(ENX()?MYMAP.layers[mp.l][1]:MYMAP.layers[mp.l][0])+'</span><span class="tag">Notre carte</span></div><h2>'+esc(mp.n)+'</h2>'+(it?'<p>'+esc(it.h)+'</p>':"")+
+     '<div class="row">'+(it?'<button class="btn primary" data-act="opencat" data-i="'+ci+'">Ouvrir la fiche →</button>':"")+'<a class="btn" href="https://www.google.com/maps/search/?api=1&query='+mp.lat+','+mp.lon+'" target="_blank" rel="noopener">Google Maps ↗</a><button class="btn" data-act="mpin" data-i="">Fermer</button></div></div>';}
+  else if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
     h+='<div class="card plain psel">'+wimg(MED().prov[MAPSEL],"hero")+'<div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
       (p.lead?'<p>'+esc(p.lead)+'</p>':'<p class="muted">Capitale : <b>'+esc(p.cap)+'</b>. La fiche détaillée arrivera après la région pilote, Java.</p>')+
       '<div class="row"><button class="btn '+(p.lead?"primary":"")+'" data-act="openprov" data-k="'+MAPSEL+'">'+(p.lead?"Ouvrir la fiche":"Voir l'essentiel")+' →</button></div></div>';}
@@ -591,6 +597,11 @@ function jelajah(){
      :'<h2>'+esc(isl[1])+'</h2><div class="stack">'+isl[2].map(k=>provCard(k)).join("")+'</div>')+
    '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
   $("#app").innerHTML=h;}
+let MPIN=null;
+function pinsOn(){return !!window.MYMAP&&!(P&&P.nopins);}
+function pinXY(p){return [4.5+(p.lon-95.01)*21.552,6.3+(5.835-p.lat)*21.552];}
+function pinsSvg(vb){if(!pinsOn())return "";const cw=Math.min(innerWidth-40,960),r=(innerWidth<600?4.5:5.5)*vb[2]/Math.max(300,cw);
+  return '<g class="mpins">'+MYMAP.pins.map((p,i)=>{const xy=pinXY(p);return '<circle class="mp mp-'+p.l+(i===MPIN?" on":"")+'" cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="'+(i===MPIN?r*1.5:r).toFixed(2)+'" data-act="mpin" data-i="'+i+'" tabindex="0"><title>'+esc(p.n)+'</title></circle>';}).join("")+'</g>';}
 function provinces(){
   let h=hero("38 provinces","Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
@@ -1805,15 +1816,15 @@ function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
 function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0),L=SPOTC&&S.some(c=>c.city===SPOTC)?S.filter(c=>c.city===SPOTC):S;
   let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+
    '<div class="chips isl">'+[["","Toutes",n]].concat(S.map(c=>[c.city,c.city,c.items.length])).map(x=>'<button class="chip'+((SPOTC||"")===x[0]?" on":"")+'" data-act="spotc" data-c="'+esc(x[0])+'">'+esc(x[1])+' <span class="cnt">'+x[2]+'</span></button>').join("")+'</div>'+
-   '<p class="small muted">Peu d\'adresses, mais des valeurs sûres : des lieux connus de longue date, chacun avec sa source et la date de notre dernière vérification. Horaires et prix changent : vérifie avant d\'y aller.</p>';
+   '<p class="small muted">Des valeurs sûres, connues de longue date (avec leur source), et nos adresses à nous, repérées sur place et marquées « Notre carte ». Horaires et prix changent : vérifie avant d\'y aller.</p>';
   L.forEach(c=>{const ci=(window.CITIES||[]).find(x=>x.n===c.city);h+='<div class="row between"><h2>'+esc(c.city)+'</h2>'+(ci?'<button class="linkbtn small" data-act="city" data-id="'+ci.id+'">Fiche ville →</button>':PROV[c.k]?'<button class="linkbtn small" data-act="openprov" data-k="'+c.k+'">'+ik("pin")+' '+esc(PROV[c.k].n)+'</button>':"")+'</div><div class="stack">'+
-    c.items.map(x=>'<article class="card plain spot"><div class="row between"><h3 class="notr">'+esc(x.n)+'</h3><span class="tag">'+esc(x.type)+'</span></div><span class="small muted">'+ik("pin")+' '+esc(x.where)+'</span><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">Vérifié en '+esc(x.chk)+' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></span></article>').join("")+'</div>';});
+    c.items.map(x=>spotCard(x,en)).join("")+'</div>';});
   h+='<button class="jprep" data-act="tab" data-v="prep"><span class="di">'+ik("plane")+'</span><span><b>Avant de partir</b><span class="small muted">Visa, argent, papiers, santé : '+prepDone()+' / '+prepTotal()+' réglés</span></span><span class="go">→</span></button>';
   $("#app").innerHTML=h;}
 
 /* ---------- Jelajah : tableau de bord (comme ZCENE) ---------- */
 let SPOTC="",JEDIT=false,DISC=null,PREPG=null;
-const JTILES=[["carte","map","Carte",()=>"38 provinces · "+seenCount()+" en favoris"],["spots","pin","Bonnes adresses",()=>{const S=window.SPOTS||[];return S.reduce((a,c)=>a+c.items.length,0)+" adresses · "+S.length+" villes";}],
+const JTILES=[["carte","map","Carte",()=>"38 provinces"+(window.MYMAP?" · "+MYMAP.pins.length+" lieux":"")],["spots","pin","Bonnes adresses",()=>{const S=window.SPOTS||[];return S.reduce((a,c)=>a+c.items.length,0)+" adresses · "+S.length+" villes";}],
  ["catalog","star","À goûter, à voir",()=>CATALOG.length+" fiches · "+CATALOG.filter((x,i)=>favOf(i)).length+" dans ma liste"],["itins","route","Itinéraires",()=>(window.ITINS||[]).length+" circuits"],
  ["prep","plane","Avant de partir",()=>prepDone()+" / "+prepTotal()+" réglés"],["game","target","Jeu",()=>"Où est-ce ?"],["provinces","flag","Provinces",()=>"38 fiches"],["facts","chart","Chiffres",()=>"L'essentiel en un coup d'œil"]];
 const JDEF=["carte","spots","catalog","itins","prep","game"];
@@ -1841,7 +1852,7 @@ function jdash(){const on=jOn(),pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==
 
 /* ---------- Fiche ville : grande photo, repères, onglets (Voir · Manger · Adresses · Pratique) ---------- */
 const CTAB={};
-function spotCard(x,en){return '<article class="card plain spot"><div class="row between"><h3 class="notr">'+esc(x.n)+'</h3><span class="tag">'+esc(x.type)+'</span></div><span class="small muted">'+ik("pin")+' '+esc(x.where)+'</span><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">Vérifié en '+esc(x.chk)+' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></span></article>';}
+function spotCard(x,en){return '<article class="card plain spot'+(x.mine?" mine":"")+'"><div class="row between"><h3 class="notr">'+esc(x.n)+'</h3><span class="tag">'+esc(x.type)+'</span></div><span class="small muted">'+ik("pin")+' '+esc(x.where)+(x.mine?' · <span class="minetag">Notre carte</span>':"")+'</span><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">'+(x.src==="Notre carte"?'<a href="'+esc(x.g)+'" target="_blank" rel="noopener">Ouvrir dans Google Maps ↗</a>':'Vérifié en '+esc(x.chk)+' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a>'+(x.g?' · <a href="'+esc(x.g)+'" target="_blank" rel="noopener">Plan ↗</a>':""))+'</span></article>';}
 function cityView(){const c=(window.CITIES||[]).find(x=>x.id===ROUTE.id);if(!c)return go("map");const en=ENX(),p=PROV[c.k]||{},isl=ISLOF(c.k);
   const ci=CATALOG.findIndex(x=>x.n===c.n),seen=new Set();
   const voir=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"&&x.n!==c.n&&(x.k===c.k||(c.near||[]).includes(x.n))).filter(([x])=>!seen.has(x.n)&&seen.add(x.n));
@@ -1985,6 +1996,8 @@ document.addEventListener("click",async e=>{
     case "catc":CATF.c=el.dataset.c;CATF.tag=null;CATF.mine=false;if(ROUTE.v!=="catalog"){go("catalog");return;}break;
     case "city":go({v:"ville",id:el.dataset.id});return;
     case "ctab":CTAB[el.dataset.id]=el.dataset.g;break;
+    case "pins":P.nopins=pinsOn()?1:0;if(!P.nopins)delete P.nopins;save();MPIN=null;break;
+    case "mpin":MPIN=el.dataset.i===""?null:+el.dataset.i;break;
     case "spotc":SPOTC=el.dataset.c||"";if(ROUTE.v!=="spots"){go("spots");return;}break;
     case "jedit":JEDIT=!JEDIT;break;
     case "jtog":{const k=el.dataset.v;let a=jOn().slice();a=a.includes(k)?a.filter(x=>x!==k):JTILES.map(x=>x[0]).filter(x=>a.includes(x)||x===k);if(a.length){P.jt=a;save();}break;}
