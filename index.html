@@ -1019,6 +1019,24 @@ img.avatar.ph{object-fit:cover;padding:0}
 .pnav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .jgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:700px){.jgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.jrail{margin:0;padding:0 0 4px}}
+
+/* ===== Fiche ville ===== */
+.ccover{position:relative;margin:-18px -18px 0;height:300px;overflow:hidden;background:var(--sand)}
+.ccover figure.wp.cvimg{position:absolute;inset:0}
+.ccover:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.15),transparent 35%,transparent 45%,rgba(20,15,10,.72));pointer-events:none}
+.ccover figure.wp figcaption{top:8px;bottom:auto;left:8px;right:auto;font-size:9.5px}
+.cvt{position:absolute;left:18px;right:70px;bottom:16px;z-index:2;display:flex;flex-direction:column;gap:2px;color:#fff}.cvt .eyebrow{color:#fff;opacity:.9}.cvt h1{font-size:34px;color:#fff}
+.ccover .heart.cvfav{top:auto;bottom:16px;right:18px;z-index:2}
+.ctabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sand);border-radius:12px;padding:3px}
+.ctabs button{border:0;background:none;border-radius:9px;padding:8px 2px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.ctabs button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}.ctabs .cnt{font-size:11px;color:var(--muted)}
+.cgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gcard{position:relative;height:118px;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--sand);text-align:left}
+.gcard figure.wp.gcimg{position:absolute;inset:0}.gcard:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,15,10,.7));pointer-events:none}
+.gcard b{position:absolute;left:10px;right:8px;bottom:8px;z-index:2;color:#fff;font:600 14.5px/1.2 var(--display)}
+.gcard .gk{position:absolute;left:8px;top:8px;z-index:2;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.9);color:var(--ink);border-radius:99px;padding:1px 8px}
+.gcard figure.wp figcaption{top:6px;bottom:auto;right:6px;max-width:58%;font-size:9px}
+@media (min-width:700px){.ccover{margin:0;border-radius:20px}.cgrid2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>

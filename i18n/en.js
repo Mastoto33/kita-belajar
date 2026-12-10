@@ -269,6 +269,16 @@ const s = {
 "Tendances": "Trends",
 "Histoire": "History",
 "Bonnes adresses": "Good addresses",
+"Fiche ville →": "City guide →",
+"Voir": "See",
+"Manger": "Eat",
+"Adresses": "Addresses",
+"Pratique": "Practical",
+"S'y rendre": "Getting there",
+"Se déplacer": "Getting around",
+"conseillés": "recommended",
+"meilleure saison": "best season",
+"Repères vérifiés en 12/2026. Horaires et dessertes changent : vérifie avant de réserver.": "Checked in 12/2026. Timetables and routes change: check before booking.",
 "Tableau de bord": "Dashboard",
 "Personnaliser": "Customise",
 "Terminé": "Done",
@@ -555,6 +565,8 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+[/^Les spécialités de (.+)\. Toute la cuisine du pays est dans « À goûter, à voir »\.$/,"Specialities of $1. All the country's food is in \"To taste, to see\"."],
+[/^La province : (.+)$/,"The province: $1"],
 [/^(\d+) provinces · (\d+) en favoris$/,"$1 provinces · $2 in favourites"],
 [/^(\d+) adresses · (\d+) villes$/,"$1 addresses · $2 cities"],
 [/^(\d+) fiches · (\d+) dans ma liste$/,"$1 cards · $2 in my list"],
