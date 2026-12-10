@@ -377,6 +377,7 @@ const s = {
 "🗣️ Défi · Speaking challenge": "🗣️ Défi · Tantangan berbicara"
 };
 const re = [
+  [/^(\d+) à (\d+) jours · (.+)$/, "$1-$2 hari · $3"], [/^(\d+) jours et plus · (.+)$/, "$1 hari atau lebih · $2"], [/^(\d+) jours · (.+)$/, "$1 hari · $2"],
   [/^(\d+(?: ?[-–à] ?\d+)?) j$/, "$1 hari"],
   [/^Objectif du jour (\d+)%$/, "Target hari ini $1%"],
   [/^(\d+) \/ (\d+) XP aujourd'hui$/, "$1 / $2 XP hari ini"],

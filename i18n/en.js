@@ -385,6 +385,7 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+  [/^(\d+) à (\d+) jours · (.+)$/, "$1 to $2 days · $3"], [/^(\d+) jours et plus · (.+)$/, "$1 days or more · $2"], [/^(\d+) jours · (.+)$/, "$1 days · $2"],
   [/^(\d+(?: ?[-–à] ?\d+)?) j$/, "$1 d"],
   [/^(\d+) favoris$/, "$1 favourites"],
   [/^(\d+) itinéraires$/, "$1 itineraries"],
