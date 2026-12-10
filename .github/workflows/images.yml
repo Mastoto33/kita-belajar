@@ -23,5 +23,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add img countries/id/credits.js
           git diff --cached --quiet && exit 0
-          git commit -m "Photos libres mises à jour depuis Wikimedia Commons"
+          git commit -m "Photos libres mises à jour (Wikimedia Commons, Openverse)"
           for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

@@ -1,5 +1,5 @@
 // Télécharge dans le dépôt les photos libres (Wikimedia Commons) utilisées par l'appli,
-// avec auteur et licence, pour qu'elles s'affichent partout et hors ligne.
+// (puis Openverse si Commons n'a rien), avec auteur et licence, pour qu'elles s'affichent partout et hors ligne.
 // Lancé par .github/workflows/images.yml (les serveurs de GitHub ont accès à Wikimedia).
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -9,6 +9,7 @@ let sharp = null; try { sharp = (await import('sharp')).default; } catch (e) { c
 const ctx = { window: {} }; vm.createContext(ctx);
 for (const f of ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/mymap.js']) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
 const M = ctx.window.MEDIA || {}, CAT = ctx.window.CATALOG || [];
+const Q = {}; ((ctx.window.MYMAP || {}).pins || []).forEach(x => { if (x.w && x.q) Q[x.w] = x.q; });
 const titles = new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...CAT.map(c => c.w), ...(ctx.window.ITINS || []).map(x => x.w), ...((ctx.window.MYMAP || {}).pins || []).map(x => x.w)].filter(Boolean));
 let old = {}; try { const c2 = { window: {} }; vm.createContext(c2); vm.runInContext(fs.readFileSync(CRED, 'utf8'), c2); old = c2.window.IMG || {}; } catch (e) {}
 fs.mkdirSync(OUT, { recursive: true });
@@ -64,6 +65,20 @@ for (let i = 0; i < names.length; i += 40) {
     Object.values(c.query.pages).forEach(pg => { if (pg.imageinfo) info[(norm[pg.title] || pg.title).replace(/^File:/, '')] = pg.imageinfo[0]; });
   } catch (e) { console.log('lot commons', i, e.message); }
 }
+async function openverse(t, f) {
+  const q = Q[t] || t.replace(/\s*\(.*\)$/, '') + ' Indonesia';
+  const r = await j('https://api.openverse.org/v1/images/?page_size=10&mature=false&license_type=commercial,modification&q=' + encodeURIComponent(q));
+  const hit = (r.results || []).find(x => x.url && /^(by|by-sa|cc0|pdm)$/.test(x.license) && (x.width || 1000) >= 600 && NOMAP(x.title || '') && NOMAP(x.url));
+  if (!hit) return false;
+  let im; for (let k = 0; k < 3; k++) { im = await fetch(hit.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); if (im.status !== 429) break; await sleep(4000 * (k + 1)); } if (!im.ok) return false;
+  const buf = Buffer.from(await im.arrayBuffer());
+  let ratio = hit.width && hit.height ? hit.width / hit.height : 1.5;
+  if (sharp) { const meta = await sharp(buf).metadata(); if (meta.width < 500) return false; ratio = meta.width / meta.height; await sharp(buf).rotate().resize({ width: W, height: 900, fit: 'inside', withoutEnlargement: true }).webp({ quality: 68 }).toFile(f); } else fs.writeFileSync(f, buf);
+  const lic = hit.license === 'cc0' ? 'CC0' : hit.license === 'pdm' ? 'Domaine public' : 'CC ' + hit.license.toUpperCase() + (hit.license_version ? ' ' + hit.license_version : '');
+  let by = strip(hit.creator || '') || (hit.source || 'Openverse'); if (by.length > 60) by = by.slice(0, 57) + '…';
+  IMG[t] = { f, by, lic, url: hit.foreign_landing_url || hit.url, ratio: +ratio.toFixed(3) };
+  return true;
+}
 // 3. téléchargement
 for (const t of todo) {
   if (Date.now() - T0 > LIMIT) { ko.push(t + ' : temps écoulé, au prochain passage'); continue; }
@@ -81,7 +96,11 @@ for (const t of todo) {
     IMG[t] = { f, by, lic, url: ii.descriptionurl, ratio: +(ii.width / ii.height).toFixed(3) }; ok++;
     if (ok % 10 === 0) { write(); console.log(ok, 'images'); }
     await sleep(600);
-  } catch (e) { ko.push(t + ' : ' + e.message); }
+  } catch (e) {
+    // 4. sinon, Openverse (Flickr et autres banques sous licence libre : CC0, CC BY, CC BY-SA ; jamais NC ni ND)
+    try { if (await openverse(t, f)) { ok++; await sleep(600); continue; } } catch (e2) { console.log('openverse', t, e2.message); }
+    ko.push(t + ' : ' + e.message + ', rien sur Openverse');
+  }
 }
 write();
 console.log('ok', ok, 'total', Object.keys(IMG).length, '/', titles.size); if (ko.length) console.log(ko.join('\n'));
