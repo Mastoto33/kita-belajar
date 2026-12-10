@@ -254,7 +254,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js","countries/id/mymap.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/pcities.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js","countries/id/mymap.js"])await loadScript(f);}catch(e){}}
   if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   if(c.lazy&&P)await warmUnits();
@@ -512,7 +512,7 @@ function tabs(){
   const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
   const lab=(r,i)=>plat?NAVL[r][dev==="pc"?0:1]:base[i][1];
   let h='<button class="side-brand" data-act="tab" data-v="home" aria-label="Accueil">'+logo()+'<span class="wm">kita<span>belajar</span></span></button>';
-  map.forEach((r,i)=>{const on=r===cur,me=r==="me"&&plat&&dev!=="tel";
+  map.forEach((r,i)=>{const on=r===cur,me=r==="me"&&plat&&dev==="tab";
     h+='<button class="tab'+(on?" on":"")+(me?" tme":"")+'" data-act="tab" data-v="'+r+'"'+(on?' aria-current="page"':"")+'><span class="ico">'+(me?avatarHtml():ICONS[plat&&r==="path"?"learn":r])+'</span><span class="tlab">'+esc(lab(r,i))+'</span>'+(r===badge?dot:"")+'</button>';
     if(plat&&dev==="pc"&&on&&SUBS[r])h+='<div class="subs">'+SUBS[r].map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'"'+(y[0]===sv?' aria-current="page"':"")+'>'+esc(y[1])+'</button>').join("")+'</div>';});
   $("#tabs-in").innerHTML=h;
@@ -590,7 +590,7 @@ function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections
 function seg2(items,cur){return '<nav class="subnav sub2" aria-label="Rubriques">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+'</button>').join("")+'</nav>';}
 function belajarNav(cur){if(!PLAT())return "";const tel=DEV()==="tel";if(cur==="classes"&&!tel)return "";const due=srsDue().length+mistValid().length;
   return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0]].concat(tel?[["classes","Ma prof"]]:[]),cur);}
-function sayaNav(cur){if(!PLAT())return "";return subnav(SUBS.me,cur);}
+function sayaNav(cur){if(!PLAT())return "";return subnav(SUBS.me,cur).replace('class="subnav"','class="subnav keep"');}
 function jelajahNav(cur){const g=subOf(cur);let h=subnav(SUBS.map,g);
   if(["carte","provinces","facts","game"].includes(cur))h+=seg2([["carte","Carte"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);
   else if(cur==="prep"||cur==="itins")h+=seg2([["prep","Avant de partir"],["itins","Itinéraires"]],cur);
@@ -635,6 +635,12 @@ function provinces(){
   let h=hero("38 provinces","Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
+/* Grandes villes d'une province : la capitale d'abord ; une ville qui a sa fiche y renvoie, sinon recherche du catalogue. */
+function pcityBlock(k){const L=(window.PCITIES||{})[k];if(!L||!L.length)return "";const en=ENX(),p=PROV[k]||{};
+  return '<h2 id="s-vil">Grandes villes</h2><div class="pcities">'+L.map(c=>{const ci=(window.CITIES||[]).find(x=>x.n===c[0]),cap=c[0]===p.cap||c[0].startsWith(p.cap+" "),
+    cat=CATALOG.findIndex(x=>x.n===c[0]),act=ci?'data-act="city" data-id="'+ci.id+'"':cat>=0?'data-act="opencat" data-i="'+cat+'"':"";
+    const inner='<span class="pci">'+ik(cap?"flag":"pin")+'</span><span class="t"><b class="notr">'+esc(c[0])+'</b><span class="small muted">'+esc(en?c[2]:c[1])+'</span></span>'+(cap?'<span class="tag">capitale</span>':"")+(act?'<span class="go">›</span>':"");
+    return act?'<button class="pcity" '+act+'>'+inner+'</button>':'<div class="pcity">'+inner+'</div>';}).join("")+'</div>';}
 /* Tablette (et PC) : écran « liste + fiche » côte à côte ; on change de province sans revenir en arrière. */
 function listDetail(){const dev=DEV();if(dev==="tel"||innerWidth<900||ROUTE.v!=="prov"||!PROV[ROUTE.id])return;
   const app=$("#app"),cur=ROUTE.id,body=app.innerHTML;
@@ -650,9 +656,9 @@ function provView(){
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
   h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
-   '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"],["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"]].concat((window.CATALOG||[]).some(x=>x.k===k)?[["s-cat","À goûter"]]:[]).concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
+   '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"]].concat((window.PCITIES||{})[k]?[["s-vil","Villes"]]:[]).concat([["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"]]).concat((window.CATALOG||[]).some(x=>x.k===k)?[["s-cat","À goûter"]]:[]).concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
    '<h2 id="s-id">Fiche d\'identité</h2>'+idCard([["Capitale",p.cap],["Île",isl[1]],["Population",p.pop+" hab."],["Superficie",p.area],["Langue régionale",p.lang],["Langue officielle","indonésien"]],"Estimations BPS 2023, arrondies.")+
-   '<h2 id="s-sav">À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
+   pcityBlock(k)+'<h2 id="s-sav">À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
    '<h2 id="s-cul">Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard">'+wimg(MED().item[c[0]],"thumb")+'<b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
    '<h2 id="s-mot">Quelques mots d\'ici</h2><div class="card plain phr">'+p.phrases.map(x=>'<div class="row between"><b lang="'+(C.lang)+'">'+esc(x[0])+'</b><span class="small muted">'+esc(x[1])+'</span></div>').join("")+'</div>'+
    '<h2 id="s-place">Sur place</h2><div class="stack">'+p.places.map(x=>'<div class="place ph">'+wimg(MED().item[x[0]],"sq",'<span class="pdot"></span>')+'<div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>';
@@ -668,22 +674,39 @@ const FIC={isl:'<path d="M3 17q3-2 6 0t6 0t6 0"/><path d="M7 14c0-4 2-7 5-7s5 3 
  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',dist:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',area:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16" opacity=".4"/>',
  vol:'<path d="M2 20l6-10h3l2 3 2-3h1l6 10z"/><path d="M10 6q1-3 3-2t2-2"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',peak:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8V4l3 1-3 1"/>',
  java:'<path d="M3 13c3-2 6-2 9-1s6 1 9-1"/><circle cx="12" cy="12" r="1.5"/>',rel:'<path d="M12 3v4M6 21V11l6-4 6 4v10"/><path d="M10 21v-5h4v5"/>'};
+/* Symboles dessinés au trait (le drapeau en couleurs) ; photos libres pour le patrimoine UNESCO. */
+const HERIW={"Keris":"Kris","Saman":"Saman dance"};
+const SYMIC={
+ "Bhinneka Tunggal Ika":'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="26" r="13"/><circle cx="40" cy="26" r="13"/><circle cx="32" cy="40" r="13"/></svg>',
+ "Garuda Pancasila":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14c-3 0-5 2-5 5 0 2 1 3 2 4l-3 3"/><circle cx="31" cy="18" r=".8"/><path d="M27 26 6 18c3 7 8 12 15 14M37 26l21-8c-3 7-8 12-15 14"/><path d="M26 28h12v10c0 5-3 8-6 9-3-1-6-4-6-9z"/><path d="M32 28v19M26 36h12"/><path d="M28 47l-4 9M36 47l4 9M32 48v8"/></svg>',
+ "Pancasila":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 12h36v18c0 12-8 19-18 22-10-3-18-10-18-22z"/><path d="M32 12v40M14 26h36"/><path d="m32 31 1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z"/></svg>',
+ "Sang Saka Merah Putih":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 8v50"/><rect class="fr" x="12" y="12" width="40" height="13"/><rect class="fw" x="12" y="25" width="40" height="13"/></svg>',
+ "Indonesia Raya":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 44V14l26-6v30"/><circle cx="18" cy="44" r="6"/><circle cx="44" cy="38" r="6"/><path d="M24 22l26-6"/></svg>',
+ "Rupiah":'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="18" width="52" height="28" rx="3"/><circle cx="32" cy="32" r="7"/><path d="M12 24h6M46 40h6"/></svg>',
+ _:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20"/></svg>'};
 function facts(){
   let h=hero("","Voyage & découverte","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
    wimg("Subak (irrigation)","hero")+'<h2>Fiche d\'identité</h2>'+idCard(window.IDCARD||[],"Sources : BPS, gouvernement indonésien, 2024.")+'<h2>Les grands chiffres</h2>'+
    '<div class="fgrid2">'+FACTS.map(f=>'<div class="fact"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FIC[f.ic]+'</svg><b>'+esc(f.v)+'</b><span>'+esc(f.l)+'</span>'+(f.s?'<i>'+esc(f.s)+'</i>':"")+'</div>').join("")+'</div>'+
-   '<h2>Symboles de la nation</h2><div class="stack">'+SYMBOLS.map(x=>'<div class="place"><span class="pdot"></span><div><b>'+esc(x[0])+'</b><p class="small muted">'+esc(x[1])+'</p></div></div>').join("")+'</div>'+
-   '<h2>Patrimoine immatériel UNESCO</h2><div class="heri">'+HERITAGE.map(x=>'<span><b>'+esc(x[0])+'</b><i>'+esc(x[1])+' · '+x[2]+'</i></span>').join("")+'</div>'+
+   '<h2>Symboles de la nation</h2><p class="small muted">Touche un symbole pour découvrir ce qu\'il raconte.</p><div class="symgrid">'+SYMBOLS.map((x,i)=>'<details class="symc"><summary><span class="symi">'+(SYMIC[x[0]]||SYMIC._)+'</span><b class="notr">'+esc(x[0])+'</b></summary><p class="small">'+esc(x[1])+'</p></details>').join("")+'</div>'+
+   '<h2>Patrimoine immatériel UNESCO</h2><p class="small muted">'+HERITAGE.length+' traditions inscrites par l\'UNESCO. Touche une vignette.</p><div class="herigrid">'+HERITAGE.map(x=>'<details class="heric"><summary>'+wimg(HERIW[x[0]]||x[0],"hti",'<span class="cat-ph">'+vig("pasar")+'</span>')+'<span class="hyr">'+x[2]+'</span><b class="notr">'+esc(x[0])+'</b></summary><p class="small">'+esc(x[1])+'. Inscrit au patrimoine culturel immatériel de l\'UNESCO en '+x[2]+'.</p></details>').join("")+'</div>'+
    '<p class="small muted credit">Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.</p>';
   $("#app").innerHTML=h;}
 function idCard(rows,src){return '<dl class="idcard">'+rows.map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>'+(src?'<p class="small muted">'+esc(src)+'</p>':"");}
 function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.indexOf(e)];
   return '<details class="ev'+(wt?" hasimg":"")+'"><summary>'+wimg(wt,"evt")+'<span class="evs"><span class="yr">'+esc(e.y)+'</span><b>'+esc(e.t)+'</b></span></summary><p>'+e.h+'</p>'+((e.p&&PROV[e.p])||f?'<div class="row">'+(e.p&&PROV[e.p]?'<button class="btn sm" data-act="openprov" data-k="'+e.p+'">'+ik("pin")+' '+esc(PROV[e.p].n)+'</button>':"")+(f?'<button class="btn sm" data-act="tab" data-v="figures">'+esc(f.n)+'</button>':"")+'</div>':"")+'</details>';}
-function history_(){
+/* Histoire : une frise horizontale, du passé (à gauche) à aujourd'hui (à droite). On déplie une période au clic. */
+let HERA=null;
+function history_(){const E=ERAS.filter(er=>HISTORY.some(e=>e.e===er[0])),ix=E.findIndex(er=>er[0]===HERA);
   let h=hero(HISTORY.length+" dates","Pop-culture & actualités","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
-   '<p class="muted">Des premiers humains de Java à la nouvelle capitale : les grandes étapes, en quelques lignes chacune. Touche une date pour la lire.</p><div class="tline">';
-  ERAS.forEach(er=>{const ev=HISTORY.filter(e=>e.e===er[0]);if(!ev.length)return;h+='<h2 class="era"><span>'+esc(er[1])+'</span></h2>'+ev.map(evCard).join("");});
-  $("#app").innerHTML=h+'</div>';}
+   '<p class="muted">Du plus ancien, à gauche, à aujourd\'hui, à droite. Touche une période pour la déplier.</p>'+
+   '<div class="frise" role="group" aria-label="Périodes"><span class="fline" aria-hidden="true"></span>'+E.map((er,i)=>{const ev=HISTORY.filter(e=>e.e===er[0]),on=er[0]===HERA;
+     return '<button class="fera'+(on?" on":"")+'" data-act="hera" data-e="'+er[0]+'"'+(on?' aria-expanded="true"':' aria-expanded="false"')+'><span class="fdot" aria-hidden="true"></span><span class="fy">'+esc(ev[0].y)+'</span><b>'+esc(er[1])+'</b><span class="small muted">'+ev.length+' date'+(ev.length>1?"s":"")+'</span></button>';}).join("")+'</div>';
+  if(ix>=0){const er=E[ix],ev=HISTORY.filter(e=>e.e===er[0]);
+    h+='<section class="fpanel"><div class="row between"><h2>'+esc(er[1])+'</h2><span class="small muted">'+esc(ev[0].y)+' → '+esc(ev[ev.length-1].y)+'</span></div>'+carou(ev.map(evCard).join(""),"evcar")+
+     '<div class="row between">'+(ix>0?'<button class="btn sm" data-act="hera" data-e="'+E[ix-1][0]+'">← '+esc(E[ix-1][1])+'</button>':'<span></span>')+(ix<E.length-1?'<button class="btn sm" data-act="hera" data-e="'+E[ix+1][0]+'">'+esc(E[ix+1][1])+' →</button>':"")+'</div></section>';}
+  else h+='<div class="box empty fhint">'+ik("clock")+'<p class="muted">Choisis une période sur la frise pour voir ses grandes dates.</p></div>';
+  $("#app").innerHTML=h;}
 function initials(n){return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");}
 function figCard(f){return '<details class="fig"><summary>'+wimg(MED().fig[FIGURES.indexOf(f)],"face",'<span class="mono">'+esc(initials(f.n))+'</span>')+'<span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
 function figures(){
@@ -717,17 +740,24 @@ function catCard(it,i){const p=PROV[it.k]||{},f=favOf(i);
    '<span class="ccat-t"><span class="eyebrow">'+catLab(it)+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
    favBtn("c:"+it.fk)+'</div>';}
 function catalog(){
-  const tags=CATF.c==="all"?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
+  const G=window.CATGROUPS||[],home=CATF.c==="all"&&!CATF.mine,nm=CATALOG.filter((x,i)=>favOf(i)).length;
+  const tags=home||CATF.mine?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
   let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||(x.g||x.c)===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
-  const nf=CATALOG.filter(x=>x.c==="food").length,np=CATALOG.length-nf,nm=CATALOG.filter((x,i)=>favOf(i)).length;
   let h=hero(CATALOG.length+" fiches","Voyage & découverte","À goûter, à voir","h1")+jelajahNav("catalog")+
-   '<div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="catq" class="input" type="search" placeholder="Chercher un plat, un lieu, une province…" autocomplete="off"></div>'+
-   '<div class="chips isl">'+[["all","Tout",CATALOG.length]].concat((window.CATGROUPS||[]).map(g=>[g[0],g[1],CATALOG.filter(x=>x.g===g[0]).length])).map(x=>'<button class="chip'+(CATF.c===x[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+x[0]+'">'+x[1]+' <span class="cnt">'+x[2]+'</span></button>').join("")+
-   '<button class="chip'+(CATF.mine?" on":"")+'" data-act="catmine">Ma liste <span class="cnt">'+nm+'</span></button></div>'+
-   (tags.length?'<div class="chips tags">'+tags.map(t_=>'<button class="chip sm'+(CATF.tag===t_[0]?" on":"")+'" data-act="cattag" data-g="'+t_[0]+'">'+esc(t_[1])+'</button>').join("")+'</div>':"")+
-   '<div class="catgrid">'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>'+
-   (list.length?"":'<div class="box empty">'+vig("rest")+'<p class="muted">'+(CATF.mine?"Ta liste est vide : touche le cœur d'une fiche pour l'y ajouter.":"Rien ici pour ce filtre.")+'</p></div>')+
-   '<p class="catnone small muted" hidden>Aucun résultat pour cette recherche.</p>';
+   '<div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="catq" class="input" type="search" placeholder="Chercher un plat, un lieu, une province…" autocomplete="off"></div>';
+  if(home){
+    /* entrée par grandes vignettes : on choisit un univers avant de voir les fiches */
+    const pick=g=>{const it=CATALOG.find(x=>x.g===g&&x.w);return it?it.w:null;};
+    h+='<div class="cathome">'+G.map(g=>{const n=CATALOG.filter(x=>x.g===g[0]).length;return '<button class="cattile" data-act="catc" data-c="'+g[0]+'">'+wimg(pick(g[0]),"cti",'<span class="cat-ph">'+vig(g[0]==="food"?"pasar":"bromo")+'</span>')+'<span class="ov"><b>'+esc(g[1])+'</b><span>'+n+' fiche'+(n>1?"s":"")+'</span></span></button>';}).join("")+
+      '<button class="cattile mine" data-act="catmine"><span class="cti mineic">'+ik("star")+'</span><span class="ov"><b>Ma liste</b><span>'+nm+' fiche'+(nm>1?"s":"")+'</span></span></button></div>'+
+      '<div class="catgrid catall" hidden>'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>';}
+  else{
+    h+='<div class="chips isl"><button class="chip back" data-act="catc" data-c="all">'+ik("back")+' Toutes les catégories</button>'+G.map(g=>'<button class="chip'+(CATF.c===g[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+g[0]+'">'+esc(g[1])+'</button>').join("")+
+      '<button class="chip'+(CATF.mine?" on":"")+'" data-act="catmine">Ma liste <span class="cnt">'+nm+'</span></button></div>'+
+      (tags.length?'<div class="chips tags">'+tags.map(t_=>'<button class="chip sm'+(CATF.tag===t_[0]?" on":"")+'" data-act="cattag" data-g="'+t_[0]+'">'+esc(t_[1])+'</button>').join("")+'</div>':"")+
+      '<div class="catgrid">'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>'+
+      (list.length?"":'<div class="box empty">'+vig("rest")+'<p class="muted">'+(CATF.mine?"Ta liste est vide : touche le cœur d'une fiche pour l'y ajouter.":"Rien ici pour ce filtre.")+'</p></div>');}
+  h+='<p class="catnone small muted" hidden>Aucun résultat pour cette recherche.</p>';
   $("#app").innerHTML=h;}
 function catView(){
   const i=+ROUTE.id,it=CATALOG[i];if(!it)return go("catalog");const p=PROV[it.k]||{},isl=ISLOF(it.k),f=favOf(i),food=it.c==="food";
@@ -839,6 +869,7 @@ let SIDX=null;
 function norm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
 function searchIndex(){if(SIDX)return SIDX;const I=[];
   if(PLAT()){Object.keys(PROV).forEach(k=>{const p=PROV[k];I.push({g:"Provinces",t:p.n,s:"Capitale : "+p.cap+" · "+ISLOF(k)[1],a:'data-act="openprov" data-k="'+k+'"',x:norm(p.n+" "+p.cap+" "+(p.lang||"")+" "+(p.lead||"")+" "+(p.culture||[]).map(c=>c[0]).join(" ")+" "+(p.places||[]).map(c=>c[0]).join(" "))});});
+    Object.keys(window.PCITIES||{}).forEach(k=>(PCITIES[k]||[]).forEach(c=>{if(!PROV[k])return;const ci=(window.CITIES||[]).find(x=>x.n===c[0]);I.push({g:"Villes",t:c[0],s:PROV[k].n+" · "+c[1],a:ci?'data-act="city" data-id="'+ci.id+'"':'data-act="openprov" data-k="'+k+'"',x:norm(c[0]+" "+c[1]+" "+PROV[k].n)});}));
     CATALOG.forEach((c,i)=>I.push({g:catLab(c),t:c.n,s:(PROV[c.k]||{}).n||"",a:'data-act="opencat" data-i="'+i+'"',x:norm(c.n+" "+c.h+" "+((PROV[c.k]||{}).n||""))}));
     (window.ITINS||[]).forEach(x=>I.push({g:"Itinéraires",t:x.t,s:x.d,a:'data-act="openit" data-id="'+x.id+'"',x:norm(x.t+" "+x.h+" "+x.s.map(z=>z[0]+" "+z[3]).join(" "))}));
     HISTORY.forEach(e=>I.push({g:"Histoire",t:e.t,s:e.y,a:'data-act="tab" data-v="history"',x:norm(e.t+" "+e.y+" "+e.h)}));
@@ -1858,35 +1889,55 @@ const ENX=()=>UIL==="en"||UIL==="id";
 let NEWSF="all",NEWSLOAD=null,NEWSDONE=false;
 function loadNews(){if(window.NEWS)return Promise.resolve();if(!NEWSLOAD)NEWSLOAD=loadScript("countries/id/news.js?d="+dkey()).catch(()=>{});return NEWSLOAD;}
 function ago(iso){const d=Date.parse(iso);if(!d)return "";const h=Math.round((Date.now()-d)/36e5);if(h<1)return "à l'instant";if(h<24)return "il y a "+h+" h";const j=Math.round(h/24);return j===1?"hier":"il y a "+j+" jours";}
+/* Carrousel : défilement horizontal aimanté, flèches sur PC. Les fiches s'ouvrent au clic, sous le carrousel. */
+function carou(inner,cls){return '<div class="carw"><button class="carb prev" data-act="car" data-d="-1" aria-label="Précédent">'+ik("back")+'</button><div class="carou '+(cls||"")+'">'+inner+'</div><button class="carb next" data-act="car" data-d="1" aria-label="Suivant">'+ik("back")+'</button></div>';}
+let NEWSALL=false,MUSO=null,TRO=null;
+/* Actualités dans la langue de l'interface (français ou anglais ; indonésien : anglais faute de fil indonésien). */
 function newsView(){
   let h=hero("","Pop-culture & actualités","L'Indonésie aujourd'hui","h1")+sejarahNav("culture");
   if(!window.NEWS){$("#app").innerHTML=h+(NEWSDONE?'<div class="box empty"><h3>Actualités bientôt disponibles</h3><p class="muted">Le fil se met à jour automatiquement plusieurs fois par jour. Reviens un peu plus tard.</p></div>':'<div class="box empty"><p class="muted">Chargement des actualités…</p></div>');
     if(!NEWSDONE)loadNews().then(()=>{NEWSDONE=true;if(ROUTE.v==="culture")render();});return;}
-  const all=window.NEWS.items||[],langs=[...new Set(all.map(x=>x.l))];
-  const L=all.filter(x=>NEWSF==="all"||x.l===NEWSF);
-  h+='<p class="muted small">Les derniers titres sur l\'Indonésie, repris de médias reconnus. Touche un titre pour lire l\'article sur le site de la source. Mis à jour '+esc(ago(window.NEWS.at))+'.</p>';
-  if(langs.length>1)h+='<div class="chips" role="group" aria-label="Langue">'+[["all","Tout"],["fr","En français"],["en","En anglais"]].filter(x=>x[0]==="all"||langs.includes(x[0])).map(x=>'<button class="chip'+(NEWSF===x[0]?" on":"")+'" data-act="newsf" data-f="'+x[0]+'" aria-pressed="'+(NEWSF===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
-  h+='<div class="stack news">'+L.slice(0,40).map(x=>'<a class="newsi" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · '+esc(ago(x.d))+'</span><b class="nt notr">'+esc(x.t)+'</b>'+(x.x?'<span class="small muted notr">'+esc(x.x)+'</span>':"")+'</a>').join("")+'</div>';
-  h+='<p class="small muted">Sources : '+[...new Set(all.map(x=>x.s))].map(esc).join(", ")+'. Kita Belajar n\'affiche que les titres et un court extrait ; les articles appartiennent à leurs éditeurs.</p>'+(all.some(x=>x.s==="Antara")?'<p class="small muted">Antara est l\'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.</p>':"");
+  const all=window.NEWS.items||[],want=UIL==="fr"?"fr":"en";let L=all.filter(x=>x.l===want);if(!L.length)L=all;
+  const card=(x,big)=>'<a class="newsc'+(big?" lead":"")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · <span>'+esc(ago(x.d))+'</span></span><b class="nt notr">'+esc(x.t)+'</b>'+(x.x?'<span class="small muted notr clamp">'+esc(x.x)+'</span>':"")+'<span class="small nlink">Lire sur '+esc(x.s)+' ↗</span></a>';
+  h+='<p class="muted small">Les derniers titres sur l\'Indonésie, repris de médias reconnus. Mis à jour '+esc(ago(window.NEWS.at))+'.</p>';
+  if(L[0])h+='<span class="eyebrow">À la une</span>'+card(L[0],true);
+  if(L.length>1)h+='<div class="row between"><h2>Dernières nouvelles</h2><span class="small muted">'+(L.length-1)+' titres</span></div>'+carou(L.slice(1,16).map(x=>card(x)).join(""),"newscar");
+  if(L.length>16){h+='<button class="btn" data-act="newsall">'+(NEWSALL?"Masquer le fil complet":"Voir tout le fil ("+L.length+" titres)")+'</button>';
+    if(NEWSALL)h+='<div class="stack news">'+L.slice(16,60).map(x=>'<a class="newsi" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · '+esc(ago(x.d))+'</span><b class="nt notr">'+esc(x.t)+'</b></a>').join("")+'</div>';}
+  h+='<p class="small muted">Sources : '+[...new Set(L.map(x=>x.s))].map(esc).join(", ")+'. Kita Belajar n\'affiche que les titres et un court extrait ; les articles appartiennent à leurs éditeurs.</p>'+(L.some(x=>x.s==="Antara")?'<p class="small muted">Antara est l\'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.</p>':"");
   $("#app").innerHTML=h;}
 function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
 function musicView(){const M=(window.POP||{}).music||[],en=ENX();
   let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Pop-culture & actualités","La musique indonésienne","h1")+sejarahNav("music")+
-   '<p class="muted">Des légendes que tout le pays connaît aux voix qui font le son d\'aujourd\'hui. Pour chaque artiste, une chanson à écouter en premier.</p>';
-  M.forEach(g=>{h+='<h2>'+esc(en?g.ge:g.g)+'</h2><div class="stack">'+g.items.map(x=>'<article class="card plain arti"><div class="row between"><div><h3 class="notr">'+esc(x.n)+'</h3><span class="small muted">'+esc(x.s)+' · '+esc(x.y)+'</span></div></div><p>'+esc(en?x.en:x.fr)+'</p>'+
-    '<a class="btn sm" href="'+yt(x.n+" "+x.song)+'" target="_blank" rel="noopener">'+ik("play")+'<span>Écouter</span><span class="notr"> · '+esc(x.song)+'</span></a></article>').join("")+'</div>';});
+   '<p class="muted">Des légendes que tout le pays connaît aux voix d\'aujourd\'hui. Touche un artiste pour sa fiche et une chanson à écouter.</p>';
+  M.forEach((g,gi)=>{h+='<h2>'+esc(en?g.ge:g.g)+'</h2>'+carou(g.items.map((x,i)=>{const k=gi+":"+i;return '<button class="artc'+(MUSO===k?" on":"")+'" data-act="muso" data-k="'+k+'">'+(x.w?wimg(x.w,"arti",'<span class="mono">'+esc(initials(x.n)||x.n.slice(0,2))+'</span>'):'<span class="arti"><span class="mono">'+esc(initials(x.n)||x.n.slice(0,2))+'</span></span>')+'<b class="notr">'+esc(x.n)+'</b><span class="small muted">'+esc(x.s)+'</span></button>';}).join(""),"artcar");
+    if(MUSO&&MUSO.split(":")[0]==gi){const x=g.items[+MUSO.split(":")[1]];if(x)h+='<article class="card spfiche"><div class="row between"><span class="eyebrow">'+esc(x.s)+' · '+esc(x.y)+'</span><button class="linkbtn small" data-act="muso" data-k="" aria-label="Fermer">✕</button></div><h3 class="notr">'+esc(x.n)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="btn primary sm" href="'+yt(x.n+" "+x.song)+'" target="_blank" rel="noopener">'+ik("play")+'<span>Écouter</span><span class="notr"> · '+esc(x.song)+'</span></a></article>';}});
   $("#app").innerHTML=h;}
 function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
   let h=hero(T.length+" tendances","Pop-culture & actualités","Ce dont on parle","h1")+sejarahNav("trends")+
-   '<p class="muted">Les phénomènes qui ont fait parler en Indonésie : réseaux sociaux, cuisine, mode et débats. Chaque tendance renvoie à sa source.</p><div class="stack">'+
-   T.map(x=>'<article class="card plain trend"><span class="eyebrow">'+esc(x.d)+'</span><h3>'+esc(x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="small" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></article>').join("")+'</div>';
+   '<p class="muted">Les phénomènes qui ont fait parler en Indonésie : réseaux sociaux, cuisine, mode et débats. Touche une tendance pour la lire.</p>'+
+   carou(T.map((x,i)=>'<button class="trc'+(TRO===i?" on":"")+'" data-act="tro" data-i="'+i+'"><span class="eyebrow">'+esc(x.d)+'</span><b>'+esc(x.t)+'</b><span class="small muted clamp">'+esc(en?x.en:x.fr)+'</span></button>').join(""),"trcar");
+  if(TRO!=null&&T[TRO]){const x=T[TRO];h+='<article class="card spfiche"><div class="row between"><span class="eyebrow">'+esc(x.d)+'</span><button class="linkbtn small" data-act="tro" data-i="-1" aria-label="Fermer">✕</button></div><h3>'+esc(x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="btn sm" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></article>';}
   $("#app").innerHTML=h;}
-function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0),L=SPOTC&&S.some(c=>c.city===SPOTC)?S.filter(c=>c.city===SPOTC):S;
-  let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots")+
-   '<div class="chips isl">'+[["","Toutes",n]].concat(S.map(c=>[c.city,c.city,c.items.length])).map(x=>'<button class="chip'+((SPOTC||"")===x[0]?" on":"")+'" data-act="spotc" data-c="'+esc(x[0])+'">'+esc(x[1])+' <span class="cnt">'+x[2]+'</span></button>').join("")+'</div>'+
-   '<p class="small muted">Des valeurs sûres, connues de longue date (avec leur source), et nos adresses à nous, repérées sur place et marquées « Notre carte ». Horaires et prix changent : vérifie avant d\'y aller.</p>';
-  L.forEach(c=>{const ci=(window.CITIES||[]).find(x=>x.n===c.city);h+='<div class="row between"><h2>'+esc(c.city)+'</h2>'+(ci?'<button class="linkbtn small" data-act="city" data-id="'+ci.id+'">Fiche ville →</button>':PROV[c.k]?'<button class="linkbtn small" data-act="openprov" data-k="'+c.k+'">'+ik("pin")+' '+esc(PROV[c.k].n)+'</button>':"")+'</div><div class="stack">'+
-    c.items.map(x=>spotCard(x,en)).join("")+'</div>';});
+/* Bonnes adresses : une carte avec une épingle par ville, des vignettes de villes, puis les fiches de la ville choisie
+   en carrousel. Une fiche s'ouvre au clic ; chaque adresse a son lien Google Maps. */
+const SPOTXY={"Jakarta":[106.8456,-6.2088],"Bandung":[107.6191,-6.9175],"Yogyakarta":[110.3695,-7.7956],"Ubud":[115.2625,-8.5069],"Gili Trawangan":[116.0384,-8.3483],"Medan":[98.6722,3.5952]};
+let SPOTO=null;
+function spotGmaps(x,c){return x.g||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.n+" "+(x.where||"")+" "+c);}
+function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0);
+  if(!SPOTC||!S.some(c=>c.city===SPOTC))SPOTC=(S[0]||{}).city||"";const cur=S.find(c=>c.city===SPOTC)||{items:[]},CI=window.CITIES||[];
+  let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots");
+  const pins=S.map(c=>{const ll=SPOTXY[c.city];if(!ll)return "";const xy=pinXY({lon:ll[0],lat:ll[1]}),on=c.city===SPOTC;
+    return '<g class="spin'+(on?" on":"")+'" data-act="spotc" data-c="'+esc(c.city)+'" tabindex="0" role="button" aria-label="'+esc(c.city+" : "+c.items.length+" adresses")+'" transform="translate('+xy[0].toFixed(1)+' '+xy[1].toFixed(1)+')"><circle r="'+(on?24:19)+'"/><text y="7">'+c.items.length+'</text>'+(on?'<text class="spl" y="-32">'+esc(c.city)+'</text>':"")+'</g>';}).join("");
+  const map=mapSvg({vb:[0,0,GEO.w,GEO.h],inert:true,seen:false,cls:"mini"}).replace(/<\/svg>$/,'<g class="spins">'+pins+'</g></svg>');
+  h+='<div class="spgrid"><div class="spmap card plain">'+map+'<p class="small muted">Touche une épingle ou une ville : ses adresses s\'affichent.</p></div>'+
+   '<div class="spcities">'+S.map(c=>{const ci=CI.find(x=>x.n===c.city);return '<button class="jcity sm'+(c.city===SPOTC?" on":"")+'" data-act="spotc" data-c="'+esc(c.city)+'"'+(c.city===SPOTC?' aria-current="true"':"")+'>'+wimg(ci?ci.w:c.city,"jcimg",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<span class="ov"><b>'+esc(c.city)+'</b><span>'+c.items.length+' adresse'+(c.items.length>1?"s":"")+'</span></span></button>';}).join("")+'</div></div>';
+  const ci=CI.find(x=>x.n===SPOTC);
+  h+='<div class="row between"><h2>'+esc(SPOTC)+' · <span>'+cur.items.length+' adresse'+(cur.items.length>1?"s":"")+'</span></h2>'+(ci?'<button class="linkbtn small" data-act="city" data-id="'+ci.id+'">Fiche ville →</button>':PROV[cur.k]?'<button class="linkbtn small" data-act="openprov" data-k="'+cur.k+'">'+esc(PROV[cur.k].n)+' →</button>':"")+'</div>'+
+   carou(cur.items.map((x,i)=>'<button class="spc'+(SPOTO===i?" on":"")+(x.mine?" mine":"")+'" data-act="spoto" data-i="'+i+'"><span class="row between"><span class="tag">'+esc(x.type)+'</span>'+(x.mine?'<span class="minetag">Notre carte</span>':"")+'</span><b class="notr">'+esc(x.n)+'</b><span class="small muted">'+ik("pin")+' '+esc(x.where)+'</span><span class="clamp small">'+esc(en?x.en:x.fr)+'</span></button>').join(""),"spcar");
+  if(SPOTO!=null&&cur.items[SPOTO]){const x=cur.items[SPOTO];
+    h+='<article class="card spfiche"><div class="row between"><span class="eyebrow">'+esc(x.type)+' · '+esc(SPOTC)+'</span><button class="linkbtn small" data-act="spoto" data-i="-1" aria-label="Fermer">✕</button></div><h3 class="notr">'+esc(x.n)+'</h3><span class="small muted">'+ik("pin")+' '+esc(x.where)+(x.mine?' · <span class="minetag">Notre carte</span>':"")+'</span><p>'+esc(en?x.en:x.fr)+'</p>'+
+      '<div class="row"><a class="btn primary sm" href="'+esc(spotGmaps(x,SPOTC))+'" target="_blank" rel="noopener">'+ik("pin")+' Y aller (Google Maps)</a>'+(x.u&&x.src!=="Notre carte"?'<a class="btn sm" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a>':"")+'</div>'+(x.chk?'<span class="small muted">Vérifié en '+esc(x.chk)+'. Horaires et prix changent : vérifie avant d\'y aller.</span>':"")+'</article>';}
   h+='<button class="jprep" data-act="tab" data-v="prep"><span class="di">'+ik("plane")+'</span><span><b>Avant de partir</b><span class="small muted">Visa, argent, papiers, santé : '+prepDone()+' / '+prepTotal()+' réglés</span></span><span class="go">→</span></button>';
   $("#app").innerHTML=h;}
 
@@ -1964,7 +2015,7 @@ function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
   let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Profil":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+sayaNav("me")+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?myIndo()+favCard():"")+shareCard()+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?'<div class="mevil">'+village()+'</div>'+myIndo()+favCard():"")+shareCard()+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -2041,7 +2092,7 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")
    21. Événements
    ===================================================================== */
 function applyTheme(){const r=document.documentElement;if(DB.theme==="auto")delete r.dataset.theme;else r.dataset.theme=DB.theme;}
-document.addEventListener("input",e=>{if(e.target.id==="gq"){searchRun(e.target.value);return;}if(e.target.id!=="catq")return;const q=e.target.value.trim().toLowerCase();let n=0;
+document.addEventListener("input",e=>{if(e.target.id==="gq"){searchRun(e.target.value);return;}if(e.target.id!=="catq")return;const q=e.target.value.trim().toLowerCase();let n=0;const ch=document.querySelector(".cathome"),ca=document.querySelector(".catall");if(ch&&ca){ch.hidden=!!q;ca.hidden=!q;}
   document.querySelectorAll(".catgrid .ccat").forEach(c=>{const ok=!q||c.dataset.name.includes(q);c.hidden=!ok;if(ok)n++;});const z=document.querySelector(".catnone");if(z)z.hidden=n>0;});
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
@@ -2059,15 +2110,21 @@ document.addEventListener("click",async e=>{
     case "tournext":TOUR++;tourShow();return;
     case "tourend":tourEnd();if(ROUTE.v==="home")render();return;
     case "newsf":NEWSF=el.dataset.f;break;
+    case "newsall":NEWSALL=!NEWSALL;break;
+    case "hera":HERA=HERA===el.dataset.e?null:el.dataset.e;render();{const f=document.querySelector(".fera.on");if(f&&f.parentNode.scrollWidth>f.parentNode.clientWidth)f.parentNode.scrollLeft=f.offsetLeft-f.parentNode.clientWidth/2+f.clientWidth/2;}return;
+    case "muso":MUSO=el.dataset.k&&MUSO!==el.dataset.k?el.dataset.k:null;render();{const f=document.querySelector(".spfiche");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"});}return;
+    case "tro":{const i=+el.dataset.i;TRO=i<0||TRO===i?null:i;render();const f=document.querySelector(".spfiche");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"});return;}
+    case "car":{const c=el.parentNode.querySelector(".carou");if(c)c.scrollBy({left:(+el.dataset.d)*c.clientWidth*.85,behavior:"smooth"});return;}
     case "tourstart":TOUR=0;tourShow();return;
     case "onbhide":P.onbDone=1;save();render();return;
     case "opencat":go({v:"cat",id:el.dataset.i});return;
-    case "catc":CATF.c=el.dataset.c;CATF.tag=null;CATF.mine=false;if(ROUTE.v!=="catalog"){go("catalog");return;}break;
+    case "catc":CATF.c=el.dataset.c;CATF.tag=null;CATF.mine=false;if(ROUTE.v!=="catalog"){go("catalog");return;}window.scrollTo(0,0);break;
     case "city":go({v:"ville",id:el.dataset.id});return;
     case "ctab":CTAB[el.dataset.id]=el.dataset.g;break;
     case "pins":P.nopins=pinsOn()?1:0;if(!P.nopins)delete P.nopins;save();MPIN=null;break;
     case "mpin":MPIN=el.dataset.i===""?null:+el.dataset.i;break;
-    case "spotc":SPOTC=el.dataset.c||"";if(ROUTE.v!=="spots"){go("spots");return;}break;
+    case "spotc":SPOTC=el.dataset.c||"";SPOTO=null;if(ROUTE.v!=="spots"){go("spots");return;}break;
+    case "spoto":{const i=+el.dataset.i;SPOTO=i<0||SPOTO===i?null:i;render();if(SPOTO!=null){const f=document.querySelector(".spfiche");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"});}return;}
     case "jedit":JEDIT=!JEDIT;break;
     case "jtog":{const k=el.dataset.v;let a=jOn().slice();a=a.includes(k)?a.filter(x=>x!==k):JTILES.map(x=>x[0]).filter(x=>a.includes(x)||x===k);if(a.length){P.jt=a;save();}break;}
     case "jdisc":DISC=(DISC||0)+1;break;
@@ -2075,7 +2132,7 @@ document.addEventListener("click",async e=>{
     case "prepx":PREPG=null;break;
     case "prepck":{P.prep=P.prep||{};const k=el.dataset.k;if(P.prep[k])delete P.prep[k];else P.prep[k]=1;save();break;}
     case "cattag":CATF.tag=CATF.tag===el.dataset.g?null:el.dataset.g;break;
-    case "catmine":CATF.mine=!CATF.mine;CATF.c="all";CATF.tag=null;break;
+    case "catmine":CATF.mine=!CATF.mine;CATF.c="all";CATF.tag=null;window.scrollTo(0,0);break;
     case "fv":{const k=el.dataset.k,F=favs();if(F[k])delete F[k];else{F[k]=Date.now();toast("Ajouté à tes favoris");}save();break;}
     case "colpick":COLPICK=COLPICK===el.dataset.k?null:el.dataset.k;break;
     case "colt":{const c=cols().find(x=>x.id===el.dataset.c),k=el.dataset.k;if(!c)break;const j=c.items.indexOf(k);if(j>=0)c.items.splice(j,1);else{c.items.push(k);favs()[k]=favs()[k]||Date.now();}save();break;}
