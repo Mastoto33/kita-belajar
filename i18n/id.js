@@ -48,8 +48,8 @@ const s = {
 "Ton carnet de voyage": "Buku catatan perjalananmu",
 "Tes favoris (régions, plats, lieux, itinéraires) rangés en collections, ta carte « Mon Indonésie » et ton profil à partager.": "Favoritmu (daerah, makanan, tempat, rencana perjalanan) tersusun dalam koleksi, peta « Indonesiaku » dan profil untuk dibagikan.",
 "L'indonésien": "Bahasa Indonesia",
-"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays": "Bahasa Indonesia, dari A1 sampai B1, dengan budaya, peta dan sejarah negerinya",
-"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.": "Bahasa Indonesia, dari A1 sampai B1, dengan budaya, peta dan sejarahnya. Untuk sementara, pelajaran masih dijelaskan dalam bahasa Prancis.",
+"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays": "Bahasa Indonesia, dari A1 sampai B2, dengan budaya, peta dan sejarah negerinya",
+"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.": "Bahasa Indonesia, dari A1 sampai B2, dengan budaya, peta dan sejarahnya. Untuk sementara, pelajaran masih dijelaskan dalam bahasa Prancis.",
 "jours de suite": "hari berturut-turut", "jour de suite": "hari berturut-turut",
 "Parcours": "Jalur", "Réviser": "Ulang", "Progrès": "Kemajuan", "Ma prof": "Guruku",
 "Carte": "Peta", "Provinces": "Provinsi", "Chiffres": "Angka", "Jeu": "Permainan",
@@ -184,6 +184,13 @@ const s = {
 "5 régions en favoris": "5 daerah favorit",
 "Chargement de la leçon…": "Memuat pelajaran…",
 "Leçon indisponible hors connexion pour l'instant.": "Pelajaran belum tersedia tanpa internet.",
+"Par où commencer ?": "Mulai dari mana?",
+"Selamat datang": "Selamat datang",
+"Je débute": "Saya pemula",
+"On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.": "Mulai dari pelajaran 1: menyapa, memperkenalkan diri, berhitung. Pelajaran awal berjalan cepat.",
+"J'ai déjà des bases": "Saya sudah punya dasar",
+"Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l'A1 au B2.": "Tes singkat (8 menit, 8 sampai 32 soal) menempatkanmu di titik yang tepat, dari A1 sampai B2.",
+"Plus tard, je veux d'abord explorer": "Nanti saja, saya mau menjelajah dulu",
 "Mon Indonésie": "Indonesiaku", "Carte des provinces d'Indonésie": "Peta provinsi Indonesia",
 "Explorer la carte →": "Jelajahi peta →", "Ma liste": "Daftarku", "Ouvrir le catalogue →": "Buka katalog →",
 "Compte et synchronisation": "Akun dan sinkronisasi", "Objectif quotidien": "Target harian",
@@ -428,6 +435,7 @@ const s = {
 "🗣️ Défi · Speaking challenge": "🗣️ Défi · Tantangan berbicara"
 };
 const re = [
+[/^(.+), choisis ton point de départ\. Tu pourras changer d'avis à tout moment depuis Belajar\.$/,"$1, pilih titik awalmu. Kamu bisa mengubahnya kapan saja dari Belajar."],
   [/^Badge : (.+)$/, (m, a) => "Lencana: " + (window.UIT.id.s[a] || a)],
   [/^8 min · 8 à 32 questions$/, "8 menit · 8 sampai 32 soal"], [/^Point de départ conseillé : leçon (\d+) · (.+)$/, "Titik awal yang disarankan: pelajaran $1 · $2"], [/^Commencer la leçon (\d+)$/, "Mulai pelajaran $1"], [/^Voir la leçon (\d+)$/, "Lihat pelajaran $1"], [/^Ta réponse : (.*) · Réponse :$/, "Jawabanmu: $1 · Jawaban:"], [/^Ton dernier test conseillait de commencer à la$/, "Tes terakhirmu menyarankan mulai dari"],
   [/^(\d+) à (\d+) jours · (.+)$/, "$1-$2 hari · $3"], [/^(\d+) jours et plus · (.+)$/, "$1 hari atau lebih · $2"], [/^(\d+) jours · (.+)$/, "$1 hari · $2"],

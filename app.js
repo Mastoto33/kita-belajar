@@ -431,7 +431,7 @@ function parseHash(){
   if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
   if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
   if((m=/^it\/([a-z0-9-]+)$/.exec(h))&&window.ITINS&&ITINS.some(x=>x.id===m[1]))return {v:"it",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement"].includes(h))return {v:h};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start"].includes(h))return {v:h};
   return {v:"home"};
 }
 function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
@@ -456,7 +456,7 @@ const ICONS={
 function tabRoutes(){return PLAT()?["home","path","map","history","me"]:["home","path","review","stats","me"];}
 function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||v==="stats"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it")return "map";if(v==="favs")return "me";if(v==="figures"||v==="quiz")return "history";}return v;}
 const SUBS={path:[["path","Parcours"],["review","Réviser"],["stats","Progrès"],["classes","Ma prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["itins","Itinéraires"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],history:[["history","Frise"],["figures","Figures"],["quiz","Quiz"]]};
-const LABEL={placement:"Test de placement",home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Sejarah",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
+const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Sejarah",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
   const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",sv=ROUTE.v==="prov"?"provinces":ROUTE.v==="cat"?"catalog":ROUTE.v==="it"?"itins":ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
@@ -495,6 +495,7 @@ function render0(){
   if(PLAT()){if(v==="map")return jelajah();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
   else if(["map","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
+  if(v==="start")return startView();
   if(v==="bank")return bankView();
   if(v==="lesson"&&LESSONS[ROUTE.id].stub){const id=ROUTE.id;ensureLesson(id).then(()=>{if(ROUTE.v==="lesson"&&ROUTE.id===id)render();}).catch(()=>toast("Leçon indisponible hors connexion pour l'instant."));
     $("#app").innerHTML='<div class="card plain"><p class="muted">Chargement de la leçon…</p></div>';return;}
@@ -1075,6 +1076,15 @@ async function authDo(kind){
   else if(kind==="link")AUTH={msg:"Lien envoyé ! Ouvre-le sur cet appareil. · Link sent! Open it on this device.",err:false};
   else AUTH={msg:"",err:false};
 }
+/* ---------- premier pas : débuter ou passer le test de placement ---------- */
+function startView(){
+  const pl=C.code==="id"&&window.placementView;
+  $("#app").innerHTML=hero(pl?"A1 → B2":"A1","Selamat datang","Par où commencer ?","h1")+
+  '<p class="muted">'+esc(P.name)+', choisis ton point de départ. Tu pourras changer d\'avis à tout moment depuis Belajar.</p>'+
+  '<div class="stack">'+
+  '<button class="pickc" data-act="startpick" data-s="zero"><span class="flag">'+ik("seed")+'</span><span><b>Je débute</b><span class="muted small">On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.</span></span></button>'+
+  (pl?'<button class="pickc" data-act="startpick" data-s="test"><span class="flag">'+ik("target")+'</span><span><b>J\'ai déjà des bases</b><span class="muted small">Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l\'A1 au B2.</span></span></button>':"")+
+  '</div><p class="center"><button class="linkbtn small" data-act="startpick" data-s="later">Plus tard, je veux d\'abord explorer</button></p>';}
 function welcome(){
   $("#tabs").hidden=true;$("#nav").hidden=true;
   if(needAuth())return authView();
@@ -1085,7 +1095,7 @@ function welcome(){
   '<div class="card plain"><h2>Ton profil</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
   '<div class="field"><label for="wname">Prénom</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
   '<h3 class="wlearn">Quelle langue veux-tu apprendre ?</h3><div class="stack">'+LEARNS[UIL].map(c=>c==="id"
-   ?'<button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>L\'indonésien</b><span class="muted small">'+(UIL==="fr"?"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays":"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.")+'</span></span></button>'
+   ?'<button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>L\'indonésien</b><span class="muted small">'+(UIL==="fr"?"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays":"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.")+'</span></span></button>'
    :'<button class="pickc'+(W.course==="fr"?" on":"")+'" data-act="wcourse" data-c="fr"><span class="flag">🇫🇷</span><span><b>Le français</b><span class="muted small">'+(UIL==="en"?"Français A1":"Français A1. Les leçons sont encore expliquées en anglais.")+'</span></span></button>').join("")+'</div>'+
   '<button class="btn primary block" data-act="wgo"'+(W.course?"":" disabled")+'>Commencer →</button>'+
   '<p class="center"><button class="linkbtn small notr" data-act="uireset">Language · Langue · Bahasa : '+(UILANGS.find(x=>x[0]===UIL)||UILANGS[0])[1]+'</button></p></div>'+
@@ -1784,7 +1794,8 @@ document.addEventListener("click",async e=>{
     case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
       const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);p.ui=UIL;DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
-      await loadCourse(P.course);save();go("home");return;}
+      await loadCourse(P.course);save();go(P.course==="id"?"start":"home");return;}
+    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="zero"){P.last="J1";save();go({v:"lesson",id:"J1"});}else go("home");return;}
     /* leçon */
     case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
     case "play":{hush();const lines=LESSONS[ROUTE.id].dialogues[+el.dataset.d].lines,d=+el.dataset.d;

@@ -21,8 +21,8 @@ const s = {
 "Quelle langue veux-tu apprendre ?": "Which language do you want to learn?",
 "L'indonésien": "Indonesian",
 "Le français": "French",
-"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays": "Bahasa Indonesia, from A1 to B1, with the country's culture, map and history",
-"Bahasa Indonesia, de A1 à B1, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.": "Bahasa Indonesia, from A1 to B1, with the country's culture, map and history. Lessons are still explained in French for now.",
+"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays": "Bahasa Indonesia, from A1 to B2, with the country's culture, map and history",
+"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.": "Bahasa Indonesia, from A1 to B2, with the country's culture, map and history. Lessons are still explained in French for now.",
 "Commencer →": "Start →",
 "Sans compte, ta progression reste sur cet appareil.": "Without an account, your progress stays on this device.",
 "← Retour · Back": "← Back",
@@ -211,6 +211,13 @@ const s = {
 "5 régions en favoris": "5 regions in favourites",
 "Chargement de la leçon…": "Loading the lesson…",
 "Leçon indisponible hors connexion pour l'instant.": "Lesson unavailable offline for now.",
+"Par où commencer ?": "Where to start?",
+"Selamat datang": "Selamat datang",
+"Je débute": "I'm a beginner",
+"On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.": "Start with lesson 1: greetings, introducing yourself, counting. The first lessons go fast.",
+"J'ai déjà des bases": "I already know some",
+"Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l'A1 au B2.": "A short test (8 min, 8 to 32 questions) puts you at the right place in the course, from A1 to B2.",
+"Plus tard, je veux d'abord explorer": "Later, I want to explore first",
 "Mon Indonésie": "My Indonesia",
 "Carte des provinces d'Indonésie": "Map of Indonesia's provinces",
 "Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s'y passe.": "A province fills with colour when you open its profile or finish a lesson set there.",
@@ -436,6 +443,7 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+[/^(.+), choisis ton point de départ\. Tu pourras changer d'avis à tout moment depuis Belajar\.$/,"$1, choose your starting point. You can change your mind any time from Belajar."],
   [/^Badge : (.+)$/, (m, a) => "Badge: " + (window.UIT.en.s[a] || a)],
   [/^8 min · 8 à 32 questions$/, "8 min · 8 to 32 questions"], [/^Point de départ conseillé : leçon (\d+) · (.+)$/, "Suggested starting point: lesson $1 · $2"], [/^Commencer la leçon (\d+)$/, "Start lesson $1"], [/^Voir la leçon (\d+)$/, "See lesson $1"], [/^Ta réponse : (.*) · Réponse :$/, "Your answer: $1 · Answer:"], [/^Ton dernier test conseillait de commencer à la$/, "Your last test suggested starting at"],
   [/^(\d+) à (\d+) jours · (.+)$/, "$1 to $2 days · $3"], [/^(\d+) jours et plus · (.+)$/, "$1 days or more · $2"], [/^(\d+) jours · (.+)$/, "$1 days · $2"],
