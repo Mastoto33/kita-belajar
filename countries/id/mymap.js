@@ -1,5 +1,5 @@
 /* Nos lieux : la carte Google My Maps de Kita Belajar (calques « Les incontournables », « Patrimoine & Histoire », « Nature & Outdoor »).
-   l = calque (I, H, N) ; lon, lat en degrés ; cat = fiche du catalogue quand elle existe, sinon w = article Wikipédia pour la photo. Restaurants et bars : dans spots.js. */
+   l = calque (I, H, N) ; lon, lat en degrés ; cat = fiche du catalogue quand elle existe, sinon w = article Wikipédia pour la photo (q = recherche Openverse si Commons n'a rien). Restaurants et bars : dans spots.js. */
 window.MYMAP={layers:{I:["Incontournables","Must-sees"],H:["Patrimoine et histoire","Heritage and history"],N:["Nature et plein air","Nature and outdoors"]},pins:[
  {n:"Jakarta",l:"I",lon:106.82292,lat:-6.19445,cat:"Jakarta"},
  {n:"Bandung",l:"I",lon:107.61912,lat:-6.91746,cat:"Bandung"},
@@ -14,7 +14,7 @@ window.MYMAP={layers:{I:["Incontournables","Must-sees"],H:["Patrimoine et histoi
  {n:"Lac Toba",l:"I",lon:98.61607,lat:2.78608,cat:"Lac Toba"},
  {n:"Ijen",l:"I",lon:114.2433,lat:-8.05838,cat:"Kawah Ijen"},
  {n:"Kota Tua",l:"H",lon:106.81389,lat:-6.13849,cat:"Kota Tua"},
- {n:"Monumen Nasional (Monas)",w:"National Monument (Indonesia)",l:"H",lon:106.82711,lat:-6.17531},
+ {n:"Monumen Nasional (Monas)",w:"National Monument (Indonesia)",q:"Monas Jakarta",l:"H",lon:106.82711,lat:-6.17531},
  {n:"Borobudur",l:"H",lon:110.20375,lat:-7.60787,cat:"Borobudur"},
  {n:"Plateau de Dieng",l:"H",lon:109.89944,lat:-7.2149,cat:"Plateau de Dieng"},
  {n:"Temple de Prambanan",l:"H",lon:110.49147,lat:-7.75202,cat:"Prambanan"},
@@ -36,8 +36,8 @@ window.MYMAP={layers:{I:["Incontournables","Must-sees"],H:["Patrimoine et histoi
  {n:"Plage d'Indrayanti",w:"Pantai Indrayanti",l:"N",lon:110.61263,lat:-8.15066},
  {n:"Pink Beach",w:"Pink Beach Lombok",l:"N",lon:119.51979,lat:-8.6012},
  {n:"Parc national de Gunung Leuser",l:"N",lon:97.46344,lat:3.51929,cat:"Gunung Leuser"},
- {n:"Curug Cidurian",w:"Curug Cidurian",l:"N",lon:106.49739,lat:-6.67995},
- {n:"Plage de Carita",w:"Pantai Carita",l:"N",lon:105.83962,lat:-6.29599},
+ {n:"Curug Cidurian",w:"Curug Cidurian",q:"Curug Cidurian waterfall",l:"N",lon:106.49739,lat:-6.67995},
+ {n:"Plage de Carita",w:"Carita Beach (Banten)",q:"Carita beach Banten",l:"N",lon:105.83962,lat:-6.29599},
  {n:"Parc national de Lorentz",l:"N",lon:137.97268,lat:-4.62976,cat:"Parc de Lorentz"},
  {n:"Puncak",w:"Puncak, Bogor",l:"N",lon:106.99902,lat:-6.70282},
  {n:"Mont Merapi",l:"N",lon:110.44572,lat:-7.54072,cat:"Mont Merapi"},
@@ -46,7 +46,7 @@ window.MYMAP={layers:{I:["Incontournables","Must-sees"],H:["Patrimoine et histoi
  {n:"Kawah Putih (cratère blanc)",l:"N",lon:107.40213,lat:-7.1662,cat:"Kawah Putih"},
  {n:"Plantation de thé de Rancabali",w:"Rancabali",l:"N",lon:107.38098,lat:-7.15066},
  {n:"Cratère de Cibuni Rengganis",w:"Kawah Rengganis",l:"N",lon:107.37669,lat:-7.17244},
- {n:"Cukang Taneuh (Green Canyon)",w:"Green Canyon (Indonesia)",l:"N",lon:108.45645,lat:-7.73504},
+ {n:"Cukang Taneuh (Green Canyon)",w:"Green Canyon (Indonesia)",q:"Green Canyon Pangandaran",l:"N",lon:108.45645,lat:-7.73504},
  {n:"Mont Batur",w:"Mount Batur",l:"N",lon:115.37749,lat:-8.24013},
  {n:"Rizières de Jatiluwih",l:"N",lon:115.13123,lat:-8.37009,cat:"Rizières de Jatiluwih"},
  {n:"Broken Beach",w:"Broken Beach Nusa Penida",l:"N",lon:115.45083,lat:-8.73279},

@@ -181,6 +181,7 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Es campur":{"f":"img/id/es-campur.webp","by":"Gunawan Kartapranata","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Es_Campur_2.JPG","ratio":1.115},
 "Tirta Gangga":{"f":"img/id/tirta-gangga.webp","by":"Bair175","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Tirta_Gangga_water_palace,_Bali,_Indonesia.JPG","ratio":0.75},
 "Bogor":{"f":"img/id/bogor.webp","by":"Nafisathallah","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Istana_presiden_republik_Indonesia_di_Bogor.jpg","ratio":1.78},
+"National Monument (Indonesia)":{"f":"img/id/national-monument-indonesia.webp","by":"BEST PHOTO","lic":"CC BY 2.0","url":"https://www.flickr.com/photos/51434968@N00/1202039057","ratio":1.337},
 "Pura Taman Saraswati":{"f":"img/id/pura-taman-saraswati.webp","by":"Chainwit.","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pura_Taman_Saraswati_(2022)_01.jpg","ratio":1.333},
 "Ubud Monkey Forest":{"f":"img/id/ubud-monkey-forest.webp","by":"Merbabu","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Monkey_Forest.jpg","ratio":0.667},
 "Bogor Botanical Gardens":{"f":"img/id/bogor-botanical-gardens.webp","by":"Cep Budhi Darma","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Kebun_Raya_Bogor_19.jpg","ratio":1.498},
@@ -196,6 +197,7 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Krakatoa":{"f":"img/id/krakatoa.webp","by":"Lithograph: Parker &amp; Coward, Britain;","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Krakatoa_eruption_lithograph.jpg","ratio":0.786},
 "Rancabali":{"f":"img/id/rancabali.webp","by":"Felicia Tejo","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rancabali_4.jpg","ratio":1.777},
 "Kawah Rengganis":{"f":"img/id/kawah-rengganis.webp","by":"Ilham jayakesuma","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rengganis_Hotspring.jpg","ratio":1.333},
+"Green Canyon (Indonesia)":{"f":"img/id/green-canyon-indonesia.webp","by":"Ocyid X","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cukang_Taneuh_(Green_Canyon_Indonesia)_01.jpg","ratio":1.565},
 "Mount Batur":{"f":"img/id/mount-batur.webp","by":"WikiSantaClaus","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:View_Of_Mt.Batur_on_April_8th_2026.jpg","ratio":1.777},
 "Broken Beach Nusa Penida":{"f":"img/id/broken-beach-nusa-penida.webp","by":"Aaron Rentfrew","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Broken_Beach.jpg","ratio":1.5},
 "Kelingking Beach":{"f":"img/id/kelingking-beach.webp","by":"Sasuke shinozawa","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Kelingking-beach.jpg","ratio":1.332},
@@ -204,4 +206,5 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Ambon, Maluku":{"f":"img/id/ambon-maluku.webp","by":"Kementerian Koordinator Bidang Pembangunan Manusia dan Ke…","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Montase_Ambon.png","ratio":0.667},
 "Ora Beach":{"f":"img/id/ora-beach.webp","by":"Dietmar Rabich","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:R%C3%BCgen,_Beach_at_Sellin_--_2009_--_1173.jpg","ratio":1.333},
 "Sebangau National Park":{"f":"img/id/sebangau-national-park.webp","by":"TN Sebangau","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pos_Joran.jpg","ratio":1.776},
-"Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667}};
+"Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667},
+"Carita Beach (Banten)":{"f":"img/id/carita-beach-banten.webp","by":"Ramdhani03","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Keindahan_Pantai_Carita.jpg","ratio":1.333}};
