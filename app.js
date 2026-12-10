@@ -586,7 +586,7 @@ function jelajah(){
   h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
   const mp=MPIN!=null&&window.MYMAP?MYMAP.pins[MPIN]:null;
   if(mp){const ci=mp.cat?CATALOG.findIndex(x=>x.n===mp.cat):-1,it=ci>=0?CATALOG[ci]:null;
-    h+='<div class="card plain psel">'+(it?wimg(it.w,"hero"):"")+'<div class="row between"><span class="eyebrow">'+esc(ENX()?MYMAP.layers[mp.l][1]:MYMAP.layers[mp.l][0])+'</span><span class="tag">Notre carte</span></div><h2>'+esc(mp.n)+'</h2>'+(it?'<p>'+esc(it.h)+'</p>':"")+
+    h+='<div class="card plain psel">'+wimg(it?it.w:mp.w,"hero")+'<div class="row between"><span class="eyebrow">'+esc(ENX()?MYMAP.layers[mp.l][1]:MYMAP.layers[mp.l][0])+'</span><span class="tag">Notre carte</span></div><h2>'+esc(mp.n)+'</h2>'+(it?'<p>'+esc(it.h)+'</p>':"")+
      '<div class="row">'+(it?'<button class="btn primary" data-act="opencat" data-i="'+ci+'">Ouvrir la fiche →</button>':"")+'<a class="btn" href="https://www.google.com/maps/search/?api=1&query='+mp.lat+','+mp.lon+'" target="_blank" rel="noopener">Google Maps ↗</a><button class="btn" data-act="mpin" data-i="">Fermer</button></div></div>';}
   else if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
     h+='<div class="card plain psel">'+wimg(MED().prov[MAPSEL],"hero")+'<div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+

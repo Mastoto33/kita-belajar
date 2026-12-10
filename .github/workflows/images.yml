@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
+    paths: ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/mymap.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
 permissions:
   contents: write
 concurrency: { group: images, cancel-in-progress: true }
