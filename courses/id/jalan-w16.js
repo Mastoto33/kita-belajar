@@ -211,7 +211,7 @@ J({num:111,unit:116,level:"B1",title:"Tidak terasa, sudah dua tahun",emoji:"🌙
  cando:["Faire le bilan d'une expérience","Comparer passé et présent","Exprimer émotion et gratitude"]});
 
 J({num:112,unit:116,level:"B1",review:true,title:"Ujian B1 · Selesai!",emoji:"🎓",
- goal:"Examen blanc de fin de parcours : compréhension d'un texte, grammaire des trois niveaux, registres. Bravo, tu as terminé Jalan Bahasa !",
+ goal:"Examen blanc de fin de parcours : compréhension d'un texte, grammaire des trois niveaux, registres. Bravo, tu as terminé le niveau B1 !",
  dialogues:[{ico:"📰",title:"Teks bacaan: « Bule yang menjadi teman jalan »",sit:"Un article publié dans un magazine de voyage indonésien.",lines:[
   ["Penulis","other","Dua tahun lalu, Lucas Martin, seorang teknisi asal Lyon, tiba di Jakarta tanpa rencana jangka panjang.","Il y a deux ans, Lucas Martin, technicien originaire de Lyon, arrivait à Jakarta sans projet à long terme."],
   ["Penulis","other","Ia menyewa kamar di sebuah kos di Tebet dan mulai belajar bahasa Indonesia setiap hari, sedikit demi sedikit.","Il a loué une chambre dans un kos de Tebet et a commencé à apprendre l'indonésien chaque jour, petit à petit."],
@@ -227,8 +227,8 @@ J({num:112,unit:116,level:"B1",review:true,title:"Ujian B1 · Selesai!",emoji:"�
   {t:"Le niveau B1 (BIPA 3)",h:"<p>Tu sais maintenant : raconter une expérience et un projet, donner ton avis et le justifier, comprendre l'essentiel d'un texte ou d'un échange sur un sujet familier, faire face aux imprévus du voyage, écrire un e-mail formel et un petit texte argumenté, et passer du registre familier au registre formel.</p>"},
   {t:"Ia",h:"<p>Dans la presse, <b>ia</b> remplace souvent <i>dia</i> comme sujet (il / elle). <b>asal</b> + lieu = originaire de. <b>jangka panjang</b> = à long terme. <b>sedikit demi sedikit</b> = petit à petit.</p>"},
   {t:"Mengutamakan",h:"<p><b>mengutamakan</b> = privilégier, donner la priorité à (de <i>utama</i>, principal). <b>menjelajahi</b> = explorer. <b>menyadari</b> = se rendre compte de.</p>"},
-  {t:"Et après ?",h:"<p>Pour continuer : refais la deuxième vague des leçons 63 à 112, lis un article par jour (Kompas, Tempo, detik), écoute des podcasts, et prépare l'examen <b>UKBI</b> ou les niveaux <b>BIPA 4 et 5</b>. Le B2 commence quand tu comprends l'implicite : l'humour, les proverbes, les sous-entendus.</p>",c:1},
-  {t:"Le mot de la fin",h:"<p>Terima kasih sudah berjalan bersama Lucas. Selamat, kamu sekarang benar-benar <i>teman jalan</i> Indonesia !</p>"}],
+  {t:"Et après ?",h:"<p>Le parcours continue avec le <b>niveau B2</b> (BIPA 4), leçons 113 à 154 : rapports, presse, idées abstraites, débat, littérature et monde professionnel. Le B2 commence quand tu comprends l'implicite : l'humour, les proverbes, les sous-entendus.</p>",c:1},
+  {t:"Le mot de la fin",h:"<p>Selamat, kamu sudah mencapai level B1 ! Lucas et Teman Jalan t'attendent pour la suite du voyage, de l'Aceh à la Papouasie.</p>"}],
  ex1:[["Ia lahir di Lyon.","Il est né à Lyon."],["Saya belajar sedikit demi sedikit.","J'apprends petit à petit."],["Kami mengutamakan keselamatan tamu.","Nous privilégions la sécurité des clients."],["Dia menyadari kesalahannya.","Il / elle s'est rendu compte de son erreur."],["Bahasa adalah kunci untuk mengerti.","La langue est la clé pour comprendre."]],
  quiz:[
   ["A1 · « Je ne suis pas néerlandais » :",["Saya bukan orang Belanda.","Saya tidak orang Belanda.","Saya belum orang Belanda."],0,"bukan + nom."],

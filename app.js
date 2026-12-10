@@ -12,12 +12,12 @@
 const COURSES={
   id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
     pitch:{dewi:1.2,sari:1.08,ratna:1.12,lucas:0.85,raka:0.95,made:0.9,other:1},
-    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/jalan-w11.js","courses/id/jalan-w12.js","courses/id/jalan-w13.js","courses/id/jalan-w14.js","courses/id/jalan-w15.js","courses/id/jalan-w16.js","courses/id/jalan-w17.js","courses/id/jalan-w18.js","courses/id/jalan-w19.js","courses/id/jalan-w20.js","courses/id/jalan-extra.js","courses/id/jalan-bipa.js"],
+    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/jalan-w11.js","courses/id/jalan-w12.js","courses/id/jalan-w13.js","courses/id/jalan-w14.js","courses/id/jalan-w15.js","courses/id/jalan-w16.js","courses/id/jalan-w17.js","courses/id/jalan-w18.js","courses/id/jalan-w19.js","courses/id/jalan-w20.js","courses/id/jalan-w21.js","courses/id/jalan-w22.js","courses/id/jalan-extra.js","courses/id/jalan-bipa.js"],
     levels:[
       {key:"ja1",name:"Jalan Bahasa · A1",sub:"Pemula · Débutant · BIPA 1",units:[101,102,103,104,105],jalan:true,desc:"Une leçon courte par jour, une révision tous les 7 jours. De zéro à tes premières vraies conversations, de l'aéroport de Jakarta jusqu'à Yogyakarta."},
       {key:"ja2",name:"Jalan Bahasa · A2",sub:"Dasar · Élémentaire · BIPA 2",units:[106,107,108,109,110],jalan:true,desc:"Les affixes au cœur de la langue (meN-, -kan, -i, ke-an, ter-, le passif), la santé, les sentiments, les vœux et le récit. De Yogyakarta au Bromo, à Surabaya et à Bali."},
       {key:"ja3",name:"Jalan Bahasa · B1",sub:"Madya · Intermédiaire · BIPA 3",units:[111,112,113,114,115,116],jalan:true,desc:"Raconter, argumenter, faire des hypothèses et passer du registre familier au formel. De Lombok à Kalimantan, jusqu'à l'ouverture de l'agence de Lucas à Jakarta, avec un examen blanc final."},
-      {key:"ja4",name:"Jalan Bahasa · B2",sub:"Lanjut · Avancé · BIPA 4",units:[117,118,119,120],jalan:true,desc:"Observer, analyser et rendre compte : rapports, données, presse, idées abstraites et débat argumenté. L'agence Teman Jalan grandit, de l'Aceh à la Papouasie, jusqu'à l'examen blanc B2."}],
+      {key:"ja4",name:"Jalan Bahasa · B2",sub:"Lanjut · Avancé · BIPA 4",units:[117,118,119,120,121,122],jalan:true,desc:"Observer, analyser et rendre compte : rapports, données, presse, idées abstraites et débat argumenté. L'agence Teman Jalan grandit, de l'Aceh à la Papouasie, jusqu'à l'examen blanc B2."}],
     units:[
       {n:101,label:"Minggu 1",name:"Tiba di Jakarta",sub:"Leçons 1 à 7 · saluer, se présenter, ini et itu",color:"#B8262B"},
       {n:102,label:"Minggu 2",name:"Di kos Bu Sari",sub:"Leçons 8 à 14 · pronoms, famille, métier, nombres",color:"#2F6B4F"},
@@ -38,7 +38,9 @@ const COURSES={
       {n:117,label:"Minggu 17",name:"Aceh",sub:"Leçons 113 à 119 · rapport, processus, données, entretien",color:"#2F6B4F"},
       {n:118,label:"Minggu 18",name:"Palembang dan Belitung",sub:"Leçons 120 à 126 · presse, citations, rumeurs, communiqué",color:"#9A3A12"},
       {n:119,label:"Minggu 19",name:"Maluku",sub:"Leçons 127 à 133 · histoire, idées abstraites, cohésion, essai",color:"#7A4E2D"},
-      {n:120,label:"Minggu 20",name:"Papua",sub:"Leçons 134 à 140 · environnement, causes, débat, requête",color:"#0E7C86"}]},
+      {n:120,label:"Minggu 20",name:"Papua",sub:"Leçons 134 à 140 · environnement, causes, débat, requête",color:"#0E7C86"},
+      {n:121,label:"Minggu 21",name:"Tanah Pasundan",sub:"Leçons 141 à 147 · proverbes, expressions, pantun, littérature",color:"#5E7D2F"},
+      {n:122,label:"Minggu 22",name:"Jakarta, agen berkembang",sub:"Leçons 148 à 154 · monde professionnel, tribune, examen B2",color:"#1F3A5F"}]},
   fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,bank:false,theme:"#2B4A9B",
     pitch:{ayu:1.25,lea:1.12,antoine:0.85,other:1},
     files:["courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],
