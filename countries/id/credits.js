@@ -206,5 +206,4 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Sebangau National Park":{"f":"img/id/sebangau-national-park.webp","by":"TN Sebangau","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pos_Joran.jpg","ratio":1.776},
 "Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667},
 "National Monument (Indonesia)":{"f":"img/id/national-monument-indonesia.webp","by":"BEST PHOTO","lic":"CC BY 2.0","url":"https://www.flickr.com/photos/51434968@N00/1202039057","ratio":1.337},
-"Pantai Carita":{"f":"img/id/pantai-carita.webp","by":"Tubagus Yudhistira","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/w/index.php?curid=58321359","ratio":0.668},
 "Green Canyon (Indonesia)":{"f":"img/id/green-canyon-indonesia.webp","by":"Ocyid X","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cukang_Taneuh_(Green_Canyon_Indonesia)_01.jpg","ratio":1.565}};

@@ -37,7 +37,7 @@ window.MYMAP={layers:{I:["Incontournables","Must-sees"],H:["Patrimoine et histoi
  {n:"Pink Beach",w:"Pink Beach Lombok",l:"N",lon:119.51979,lat:-8.6012},
  {n:"Parc national de Gunung Leuser",l:"N",lon:97.46344,lat:3.51929,cat:"Gunung Leuser"},
  {n:"Curug Cidurian",w:"Curug Cidurian",q:"Curug Cidurian waterfall",l:"N",lon:106.49739,lat:-6.67995},
- {n:"Plage de Carita",w:"Pantai Carita",q:"Carita beach Banten",l:"N",lon:105.83962,lat:-6.29599},
+ {n:"Plage de Carita",w:"Carita Beach (Banten)",q:"Carita beach Banten",l:"N",lon:105.83962,lat:-6.29599},
  {n:"Parc national de Lorentz",l:"N",lon:137.97268,lat:-4.62976,cat:"Parc de Lorentz"},
  {n:"Puncak",w:"Puncak, Bogor",l:"N",lon:106.99902,lat:-6.70282},
  {n:"Mont Merapi",l:"N",lon:110.44572,lat:-7.54072,cat:"Mont Merapi"},
