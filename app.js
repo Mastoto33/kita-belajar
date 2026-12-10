@@ -473,7 +473,7 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   return c;}
 function barNav(){const root=["home","path","map","history","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
-function render(){render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
+function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(ROUTE.v==="u")return pubView();
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
@@ -977,8 +977,8 @@ fr:'<svg class="scene" viewBox="0 0 360 120" aria-hidden="true">'+
  '</g></svg>'};
 function scene(c){return SCN[c||C.code]||"";}
 function duoScene(){return '<div class="duoscene">'+SCN.id+SCN.fr.replace('class="scene"','class="scene fr"')+'</div>';}
-function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="0 0 64 64" aria-hidden="true"><g class=\"pet\"><ellipse cx=\"20\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 20 20)\"/><ellipse cx=\"44\" cy=\"20\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 44 20)\"/><ellipse cx=\"20\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(-45 20 44)\"/><ellipse cx=\"44\" cy=\"44\" rx=\"13\" ry=\"7.5\" transform=\"rotate(45 44 44)\"/></g><circle class=\"ldot\" cx=\"32\" cy=\"32\" r=\"4.5\"/></svg>';}
-function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span><span class="duo" aria-hidden="true"><i></i><i></i></span></div>';}
+function logo(cls){return '<svg class="logo '+(cls||"")+'" viewBox="-53 -63 106 126" aria-hidden="true"><g class="v v-n"><path class="kn" d="M-50 60V-10A50 50 0 0 1 50 -10V60Z"/><path class="kn" d="M-50 28H50"/><circle class="kn" cx="16" cy="-8" r="10"/></g><g class="v v-id"><g clip-path="url(#kbarch)"><rect class="ki-sky" x="-60" y="-70" width="120" height="140"/><circle class="ki-sun" cx="22" cy="-22" r="11"/><path class="ki-mnt" d="M-60 40L-14 -2Q-6 -9 2 -2L60 44Z"/><path class="ki-rice" d="M-60 44Q0 30 60 46V70H-60Z"/><path class="ki-lin" d="M-60 54Q0 42 60 56"/></g><path class="ki-frm" d="M-50 60V-10A50 50 0 0 1 50 -10V60Z"/></g><g class="v v-fr"><g clip-path="url(#kbarch)"><rect class="kf-sky" x="-60" y="-70" width="120" height="140"/><circle class="kf-sun" cx="-20" cy="-22" r="10"/><path class="kf-city" d="M-60 22L-36 6-24 14V0L-4 -18 16 0V-10H24V6L36 0 60 18V70H-60Z"/><rect class="kf-win" x="-38" y="30" width="7" height="10"/><rect class="kf-win" x="0" y="14" width="7" height="10"/><rect class="kf-win" x="36" y="30" width="7" height="10"/></g><path class="kf-frm" d="M-50 60V-10A50 50 0 0 1 50 -10V60Z"/></g></svg>';}
+function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm">kita<span>belajar</span></span><span class="tagline">'+tag+'</span></div>';}
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
 const TABORD=["home","path","review","stats","classes","map","catalog","cat","itins","it","provinces","facts","game","prov","history","figures","quiz","me"];
 function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
@@ -1044,7 +1044,7 @@ function authForm(){
 function authView(){
   document.documentElement.dataset.course="id";
   $("#app").innerHTML=brandHero("Selamat datang · Bienvenue · Welcome")+duoScene()+
-  '<p class="muted">Indonésien et français, avec ta progression gardée sur ton compte et retrouvée sur tous tes appareils.<br><span class="small">Indonesian and French, with your progress saved to your account on every device.</span></p>'+
+  '<p class="muted">Apprendre une langue, comprendre un pays. Ta progression est gardée sur ton compte, sur tous tes appareils.<br><span class="small">Learn a language, understand a country. Your progress is saved to your account, on every device.</span></p>'+
   '<div class="card plain"><h2>Connexion · Sign in</h2>'+authForm()+'</div>'+
   '<p class="center"><button class="linkbtn small" data-act="guest">Continuer sans compte · Continue without an account</button></p>';
 }

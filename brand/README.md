@@ -1,18 +1,49 @@
-# Kita Belajar : identité visuelle
+# Kita Belajar : identité « la fenêtre »
 
-**Le symbole** : le *kawung*, le plus ancien motif de batik de Java, autrefois réservé au kraton. Quatre fruits de palmier aren disposés en croix autour d'un cœur. Il évoque l'ordre, l'équilibre et le centre à partir duquel on rayonne.
-Le cœur prend la couleur du parcours : rouge *merah* pour le bahasa Indonesia, bleu de France pour le français. Dans l'appli, il change de couleur quand on change de cours. L'icône du téléphone garde le cœur rouge.
+**Idée** : l'appli est un hub, et chaque pays est une porte. Le symbole est une arche, une fenêtre.
+- Avant le choix de la langue, l'arche est vide, au trait gris chaud. On y voit seulement l'horizon et un soleil.
+- Une fois la langue choisie, le paysage du pays apparaît dans l'arche et reste mémorisé dans le profil.
+  - Indonésien : ciel rosé, volcan merah, soleil or, rizières vertes.
+  - Français : ciel bleu pâle, toits bleus, soleil rouge.
+- Un futur pays = une nouvelle arche. Sur l'écran du hub, les pays à venir sont des arches en pointillés.
 
-**Le nom** : `kita belajar` en minuscules, Outfit Bold, « kita » à l'encre et « belajar » en gris. *Kita* est le « nous » inclusif indonésien : celui qui parle et celui qui écoute apprennent ensemble.
+## Fichiers
 
 | Fichier | Usage |
 | --- | --- |
-| `kb-kawung-noir-merah.svg` / `kb-kawung-noir-bleu.svg` | Sur fond clair |
-| `kb-kawung-blanc-merah.svg` / `kb-kawung-blanc-bleu.svg` | Sur fond sombre |
-| `kb-icone.svg`, `kb-icone-maskable.svg` | Icône d'appli (sources des PNG à la racine) |
+| `kb-fenetre-neutre.svg`, `kb-fenetre-id.svg`, `kb-fenetre-fr.svg` | Symbole sur fond clair |
+| `kb-fenetre-*-sombre.svg` | Symbole sur fond sombre |
+| `favicon.svg` | Onglet du navigateur : arche, soleil et horizon seulement (lisible à 16 px), rouge plus clair en mode sombre |
+| `favicon-32.png` | Repli PNG du favicon |
+| `kb-icone.svg`, `icon-192.png`, `icon-512.png` | Icône d'appli (arche Indonésie sur fond beige) |
+| `kb-icone-maskable.svg`, `icon-maskable-512.png`, `apple-touch-icon.png` | Icône avec marge de sécurité (Android adaptatif, iOS) |
 
-**Couleurs** : encre #1C1B19, gris #6F6A62, fond beige #F7F4EE, carte #FFFFFF, filet #E6DFD3, sable #EFE9DE ; rouge merah #A8322E, bleu France #2B4A9B, vert réussite #3E7A5A, or #C79A3B. Mode sombre : fond #131211, encre #F2EFE9.
+Le viewBox des symboles est serré autour de l'arche (106 × 126) : fixer la hauteur, la largeur suit.
 
-**Typos** : Outfit (titres, nom), Inter (texte). Libres, Google Fonts (OFL).
+## Nom
 
-**Mouvement** : les écrans arrivent bloc par bloc, de droite ou de gauche selon le sens de navigation ; les jauges se remplissent à l'arrivée ; une bonne réponse saute, une erreur tremble ; confettis aux couleurs du parcours à la fin d'une leçon ou d'un test réussi. Tout est coupé si le téléphone demande de réduire les animations.
+`kita belajar` en minuscules, Outfit Bold. « kita » à l'encre ; « belajar » en gris (neutre), en merah (cours d'indonésien) ou en bleu (cours de français). En mode sombre : gris #9A9389, rouge #E0625B, bleu #7F9BE6.
+Le symbole se place à gauche du nom, à la hauteur des lettres capitales et des jambages réunis.
+
+## Couleurs
+
+| Rôle | Clair | Sombre |
+| --- | --- | --- |
+| Trait neutre | #8A8378 | #9A9389 |
+| Merah (volcan, trait Indonésie) | #A8322E | #C4443E |
+| Ciel Indonésie | #F8E6E2 | #3B2220 |
+| Or (soleil Indonésie) | #C79A3B | #C79A3B |
+| Vert (rizières) | #3E7A5A | #3E7A5A |
+| Bleu (toits, trait France) | #2B4A9B | #4A6BC4 |
+| Ciel France | #E4EAF6 | #1B2440 |
+| Rouge (soleil France) | #C8323B | #C8323B |
+| Fond | #F7F4EE | #131211 |
+
+## Mouvement
+
+Au choix d'un pays, l'arche touchée s'agrandit jusqu'à remplir l'écran, comme une porte qu'on franchit, puis le contenu du pays apparaît. Le paysage peut se dessiner trait par trait à la première ouverture. Tout est coupé si le téléphone demande de réduire les animations.
+
+## Ce qu'on évite
+
+- Les drapeaux seuls pour désigner une langue (le français n'est pas que la France) : l'arche porte le pays, le libellé porte la langue.
+- Le noir plein pour le symbole : le trait gris suffit en neutre.
