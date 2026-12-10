@@ -6,7 +6,7 @@ const FEEDS = [
   { s: 'Le Monde', l: 'fr', u: 'https://www.lemonde.fr/asie-pacifique/rss_full.xml' },
   { s: 'France 24', l: 'fr', u: 'https://www.france24.com/fr/asie-pacifique/rss' },
   { s: 'RFI', l: 'fr', u: 'https://www.rfi.fr/fr/asie-pacifique/rss' },
-  { s: 'Antara', l: 'en', u: 'https://en.antaranews.com/rss/news', max: 15, re: LOOSE },
+  { s: 'Antara', l: 'en', u: 'https://en.antaranews.com/rss/news', max: 15, loose: true },
   { s: 'France 24', l: 'en', u: 'https://www.france24.com/en/asia-pacific/rss' },
 ];
 const LOOSE = /indonesia|\bRI\b|minist|governor|\bgovt\b|regency|prabowo|jakarta|papua|bali\b|java\b|sumatra|sulawesi|kalimantan/i;
@@ -26,7 +26,7 @@ for (const f of FEEDS) {
       const t = tag(it, 'title'), u = tag(it, 'link') || (/<guid[^>]*>(https?:[^<]+)<\/guid>/i.exec(it) || [])[1] || '', x = tag(it, 'description');
       const d = new Date(tag(it, 'pubDate') || tag(it, 'dc:date') || Date.now());
       if (!t || !/^https?:/.test(u)) continue;
-      if (!f.all && !(f.re || KEEP).test(f.re ? t : t + ' ' + x)) continue;
+      if (!f.all && !(f.loose ? LOOSE.test(t) : KEEP.test(t + ' ' + x))) continue;
       if (f.max && n >= f.max) break;
       const key = u.split('?')[0]; if (seen.has(key)) continue; seen.add(key);
       out.push({ t: cut(t, 160), u, s: f.s, l: f.l, d: isNaN(d) ? new Date().toISOString() : d.toISOString(), x: cut(x, 180) }); n++;
