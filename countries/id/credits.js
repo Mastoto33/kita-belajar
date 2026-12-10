@@ -193,6 +193,7 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Pura Lempuyang Luhur":{"f":"img/id/pura-lempuyang-luhur.webp","by":"yeowatzup","lic":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Pura_Lempuyang_Luhur,_Gunung_Lempuyang,_Bali_(492079834).jpg","ratio":1.496},
 "Pantai Indrayanti":{"f":"img/id/pantai-indrayanti.webp","by":"Dyah Mursitowati","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Pantai_Indrayanti_(Pulang_Sawal)_Gunungkidul.jpg","ratio":1.333},
 "Pink Beach Lombok":{"f":"img/id/pink-beach-lombok.webp","by":"Astri nina sanderiana","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pantai_Pink_yang_menabjubkan.jpg","ratio":0.75},
+"Carita Beach (Banten)":{"f":"img/id/carita-beach-banten.webp","by":"Ramdhani03","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Keindahan_Pantai_Carita.jpg","ratio":1.333},
 "Puncak, Bogor":{"f":"img/id/puncak-bogor.webp","by":"Unknown author Unknown author","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:COLLECTIE_TROPENMUSEUM_Puntjak_weg_West-Java_TMnr_10007815.jpg","ratio":1.304},
 "Krakatoa":{"f":"img/id/krakatoa.webp","by":"Lithograph: Parker &amp; Coward, Britain;","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Krakatoa_eruption_lithograph.jpg","ratio":0.786},
 "Rancabali":{"f":"img/id/rancabali.webp","by":"Felicia Tejo","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rancabali_4.jpg","ratio":1.777},
@@ -206,5 +207,4 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Ambon, Maluku":{"f":"img/id/ambon-maluku.webp","by":"Kementerian Koordinator Bidang Pembangunan Manusia dan Ke…","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Montase_Ambon.png","ratio":0.667},
 "Ora Beach":{"f":"img/id/ora-beach.webp","by":"Dietmar Rabich","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:R%C3%BCgen,_Beach_at_Sellin_--_2009_--_1173.jpg","ratio":1.333},
 "Sebangau National Park":{"f":"img/id/sebangau-national-park.webp","by":"TN Sebangau","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Pos_Joran.jpg","ratio":1.776},
-"Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667},
-"Carita Beach (Banten)":{"f":"img/id/carita-beach-banten.webp","by":"Ramdhani03","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Keindahan_Pantai_Carita.jpg","ratio":1.333}};
+"Sekumpul Waterfall":{"f":"img/id/sekumpul-waterfall.webp","by":"Nyoman Gita Astadi","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Air_Terjun_Sekumpul.jpg","ratio":0.667}};
