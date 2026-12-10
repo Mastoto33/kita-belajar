@@ -809,7 +809,7 @@ function wpGet(title){
     try{
       const q=await (await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=name&titles="+encodeURIComponent(title))).json();
       const pg=Object.values((q.query||{}).pages||{})[0],name=pg&&pg.pageimage;if(!name)throw 0;
-      const c=await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=960&titles="+encodeURIComponent("File:"+name))).json();
+      const c=await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=720&titles="+encodeURIComponent("File:"+name))).json();
       const cp=Object.values((c.query||{}).pages||{})[0];if(!cp||cp.missing!=null||!cp.imageinfo)throw 0;
       const ii=cp.imageinfo[0],m=ii.extmetadata||{},lic=(m.LicenseShortName||{}).value||"";
       if(!lic||/fair use|non-free/i.test(lic))throw 0;
@@ -821,13 +821,19 @@ function wpGet(title){
   })();
 }
 function wimg(title,cls,fb){return title?'<figure class="wp '+(cls||"")+'" data-wp="'+esc(title)+'">'+(fb||"")+'</figure>':(fb||"");}
+function wpShow(f){
+  wpGet(f.dataset.wp).then(r=>{if(!r||!f.isConnected)return;const im=new Image();const inLink=!!f.closest("button,a");
+    im.alt=inLink?"":(f.dataset.alt||f.dataset.wp);im.decoding="async";
+    if(r.ratio){im.width=720;im.height=Math.round(720/r.ratio);}
+    im.onload=()=>f.classList.add("has");im.onerror=()=>{im.remove();const c=f.querySelector("figcaption");if(c)c.remove();};im.src=r.src;f.prepend(im);
+    const cap=document.createElement("figcaption");
+    cap.innerHTML=inLink?esc(r.by)+" · "+esc(r.lic):'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.by)+" · "+esc(r.lic)+'</a>';
+    f.appendChild(cap);});
+}
+/* chargement différé : une photo n'est demandée qu'à l'approche de l'écran */
+const WPIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){WPIO.unobserve(e.target);wpShow(e.target);}}),{rootMargin:"400px 0px"}):null;
 function hydrateWp(){
-  document.querySelectorAll("figure.wp[data-wp]:not([data-done])").forEach(f=>{f.dataset.done="1";
-    wpGet(f.dataset.wp).then(r=>{if(!r||!f.isConnected)return;const im=new Image();im.alt="";im.decoding="async";
-      im.onload=()=>f.classList.add("has");im.onerror=()=>{im.remove();const c=f.querySelector("figcaption");if(c)c.remove();};im.src=r.src;f.prepend(im);
-      const cap=document.createElement(f.closest("button,a")?"figcaption":"figcaption");
-      cap.innerHTML=f.closest("button,a")?esc(r.by)+" · "+esc(r.lic):'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.by)+" · "+esc(r.lic)+'</a>';
-      f.appendChild(cap);});});
+  document.querySelectorAll("figure.wp[data-wp]:not([data-done])").forEach(f=>{f.dataset.done="1";if(WPIO)WPIO.observe(f);else wpShow(f);});
 }
 
 /* ---------- icônes au trait : remplacent les émojis de l'interface ---------- */
