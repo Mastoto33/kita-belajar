@@ -276,7 +276,7 @@ button.lesson:hover{border-color:var(--ink)}
 .lhead{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding:6px 0}
 .close{border:none;background:none;font-size:18px;color:var(--muted);width:32px;height:32px;border-radius:8px;flex:none}
 .segs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
-.sg{height:8px;border:none;border-radius:99px;background:var(--line);padding:0}
+.sg{height:24px;border:none;border-radius:99px;background:var(--line);padding:8px 0;background-clip:content-box;cursor:pointer}
 .sg.seen{background:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .sg.on{background:var(--accent)}
 .stepname{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:14px;margin-top:-6px}
@@ -475,8 +475,9 @@ button.todo:hover,.pickc:hover{border-color:var(--ink)}
 .in-lesson .app{gap:14px}
 .in-lesson .lhead{padding:10px 0 8px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .in-lesson .close{border:1px solid var(--line);background:var(--card);border-radius:50%;width:34px;height:34px;font-size:14px;display:grid;place-items:center;color:var(--ink)}
-.segs{gap:5px}.sg{height:6px;transition:background-color .4s}
-.sg.on{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.segs{gap:5px}.sg{height:24px;padding:9px 0;transition:background-color .4s}
+.sg.on{background:var(--accent);background-clip:content-box}
+.segs .sg,.segs .sg.seen,.segs .sg.on{background-clip:content-box}
 .stepname{margin-top:-4px;font-family:var(--display);font-size:15px;align-items:center}
 .stepname .emo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);margin-right:4px;font-size:14px;filter:none}
 /* le contenu respire : plus de grande carte, chaque bloc devient sa propre carte */
@@ -811,7 +812,7 @@ figure.wp.cat.isl{aspect-ratio:4/3}
 @media (min-width:700px){.islgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
 .sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.sg{font-size:14px;margin:14px 0 6px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.srg{font-size:14px;margin:14px 0 6px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 .sr{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px;width:100%}
 .sr b{font-family:var(--display);font-size:15.5px}
 .tour{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.42);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));animation:fadein .3s both}
@@ -825,7 +826,7 @@ figure.wp.cat.isl{aspect-ratio:4/3}
 .tab.tourhl{position:relative;z-index:61;background:var(--card);box-shadow:0 0 0 3px var(--accent);border-radius:14px}
 .tabs:has(.tourhl){z-index:61}
 @media (min-width:900px){.tour{align-items:center;padding-bottom:16px}}
-.sg{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.srg{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
 /* ---------- retour, fil d'Ariane, barre latérale riche ---------- */
 .bar-l{display:flex;align-items:center;gap:8px;min-width:0}
 .bback{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none;box-shadow:0 2px 0 var(--line)}

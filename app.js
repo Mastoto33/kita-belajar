@@ -766,7 +766,7 @@ function searchRun(q){const box=$("#sres");if(!box)return;q=norm(q.trim());
   const W=q.split(/\s+/),R=searchIndex().filter(it=>W.every(w=>it.x.includes(w))).sort((a,b)=>(norm(b.t).includes(q))-(norm(a.t).includes(q)));
   if(!R.length){box.innerHTML='<p class="muted">Aucun résultat pour « '+esc(q)+' ».</p>';return;}
   const G={};R.slice(0,60).forEach(r=>(G[r.g]=G[r.g]||[]).push(r));
-  box.innerHTML=Object.keys(G).map(g=>'<h3 class="sg">'+esc(g)+' <span class="small muted">'+G[g].length+'</span></h3><div class="stack">'+G[g].slice(0,8).map(r=>'<button class="sr" '+r.a+'><b>'+esc(r.t)+'</b><span class="small muted">'+esc(r.s)+'</span></button>').join("")+'</div>').join("");}
+  box.innerHTML=Object.keys(G).map(g=>'<h3 class="srg">'+esc(g)+' <span class="small muted">'+G[g].length+'</span></h3><div class="stack">'+G[g].slice(0,8).map(r=>'<button class="sr" '+r.a+'><b>'+esc(r.t)+'</b><span class="small muted">'+esc(r.s)+'</span></button>').join("")+'</div>').join("");}
 function searchHints(){return '<div class="chips">'+(PLAT()?["Bali","rendang","volcan","Soekarno","batik","Toraja","merci"]:["bonjour","café","famille"]).map(x=>'<button class="chip sm" data-act="shint" data-q="'+esc(x)+'">'+esc(x)+'</button>').join("")+'</div>';}
 function searchView(){
   $("#app").innerHTML='<header class="head"><span class="eyebrow">Recherche</span><h1>Que cherches-tu ?</h1></header><div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="gq" class="input" type="search" placeholder="Une province, un plat, un mot…" autocomplete="off" enterkeyhint="search"></div><div id="sres"></div>';
