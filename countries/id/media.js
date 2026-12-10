@@ -3,11 +3,11 @@
    (usage non libre) n'est jamais affichée : la vignette au trait reste alors visible. */
 window.MEDIA={
 prov:{"ID-JK":"Jakarta","ID-BT":"Ujung Kulon National Park","ID-JB":"Kawah Putih","ID-JT":"Borobudur","ID-YO":"Prambanan","ID-JI":"Mount Bromo",
- "ID-AC":"Baiturrahman Grand Mosque","ID-SU":"Lake Toba","ID-SB":"Rumah Gadang","ID-RI":"Riau","ID-KR":"Riau Islands","ID-JA":"Muaro Jambi Temple Compounds","ID-BE":"Bengkulu","ID-SS":"Ampera Bridge","ID-BB":"Bangka Belitung Islands","ID-LA":"Way Kambas National Park",
- "ID-KB":"West Kalimantan","ID-KT":"Tanjung Puting National Park","ID-KS":"South Kalimantan","ID-KI":"Derawan Islands","ID-KU":"North Kalimantan",
- "ID-SA":"Bunaken","ID-GO":"Gorontalo","ID-ST":"Lore Lindu National Park","ID-SR":"West Sulawesi","ID-SN":"Tana Toraja Regency","ID-SG":"Wakatobi Regency",
+ "ID-AC":"Baiturrahman Grand Mosque","ID-SU":"Lake Toba","ID-SB":"Rumah Gadang","ID-RI":"Siak Sri Indrapura Palace","ID-KR":"Penyengat Island","ID-JA":"Muaro Jambi Temple Compounds","ID-BE":"Fort Marlborough","ID-SS":"Ampera Bridge","ID-BB":"Belitung Island","ID-LA":"Way Kambas National Park",
+ "ID-KB":"Equator Monument","ID-KT":"Tanjung Puting National Park","ID-KS":"Lok Baintan Floating Market","ID-KI":"Derawan Islands","ID-KU":"Kayan Mentarang National Park",
+ "ID-SA":"Bunaken","ID-GO":"Lake Limboto","ID-ST":"Lore Lindu National Park","ID-SR":"Sandeq","ID-SN":"Tana Toraja Regency","ID-SG":"Wakatobi Regency",
  "ID-BA":"Pura Ulun Danu Bratan","ID-NB":"Mount Rinjani","ID-NT":"Komodo National Park","ID-MA":"Banda Islands","ID-MU":"Ternate",
- "ID-PA":"Lake Sentani","ID-PB":"West Papua (province)","ID-PD":"Raja Ampat Islands","ID-PS":"Wasur National Park","ID-PT":"Puncak Jaya","ID-PE":"Baliem Valley"},
+ "ID-PA":"Lake Sentani","ID-PB":"Arfak Mountains","ID-PD":"Misool","ID-PS":"Wasur National Park","ID-PT":"Puncak Jaya","ID-PE":"Baliem Valley"},
 item:{"Ondel-ondel":"Ondel-ondel","Kerak telor":"Kerak telor","Gambang kromong":"Gambang kromong","Monas":"Jakarta",
  "Debus":"Banten Sultanate","Rampak bedug":"Bedug","Sate bandeng":"Milkfish",
  "Angklung":"Angklung","Wayang golek":"Wayang golek","Jaipongan":"Jaipongan","Cuisine sundanaise":"Sundanese cuisine",

@@ -27,6 +27,8 @@ for (const t of titles) { if (old[t] && fs.existsSync(old[t].f)) IMG[t] = old[t]
 console.log('déjà là', Object.keys(IMG).length, 'à chercher', todo.length);
 // 1. image principale de chaque article, par lots de 40 : Wikipédia en anglais, puis en français et en indonésien
 const file = {};
+// pas de cartes de localisation : on veut des photos du territoire
+const NOMAP = n => !/(_|\s)in(_|\s)Indonesia|locator|location|lokasi|(_|\s)peta(_|\s)|(_|\s)map(\.|_|\s)|\.svg$/i.test(n);
 async function pageImages(host, list) {
   for (let i = 0; i < list.length; i += 40) {
     const part = list.slice(i, i + 40);
@@ -35,7 +37,7 @@ async function pageImages(host, list) {
       const back = {}; part.forEach(t => back[t] = t);
       (q.query.normalized || []).forEach(n => { back[n.to] = back[n.from] || n.from; });
       (q.query.redirects || []).forEach(n => { back[n.to] = back[n.from] || n.from; });
-      Object.values(q.query.pages).forEach(pg => { if (pg.pageimage && !file[back[pg.title] || pg.title]) file[back[pg.title] || pg.title] = pg.pageimage; });
+      Object.values(q.query.pages).forEach(pg => { if (pg.pageimage && NOMAP(pg.pageimage) && !file[back[pg.title] || pg.title]) file[back[pg.title] || pg.title] = pg.pageimage; });
     } catch (e) { console.log(host, 'lot', i, e.message); }
   }
 }
@@ -45,7 +47,7 @@ for (const host of ['fr.wikipedia.org', 'id.wikipedia.org']) await pageImages(ho
 for (const t of todo.filter(t => !file[t])) {
   try {
     const q = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=5&srsearch=' + encodeURIComponent(t + ' filetype:bitmap'));
-    const hit = (q.query.search || []).map(x => x.title.replace(/^File:/, '')).find(n => /\.(jpe?g|png|webp)$/i.test(n));
+    const hit = (q.query.search || []).map(x => x.title.replace(/^File:/, '')).find(n => /\.(jpe?g|png|webp)$/i.test(n) && NOMAP(n));
     if (hit) file[t] = hit;
   } catch (e) { console.log('recherche', t, e.message); }
   await sleep(300);
