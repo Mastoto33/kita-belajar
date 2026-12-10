@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install --no-save --no-package-lock sharp@0.33
@@ -24,4 +25,4 @@ jobs:
           git add img countries/id/credits.js
           git diff --cached --quiet && exit 0
           git commit -m "Photos libres mises à jour (Wikimedia Commons, Openverse)"
-          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break; sleep 5; done
