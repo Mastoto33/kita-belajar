@@ -1800,9 +1800,15 @@ function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
    '<p class="muted">Les phénomènes qui ont fait parler en Indonésie : réseaux sociaux, cuisine, mode et débats. Chaque tendance renvoie à sa source.</p><div class="stack">'+
    T.map(x=>'<article class="card plain trend"><span class="eyebrow">'+esc(x.d)+'</span><h3>'+esc(x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="small" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></article>').join("")+'</div>';
   $("#app").innerHTML=h;}
+function tipsHtml(en){const T=window.TIPS||[];if(!T.length)return "";
+  const src=(n,u)=>u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">Source : '+esc(n)+' ↗</a>':'<span>Source : '+esc(n)+'</span>';
+  return '<h2>Avant de partir</h2><p class="small muted">Visa, argent, papiers, santé : l\'essentiel à régler avant le vol. Ces règles changent souvent, chaque fiche indique sa source et la date de notre vérification.</p><div class="stack">'+
+   T.map(g=>'<details class="more tips"><summary>'+esc(en?g.ge:g.g)+' <span class="small muted">· '+g.items.length+'</span></summary><div class="stack">'+
+    g.items.map(x=>'<article class="card plain spot"><h3>'+esc(en?x.te:x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">Vérifié en '+esc(x.chk)+' · '+src(x.src,x.u)+(x.src2?' <span>·</span> '+src(x.src2,x.u2):"")+'</span></article>').join("")+'</div></details>').join("")+'</div>';}
 function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0);
   let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots")+
-   '<p class="muted">Peu d\'adresses, mais des valeurs sûres : des lieux connus de longue date, chacun avec sa source et la date de notre dernière vérification. Horaires et prix changent : vérifie avant d\'y aller.</p>';
+   '<p class="muted">Peu d\'adresses, mais des valeurs sûres : des lieux connus de longue date, chacun avec sa source et la date de notre dernière vérification. Horaires et prix changent : vérifie avant d\'y aller.</p>'+tipsHtml(en);
+  if(S.length)h+='<h2>Les adresses, ville par ville</h2>';
   S.forEach(c=>{h+='<div class="row between"><h2>'+esc(c.city)+'</h2>'+(PROV[c.k]?'<button class="linkbtn small" data-act="openprov" data-k="'+c.k+'">'+ik("pin")+' '+esc(PROV[c.k].n)+'</button>':"")+'</div><div class="stack">'+
     c.items.map(x=>'<article class="card plain spot"><div class="row between"><h3 class="notr">'+esc(x.n)+'</h3><span class="tag">'+esc(x.type)+'</span></div><span class="small muted">'+ik("pin")+' '+esc(x.where)+'</span><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">Vérifié en '+esc(x.chk)+' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></span></article>').join("")+'</div>';});
   $("#app").innerHTML=h;}

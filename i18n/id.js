@@ -242,6 +242,8 @@ const s = {
 "Tendances": "Tren",
 "Histoire": "Sejarah",
 "Bonnes adresses": "Alamat pilihan",
+"Avant de partir": "Sebelum berangkat",
+"Les adresses, ville par ville": "Alamat per kota",
 "Profil": "Profil",
 "Favoris": "Favorit",
 "Budaya": "Budaya",
