@@ -1,5 +1,5 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
-const V = 'kb-v51';
+const V = 'kb-v52';
 const IMG = 'kbimg-1';
 const CORE = ['./', 'index.html', 'app.js', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
   'courses/id/dist/index.js', 'courses/id/placement.js',

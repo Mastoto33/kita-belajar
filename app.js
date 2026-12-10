@@ -486,17 +486,36 @@ const ICONS={
  map:'<svg viewBox="0 0 24 24"><path d="M2 15q3-2 5 0t5 0"/><path d="M12 17q3-2.5 5-.5t5-.5"/><path d="M6 12c1.5-3 4-4 7-3.5 2 .3 3-1 5-.5"/><circle cx="16" cy="5" r="1.6"/></svg>',
  history:'<svg viewBox="0 0 24 24"><path d="M4 20h16M5 17h14M6 17V9M10 17V9M14 17V9M18 17V9M4 9h16L12 4z"/></svg>',
  culture:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+ classes:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',
  me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
-function tabRoutes(){return PLAT()?["home","path","map","culture","me"]:["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||v==="classes")return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
-const SUBS={path:[["path","Parcours"],["review","Réviser"],["classes","Ma prof"]],map:[["map","Tableau de bord"],["carte","Carte"],["provinces","Provinces"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["prep","Avant de partir"],["itins","Itinéraires"],["facts","Chiffres"],["game","Jeu"]],culture:[["culture","Actualités"],["music","Musique"],["trends","Tendances"],["history","Histoire"],["figures","Figures"],["quiz","Quiz"]],me:[["me","Profil"],["stats","Progrès"],["favs","Favoris"]]};
-const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Beranda",path:"Belajar",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Jelajah",culture:"Budaya",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Saya",search:"Recherche"};
+/* ---------- Appareil : PC (souris + grand écran), tablette (doigt, écran moyen), téléphone (pouce) ----------
+   On ne regarde pas que la largeur : une tablette en paysage est aussi large qu'un petit PC mais se pilote au doigt.
+   DB.dev force un affichage (Profil > Affichage) ; sinon détection automatique. */
+function devAuto(){const w=innerWidth,h=innerHeight,fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if(w<600||(!fine&&Math.min(w,h)<500))return "tel";if(fine&&w>=1024)return "pc";return "tab";}
+function DEV(){const f=DB.dev;return f==="pc"||f==="tab"||f==="tel"?f:devAuto();}
+function applyDev(){const d=DEV(),r=document.documentElement;if(r.dataset.dev!==d){r.dataset.dev=d;return true;}return false;}
+applyDev();
+let DEVT=0;addEventListener("resize",()=>{clearTimeout(DEVT);DEVT=setTimeout(()=>{if(applyDev()&&P&&C&&ROUTE.v!=="lesson")render();},150);});
+try{matchMedia("(pointer:fine)").addEventListener("change",()=>{if(applyDev()&&P&&C)render();});}catch(e){}
+/* Grandes entrées. Téléphone : 5 onglets, Ma prof rangée dans Apprendre. PC et tablette : Ma prof a sa propre entrée. */
+const NAVL={home:["Accueil","Accueil"],path:["Apprendre","Apprendre"],classes:["Ma prof","Ma prof"],map:["Voyage & découverte","Voyage"],culture:["Pop-culture & actu","Culture"],me:["Profil","Profil"]};
+function tabRoutes(){return PLAT()?(DEV()==="tel"?["home","path","map","culture","me"]:["home","path","classes","map","culture","me"]):["home","path","review","stats","me"];}
+function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
+/* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
+const SUBS={path:[["path","Parcours"],["review","Réviser"]],map:[["map","Explorer"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["prep","Préparer mon voyage"]],culture:[["culture","Actualités"],["music","Musique & tendances"],["history","Histoire & figures"],["quiz","Quiz"]],me:[["me","Profil"],["stats","Progrès"],["favs","Favoris"]]};
+/* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
+function subOf(v){return ({carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",itins:"prep",it:"prep",trends:"music",figures:"history",lesson:"path",bank:"path",placement:"path"})[v]||v;}
+const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Accueil",path:"Apprendre",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Voyage & découverte",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Profil",search:"Recherche"};
 function tabs(){
-  const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),labels=plat?t.tabs:(t.tabsBase||t.tabs);
-  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",sv=ROUTE.v==="prov"?"provinces":ROUTE.v==="cat"?"catalog":ROUTE.v==="it"?"itins":ROUTE.v==="lesson"||ROUTE.v==="bank"?"path":ROUTE.v;
-  $("#tabs-in").innerHTML='<button class="side-brand" data-act="tab" data-v="home">'+logo()+'<span class="wm">kita<span>belajar</span></span></button><button class="side-search" data-act="tab" data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Rechercher…</button>'+
-   labels.map((x,i)=>'<button class="tab'+(map[i]===cur?" on":"")+'" data-act="tab" data-v="'+map[i]+'"'+(map[i]===cur?' aria-current="page"':"")+'><span class="ico">'+ICONS[plat&&map[i]==="path"?"learn":map[i]]+'</span>'+esc(x[1])+(map[i]===badge&&due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"")+'</button>'+
-    (plat&&SUBS[map[i]]?'<div class="subs'+(map[i]===cur?" open":"")+'">'+SUBS[map[i]].map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'">'+esc(y[1])+'</button>').join("")+'</div>':"")).join("");
+  const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),dev=DEV(),sv=subOf(ROUTE.v),base=t.tabsBase||t.tabs;
+  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
+  const lab=(r,i)=>plat?NAVL[r][dev==="pc"?0:1]:base[i][1];
+  let h='<button class="side-brand" data-act="tab" data-v="home" aria-label="Accueil">'+logo()+'<span class="wm">kita<span>belajar</span></span></button>';
+  map.forEach((r,i)=>{const on=r===cur,me=r==="me"&&plat&&dev!=="tel";
+    h+='<button class="tab'+(on?" on":"")+(me?" tme":"")+'" data-act="tab" data-v="'+r+'"'+(on?' aria-current="page"':"")+'><span class="ico">'+(me?avatarHtml():ICONS[plat&&r==="path"?"learn":r])+'</span><span class="tlab">'+esc(lab(r,i))+'</span>'+(r===badge?dot:"")+'</button>';
+    if(plat&&dev==="pc"&&on&&SUBS[r])h+='<div class="subs">'+SUBS[r].map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'"'+(y[0]===sv?' aria-current="page"':"")+'>'+esc(y[1])+'</button>').join("")+'</div>';});
+  $("#tabs-in").innerHTML=h;
 }
 function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   if(top!=="home"&&top!==v||["prov","cat","it","ville"].includes(v))c.push([top,LABEL[top]]);
@@ -506,9 +525,11 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   else if(v==="ville"){const ci=(window.CITIES||[]).find(x=>x.id===ROUTE.id);c.push([null,ci?ci.n:""]);}
   else if(v!=="home")c.push([null,LABEL[v]||""]);
   return c;}
-function barNav(){const root=["home","path","map","culture","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
+function barNav(){const root=["home","path","classes","map","culture","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
-function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")animMap();if(window.MEDIA)hydrateWp();}
+/* pastilles défilantes : la sous-rubrique active reste visible */
+function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
+function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(ROUTE.v==="u")return pubView();
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
@@ -520,14 +541,14 @@ function render0(){
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
   tabs();barStats();barNav();
-  $("#app").classList.toggle("read",["prov","cat","lesson","bank","history"].includes(v));
+  $("#app").classList.remove("ldw");$("#app").classList.toggle("read",["prov","cat","lesson","bank","history"].includes(v));
   if(v==="home")return home();
   if(v==="path")return path();
   if(v==="review")return review();
   if(v==="stats")return stats();
   if(v==="me")return me();
   if(v==="search")return searchView();
-  if(PLAT()){if(v==="map")return jdash();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov")return provView();if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
+  if(PLAT()){if(v==="map")return jdash();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov"){provView();return listDetail();}if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
   else if(["map","carte","prep","spots","ville","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
   if(v==="start")return startView();
@@ -566,10 +587,18 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
   if(o.sel&&c[o.sel])s+='<circle class="pin" cx="'+c[o.sel][0]+'" cy="'+c[o.sel][1]+'" r="2.2"/>';
   return s+'</svg>';}
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
-function belajarNav(cur){if(!PLAT())return "";const due=srsDue().length+mistValid().length;return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0],["classes","Ma prof"]],cur);}
-function sayaNav(cur){if(!PLAT())return "";return subnav([["me","Profil"],["stats","Progrès"],["favs","Favoris"]],cur);}
-function jelajahNav(cur){return "";}
-function sejarahNav(cur){return subnav([["culture","Actualités"],["music","Musique"],["trends","Tendances"],["history","Histoire"],["figures","Figures"],["quiz","Quiz"]],cur);}
+function seg2(items,cur){return '<nav class="subnav sub2" aria-label="Rubriques">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+'</button>').join("")+'</nav>';}
+function belajarNav(cur){if(!PLAT())return "";const tel=DEV()==="tel";if(cur==="classes"&&!tel)return "";const due=srsDue().length+mistValid().length;
+  return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0]].concat(tel?[["classes","Ma prof"]]:[]),cur);}
+function sayaNav(cur){if(!PLAT())return "";return subnav(SUBS.me,cur);}
+function jelajahNav(cur){const g=subOf(cur);let h=subnav(SUBS.map,g);
+  if(["carte","provinces","facts","game"].includes(cur))h+=seg2([["carte","Carte"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);
+  else if(cur==="prep"||cur==="itins")h+=seg2([["prep","Avant de partir"],["itins","Itinéraires"]],cur);
+  return h;}
+function sejarahNav(cur){const g=subOf(cur);let h=subnav(SUBS.culture,g);
+  if(cur==="music"||cur==="trends")h+=seg2([["music","Musique"],["trends","Tendances"]],cur);
+  else if(cur==="history"||cur==="figures")h+=seg2([["history","Histoire"],["figures","Figures"]],cur);
+  return h;}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>'))+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot fav" title="Dans mes favoris">'+HEART+'</span>':'<span class="go">→</span>')+'</button>';}
@@ -606,6 +635,13 @@ function provinces(){
   let h=hero("38 provinces","Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
+/* Tablette (et PC) : écran « liste + fiche » côte à côte ; on change de province sans revenir en arrière. */
+function listDetail(){const dev=DEV();if(dev==="tel"||innerWidth<900||ROUTE.v!=="prov"||!PROV[ROUTE.id])return;
+  const app=$("#app"),cur=ROUTE.id,body=app.innerHTML;
+  const list=(window.ISLANDS||[]).map(i=>'<h3 class="ldh">'+esc(i[1])+' · '+i[2].length+'</h3>'+i[2].filter(k=>PROV[k]).map(k=>'<button class="ldi'+(k===cur?" on":"")+'" data-act="openprov" data-k="'+k+'"'+(k===cur?' aria-current="true"':"")+'><span>'+esc(PROV[k].n)+'</span><span class="small muted">'+esc(PROV[k].cap||"")+'</span></button>').join("")).join("");
+  app.classList.remove("read");app.classList.add("ldw");
+  app.innerHTML='<div class="ld"><nav class="ldlist" aria-label="Provinces">'+list+'</nav><div class="lddet">'+body+'</div></div>';
+  const on=app.querySelector(".ldi.on"),l=app.querySelector(".ldlist");if(on&&l)l.scrollTop=Math.max(0,on.offsetTop-l.clientHeight/2);}
 function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");if(P&&!P.seenProv){P.seenProv=1;save();}
   let h='<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
@@ -667,7 +703,7 @@ function animMap(){const m=$("#imap"),tg=document.querySelector(".vbtarget");if(
 /* ---------- cours avec la prof : emplacement réservé (visio, agenda, résumés) ---------- */
 function classes(){
   const F=[["clock","Agenda des cours","Tes prochains cours, rappelés la veille."],["phone","Rejoindre en visio","Un bouton pour entrer dans le Google Meet du cours, au bon moment."],["note","Résumé de chaque séance","Ce qu'on a vu, les mots nouveaux, ajoutés à tes révisions."],["pencil","Exercices de la prof","Des devoirs choisis pour toi, corrigés dans l'appli."]];
-  $("#app").innerHTML=hero("Bientôt","Belajar","Cours avec ma prof","h1")+belajarNav("classes")+
+  $("#app").innerHTML=hero("Bientôt","Ma prof","Cours avec ma prof","h1")+belajarNav("classes")+
    '<div class="box empty">'+vig("duo")+'<h3>Des cours en direct, avec une vraie prof</h3><p class="muted">Bientôt, tu pourras suivre ici des cours particuliers d\'indonésien en visio, et retrouver tout ce qui va avec au même endroit que tes leçons.</p></div>'+
    '<div class="stack">'+F.map(f=>'<div class="todo soon"><span class="ico">'+ik(f[0])+'</span><span class="t"><b>'+esc(f[1])+'</b><span class="small muted">'+esc(f[2])+'</span></span><span class="tag">Bientôt</span></div>').join("")+'</div>'+
    '<p class="small muted">En attendant, continue ton parcours : les cours en direct s\'appuieront dessus.</p><button class="btn" data-act="tab" data-v="path">Reprendre le parcours →</button>';}
@@ -731,7 +767,7 @@ let FAVF={ty:"all",col:null};
 const FAVTY=[["all","Tout"],["p","Régions"],["f","Plats"],["l","Lieux"],["i","Itinéraires"]];
 function favsView(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
   const col=FAVF.col&&cols().find(c=>c.id===FAVF.col);
-  let h=hero(all.length+" favoris","Saya",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs"));
+  let h=hero(all.length+" favoris","Profil",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs"));
   if(col){const L=col.items.filter(k=>favInfo(k));
     h+='<div class="row"><button class="btn sm" data-act="colback">'+ik("back")+' Tous mes favoris</button><button class="btn sm" data-act="colren" data-c="'+col.id+'">Renommer</button><button class="btn sm danger" data-act="coldel" data-c="'+col.id+'">'+(confirm_==="col"+col.id?"Touche encore pour supprimer":"Supprimer la collection")+'</button></div>'+
       (L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Collection vide : ajoute des régions, des plats, des lieux ou des itinéraires depuis leur fiche.</p></div>');
@@ -821,10 +857,10 @@ function searchView(){
   searchRun("");setTimeout(()=>{const i=$("#gq");if(i)i.focus();},60);}
 /* ---------- visite guidée au premier lancement ---------- */
 let TOUR=0;
-const TOURS=[["learn","Belajar","Apprendre la langue","Un parcours de leçons courtes, du premier « Selamat pagi » au niveau B2, avec révisions espacées et progrès."],
- ["map","Jelajah","Voyage & découverte","La carte des 38 provinces, les plats et lieux à voir, de bonnes adresses, des itinéraires et les chiffres clés."],
- ["culture","Budaya","Pop-culture & actualités","L'actualité du pays, sa musique, ses tendances, et son histoire avec les figures qui l'ont faite."],
- ["me","Saya","Ton profil","Ta fiche, ta progression détaillée et tes favoris rangés en collections."]];
+const TOURS=[["learn","Apprendre","Apprendre la langue","Un parcours de leçons courtes, du premier « Selamat pagi » au niveau B2, avec révisions espacées et progrès."],
+ ["map","Voyage","Voyage & découverte","La carte des 38 provinces, les plats et lieux à voir, de bonnes adresses, des itinéraires et les chiffres clés."],
+ ["culture","Culture","Pop-culture & actualités","L'actualité du pays, sa musique, ses tendances, et son histoire avec les figures qui l'ont faite."],
+ ["me","Profil","Ton profil","Ta fiche, ta progression détaillée et tes favoris rangés en collections."]];
 function tourHtml(){const x=TOURS[TOUR];
   return '<div class="tour" role="dialog" aria-modal="true" aria-label="Visite guidée"><div class="tour-in"><div class="tour-ic">'+ICONS[x[0]]+'</div><span class="eyebrow">'+(TOUR+1)+' / '+TOURS.length+' · '+esc(x[1])+'</span><h2>'+esc(x[2])+'</h2><p>'+esc(x[3])+'</p>'+
    '<div class="tour-dots">'+TOURS.map((_,i)=>'<i class="'+(i===TOUR?"on":"")+'"></i>').join("")+'</div><div class="row between"><button class="linkbtn" data-act="tourend">Passer</button><button class="btn primary" data-act="'+(TOUR<TOURS.length-1?"tournext":"tourend")+'">'+(TOUR<TOURS.length-1?"Suivant →":"C'est parti")+'</button></div></div></div>';}
@@ -1058,8 +1094,11 @@ function hero(badge,sub,title,h){h=h||"h2";
   return '<header class="head"><span class="flagline" aria-hidden="true"></span><div class="row between"><span class="eyebrow">'+esc(sub)+'</span>'+(badge!==""&&badge!=null?'<span class="tag">'+esc(badge)+'</span>':"")+'</div><'+h+'>'+title+'</'+h+'></header>';}
 function sayBtn(s,label,who){return '<button class="btn sm" data-act="say" data-t="'+esc(s)+'"'+(who?' data-w="'+who+'"':'')+'>🔊 '+esc(label||s)+'</button>';}
 function topbar(back){return back?'<div class="top"><button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button></div>':"";}
-function barStats(){if(!P||!C)return;const s=streakInfo().cur;
-  $("#barR").innerHTML='<span class="cflag" title="'+esc(C.name)+'">'+FLAG(C.code)+'</span><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span><button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>';}
+function barStats(){if(!P||!C)return;const dev=DEV(),mag='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  /* en-tête dépouillé : la recherche (et sur PC la langue apprise). Série et XP vivent sur l'accueil et dans Profil. */
+  $("#barR").innerHTML=dev==="pc"&&PLAT()
+    ?'<button class="hsearch" data-act="tab" data-v="search">'+mag+'<span>Rechercher un mot, une province, un plat…</span><kbd>Ctrl K</kbd></button><button class="hlang" data-act="tab" data-v="me" title="'+esc(C.name)+'">'+FLAG(C.code)+'<span>'+esc(C.name)+'</span></button>'
+    :'<button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher">'+mag+'</button>';}
 function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
@@ -1174,7 +1213,36 @@ function starterBox(){
   if(C.code==="id"&&window.placementView&&!(P.place&&P.place.res)&&lessonsDone()<3)
     h+='<button class="todo placebox" data-act="tab" data-v="placement"><span class="ico">'+ik("target")+'</span><span class="t"><b>Tu as déjà des bases ?</b><span class="small muted">Un test de 8 min te place au bon endroit. Quand tu veux.</span></span><span class="go">→</span></button>';
   return h;}
+/* Accueil de la plateforme : une action principale (reprendre), puis révisions et mot du jour.
+   PC et tablette : le contexte (village, objectif, série, Ma prof) dans une colonne à droite.
+   Téléphone : 4 blocs ; le village en petit dans la carte « Continuer », la semaine et les badges dans Profil. */
+function homePlat(){
+  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem(),dev=DEV();
+  const left=Math.max(0,g-d.xp);
+  let m='<div class="hello"><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted">'+esc(left?"Encore "+left+" XP pour ton objectif du jour.":"Objectif du jour atteint, bravo !")+'</p></div></div>'+starterBox();
+  if(nx){const started=itemStarted(nx),L=LESSONS[nx.id],u=(C.units||[]).find(u=>(u.items||[]).some(i=>i.id===nx.id));
+    m+='<section class="hcont"><span class="eyebrow">'+esc((started?"Continuer":"Commencer")+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span><h2>'+esc(itemTitle(nx.id))+'</h2>'+(L&&L.sub?'<p>'+esc(L.sub)+'</p>':"")+
+      (dev==="tel"?'<div class="hvil">'+village()+'</div>':"")+
+      '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ 8 min · touche Entrée</span>':"")+'</section>';}
+  m+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">'+ik("review")+'</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">›</span></button>'
+     :'<div class="todo ok"><span class="ico">'+ik("check")+'</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span></div>';
+  if(mist)m+='<button class="todo" data-act="tab" data-v="review"><span class="ico">'+ik("mend")+'</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">›</span></button>';
+  m+=wordOfDay();
+  if(dev==="tel")m+='<button class="hprof" data-act="tab" data-v="classes"><span><b>Ma prof</b> <span class="muted">· cours avec ta prof, bientôt</span></span><span class="go">›</span></button>';
+  else m+=homeDiscover3();
+  m+=installBox();
+  let a='';
+  if(dev!=="tel"){
+    a+=village();
+    a+='<div class="card plain hgoal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div><div><b>'+esc(t.xpToday(d.xp,g))+'</b><span class="small muted">Série : '+s.cur+' jour'+(s.cur>1?"s":"")+' · niveau '+lv.n+'</span></div></div>';
+    a+='<div class="card plain hside-prof"><span class="eyebrow">Ma prof</span><b>Cours avec ta prof</b><span class="small muted">Le résumé et les exercices de tes séances arriveront ici.</span><button class="linkbtn" data-act="tab" data-v="classes">Ouvrir Ma prof →</button></div>';}
+  $("#app").innerHTML='<div class="hgrid"><div class="hmain">'+m+'</div>'+(a?'<aside class="hside" aria-label="Ma progression">'+a+'</aside>':"")+'</div>';
+}
+function homeDiscover3(){const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"),Pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place");
+  if(!F.length||!Pl.length)return "";const a=Pl[(dd*7)%Pl.length],b=F[dd%F.length],c=Pl[(dd*7+5)%Pl.length];
+  return '<div class="row between"><h2>À découvrir cette semaine</h2><button class="linkbtn" data-act="tab" data-v="map">Tout voir →</button></div><div class="catgrid disc3">'+catCard(a[0],a[1])+catCard(b[0],b[1])+catCard(c[0],c[1])+'</div>';}
 function home(){
+  if(PLAT())return homePlat();
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
   '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+(PLAT()?village()+starterBox():'<div class="scenewrap">'+scene()+'</div>')+
@@ -1294,7 +1362,7 @@ function itemBtn0(it){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",PLAT()?"Belajar":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
+  let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
   if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
   C.levels.forEach(lv=>{
@@ -1665,7 +1733,7 @@ function review(){
   if(RS)return RS.kind==="srs"?srsSession():mistSession();
   const due=srsDue(),cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),mist=mistValid();
   const cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"];
-  let h=topbar()+hero("",PLAT()?"Belajar":C.name,esc(t.revTitle),"h1")+belajarNav("review")+
+  let h=topbar()+hero("",PLAT()?"Apprendre":C.name,esc(t.revTitle),"h1")+belajarNav("review")+
     '<div class="card plain"><p class="muted small">'+esc(t.revIntro)+'</p>'+
     (tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p>'+esc(t.revEmpty)+'</p>')+
     '<div class="stack">'+(due.length?'<button class="btn primary block" data-act="srsgo">'+esc(t.revStart(Math.min(due.length,20)))+'</button>':'<div class="box green empty">'+vig("rest")+'<b>'+esc(t.revNone)+'</b><span class="small">'+esc(t.revNoneSub)+'</span></div>')+
@@ -1763,7 +1831,7 @@ function stats(){
   const allL=C.units.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),doneL=lessonsDone(),pctAll=allL?Math.round(100*doneL/allL):0;
   const lvBars=C.levels.map(l=>{const us=C.units.filter(u=>l.units.includes(u.n)),n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0),pc=n?Math.round(100*d/n):0;
     return '<div><div class="row between"><b class="small">'+esc(l.name)+'</b><span class="small muted">'+pc+' % · '+d+' / '+n+'</span></div><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div></div>';}).join("");
-  let h=topbar()+hero(pctAll+" %",PLAT()?"Saya":C.name,esc(t.statsTitle),"h1")+sayaNav("stats")+
+  let h=topbar()+hero(pctAll+" %",PLAT()?"Profil":C.name,esc(t.statsTitle),"h1")+sayaNav("stats")+
     '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
     '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
     '<div class="card plain pgall"><div class="ring big" style="--p:'+pctAll+'"><b>'+pctAll+'%</b></div><div class="stack"><h3>Ton parcours</h3><p class="small muted">'+doneL+' leçon'+(doneL>1?"s":"")+' terminée'+(doneL>1?"s":"")+' sur '+allL+'</p>'+lvBars+'</div></div>'+
@@ -1814,7 +1882,7 @@ function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
    T.map(x=>'<article class="card plain trend"><span class="eyebrow">'+esc(x.d)+'</span><h3>'+esc(x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="small" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></article>').join("")+'</div>';
   $("#app").innerHTML=h;}
 function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0),L=SPOTC&&S.some(c=>c.city===SPOTC)?S.filter(c=>c.city===SPOTC):S;
-  let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+
+  let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots")+
    '<div class="chips isl">'+[["","Toutes",n]].concat(S.map(c=>[c.city,c.city,c.items.length])).map(x=>'<button class="chip'+((SPOTC||"")===x[0]?" on":"")+'" data-act="spotc" data-c="'+esc(x[0])+'">'+esc(x[1])+' <span class="cnt">'+x[2]+'</span></button>').join("")+'</div>'+
    '<p class="small muted">Des valeurs sûres, connues de longue date (avec leur source), et nos adresses à nous, repérées sur place et marquées « Notre carte ». Horaires et prix changent : vérifie avant d\'y aller.</p>';
   L.forEach(c=>{const ci=(window.CITIES||[]).find(x=>x.n===c.city);h+='<div class="row between"><h2>'+esc(c.city)+'</h2>'+(ci?'<button class="linkbtn small" data-act="city" data-id="'+ci.id+'">Fiche ville →</button>':PROV[c.k]?'<button class="linkbtn small" data-act="openprov" data-k="'+c.k+'">'+ik("pin")+' '+esc(PROV[c.k].n)+'</button>':"")+'</div><div class="stack">'+
@@ -1836,7 +1904,7 @@ function jdash(){const on=jOn(),pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==
     return '<button class="jt'+(JEDIT?" edit"+(sel?" sel":""):"")+'" data-act="'+(JEDIT?"jtog":"tab")+'" data-v="'+x[0]+'"'+(JEDIT?' aria-pressed="'+sel+'"':"")+'><span class="di">'+ik(x[1])+'</span><b>'+esc(x[2])+'</b><span class="small muted">'+esc(x[3]())+'</span>'+
      (pr&&!JEDIT?'<span class="meter"><i style="width:'+Math.round(prepDone()/Math.max(1,prepTotal())*100)+'%"></i></span>':"")+(JEDIT?'<span class="jck">'+(sel?ik("check"):"")+'</span>':"")+'</button>';}).join("");
   const S=window.SPOTS||[];
-  let h='<header class="head"><span class="flagline" aria-hidden="true"></span><h1>Jelajah</h1><p class="small muted">Voyage & découverte · '+seenCount()+' région'+(seenCount()>1?"s":"")+' en favoris</p></header>'+
+  let h='<header class="head"><span class="flagline" aria-hidden="true"></span><h1>Voyage & découverte</h1><p class="small muted">'+seenCount()+' région'+(seenCount()>1?"s":"")+' en favoris</p></header>'+jelajahNav("map")+
    '<button class="jsearch" data-act="tab" data-v="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Une ville, un plat, un temple…</button>'+
    '<div class="row between"><h2>Tableau de bord</h2><button class="btn sm" data-act="jedit">'+(JEDIT?"Terminé":"Personnaliser")+'</button></div>'+
    (JEDIT?'<p class="small muted">Choisis les tuiles à garder. Les autres restent dans le menu.</p>':"")+'<div class="jgrid">'+tiles+'</div>';
@@ -1877,7 +1945,7 @@ function cityView(){const c=(window.CITIES||[]).find(x=>x.id===ROUTE.id);if(!c)r
 function prepTotal(){return (window.TIPS||[]).reduce((a,g)=>a+g.items.length,0);}
 function prepDone(){const m=(P&&P.prep)||{};return (window.TIPS||[]).reduce((a,g)=>a+g.items.filter((x,i)=>m[g.id+":"+i]).length,0);}
 function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepTotal(),dn=prepDone();
-  let h=hero(dn+" / "+tot,"Voyage & découverte","Avant de partir","h1")+
+  let h=hero(dn+" / "+tot,"Voyage & découverte","Avant de partir","h1")+jelajahNav("prep")+
    '<p class="muted">Visa, argent, papiers, santé : l\'essentiel à régler avant le vol. Coche au fur et à mesure, c\'est gardé dans ton profil.</p>'+
    '<div class="meter big"><i style="width:'+Math.round(dn/Math.max(1,tot)*100)+'%"></i></div>'+
    '<div class="jgrid three">'+T.map(g=>{const k=g.items.filter((x,i)=>m[g.id+":"+i]).length,ok=k===g.items.length;
@@ -1895,7 +1963,7 @@ function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepT
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
-  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Saya":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+sayaNav("me")+
+  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Profil":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+sayaNav("me")+
    '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?myIndo()+favCard():"")+shareCard()+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
@@ -1903,6 +1971,7 @@ function me(){
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
     '<div class="card plain"><h3>Langue de l\'appli</h3><div class="seg notr">'+UILANGS.map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
+    '<div class="card plain"><h3>Affichage</h3><p class="small muted">Automatique : l\'appli s\'adapte à ton appareil (souris ou doigt, taille de l\'écran).</p><div class="seg">'+[["auto","Automatique"],["pc","Ordinateur"],["tab","Tablette"],["tel","Téléphone"]].map(x=>'<button class="btn sm'+((DB.dev||"auto")===x[0]?" on":"")+'" data-act="dev" data-d="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
     '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'">'+avatarHtml(p)+'<span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
       (p.id===P.id?'<span class="small muted">'+esc(t.current)+'</span>':'<button class="btn sm" data-act="useprof" data-p="'+p.id+'">'+esc(t.switchTo)+'</button><button class="btn sm danger" data-act="delprof" data-p="'+p.id+'">'+esc(confirm_==="del"+p.id?t.delConfirm:"✕")+'</button>')+'</div>').join("")+'</div>'+
     '<button class="btn sm" data-act="newprof">'+esc(t.addProf)+'</button></div>'+
@@ -2104,6 +2173,7 @@ document.addEventListener("click",async e=>{
     /* réglages */
     case "goal":P.goal=+el.dataset.g;{const d=day();d.goal=d.xp>=P.goal;}break;
     case "theme":DB.theme=el.dataset.th;applyTheme();break;
+    case "dev":DB.dev=el.dataset.d==="auto"?undefined:el.dataset.d;applyDev();break;
     case "useprof":{P=DB.profiles[el.dataset.p];DB.cur=P.id;await loadCourse(P.course);save();go("home");return;}
     case "delprof":{const id=el.dataset.p;if(confirm_==="del"+id){delete DB.profiles[id];DB.deleted=(DB.deleted||[]).concat(id);confirm_=null;}else confirm_="del"+id;break;}
     case "newprof":W={name:"",course:null};go("newprofile");return;
@@ -2128,7 +2198,9 @@ $("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();con
   if(L.kind==="test"){if(!st.submitted)return;}else finishLesson(id);
   st.step=0;go("path");});
 addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="k"||e.key==="K")&&P&&C){e.preventDefault();go("search");return;}
   if(e.target&&/input|textarea|select/i.test(e.target.tagName))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==="/"&&P&&C&&ROUTE.v!=="lesson"&&ROUTE.v!=="search"){e.preventDefault();go("search");return;}
   const n=+e.key;
   if(n>=1&&n<=9){const scope=document.querySelector(".qflow:not(.done)")||document.querySelector(".card");if(!scope)return;
     const o=scope.querySelectorAll(".opt");if(o[n-1]&&!o[n-1].disabled){e.preventDefault();o[n-1].click();}return;}
