@@ -229,7 +229,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
   if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   document.documentElement.dataset.course=c.code;
@@ -242,7 +242,7 @@ async function applyCtx(l){
   if(window.CTXL&&window.CTXL!=="fr"&&window.CTXL!==l){location.reload();return;}
   window.CTXL=l;if(l==="fr")return;
   if(!(window.CTX&&window.CTX[l])){try{await loadScript("countries/id/i18n/"+l+".js");}catch(e){return;}}
-  const D=(window.CTX||{})[l];if(!D)return;
+  const D=(window.CTX||{})[l];if(!D)return;Object.assign(D,(window.CTX_EXTRA||{})[l]||{});
   const tr=(o,seen)=>{if(!o||typeof o!=="object"||seen.has(o))return;seen.add(o);
     for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"){if(!CTXSKIP.has(k)&&D[v]!=null)o[k]=D[v];}else if(v&&typeof v==="object"){if(!CTXSKIP.has(k))tr(v,seen);}}};
   const seen=new Set();["ISLANDS","PROV","ERAS","HISTORY","FIGURES","FACTS","SYMBOLS","HERITAGE","IDCARD","CATTAGS","CATALOG","CATGROUPS","ITINS"].forEach(K=>tr(window[K],seen));
