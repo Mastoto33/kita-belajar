@@ -3,8 +3,8 @@
    (usage non libre) n'est jamais affichée : la vignette au trait reste alors visible. */
 window.MEDIA={
 prov:{"ID-JK":"Jakarta","ID-BT":"Ujung Kulon National Park","ID-JB":"Kawah Putih","ID-JT":"Borobudur","ID-YO":"Prambanan","ID-JI":"Mount Bromo",
- "ID-AC":"Baiturrahman Grand Mosque","ID-SU":"Lake Toba","ID-SB":"Rumah Gadang","ID-RI":"Siak Sri Indrapura Palace","ID-KR":"Penyengat Island","ID-JA":"Muaro Jambi Temple Compounds","ID-BE":"Fort Marlborough","ID-SS":"Ampera Bridge","ID-BB":"Belitung Island","ID-LA":"Way Kambas National Park",
- "ID-KB":"Equator Monument","ID-KT":"Tanjung Puting National Park","ID-KS":"Lok Baintan Floating Market","ID-KI":"Derawan Islands","ID-KU":"Kayan Mentarang National Park",
+ "ID-AC":"Baiturrahman Grand Mosque","ID-SU":"Lake Toba","ID-SB":"Rumah Gadang","ID-RI":"Siak Sri Indrapura Palace","ID-KR":"Penyengat Island","ID-JA":"Muaro Jambi Temple Compounds","ID-BE":"Fort Marlborough","ID-SS":"Ampera Bridge","ID-BB":"Tanjung Tinggi Beach","ID-LA":"Way Kambas National Park",
+ "ID-KB":"Equator Monument","ID-KT":"Tanjung Puting National Park","ID-KS":"Lok Baintan Floating Market","ID-KI":"Derawan Islands","ID-KU":"Kayan River",
  "ID-SA":"Bunaken","ID-GO":"Lake Limboto","ID-ST":"Lore Lindu National Park","ID-SR":"Sandeq","ID-SN":"Tana Toraja Regency","ID-SG":"Wakatobi Regency",
  "ID-BA":"Pura Ulun Danu Bratan","ID-NB":"Mount Rinjani","ID-NT":"Komodo National Park","ID-MA":"Banda Islands","ID-MU":"Ternate",
  "ID-PA":"Lake Sentani","ID-PB":"Arfak Mountains","ID-PD":"Misool","ID-PS":"Wasur National Park","ID-PT":"Puncak Jaya","ID-PE":"Baliem Valley"},
