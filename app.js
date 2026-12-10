@@ -384,26 +384,37 @@ function mistValid(){return P.mist.filter(r=>qResolve(r));}
    ===================================================================== */
 function lessonsDone(){return C.lessonIds.filter(id=>P.L[id]&&P.L[id].done).length;}
 function testsPassed(){return C.order.filter(it=>(it.type==="bank"||it.type==="ujian")&&P.T[it.id]&&P.T[it.id].passed||it.type==="exam"&&P.L[it.id]&&P.L[it.id].passed).length;}
+/* badges : [clé, icône au trait (IK), titre FR/EN, condition FR/EN, test, cours concernés (vide = tous)] */
+function ulanganDone(){return C.lessonIds.filter(id=>{const L=LESSONS[id];return L&&L.kind==="jalan"&&/^Ulangan/i.test(L.title||"")&&P.L[id]&&P.L[id].done;}).length;}
+function levelDone(lv){const ids=C.lessonIds.filter(id=>LESSONS[id]&&LESSONS[id].level===lv);return ids.length>0&&ids.every(id=>P.L[id]&&P.L[id].done);}
 const BADGES=[
-  ["first","🌱",["Premier pas","First step"],["1 leçon terminée","1 lesson done"],()=>lessonsDone()>=1],
-  ["five","📚",["Lecteur assidu","Bookworm"],["5 leçons terminées","5 lessons done"],()=>lessonsDone()>=5],
-  ["unit","🧩",["Unité complète","Unit complete"],["Toutes les leçons d'une unité","All lessons of a unit"],()=>C.units.some(u=>{const ls=u.items.filter(i=>i.type==="lesson");return ls.length&&ls.every(i=>P.L[i.id]&&P.L[i.id].done);})],
-  ["test","🧪",["Validé !","Passed!"],["1 test réussi","1 test passed"],()=>testsPassed()>=1],
-  ["perfect","🏆",["Sans faute","Flawless"],["Un quiz parfait du premier coup","A perfect first-try quiz"],()=>P.stat.perfect>=1],
-  ["s3","🔥",["Ça chauffe","Warming up"],["3 jours de suite","3 days in a row"],()=>streakInfo().best>=3],
-  ["s7","🔥",["Une semaine","One week"],["7 jours de suite","7 days in a row"],()=>streakInfo().best>=7],
-  ["s30","🌋",["Volcan","Volcano"],["30 jours de suite","30 days in a row"],()=>streakInfo().best>=30],
-  ["w50","🧺",["Panier plein","Full basket"],["50 mots appris","50 words learned"],()=>wordsLearned()>=50],
-  ["w150","🏺",["Trésor de mots","Word hoard"],["150 mots appris","150 words learned"],()=>wordsLearned()>=150],
-  ["m25","💎",["Mémoire d'éléphant","Elephant memory"],["25 mots maîtrisés","25 words mastered"],()=>srsCounts()[3]>=25],
-  ["r100","🔁",["Réviseur","Reviewer"],["100 cartes révisées","100 cards reviewed"],()=>P.stat.rev>=100],
-  ["goal7","🎯",["Objectif x7","Goal x7"],["Objectif du jour atteint 7 fois","Daily goal reached 7 times"],()=>Object.values(P.days).filter(d=>d.goal).length>=7],
-  ["xp1k","⭐",["1000 XP","1000 XP"],["1000 XP gagnés","1000 XP earned"],()=>P.xp>=1000],
-  ["fix20","🩹",["Plus d'erreurs","Fixer"],["20 erreurs corrigées","20 mistakes fixed"],()=>(P.stat.fixed||0)>=20]
+  ["first","seed",["Premier pas","First step"],["1 leçon terminée","1 lesson done"],()=>lessonsDone()>=1],
+  ["five","book",["Lecteur assidu","Bookworm"],["5 leçons terminées","5 lessons done"],()=>lessonsDone()>=5],
+  ["unit","flag",["Unité complète","Unit complete"],["Toutes les leçons d'une unité","All lessons of a unit"],()=>C.units.some(u=>{const ls=u.items.filter(i=>i.type==="lesson");return ls.length&&ls.every(i=>P.L[i.id]&&P.L[i.id].done);})],
+  ["ulangan","review",["Semaine bouclée","Week wrapped up"],["1 Ulangan terminée","1 Ulangan done"],()=>ulanganDone()>=1,"id"],
+  ["test","flask",["Validé !","Passed!"],["1 test réussi","1 test passed"],()=>testsPassed()>=1,"fr"],
+  ["place","target",["Point de départ","Starting point"],["Test de placement passé","Placement test taken"],()=>!!(P.place&&P.place.res),"id"],
+  ["a1","medal",["Niveau A1","Level A1"],["Toutes les leçons A1 terminées","All A1 lessons done"],()=>levelDone("A1"),"id"],
+  ["a2","medal",["Niveau A2","Level A2"],["Toutes les leçons A2 terminées","All A2 lessons done"],()=>levelDone("A2"),"id"],
+  ["b1","medal",["Niveau B1","Level B1"],["Toutes les leçons B1 terminées","All B1 lessons done"],()=>levelDone("B1"),"id"],
+  ["b2","cap",["Niveau B2","Level B2"],["Tout le parcours terminé","The whole path done"],()=>levelDone("B2"),"id"],
+  ["perfect","star",["Sans faute","Flawless"],["Un quiz parfait du premier coup","A perfect first-try quiz"],()=>P.stat.perfect>=1],
+  ["s3","flame",["Ça chauffe","Warming up"],["3 jours de suite","3 days in a row"],()=>streakInfo().best>=3],
+  ["s7","flame",["Une semaine","One week"],["7 jours de suite","7 days in a row"],()=>streakInfo().best>=7],
+  ["s30","peak",["Volcan","Volcano"],["30 jours de suite","30 days in a row"],()=>streakInfo().best>=30],
+  ["w50","cards",["Panier plein","Full basket"],["50 mots appris","50 words learned"],()=>wordsLearned()>=50],
+  ["w150","cards",["Trésor de mots","Word hoard"],["150 mots appris","150 words learned"],()=>wordsLearned()>=150],
+  ["m25","bulb",["Mémoire d'éléphant","Elephant memory"],["25 mots maîtrisés","25 words mastered"],()=>srsCounts()[3]>=25],
+  ["r100","review",["Réviseur","Reviewer"],["100 cartes révisées","100 cards reviewed"],()=>P.stat.rev>=100],
+  ["goal7","target",["Objectif x7","Goal x7"],["Objectif du jour atteint 7 fois","Daily goal reached 7 times"],()=>Object.values(P.days).filter(d=>d.goal).length>=7],
+  ["xp1k","star",["1000 XP","1000 XP"],["1000 XP gagnés","1000 XP earned"],()=>P.xp>=1000],
+  ["fix20","mend",["Plus d'erreurs","Fixer"],["20 erreurs corrigées","20 mistakes fixed"],()=>(P.stat.fixed||0)>=20],
+  ["explo","map",["Explorateur","Explorer"],["5 régions en favoris","5 regions in favourites"],()=>Object.keys((P.favs)||{}).filter(k=>k.startsWith("p:")).length>=5,"id"]
 ];
+function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code);}
 function checkBadges(){
   if(!P||!C)return;const li=C.ui==="fr"?0:1;
-  BADGES.forEach(b=>{if(!P.badges[b[0]]&&b[4]()){P.badges[b[0]]=dkey();setTimeout(()=>toast(b[1]+" Badge : "+b[2][li]),1400);}});
+  badgesFor().forEach(b=>{let ok=false;try{ok=b[4]();}catch(e){}if(!P.badges[b[0]]&&ok){P.badges[b[0]]=dkey();setTimeout(()=>toast("Badge : "+b[2][li]),1400);}});
 }
 
 /* =====================================================================
@@ -462,7 +473,7 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   return c;}
 function barNav(){const root=["home","path","map","history","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
-function render(){render0();afterRender();if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
+function render(){render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(ROUTE.v==="u")return pubView();
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
@@ -717,7 +728,7 @@ function pubView(){let d=null;try{d=JSON.parse(unb64u(ROUTE.id));}catch(e){}
   let h='<div class="pubcard"><div class="pubtop">'+(d.p?'<img class="avatar ph xl" src="'+esc(d.p)+'" alt="">':'<span class="avatar xl">'+esc((d.n||"?").slice(0,1).toUpperCase())+'</span>')+
    '<div><span class="eyebrow">Kita Belajar</span><h1>'+esc(d.n||"Pelajar")+'</h1><p class="small muted">Apprend : '+esc(cn)+'</p></div></div>';
   if(d.l!=null)h+='<div class="tiles"><div class="tile"><b>'+d.l+(d.t?" / "+d.t:"")+'</b><span>leçons terminées</span></div><div class="tile"><b>'+(d.s||0)+'</b><span>meilleure série (jours)</span></div><div class="tile"><b>'+((d.b||[]).length)+'</b><span>badges</span></div></div>';
-  if(d.b&&d.b.length)h+='<h2>Badges</h2><div class="badges">'+BADGES.filter(b=>d.b.includes(b[0])).map(b=>'<div class="bdg"><span class="e">'+b[1]+'</span><b>'+esc(b[2][0])+'</b><span>'+esc(b[3][0])+'</span></div>').join("")+'</div>';
+  if(d.b&&d.b.length)h+='<h2>Badges</h2><div class="badges">'+BADGES.filter(b=>d.b.includes(b[0])).map(b=>'<div class="bdg"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][0])+'</b><span>'+esc(b[3][0])+'</span></div>').join("")+'</div>';
   if(d.f&&d.f.length)h+='<h2>Centres d\'intérêt</h2><div class="chips">'+d.f.map(f=>'<span class="chip sm static">'+esc(f[1])+' <span class="cnt">'+esc(FTYL[f[0]]||"")+'</span></span>').join("")+'</div>';
   h+='</div>'+(P?'<p class="center"><button class="btn" data-act="tab" data-v="me">Retour à mon profil</button></p>':'<p class="center"><button class="btn primary" data-act="tab" data-v="home">Découvrir Kita Belajar →</button></p>');
   $("#app").innerHTML=h;}
@@ -1635,7 +1646,7 @@ function stats(){
     (C.order.some(i=>["bank","exam","ujian","kilat"].includes(i.type))?'<div class="card plain"><h3>'+esc(t.tests)+'</h3><div class="stack">'+C.order.filter(i=>["bank","exam","ujian","kilat"].includes(i.type)).map(it=>{
       const best=it.type==="exam"?(P.L[it.id]&&P.L[it.id].best):(P.T[it.id]&&P.T[it.id].best),n=it.type==="exam"?20:it.type==="kilat"?8:it.type==="ujian"?20:(TESTS[it.id.split("-")[1]]||[]).length;
       return '<div class="row between"><span class="small">'+esc(itemTitle(it.id))+'</span><span class="small"><b>'+(best!=null?best+" / "+n+(itemDone(it)&&it.type!=="kilat"?" ✓":""):'<span class="muted">'+esc(t.none)+'</span>')+'</b></span></div>';}).join("")+'</div></div>':"")+
-    '<h2>'+esc(t.badges)+'</h2><div class="badges">'+BADGES.map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+b[1]+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
+    '<h2>'+esc(t.badges)+'</h2><div class="badges">'+badgesFor().map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
   $("#app").innerHTML=h;
 }
 
