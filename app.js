@@ -208,6 +208,24 @@ function newProfile(name,course){
   return {id:uid(),name:name,course:course,created:Date.now(),updated:Date.now(),goal:40,slow:false,
     xp:0,L:{},T:{},srs:{},days:{},badges:{},mist:[],last:null,stat:{rev:0,perfect:0}};
 }
+/* Fusion de deux copies d'un même profil (cet appareil et le compte) : on ne perd jamais une leçon faite,
+   un badge, un favori ni une journée d'étude, quel que soit l'appareil qui a écrit en dernier. */
+function mergeProfile(x,y){
+  const nw=(y.updated||0)>(x.updated||0)?y:x,od=nw===x?y:x,m=JSON.parse(JSON.stringify(nw)),o=od;
+  const mx=(p,q)=>p==null?q:q==null?p:Math.max(p,q);
+  const prog=(A,B)=>{const r=A||{};Object.keys(B||{}).forEach(k=>{const b=B[k],c=r[k];if(!c){r[k]=b;return;}if(typeof c!=="object"||typeof b!=="object")return;
+    if(b.done)c.done=true;if(b.passed)c.passed=true;if(b.best!=null)c.best=mx(c.best,b.best);
+    if(Array.isArray(b.seen)){c.seen=[...new Set([...(c.seen||[]),...b.seen])];}});return r;};
+  m.L=prog(m.L,o.L);m.T=prog(m.T,o.T);
+  m.srs=m.srs||{};Object.keys(o.srs||{}).forEach(k=>{const b=o.srs[k],c=m.srs[k];if(!c||(b.n||0)>(c.n||0)||((b.n||0)===(c.n||0)&&String(b.d||"")>String(c.d||"")))m.srs[k]=b;});
+  m.days=m.days||{};Object.keys(o.days||{}).forEach(k=>{const b=o.days[k],c=m.days[k];if(!c){m.days[k]=b;return;}Object.keys(b).forEach(f=>{if(typeof b[f]==="number")c[f]=mx(c[f],b[f]);});});
+  m.badges=Object.assign({},o.badges||{},m.badges||{});
+  ["favs","fav"].forEach(f=>{if(o[f]&&typeof o[f]==="object")m[f]=Object.assign({},o[f],m[f]||{});});
+  if(!m.place&&o.place)m.place=o.place;else if(m.place&&o.place&&!m.place.res&&o.place.res)m.place.res=o.place.res;
+  m.xp=mx(m.xp,o.xp)||0;m.stat=m.stat||{};Object.keys(o.stat||{}).forEach(k=>{if(typeof o.stat[k]==="number")m.stat[k]=mx(m.stat[k],o.stat[k]);});
+  ["onbDone","seenProv"].forEach(f=>{if(o[f])m[f]=o[f];});
+  Object.keys(o).forEach(k=>{if(m[k]===undefined)m[k]=o[k];});
+  return fixProfile(m);}
 function fixProfile(p){
   ["L","T","srs","days","badges"].forEach(k=>{if(!p[k]||typeof p[k]!=="object")p[k]={};});
   if(!p.ui)p.ui=p.course==="fr"?"en":"fr";
@@ -284,10 +302,24 @@ function trNode(root){if(!UID||!root)return;
     else TRATTR.forEach(a=>{const v=n.getAttribute(a);if(v){const r=trStr(v);if(r!=null)n.setAttribute(a,r);}});}}
 new MutationObserver(ms=>{if(!UID)return;ms.forEach(m=>m.addedNodes.forEach(trNode));}).observe(document.documentElement,{childList:true,subtree:true});
 function langView(){
-  $("#tabs").hidden=true;$("#nav").hidden=true;$("#bar").hidden=true;document.documentElement.dataset.course="id";
-  $("#app").innerHTML='<div class="notr">'+brandHero("Welcome · Bienvenue · Selamat datang")+duoScene()+
-   '<div class="card plain"><h2>Choose your language</h2><p class="small muted">The language of the app. You can change it later in your profile.</p><div class="stack">'+
-   UILANGS.map(x=>'<button class="pickc" data-act="uilang" data-l="'+x[0]+'"><span class="flag langk">'+x[0].toUpperCase()+'</span><span><b>'+x[1]+'</b><span class="muted small">'+x[2]+'</span></span></button>').join("")+'</div></div></div>';}
+  $("#tabs").hidden=true;$("#nav").hidden=true;$("#bar").hidden=true;document.documentElement.dataset.course="id";document.documentElement.dataset.brand="neutre";
+  $("#app").innerHTML='<div class="notr onb">'+brandHero("Learn a language, understand a country.")+
+   '<p class="small muted onb-sub">Apprendre une langue, comprendre un pays · Belajar bahasa, mengenal negeri</p>'+
+   '<span class="eyebrow">App language · Langue de l\'appli · Bahasa aplikasi</span><div class="stack langs">'+
+   UILANGS.map(x=>'<button class="pickc lang" data-act="uilang" data-l="'+x[0]+'">'+FLAG(x[0])+'<span><b>'+x[1]+'</b><span class="muted small">'+x[2]+'</span></span><span class="go" aria-hidden="true">→</span></button>').join("")+'</div></div>';}
+function FLAG(c,cls){const s='<svg class="fl '+(cls||"")+'" viewBox="0 0 60 40" aria-hidden="true">';
+  if(c==="fr")return s+'<rect width="20" height="40" fill="#2B4A9B"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#C8323B"/></svg>';
+  if(c==="en")return s+'<rect width="60" height="40" fill="#24418F"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8323B" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8323B" stroke-width="7"/></svg>';
+  return s+'<rect width="60" height="20" fill="#C8323B"/><rect y="20" width="60" height="20" fill="#fff"/></svg>';}
+function archSvg(c){
+  if(c==="id")return '<svg class="arch" viewBox="-53 -63 106 126" aria-hidden="true"><g clip-path="url(#kbarch)"><rect class="ki-sky" x="-60" y="-70" width="120" height="140"/><circle class="ki-sun" cx="22" cy="-22" r="11"/><path class="ki-mnt" d="M-60 40L-14 -2Q-6 -9 2 -2L60 44Z"/><path class="ki-rice" d="M-60 44Q0 30 60 46V70H-60Z"/><path class="ki-lin" d="M-60 54Q0 42 60 56"/></g><path class="ki-frm" d="M-50 60V-10A50 50 0 0 1 50 -10V60Z"/></svg>';
+  if(c==="fr")return '<svg class="arch" viewBox="-53 -63 106 126" aria-hidden="true"><g clip-path="url(#kbarch)"><rect class="kf-sky" x="-60" y="-70" width="120" height="140"/><circle class="kf-sun" cx="-20" cy="-22" r="10"/><path class="kf-city" d="M-60 22L-36 6-24 14V0L-4 -18 16 0V-10H24V6L36 0 60 18V70H-60Z"/><rect class="kf-win" x="-38" y="30" width="7" height="10"/><rect class="kf-win" x="0" y="14" width="7" height="10"/><rect class="kf-win" x="36" y="30" width="7" height="10"/></g><path class="kf-frm" d="M-50 60V-10A50 50 0 0 1 50 -10V60Z"/></svg>';
+  return '<svg class="arch" viewBox="-53 -63 106 126" aria-hidden="true"><path d="M-50 60V-10A50 50 0 0 1 50 -10V60Z" fill="none" stroke="#8A8378" stroke-width="3" stroke-dasharray="8 7"/><path d="M0 6V26M-10 16H10" stroke="#8A8378" stroke-width="3"/></svg>';}
+const HUB={
+  id:{country:"Indonésie",sub:"Bahasa Indonesia · Jakarta",cta:"Entrer en Indonésie",figs:[["17 000","îles"],["38","provinces"],["280 M","habitants"]],
+    offer:[["book","154 leçons courtes, du premier « Halo » au niveau B2"],["pin","La carte des 38 provinces, fiche par fiche"],["cap","Histoire, figures, plats et lieux à voir"]]},
+  fr:{country:"France",sub:"Le français · Paris",cta:"Entrer en France",figs:[["68 M","habitants"],["13","régions"],["320 M","francophones"]],
+    offer:[["book","Un parcours A1 : se présenter, la famille, la ville, les repas"],["review","Révisions espacées et exercices à chaque leçon"],["speak","Leçons expliquées en anglais pour l'instant"]]}};
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
@@ -473,7 +505,7 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   return c;}
 function barNav(){const root=["home","path","map","history","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
-function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(P&&PLAT()&&!DB.tour&&ROUTE.v==="home"&&!document.getElementById("tourbox")){TOUR=0;setTimeout(tourShow,500);}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
+function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";render0();afterRender();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="map")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(ROUTE.v==="u")return pubView();
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
@@ -560,7 +592,7 @@ function provinces(){
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
 function provView(){
-  const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");
+  const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");if(P&&!P.seenProv){P.seenProv=1;save();}
   let h='<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
    '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>'+favBar("p:"+k);
   if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="map">Retour à la carte</button></div>';
@@ -774,7 +806,7 @@ function searchView(){
   searchRun("");setTimeout(()=>{const i=$("#gq");if(i)i.focus();},60);}
 /* ---------- visite guidée au premier lancement ---------- */
 let TOUR=0;
-const TOURS=[["learn","Belajar","Apprendre la langue","Un parcours de leçons courtes, du premier « Selamat pagi » au niveau B1, avec révisions espacées et progrès."],
+const TOURS=[["learn","Belajar","Apprendre la langue","Un parcours de leçons courtes, du premier « Selamat pagi » au niveau B2, avec révisions espacées et progrès."],
  ["map","Jelajah","Explorer le pays","La carte des 38 provinces, leurs fiches, les plats et lieux incontournables, des itinéraires, les chiffres clés et un jeu."],
  ["history","Sejarah","Comprendre l'histoire","Une frise des grandes dates et les figures qui ont fait l'Indonésie, avec un quiz."],
  ["me","Saya","Ton carnet de voyage","Tes favoris (régions, plats, lieux, itinéraires) rangés en collections, ta carte « Mon Indonésie » et ton profil à partager."]];
@@ -1012,7 +1044,7 @@ function hero(badge,sub,title,h){h=h||"h2";
 function sayBtn(s,label,who){return '<button class="btn sm" data-act="say" data-t="'+esc(s)+'"'+(who?' data-w="'+who+'"':'')+'>🔊 '+esc(label||s)+'</button>';}
 function topbar(back){return back?'<div class="top"><button class="linkbtn" data-act="tab" data-v="'+back[0]+'">'+esc(back[1])+'</button></div>':"";}
 function barStats(){if(!P||!C)return;const s=streakInfo().cur;
-  $("#barR").innerHTML='<span class="cflag" title="'+esc(C.name)+'">'+C.flag+'</span><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span><button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>';}
+  $("#barR").innerHTML='<span class="cflag" title="'+esc(C.name)+'">'+FLAG(C.code)+'</span><span class="chipstat'+(s?" fire":"")+'" title="'+esc(t.streak)+'">🔥 '+s+'</span><span class="xp">⭐ '+P.xp+'</span><button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>';}
 function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
@@ -1035,19 +1067,20 @@ let W={name:"",course:null};
 let AUTH={msg:"",err:false,busy:false};
 const needAuth=()=>SYNC.on&&!SYNC.user&&!DB.guest;
 function authForm(){
-  return '<button class="btn block gbtn" data-act="authgoogle"'+(AUTH.busy?" disabled":"")+'><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'+(UIL==="en"?"Continue with Google":UIL==="id"?"Lanjutkan dengan Google":"Continuer avec Google")+'</button><div class="or">ou · or</div>'+
+  const dis=AUTH.busy?" disabled":"";
+  return '<button class="btn block gbtn" data-act="authgoogle"'+dis+'><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuer avec Google</button>'+
+   '<div class="or">ou</div><div class="card plain authcard">'+
    '<div class="field"><label for="aemail">E-mail</label><input class="input" id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>'+
-   '<div class="field"><label for="apass">Mot de passe · Password</label><input class="input" id="apass" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères min. · 6 characters min."></div>'+
-   '<div class="split"><button class="btn primary" data-act="authin"'+(AUTH.busy?" disabled":"")+'>Se connecter · Sign in</button><button class="btn" data-act="authup"'+(AUTH.busy?" disabled":"")+'>Créer un compte · Sign up</button></div>'+
-   '<div class="or">ou · or</div><button class="btn block" data-act="authlink"'+(AUTH.busy?" disabled":"")+'>Recevoir un lien de connexion · Email me a link</button>'+
+   '<div class="field"><label for="apass">Mot de passe</label><input class="input" id="apass" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum"></div>'+
+   '<div class="split"><button class="btn primary" data-act="authin"'+dis+'>Se connecter</button><button class="btn" data-act="authup"'+dis+'>Créer un compte</button></div>'+
+   '<p class="center"><button class="linkbtn small" data-act="authlink"'+dis+'>Recevoir un lien de connexion par e-mail</button></p></div>'+
    (AUTH.msg?'<p class="fb '+(AUTH.err?"ko":"ok")+'">'+esc(AUTH.msg)+'</p>':"");
 }
 function authView(){
-  document.documentElement.dataset.course="id";
-  $("#app").innerHTML=brandHero("Selamat datang · Bienvenue · Welcome")+duoScene()+
-  '<p class="muted">Apprendre une langue, comprendre un pays. Ta progression est gardée sur ton compte, sur tous tes appareils.<br><span class="small">Learn a language, understand a country. Your progress is saved to your account, on every device.</span></p>'+
-  '<div class="card plain"><h2>Connexion · Sign in</h2>'+authForm()+'</div>'+
-  '<p class="center"><button class="linkbtn small" data-act="guest">Continuer sans compte · Continue without an account</button></p>';
+  document.documentElement.dataset.course="id";document.documentElement.dataset.brand="neutre";
+  $("#app").innerHTML='<div class="onb">'+logo("onb-logo")+'<h1 class="onb-h">Ton espace</h1><p class="muted">Ta progression est gardée sur ton compte et retrouvée sur tous tes appareils.</p>'+authForm()+
+  '<p class="center"><button class="linkbtn" data-act="guest">Explorer sans compte</button></p>'+
+  '<p class="center small muted"><a href="confidentialite.html">Confidentialité</a> · <button class="linkbtn small notr" data-act="uireset">'+FLAG(UIL,"sm")+' '+(UILANGS.find(x=>x[0]===UIL)||UILANGS[0])[1]+'</button></p></div>';
 }
 function authErr(m,kind){
   if(/invalid login/i.test(m))return "E-mail ou mot de passe incorrect · Wrong e-mail or password";
@@ -1096,28 +1129,40 @@ function startView(){
 function welcome(){
   $("#tabs").hidden=true;$("#nav").hidden=true;
   if(needAuth())return authView();
-  document.documentElement.dataset.course=W.course||"id";
-  const canBack=Object.keys(DB.profiles).length>0;
-  $("#app").innerHTML=(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour · Back</button></div>':"")+
-  brandHero("Kita belajar = « on apprend ensemble »")+duoScene()+
-  '<div class="card plain"><h2>Ton profil</h2>'+(SYNC.user?'<p class="small muted">'+esc(SYNC.user.email||"")+'</p>':"")+
-  '<div class="field"><label for="wname">Prénom</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
-  '<h3 class="wlearn">Quelle langue veux-tu apprendre ?</h3><div class="stack">'+LEARNS[UIL].map(c=>c==="id"
-   ?'<button class="pickc'+(W.course==="id"?" on":"")+'" data-act="wcourse" data-c="id"><span class="flag">🇮🇩</span><span><b>L\'indonésien</b><span class="muted small">'+(UIL==="fr"?"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays":"Bahasa Indonesia, de A1 à B2, avec la culture, la carte et l'histoire du pays. Les leçons sont encore expliquées en français.")+'</span></span></button>'
-   :'<button class="pickc'+(W.course==="fr"?" on":"")+'" data-act="wcourse" data-c="fr"><span class="flag">🇫🇷</span><span><b>Le français</b><span class="muted small">'+(UIL==="en"?"Français A1":"Français A1. Les leçons sont encore expliquées en anglais.")+'</span></span></button>').join("")+'</div>'+
-  '<button class="btn primary block" data-act="wgo"'+(W.course?"":" disabled")+'>Commencer →</button>'+
-  '<p class="center"><button class="linkbtn small notr" data-act="uireset">Language · Langue · Bahasa : '+(UILANGS.find(x=>x[0]===UIL)||UILANGS[0])[1]+'</button></p></div>'+
-  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil.</p>');
+  document.documentElement.dataset.course=W.course||"id";document.documentElement.dataset.brand=W.course||"neutre";
+  const canBack=Object.keys(DB.profiles).length>0,cs=LEARNS[UIL],H=W.course&&HUB[W.course];
+  $("#app").innerHTML='<div class="onb">'+(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour</button></div>':"")+
+  logo("onb-logo")+'<h1 class="onb-h">Quel pays veux-tu découvrir ?</h1><p class="muted">Chaque pays est une porte. Touche-la pour l\'aperçu.</p>'+
+  '<div class="field"><label for="wname">Ton prénom</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
+  '<div class="arches" role="list">'+cs.map(c=>'<button class="archb'+(W.course===c?" on":"")+'" role="listitem" data-act="wcourse" data-c="'+c+'" aria-pressed="'+(W.course===c)+'">'+archSvg(c)+'<span class="an">'+FLAG(c,"sm")+HUB[c].country+'</span></button>').join("")+
+   '<div class="archb soon" role="listitem" aria-disabled="true">'+archSvg("soon")+'<span class="an">Bientôt</span></div></div>'+
+  (H?'<section class="hubsheet" aria-label="'+esc(H.country)+'"><div class="row hs-h">'+FLAG(W.course)+'<div><h2>'+esc(H.country)+'</h2><span class="small muted">'+esc(H.sub)+'</span></div></div>'+
+    '<div class="hs-figs">'+H.figs.map(f=>'<div><b>'+f[0]+'</b><span>'+esc(f[1])+'</span></div>').join("")+'</div>'+
+    '<span class="eyebrow">Ce qui t\'attend</span><ul class="hs-off">'+H.offer.map(o=>'<li>'+ik(o[0])+'<span>'+esc(o[1])+'</span></li>').join("")+'</ul>'+
+    '<button class="btn primary block" data-act="wgo">'+esc(H.cta)+'</button></section>'
+   :'<p class="small muted center">Touche une arche pour voir ce qui t\'attend.</p>')+
+  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil.</p>')+'</div>';
   const inp=$("#wname");if(inp)inp.addEventListener("input",()=>{W.name=inp.value;});
+  if(H){const s=document.querySelector(".hubsheet");if(s&&s.scrollIntoView)setTimeout(()=>s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"}),60);}
 }
 
 /* =====================================================================
    11. Tableau de bord
    ===================================================================== */
+/* « Pour bien démarrer » : guide sans rien imposer ; le test de niveau reste une proposition */
+function starterBox(){
+  if(!PLAT()||P.onbDone)return "";
+  const st=[["Choisir ton pays",true,""],["Faire le tour de l'appli (1 min)",!!DB.tour,'data-act="tourstart"'],["Ouvrir la carte et choisir une province",!!P.seenProv,'data-act="tab" data-v="map"'],["Ta première leçon : « Selamat datang ! »",lessonsDone()>0,'data-act="open" data-id="J1"']],n=st.filter(x=>x[1]).length;
+  if(n===st.length){P.onbDone=1;save();return "";}
+  let h='<section class="card plain starter"><div class="row between"><span class="eyebrow">Pour bien démarrer · '+n+' / '+st.length+'</span><button class="linkbtn small" data-act="onbhide">Masquer</button></div>'+
+   st.map(x=>x[1]?'<div class="st-i done"><span class="ck">'+ik("check")+'</span><span>'+esc(x[0])+'</span></div>':'<button class="st-i" '+x[2]+'><span class="ck"></span><span>'+esc(x[0])+'</span><span class="go" aria-hidden="true">→</span></button>').join("")+'</section>';
+  if(C.code==="id"&&window.placementView&&!(P.place&&P.place.res)&&lessonsDone()<3)
+    h+='<button class="todo placebox" data-act="tab" data-v="placement"><span class="ico">'+ik("target")+'</span><span class="t"><b>Tu as déjà des bases ?</b><span class="small muted">Un test de 8 min te place au bon endroit. Quand tu veux.</span></span><span class="go">→</span></button>';
+  return h;}
 function home(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
   let h=topbar()+
-  '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+(PLAT()?village():'<div class="scenewrap">'+scene()+'</div>')+
+  '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+(PLAT()?village()+starterBox():'<div class="scenewrap">'+scene()+'</div>')+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
     const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?JSTEPS.length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
@@ -1783,7 +1828,8 @@ async function syncPull(){
     const {data,error}=await SYNC.sb.from("learn_state").select("data").eq("user_id",SYNC.user.id).maybeSingle();
     if(error)throw error;
     const remote=data&&data.data;let changed=false;
-    if(remote&&remote.profiles){Object.values(remote.profiles).forEach(p=>{fixProfile(p);const mine=DB.profiles[p.id];if(!mine||(p.updated||0)>(mine.updated||0)){DB.profiles[p.id]=p;changed=true;}});
+    if(remote&&remote.profiles){Object.values(remote.profiles).forEach(p=>{fixProfile(p);const mine=DB.profiles[p.id];if(!mine){DB.profiles[p.id]=p;changed=true;return;}
+        const mg=mergeProfile(mine,p),s0=JSON.stringify(mine);if(JSON.stringify(mg)!==s0){Object.keys(mine).forEach(k=>delete mine[k]);Object.assign(mine,mg);changed=true;}});
       (remote.deleted||[]).forEach(id=>{if(DB.profiles[id]&&id!==DB.cur){delete DB.profiles[id];changed=true;}});}
     if(changed||!P){if(!DB.cur||!DB.profiles[DB.cur])DB.cur=remote&&remote.cur&&DB.profiles[remote.cur]?remote.cur:Object.keys(DB.profiles)[0]||null;P=DB.cur?DB.profiles[DB.cur]:null;if(P){await loadCourse(P.course);}try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
     SYNC.state="ok";if(P)await syncPush();
@@ -1818,7 +1864,9 @@ document.addEventListener("click",async e=>{
     case "back":{if(NAVD>0){history.back();return;}const v=ROUTE.v;go(v==="prov"?"map":v==="cat"?"catalog":v==="it"?"itins":v==="favs"?"me":tabOf(v)!==v?tabOf(v):"home");return;}
     case "shint":{const i=$("#gq");if(i){i.value=el.dataset.q;searchRun(el.dataset.q);}return;}
     case "tournext":TOUR++;tourShow();return;
-    case "tourend":tourEnd();return;
+    case "tourend":tourEnd();if(ROUTE.v==="home")render();return;
+    case "tourstart":TOUR=0;tourShow();return;
+    case "onbhide":P.onbDone=1;save();render();return;
     case "opencat":go({v:"cat",id:el.dataset.i});return;
     case "catc":CATF.c=el.dataset.c;CATF.tag=null;CATF.mine=false;break;
     case "cattag":CATF.tag=CATF.tag===el.dataset.g?null:el.dataset.g;break;
@@ -1854,7 +1902,7 @@ document.addEventListener("click",async e=>{
     case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
       const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);p.ui=UIL;DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
-      await loadCourse(P.course);save();go(P.course==="id"?"start":"home");return;}
+      await loadCourse(P.course);save();go("home");return;}
     case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="zero"){P.last="J1";save();go({v:"lesson",id:"J1"});}else go("home");return;}
     /* leçon */
     case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
@@ -1933,7 +1981,7 @@ document.addEventListener("click",async e=>{
     case "authlink":await authDo("link");break;
     case "authgoogle":await authGoogle();break;
     case "guest":DB.guest=true;save();break;
-    case "logout":{await syncPush();try{await SYNC.sb.auth.signOut();}catch(err){}SYNC.user=null;
+    case "logout":{for(let i=0;i<40&&SYNC.busy;i++)await new Promise(r=>setTimeout(r,150));clearTimeout(saveT);await syncPush();try{await SYNC.sb.auth.signOut();}catch(err){}SYNC.user=null;
       DB={v:1,profiles:{},cur:null,theme:DB.theme,updated:0};P=null;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(err){}go("welcome");return;}
   }
   render();
