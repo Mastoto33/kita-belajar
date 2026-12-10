@@ -12,7 +12,7 @@
 const COURSES={
   id:{code:"id",flag:"🇮🇩",name:"Bahasa Indonesia",ui:"fr",lang:"id-ID",voiceRe:/^(id|in)([-_]|$)/i,bank:true,theme:"#B8262B",
     pitch:{dewi:1.2,sari:1.08,ratna:1.12,lucas:0.85,raka:0.95,made:0.9,other:1},
-    files:["courses/id/jalan-w01.js","courses/id/jalan-w02.js","courses/id/jalan-w03.js","courses/id/jalan-w04.js","courses/id/jalan-w05.js","courses/id/jalan-w06.js","courses/id/jalan-w07.js","courses/id/jalan-w08.js","courses/id/jalan-w09.js","courses/id/jalan-w10.js","courses/id/jalan-w11.js","courses/id/jalan-w12.js","courses/id/jalan-w13.js","courses/id/jalan-w14.js","courses/id/jalan-w15.js","courses/id/jalan-w16.js","courses/id/jalan-w17.js","courses/id/jalan-w18.js","courses/id/jalan-w19.js","courses/id/jalan-w20.js","courses/id/jalan-w21.js","courses/id/jalan-w22.js","courses/id/jalan-extra.js","courses/id/jalan-bipa.js","courses/id/placement.js"],
+    files:["courses/id/dist/index.js","courses/id/placement.js"],lazy:"courses/id/dist/u",
     levels:[
       {key:"ja1",name:"Jalan Bahasa · A1",sub:"Pemula · Débutant · BIPA 1",units:[101,102,103,104,105],jalan:true,desc:"Une leçon courte par jour, une révision tous les 7 jours. De zéro à tes premières vraies conversations, de l'aéroport de Jakarta jusqu'à Yogyakarta."},
       {key:"ja2",name:"Jalan Bahasa · A2",sub:"Dasar · Élémentaire · BIPA 2",units:[106,107,108,109,110],jalan:true,desc:"Les affixes au cœur de la langue (meN-, -kan, -i, ke-an, ter-, le passif), la santé, les sentiments, les vœux et le récit. De Yogyakarta au Bromo, à Surabaya et à Bali."},
@@ -239,8 +239,19 @@ async function loadCourse(code){
   if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js"])await loadScript(f);}catch(e){}}
   if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
+  if(c.lazy&&P)await warmUnits();
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=UIL;
+}
+/* ---------- leçons chargées au fil de l'avancée : un résumé de toutes au départ (courses/id/dist/index.js),
+   le contenu complet d'une unité seulement quand on en a besoin (courses/id/dist/uNNN.js) ---------- */
+const UNITLOAD={};
+function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();return UNITLOAD[u]||(UNITLOAD[u]=loadScript(C.lazy+u+".js").catch(e=>{delete UNITLOAD[u];throw e;}));}
+function ensureLesson(id){const L=LESSONS[id];return L&&L.stub?loadUnit(L.unit):Promise.resolve();}
+async function warmUnits(){
+  const us=new Set();Object.keys(P.L||{}).forEach(id=>{const L=LESSONS[id];if(L&&L.stub)us.add(L.unit);});
+  const nx=typeof nextItem==="function"?nextItem():null;if(nx&&LESSONS[nx.id]&&LESSONS[nx.id].stub)us.add(LESSONS[nx.id].unit);
+  await Promise.all([...us].map(u=>loadUnit(u).catch(()=>{})));
 }
 /* ---------- contenus traduits (countries/id/i18n/<l>.js : texte français -> traduction) ---------- */
 const CTXSKIP=new Set(["k","w","c","g","tg","ic","e","p","cap","vig","id","f","src","units","pop","area","d","fk","n0"]);
@@ -474,6 +485,8 @@ function render0(){
   else if(["map","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
   if(v==="bank")return bankView();
+  if(v==="lesson"&&LESSONS[ROUTE.id].stub){const id=ROUTE.id;ensureLesson(id).then(()=>{if(ROUTE.v==="lesson"&&ROUTE.id===id)render();}).catch(()=>toast("Leçon indisponible hors connexion pour l'instant."));
+    $("#app").innerHTML='<div class="card plain"><p class="muted">Chargement de la leçon…</p></div>';return;}
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():lesson();}
 }
 

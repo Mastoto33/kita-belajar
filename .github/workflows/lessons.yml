@@ -1,0 +1,26 @@
+name: Leçons (chargement progressif)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['courses/id/jalan-*.js', 'scripts/build-lessons.mjs', '.github/workflows/lessons.yml']
+permissions:
+  contents: write
+concurrency: { group: lessons, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/build-lessons.mjs
+      - name: Enregistrer les leçons préparées
+        run: |
+          git config user.name "kita-belajar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add courses/id/dist
+          git diff --cached --quiet && exit 0
+          git commit -m "Leçons préparées pour le chargement progressif"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
