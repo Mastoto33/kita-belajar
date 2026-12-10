@@ -1786,7 +1786,7 @@ function newsView(){
   h+='<p class="muted small">Les derniers titres sur l\'Indonésie, repris de médias reconnus. Touche un titre pour lire l\'article sur le site de la source. Mis à jour '+esc(ago(window.NEWS.at))+'.</p>';
   if(langs.length>1)h+='<div class="chips" role="group" aria-label="Langue">'+[["all","Tout"],["fr","En français"],["en","En anglais"]].filter(x=>x[0]==="all"||langs.includes(x[0])).map(x=>'<button class="chip'+(NEWSF===x[0]?" on":"")+'" data-act="newsf" data-f="'+x[0]+'" aria-pressed="'+(NEWSF===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
   h+='<div class="stack news">'+L.slice(0,40).map(x=>'<a class="newsi" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · '+esc(ago(x.d))+'</span><b class="nt notr">'+esc(x.t)+'</b>'+(x.x?'<span class="small muted notr">'+esc(x.x)+'</span>':"")+'</a>').join("")+'</div>';
-  h+='<p class="small muted">Sources : '+[...new Set(all.map(x=>x.s))].map(esc).join(", ")+'. Kita Belajar n\'affiche que les titres et un court extrait ; les articles appartiennent à leurs éditeurs.</p>';
+  h+='<p class="small muted">Sources : '+[...new Set(all.map(x=>x.s))].map(esc).join(", ")+'. Kita Belajar n\'affiche que les titres et un court extrait ; les articles appartiennent à leurs éditeurs.</p>'+(all.some(x=>x.s==="Antara")?'<p class="small muted">Antara est l\'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.</p>':"");
   $("#app").innerHTML=h;}
 function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
 function musicView(){const M=(window.POP||{}).music||[],en=ENX();

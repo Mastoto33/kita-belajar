@@ -283,6 +283,7 @@ const s = {
 "Mode musulmane inspirée de la Corée": "Busana muslim bergaya Korea",
 "à l'instant": "baru saja",
 "hier": "kemarin",
+"Antara est l'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.": "Antara adalah kantor berita nasional milik negara: sebagian besar menyampaikan sikap resmi pemerintah.",
 "Mon Indonésie": "Indonesiaku", "Carte des provinces d'Indonésie": "Peta provinsi Indonesia",
 "Explorer la carte →": "Jelajahi peta →", "Ma liste": "Daftarku", "Ouvrir le catalogue →": "Buka katalog →",
 "Compte et synchronisation": "Akun dan sinkronisasi", "Objectif quotidien": "Target harian",

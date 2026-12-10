@@ -310,6 +310,7 @@ const s = {
 "Mode musulmane inspirée de la Corée": "Korean-inspired Muslim fashion",
 "à l'instant": "just now",
 "hier": "yesterday",
+"Antara est l'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.": "Antara is Indonesia's national news agency, state-owned: it mostly relays the official line.",
 "Mon Indonésie": "My Indonesia",
 "Carte des provinces d'Indonésie": "Map of Indonesia's provinces",
 "Une province se colore quand tu ouvres sa fiche ou que tu finis une leçon qui s'y passe.": "A province fills with colour when you open its profile or finish a lesson set there.",
