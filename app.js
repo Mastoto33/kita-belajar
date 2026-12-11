@@ -1175,10 +1175,22 @@ function authErr(m,kind){
   if(/rate limit|too many/i.test(m))return "Trop d'essais d'un coup : réessaie dans une heure, ou continue sans compte. · Too many attempts: try again in an hour.";
   if(/password/i.test(m)&&/(weak|short|at least|characters)/i.test(m))return "Mot de passe trop faible : 6 caractères minimum. · Password too weak.";
   if(/fetch|network/i.test(m))return "Pas de connexion au serveur. · Can't reach the server.";
-  return m;}
+  if(/signups? not allowed|signup.*disabled/i.test(m))return "Les inscriptions sont fermées pour l'instant. · Sign-ups are closed for now.";
+  if(/redirect/i.test(m))return "Adresse de retour refusée par le serveur (réglage « Redirect URLs »). · Redirect URL not allowed.";
+  return "Erreur du serveur : "+m;}
+/* Retour d'une connexion Google ou d'un lien e-mail qui a échoué : le serveur ajoute error_description à l'adresse. */
+function authUrlError(){
+  try{const q=new URLSearchParams(location.search),h=new URLSearchParams((location.hash||"").replace(/^#/,""));
+    const d=h.get("error_description")||q.get("error_description");if(!d)return;
+    const m=d.replace(/\+/g," ");
+    AUTH={msg:/expired|invalid/i.test(m)?"Ce lien a expiré ou a déjà servi. Demande-en un nouveau, ou connecte-toi avec ton mot de passe. · This link has expired: ask for a new one.":authErr(m),err:true};
+    history.replaceState(null,"",location.pathname);}catch(e){}}
 async function authGoogle(){
   if(!SYNC.sb){await SYNC.ready;}if(!SYNC.sb){AUTH={msg:"Connexion impossible pour l'instant · Can't reach the server",err:true};return;}
   AUTH.busy=true;render();let r;
+  // Vérifie d'abord que Google est bien activé côté serveur : sinon le navigateur tomberait sur une page d'erreur brute.
+  try{const st=await fetch(CFG.supabaseUrl+"/auth/v1/settings",{headers:{apikey:CFG.supabaseKey}}).then(x=>x.ok?x.json():null);
+    if(st&&st.external&&st.external.google===false){AUTH={busy:false,msg:"La connexion Google n'est pas encore activée. Utilise ton e-mail en attendant. · Google sign-in isn't enabled yet: use your e-mail for now.",err:true};return;}}catch(e){}
   try{r=await SYNC.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});}catch(e){r={error:e};}
   AUTH.busy=false;
   if(r&&r.error){const m=String(r.error.message||r.error);AUTH={msg:/provider is not enabled|unsupported provider/i.test(m)?"La connexion Google n'est pas encore activée. Utilise ton e-mail en attendant. · Google sign-in isn't enabled yet: use your e-mail for now.":authErr(m),err:true};}
@@ -2056,6 +2068,7 @@ function accountHtml(){
 }
 async function syncInit(){
   if(!SYNC.on)return;
+  authUrlError();
   let ok;SYNC.ready=new Promise(r=>ok=r);
   try{
     await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
