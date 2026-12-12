@@ -255,7 +255,7 @@ async function loadCourse(code){
     window.LESSONS={};window.TESTS={};c.LL=ll;
     if(c.lazy0==null)c.lazy0=c.lazy||"";
     if(c.lazy0)c.lazy=ll==="en"?c.lazy0.replace("/dist/","/dist/en/"):c.lazy0;
-    for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/"):f);
+    for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/").replace("courses/id/placement.js","courses/id/dist/en/placement.js"):f);
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
