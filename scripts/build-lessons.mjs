@@ -20,4 +20,14 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive:
 const head = '/* Généré par scripts/build-lessons.mjs depuis courses/id/jalan-*.js : ne pas éditer. */\n';
 fs.writeFileSync(OUT + '/index.js', head + 'window.LESSONS=window.LESSONS||{};Object.assign(window.LESSONS,' + JSON.stringify(idx) + ');\n');
 for (const [u, ls] of Object.entries(byUnit)) fs.writeFileSync(OUT + '/u' + u + '.js', head + 'Object.assign(window.LESSONS,' + JSON.stringify(ls) + ');\n');
+// Version anglaise : courses/id/en/*.json (texte français -> anglais), écrite dans dist/en/ avec la même forme.
+// Un texte sans traduction reste en français : on peut traduire semaine par semaine.
+const EN = {}; if (fs.existsSync(D + '/en')) for (const f of fs.readdirSync(D + '/en').filter(f => f.endsWith('.json')).sort()) Object.assign(EN, JSON.parse(fs.readFileSync(D + '/en/' + f, 'utf8')));
+const SKIP = new Set(['id', 'kind', 'title', 'emoji', 'level', 'say']);
+const tr = (o, k) => typeof o === 'string' ? (SKIP.has(k) ? o : (EN[o] != null ? EN[o] : o)) : Array.isArray(o) ? o.map(x => tr(x, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([kk, v]) => [kk, tr(v, kk)])) : o;
+fs.mkdirSync(OUT + '/en', { recursive: true });
+fs.writeFileSync(OUT + '/en/index.js', head + 'window.LESSONS=window.LESSONS||{};Object.assign(window.LESSONS,' + JSON.stringify(tr(idx)) + ');\n');
+for (const [u, ls] of Object.entries(byUnit)) fs.writeFileSync(OUT + '/en/u' + u + '.js', head + 'Object.assign(window.LESSONS,' + JSON.stringify(tr(ls)) + ');\n');
+const used = new Set(); const walk = o => { if (typeof o === 'string') { if (EN[o] != null) used.add(o); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(L);
+console.log('anglais :', Object.keys(EN).length, 'traductions, dont', used.size, 'utilisées');
 console.log('leçons', Object.keys(L).length, 'unités', Object.keys(byUnit).length, 'index', Math.round(fs.statSync(OUT + '/index.js').size / 1024) + ' Ko');

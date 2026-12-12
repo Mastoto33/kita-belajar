@@ -638,7 +638,7 @@ const s = {
 "Question": "Question",
 /* cours de français en anglais (vérif. du 12/12) */
 "Mot de passe oublié ?": "Forgot your password?", "Recevoir un lien de connexion": "Email me a sign-in link",
-"Débutant · Beginner": "Beginner", "Ouvrir la carte →": "Open the map →", "Café": "Café", "Café-restaurant": "Café-restaurant", "le nom": "le nom", 
+"Débutant · Beginner": "Beginner", "Ce qu'il faut retenir": "What to remember", "Exercice 1 · Terjemahkan": "Exercise 1 · Terjemahkan (translate)", "Exercice 2 · Lengkapi": "Exercise 2 · Lengkapi (fill in)", "justes du premier coup": "right on the first try", "Ouvrir la carte →": "Open the map →", "Café": "Café", "Café-restaurant": "Café-restaurant", "le nom": "le nom", 
 "Îles": "Islands", "Îles Mentawai": "Mentawai Islands", "Îles Raja Ampat": "Raja Ampat Islands",
 "Sur une fiche (province, ville, lieu, plat), touche « J'y suis allé » : ton carnet se remplit ici.": "On any page (province, city, place, dish), tap “I've been there”: your notebook fills up here.",
 "Ton carnet est vide. Sur la fiche d'une province, d'une ville, d'un lieu ou d'un plat, touche « J'y suis allé » ou « Je l'ai goûté ».": "Your notebook is empty. On the page of a province, city, place or dish, tap “I've been there” or “I've tasted it”.",
@@ -760,6 +760,8 @@ const re = [
   [/^Dans quelle province (de |d')(.+) \? Touche-la sur la carte\.$/, "Which province of $2? Tap it on the map."],
   [/^Dans quelle province \? Touche-la sur la carte\.$/, "Which province? Tap it on the map."],
   [/^Mini-test Unité (\d+)$/, "Unit $1 mini-test"],
+  [/^(\d+) \/ (\d+) justes du premier coup$/, "$1 / $2 right on the first try"],
+  [/^Suite : (.+)$/, "Next: $1"],
   [/^(.+)\. Inscrit au patrimoine culturel immatériel de l'UNESCO en (\d{4})\.$/, "$1. Inscribed on UNESCO's Intangible Cultural Heritage list in $2."],
   [/^(\d+) régions? en favoris$/, (m, n) => n + " region" + (n === "1" ? "" : "s") + " in favourites"],
   [/^(\d+) tampons? dans ton carnet de voyage · (.+)$/, (m, n, r) => n + " stamp" + (n === "1" ? "" : "s") + " in your travel notebook · " + r],
