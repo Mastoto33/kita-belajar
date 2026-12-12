@@ -25,11 +25,15 @@ for (const f of FEEDS) {
     for (const it of xml.split(/<item[\s>]/i).slice(1)) {
       const t = tag(it, 'title'), u = tag(it, 'link') || (/<guid[^>]*>(https?:[^<]+)<\/guid>/i.exec(it) || [])[1] || '', x = tag(it, 'description');
       const d = new Date(tag(it, 'pubDate') || tag(it, 'dc:date') || Date.now());
+      /* vignette : media:content, media:thumbnail, enclosure image ou première image de la description */
+      const im = (/<media:(?:content|thumbnail)[^>]*url="([^"]+)"/i.exec(it) || /<enclosure[^>]*url="([^"]+)"[^>]*type="image/i.exec(it) || /<enclosure[^>]*type="image[^"]*"[^>]*url="([^"]+)"/i.exec(it) || /<img[^>]*src="([^"]+)"/i.exec(ent(it)) || [])[1] || '';
       if (!t || !/^https?:/.test(u)) continue;
       if (!f.all && !(f.loose ? LOOSE.test(t) : KEEP.test(t + ' ' + x))) continue;
       if (f.max && n >= f.max) break;
       const key = u.split('?')[0]; if (seen.has(key)) continue; seen.add(key);
-      out.push({ t: cut(t, 160), u, s: f.s, l: f.l, d: isNaN(d) ? new Date().toISOString() : d.toISOString(), x: cut(x, 180) }); n++;
+      const o = { t: cut(t, 160), u, s: f.s, l: f.l, d: isNaN(d) ? new Date().toISOString() : d.toISOString(), x: cut(x, 320) };
+      if (/^https:\/\//.test(im)) o.i = ent(im);
+      out.push(o); n++;
     }
     report.push(f.s + ' (' + f.l + ') ' + n);
   } catch (e) { report.push(f.s + ' (' + f.l + ') erreur ' + e.message); }

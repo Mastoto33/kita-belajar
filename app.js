@@ -220,7 +220,7 @@ function mergeProfile(x,y){
   m.srs=m.srs||{};Object.keys(o.srs||{}).forEach(k=>{const b=o.srs[k],c=m.srs[k];if(!c||(b.n||0)>(c.n||0)||((b.n||0)===(c.n||0)&&String(b.d||"")>String(c.d||"")))m.srs[k]=b;});
   m.days=m.days||{};Object.keys(o.days||{}).forEach(k=>{const b=o.days[k],c=m.days[k];if(!c){m.days[k]=b;return;}Object.keys(b).forEach(f=>{if(typeof b[f]==="number")c[f]=mx(c[f],b[f]);});});
   m.badges=Object.assign({},o.badges||{},m.badges||{});
-  ["favs","fav","prep"].forEach(f=>{if(o[f]&&typeof o[f]==="object")m[f]=Object.assign({},o[f],m[f]||{});});
+  ["favs","fav","prep","been"].forEach(f=>{if(o[f]&&typeof o[f]==="object")m[f]=Object.assign({},o[f],m[f]||{});});
   if(!m.place&&o.place)m.place=o.place;else if(m.place&&o.place&&!m.place.res&&o.place.res)m.place.res=o.place.res;
   m.xp=mx(m.xp,o.xp)||0;m.stat=m.stat||{};Object.keys(o.stat||{}).forEach(k=>{if(typeof o.stat[k]==="number")m.stat[k]=mx(m.stat[k],o.stat[k]);});
   ["onbDone","seenProv"].forEach(f=>{if(o[f])m[f]=o[f];});
@@ -254,7 +254,7 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/pcities.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js","countries/id/mymap.js"])await loadScript(f);}catch(e){}}
+  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/pcities.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js","countries/id/cities2.js","countries/id/mymap.js"])await loadScript(f);}catch(e){}}
   if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   if(c.lazy&&P)await warmUnits();
@@ -441,7 +441,12 @@ const BADGES=[
   ["goal7","target",["Objectif x7","Goal x7"],["Objectif du jour atteint 7 fois","Daily goal reached 7 times"],()=>Object.values(P.days).filter(d=>d.goal).length>=7],
   ["xp1k","star",["1000 XP","1000 XP"],["1000 XP gagnés","1000 XP earned"],()=>P.xp>=1000],
   ["fix20","mend",["Plus d'erreurs","Fixer"],["20 erreurs corrigées","20 mistakes fixed"],()=>(P.stat.fixed||0)>=20],
-  ["explo","map",["Explorateur","Explorer"],["5 régions en favoris","5 regions in favourites"],()=>Object.keys((P.favs)||{}).filter(k=>k.startsWith("p:")).length>=5,"id"]
+  ["explo","map",["Explorateur","Explorer"],["5 régions en favoris","5 regions in favourites"],()=>Object.keys((P.favs)||{}).filter(k=>k.startsWith("p:")).length>=5,"id"],
+  ["stamp1","stamp",["Premier tampon","First stamp"],["1 lieu visité ou plat goûté","1 place visited or dish tasted"],()=>beenKeys().length>=1,"id"],
+  ["prov5","pin",["Globe-trotter","Globetrotter"],["5 provinces visitées","5 provinces visited"],()=>beenProv().length>=5,"id"],
+  ["isl3","peak",["Trois îles","Three islands"],["3 grandes îles visitées","3 main islands visited"],()=>beenIsl().length>=3,"id"],
+  ["java6","flag",["Java au complet","All of Java"],["Les 6 provinces de Java visitées","All 6 Java provinces visited"],()=>((ISLANDS.find(i=>i[0]==="jawa")||[])[2]||[]).every(k=>beenProv().includes(k)),"id"],
+  ["food10","bowl",["Gourmet","Foodie"],["10 plats goûtés","10 dishes tasted"],()=>beenKeys().filter(k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";}).length>=10,"id"]
 ];
 function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code);}
 function checkBadges(){
@@ -464,7 +469,7 @@ function parseHash(){
   if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
   if((m=/^v\/([a-z0-9-]+)$/.exec(h))&&window.CITIES&&CITIES.some(x=>x.id===m[1]))return {v:"ville",id:m[1]};
   if((m=/^it\/([a-z0-9-]+)$/.exec(h))&&window.ITINS&&ITINS.some(x=>x.id===m[1]))return {v:"it",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start","culture","music","trends","spots","carte","prep"].includes(h))return {v:h};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start","culture","music","trends","spots","carte","prep","been"].includes(h))return {v:h};
   return {v:"home"};
 }
 function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="ville"?"#v/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
@@ -501,12 +506,12 @@ try{matchMedia("(pointer:fine)").addEventListener("change",()=>{if(applyDev()&&P
 /* Grandes entrées. Téléphone : 5 onglets, Ma prof rangée dans Apprendre. PC et tablette : Ma prof a sa propre entrée. */
 const NAVL={home:["Accueil","Accueil"],path:["Apprendre","Apprendre"],classes:["Ma prof","Ma prof"],map:["Voyage & découverte","Voyage"],culture:["Pop-culture & actu","Culture"],me:["Profil","Profil"]};
 function tabRoutes(){return PLAT()?(DEV()==="tel"?["home","path","map","culture","me"]:["home","path","classes","map","culture","me"]):["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
+function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
 /* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
-const SUBS={path:[["path","Parcours"],["review","Réviser"]],map:[["map","Explorer"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["prep","Préparer mon voyage"]],culture:[["culture","Actualités"],["music","Musique & tendances"],["history","Histoire & figures"],["quiz","Quiz"]],me:[["me","Profil"],["stats","Progrès"],["favs","Favoris"]]};
+const SUBS={path:[["path","Parcours"],["review","Réviser"]],map:[["map","Explorer"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["prep","Préparer mon voyage"]],culture:[["culture","Actualités"],["music","Musique & tendances"],["history","Histoire & figures"],["quiz","Quiz"]],me:[["me","Profil"],["stats","Progrès"],["favs","Favoris"],["been","Carnet de voyage"]]};
 /* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
 function subOf(v){return ({carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",itins:"prep",it:"prep",trends:"music",figures:"history",lesson:"path",bank:"path",placement:"path"})[v]||v;}
-const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Accueil",path:"Apprendre",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Voyage & découverte",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Profil",search:"Recherche"};
+const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Accueil",path:"Apprendre",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Voyage & découverte",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Profil",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),dev=DEV(),sv=subOf(ROUTE.v),base=t.tabsBase||t.tabs;
   const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
@@ -529,7 +534,7 @@ function barNav(){const root=["home","path","classes","map","culture","me"].incl
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 /* pastilles défilantes : la sous-rubrique active reste visible */
 function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
-function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")animMap();if(window.MEDIA)hydrateWp();}
+function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")mapInit();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(RECOVER)return recoverView();
   if(ROUTE.v==="u")return pubView();
@@ -542,14 +547,14 @@ function render0(){
   if(v==="welcome"||v==="newprofile")return welcome();
   document.documentElement.dataset.course=C.code;
   tabs();barStats();barNav();
-  $("#app").classList.remove("ldw");$("#app").classList.toggle("read",["prov","cat","lesson","bank","history"].includes(v));
+  $("#app").classList.remove("ldw");$("#app").classList.toggle("read",["prov","cat","lesson","bank"].includes(v));
   if(v==="home")return home();
   if(v==="path")return path();
   if(v==="review")return review();
   if(v==="stats")return stats();
   if(v==="me")return me();
   if(v==="search")return searchView();
-  if(PLAT()){if(v==="map")return jdash();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov"){provView();return listDetail();}if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();}
+  if(PLAT()){if(v==="map")return jdash();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov"){provView();return listDetail();}if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();if(v==="been")return beenView();}
   else if(["map","carte","prep","spots","ville","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
   if(v==="start")return startView();
@@ -580,7 +585,7 @@ function seenCount(){return GEO.p.filter(p=>provSeen(p.k)).length;}
 function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});
   let s='<svg class="jmap'+(o.cls?" "+o.cls:"")+'" id="'+(o.id||"")+'" viewBox="'+vb.join(" ")+'" role="img" aria-label="Carte des provinces d\'Indonésie">';
   s+='<g class="sea" aria-hidden="true"><path d="M-200 '+(GEO.h*.2)+'q60-8 120 0t120 0" /></g><g class="pvs">';
-  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.hl&&o.hl.includes(p.k)?" hl":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
+  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.hl&&o.hl.includes(p.k)?" hl":"")+(o.been&&o.been.includes(p.k)?" been":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
     s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="'+(o.act||"prov")+'" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
   s+='</g>';
   if(o.path){const pts=o.pts;let d=o.path;
@@ -604,34 +609,95 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>'))+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot fav" title="Dans mes favoris">'+HEART+'</span>':'<span class="go">→</span>')+'</button>';}
 
+/* ---------- La carte : on se déplace librement (glisser, molette, pincer), les lieux se regroupent en bulles
+   quand on est loin, une province touchée ouvre une mini-fiche flottante (feuille en bas sur téléphone). ---------- */
+const ISLW={sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"};
 function jelajah(){
-  const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?GEO.p.map(p=>p.k):isl[2];
-  const vb=MAPZ==="all"?[0,0,GEO.w,GEO.h]:vbFor(keys);
+  const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?null:isl[2];
   let h=hero("38 provinces","Voyage & découverte","La carte","h1")+jelajahNav("carte")+
-   '<div class="chips isl" role="tablist">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="chip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+
-   (window.MYMAP?'<div class="chips"><button class="chip'+(pinsOn()?" on":"")+'" data-act="pins" aria-pressed="'+pinsOn()+'">'+ik("pin")+' Nos lieux <span class="cnt">'+MYMAP.pins.length+'</span></button></div>':"")+
-   '<div class="mapwrap">'+mapSvg({id:"imap",vb:MAPVB||vb,sel:MAPSEL,hl:MAPZ==="all"?null:keys,cls:"draw"}).replace(/<\/svg>$/,pinsSvg(MAPVB||vb)+'</svg>')+
-   (pinsOn()?'<div class="legend small">'+Object.entries(MYMAP.layers).map(([k,v])=>'<span><i class="lg mp-'+k+'"></i>'+esc(ENX()?v[1]:v[0])+'</span>').join("")+'</div>':"")+
-   (seenCount()?'<div class="legend small"><span><i class="lg seen"></i>Mes régions favorites</span></div>':"")+'</div>';
-  h+='<div class="vbtarget" hidden data-vb="'+vb.join(" ")+'"></div>';
-  const mp=MPIN!=null&&window.MYMAP?MYMAP.pins[MPIN]:null;
-  if(mp){const ci=mp.cat?CATALOG.findIndex(x=>x.n===mp.cat):-1,it=ci>=0?CATALOG[ci]:null;
-    h+='<div class="card plain psel">'+wimg(it?it.w:mp.w,"hero")+'<div class="row between"><span class="eyebrow">'+esc(ENX()?MYMAP.layers[mp.l][1]:MYMAP.layers[mp.l][0])+'</span><span class="tag">Notre carte</span></div><h2>'+esc(mp.n)+'</h2>'+(it?'<p>'+esc(it.h)+'</p>':"")+
-     '<div class="row">'+(it?'<button class="btn primary" data-act="opencat" data-i="'+ci+'">Ouvrir la fiche →</button>':"")+'<a class="btn" href="https://www.google.com/maps/search/?api=1&query='+mp.lat+','+mp.lon+'" target="_blank" rel="noopener">Google Maps ↗</a><button class="btn" data-act="mpin" data-i="">Fermer</button></div></div>';}
-  else if(MAPSEL&&PROV[MAPSEL]){const p=PROV[MAPSEL],i=ISLOF(MAPSEL);
-    h+='<div class="card plain psel">'+wimg(MED().prov[MAPSEL],"hero")+'<div class="row between"><span class="eyebrow">'+esc(i[1])+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h2>'+esc(p.n)+'</h2>'+
-      (p.lead?'<p>'+esc(p.lead)+'</p>':'<p class="muted">Capitale : <b>'+esc(p.cap)+'</b>. La fiche détaillée arrivera après la région pilote, Java.</p>')+
-      '<div class="row"><button class="btn '+(p.lead?"primary":"")+'" data-act="openprov" data-k="'+MAPSEL+'">'+(p.lead?"Ouvrir la fiche":"Voir l'essentiel")+' →</button></div></div>';}
-  else h+='<p class="small muted">Touche une île pour zoomer, puis une province pour lire sa fiche.</p>';
-  h+=(MAPZ==="all"?'<h2>Les grandes îles</h2><div class="islgrid">'+ISLANDS.map(i=>'<button class="islc" data-act="isl" data-z="'+i[0]+'">'+wimg(({sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"})[i[0]],"cat isl",'<span class="cat-ph">'+mapSvg({vb:vbFor(i[2],.08),inert:true,seen:false,cls:"mini"})+'</span>')+'<span class="ccat-t"><b>'+esc(i[1])+'</b><span class="small muted">'+i[2].length+' province'+(i[2].length>1?"s":"")+' · '+i[2].filter(provSeen).length+' explorée'+(i[2].filter(provSeen).length>1?"s":"")+'</span></span></button>').join("")+'</div>'
+   '<div class="mapstage" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],sel:MAPSEL,hl:keys,cls:"draw",been:beenProv()}).replace(/<\/svg>$/,'<g class="mlabels"></g><g class="mpins"></g></svg>')+
+   '<div class="mtop"><div class="mchips" role="tablist" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
+   '<div class="mctl" role="group" aria-label="Zoom"><button data-act="mzoom" data-d="1" aria-label="Zoomer">'+ik("plus")+'</button><button data-act="mzoom" data-d="-1" aria-label="Dézoomer">'+ik("minus")+'</button><button data-act="isl" data-z="all" aria-label="Voir tout l\'archipel">'+ik("fit")+'</button>'+
+   (window.MYMAP?'<button class="'+(pinsOn()?"on":"")+'" data-act="pins" aria-pressed="'+pinsOn()+'" aria-label="Nos lieux" title="Nos lieux ('+MYMAP.pins.length+')">'+ik("pin")+'</button>':"")+'</div>'+
+   '<div class="mleg small">'+(pinsOn()?Object.entries(MYMAP.layers).map(([k,v])=>'<span><i class="lg mp-'+k+'"></i>'+esc(ENX()?v[1]:v[0])+'</span>').join(""):"")+(beenProv().length?'<span><i class="lg been"></i>Visitées</span>':"")+'</div>'+
+   '<div class="mhint small" aria-hidden="true">'+(DEV()==="pc"?"Glisse pour te déplacer · molette pour zoomer":"Glisse pour te déplacer · pince pour zoomer")+'</div>'+
+   '<div class="mpop" id="mpop" hidden></div></div>';
+  h+='<div class="vbtarget" hidden data-z="'+MAPZ+'"></div>';
+  h+=(MAPZ==="all"?'<h2>Les grandes îles</h2><div class="islgrid">'+ISLANDS.map(i=>'<button class="islc" data-act="isl" data-z="'+i[0]+'">'+wimg(ISLW[i[0]],"cat isl",'<span class="cat-ph">'+mapSvg({vb:vbFor(i[2],.08),inert:true,seen:false,cls:"mini"})+'</span>')+'<span class="ccat-t"><b>'+esc(i[1])+'</b><span class="small muted">'+i[2].length+' province'+(i[2].length>1?"s":"")+' · '+i[2].filter(k=>beenProv().includes(k)).length+' visitée'+(i[2].filter(k=>beenProv().includes(k)).length>1?"s":"")+'</span></span></button>').join("")+'</div>'
      :'<h2>'+esc(isl[1])+'</h2><div class="stack">'+isl[2].map(k=>provCard(k)).join("")+'</div>')+
    '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
   $("#app").innerHTML=h;}
-let MPIN=null;
+let MPIN=null,MDRAG=0,MRO=null;
 function pinsOn(){return !!window.MYMAP&&!(P&&P.nopins);}
 function pinXY(p){return [4.5+(p.lon-95.01)*21.552,6.3+(5.835-p.lat)*21.552];}
-function pinsSvg(vb){if(!pinsOn())return "";const cw=Math.min(innerWidth-40,960),r=(innerWidth<600?4.5:5.5)*vb[2]/Math.max(300,cw);
-  return '<g class="mpins">'+MYMAP.pins.map((p,i)=>{const xy=pinXY(p);return '<circle class="mp mp-'+p.l+(i===MPIN?" on":"")+'" cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="'+(i===MPIN?r*1.5:r).toFixed(2)+'" data-act="mpin" data-i="'+i+'" tabindex="0"><title>'+esc(p.n)+'</title></circle>';}).join("")+'</g>';}
+/* vue courante : le viewBox suit toujours les proportions de la scène (1 unité = même taille en x et en y) */
+function mStage(){const st=$("#mstage"),m=$("#imap");if(!st||!m)return null;const r=m.getBoundingClientRect();return {st,m,r,ar:r.height/Math.max(1,r.width)};}
+function mFit(box,pad){const S=mStage();if(!S)return box;pad=pad==null?.06:pad;let [x,y,w,h]=box;x-=w*pad;y-=h*pad;w*=1+2*pad;h*=1+2*pad;
+  const need=w*S.ar;if(need>=h){y-=(need-h)/2;h=need;}else{const nw=h/S.ar;x-=(nw-w)/2;w=nw;h=nw*S.ar;}return [x,y,w,h];}
+function mClamp(v){const S=mStage();if(!S)return v;let [x,y,w,h]=v;const maxW=GEO.w*1.6,minW=GEO.w/14;
+  if(w>maxW){const k=maxW/w;x+=(w-maxW)/2;y+=(h-h*k)/2;w=maxW;h*=k;}if(w<minW){const k=minW/w;x-=(minW-w)/2;y-=(h*k-h)/2;w=minW;h*=k;}
+  const mx=w*.35,my=h*.35;x=Math.min(Math.max(x,-mx),GEO.w-w+mx);y=Math.min(Math.max(y,-my),GEO.h-h+my);if(w>GEO.w+2*mx)x=(GEO.w-w)/2;if(h>GEO.h+2*my)y=(GEO.h-h)/2;return [x,y,w,h];}
+function mSet(v,anim){const S=mStage();if(!S)return;v=mClamp(v);
+  const done=()=>{MAPVB=v;mDecor();};
+  if(!anim||!MAPVB||(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){S.m.setAttribute("viewBox",v.map(n=>n.toFixed(2)).join(" "));done();return;}
+  const from=MAPVB.slice(),t0=performance.now(),D=600;MAPVB=v;
+  (function step(now){const q=Math.min(1,(now-t0)/D),e=1-Math.pow(1-q,3),c=from.map((a,i)=>a+(v[i]-a)*e);S.m.setAttribute("viewBox",c.map(n=>n.toFixed(2)).join(" "));MAPVB=c;mDecor(true);if(q<1)requestAnimationFrame(step);else done();})(t0);}
+function mZoomAt(f,px,py){const S=mStage();if(!S||!MAPVB)return;const [x,y,w,h]=MAPVB,ux=x+px/S.r.width*w,uy=y+py/S.r.height*h,nw=w/f,nh=h/f;
+  mSet([ux-(ux-x)/f,uy-(uy-y)/f,nw,nh]);}
+/* décor qui dépend du zoom : bulles de lieux, noms des provinces, position de la mini-fiche */
+function mDecor(light){const S=mStage();if(!S||!MAPVB)return;const [x,y,w,h]=MAPVB,u=w/S.r.width,inV=(a,b,m)=>a>x-m&&a<x+w+m&&b>y-m&&b<y+h+m;
+  const c=GEO.p.reduce((o,p)=>(o[p.k]=p.c,o),{});
+  /* noms des provinces dès qu'on est assez près */
+  const lab=S.m.querySelector(".mlabels");if(lab){let t="";if(w<GEO.w/2.6){const fs=11.5*u;GEO.p.forEach(p=>{const q=c[p.k];if(!q||!inV(q[0],q[1],0)||!PROV[p.k])return;t+='<text x="'+q[0]+'" y="'+q[1]+'" font-size="'+fs.toFixed(2)+'" style="stroke-width:'+(3*u).toFixed(2)+'">'+esc(PROV[p.k].n.replace(/^(DKI|DI) /,""))+'</text>';});}lab.innerHTML=t;}
+  /* lieux : regroupés sur une grille de 52 px à l'écran */
+  const g=S.m.querySelector(".mpins");if(g){let t="";if(pinsOn()){const cell=44*u,B=[];MYMAP.pins.forEach((p,i)=>{const q=pinXY(p);if(!inV(q[0],q[1],cell))return;const c_=B.find(c=>Math.hypot(c.x-q[0],c.y-q[1])<cell);
+      if(c_){c_.L.push([i,q]);c_.x=c_.L.reduce((a,b)=>a+b[1][0],0)/c_.L.length;c_.y=c_.L.reduce((a,b)=>a+b[1][1],0)/c_.L.length;}else B.push({x:q[0],y:q[1],L:[[i,q]]});});
+    for(let m_=true;m_;){m_=false;for(let a=0;a<B.length&&!m_;a++)for(let b=a+1;b<B.length;b++)if(Math.hypot(B[a].x-B[b].x,B[a].y-B[b].y)<cell*.9){B[a].L=B[a].L.concat(B[b].L);B[a].x=B[a].L.reduce((s_,z)=>s_+z[1][0],0)/B[a].L.length;B[a].y=B[a].L.reduce((s_,z)=>s_+z[1][1],0)/B[a].L.length;B.splice(b,1);m_=true;break;}}
+    B.map(c=>c.L).forEach(L=>{if(L.length===1||w<GEO.w/9){L.forEach(([i,q])=>{const p=MYMAP.pins[i],r=(i===MPIN?8:5.5)*u;t+='<circle class="mp mp-'+p.l+(i===MPIN?" on":"")+'" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r.toFixed(2)+'" style="stroke-width:'+(1.5*u).toFixed(2)+'" data-act="mpin" data-i="'+i+'" tabindex="0"><title>'+esc(p.n)+'</title></circle>';});return;}
+      const cx=L.reduce((a,b)=>a+b[1][0],0)/L.length,cy=L.reduce((a,b)=>a+b[1][1],0)/L.length,r=(11+Math.min(9,L.length))*u,
+        xs=L.map(b=>b[1][0]),ys=L.map(b=>b[1][1]),bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)];
+      t+='<g class="mclu" data-act="mclu" data-b="'+bb.map(n=>n.toFixed(1)).join(" ")+'" tabindex="0" role="button" aria-label="'+L.length+' lieux : zoomer"><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(2)+'" style="stroke-width:'+(2*u).toFixed(2)+'"/><text x="'+cx.toFixed(1)+'" y="'+cy.toFixed(1)+'" font-size="'+(12*u).toFixed(2)+'">'+L.length+'</text></g>';});}
+    g.innerHTML=t;}
+  if(!light)mPopPos();}
+function mPopPos(){const S=mStage(),pp=$("#mpop");if(!S||!pp||pp.hidden||!MAPVB)return;if(DEV()==="tel"||S.r.width<620){pp.classList.add("sheet");pp.style.left=pp.style.top="";return;}
+  pp.classList.remove("sheet");let q=null;if(MPIN!=null&&window.MYMAP&&MYMAP.pins[MPIN])q=pinXY(MYMAP.pins[MPIN]);else if(MAPSEL){const g=GEO.p.find(p=>p.k===MAPSEL);q=g&&g.c;}if(!q)return;
+  const [x,y,w,h]=MAPVB,sx=(q[0]-x)/w*S.r.width,sy=(q[1]-y)/h*S.r.height,W=pp.offsetWidth,H=pp.offsetHeight,sw=S.st.clientWidth,sh=S.st.clientHeight;
+  let lx=sx+18;if(lx+W>sw-10)lx=sx-W-18;lx=Math.max(10,Math.min(lx,sw-W-10));let ly=Math.max(56,Math.min(sy-H/2,sh-H-10));pp.style.left=lx+"px";pp.style.top=ly+"px";}
+/* mini-fiche : province (photo, capitale, accroche, boutons) ou lieu de « Nos lieux » */
+function mapPop(){const pp=$("#mpop");if(!pp)return;const m=$("#imap");
+  if(m)m.querySelectorAll(".pv.sel").forEach(e=>e.classList.remove("sel"));
+  let h="";const mp=MPIN!=null&&window.MYMAP?MYMAP.pins[MPIN]:null;
+  if(mp){const ci=mp.cat?CATALOG.findIndex(x=>x.n===mp.cat):-1,it=ci>=0?CATALOG[ci]:null;
+    h=wimg(it?it.w:mp.w,"mpimg",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<div class="mpb"><div class="row between"><span class="eyebrow">'+esc(ENX()?MYMAP.layers[mp.l][1]:MYMAP.layers[mp.l][0])+'</span><button class="mpx" data-act="mpclose" aria-label="Fermer">'+ik("cross")+'</button></div><h3>'+esc(mp.n)+'</h3>'+(it?'<p class="small clamp3">'+esc(it.h)+'</p>':"")+
+     '<div class="row">'+(it?'<button class="btn sm primary" data-act="opencat" data-i="'+ci+'">Ouvrir la fiche →</button>'+beenBtn("c:"+it.fk,"sm"):"")+'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+mp.lat+','+mp.lon+'" target="_blank" rel="noopener">Google Maps ↗</a></div></div>';}
+  else if(MAPSEL&&PROV[MAPSEL]){const k=MAPSEL,p=PROV[k],i=ISLOF(k),gc=gateCities(k)[0];
+    const el=m&&m.querySelector('.pv[data-k="'+k+'"]');if(el)el.classList.add("sel");
+    h=wimg(MED().prov[k],"mpimg",'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.5),sel:k,inert:true,seen:false,cls:"mini"})+'</span>')+'<div class="mpb"><div class="row between"><span class="eyebrow">'+esc(i[1])+(isBeen("p:"+k)?' · visitée':"")+'</span><button class="mpx" data-act="mpclose" aria-label="Fermer">'+ik("cross")+'</button></div><h3>'+esc(p.n)+'</h3>'+
+     '<p class="small muted">Capitale : <b>'+esc(p.cap)+'</b>'+(p.pop?' · '+esc(p.pop)+' hab.':"")+'</p>'+(p.lead?'<p class="small clamp3">'+esc(p.lead)+'</p>':"")+
+     '<button class="btn sm primary" data-act="openprov" data-k="'+k+'">Fiche de la province →</button>'+
+     '<div class="mpbtns">'+(gc?'<button class="btn sm" data-act="city" data-id="'+gc.id+'" title="Fiche de la ville">'+ik("pin")+' '+esc(gc.n)+'</button>':"")+beenBtn("p:"+k,"sm")+favBtn("p:"+k)+'</div></div>';}
+  pp.innerHTML=h;pp.hidden=!h;if(h){pp.classList.remove("in");void pp.offsetWidth;pp.classList.add("in");if(window.MEDIA)hydrateWp();}mDecor();}
+function mapInit(){const S=mStage();if(!S)return;const {st,m}=S;
+  const tg=document.querySelector(".vbtarget"),z=tg?tg.dataset.z:"all",isl=ISLANDS.find(i=>i[0]===z),target=mFit(z==="all"?(DEV()==="tel"?[150,40,560,300]:[0,0,GEO.w,GEO.h]):vbFor(isl[2],0),z==="all"?.02:.08);
+  const fromOld=MAPVB&&MAPVB.length===4;if(!fromOld){m.setAttribute("viewBox",target.join(" "));MAPVB=target;mDecor();}else{m.setAttribute("viewBox",MAPVB.join(" "));mDecor();if(MAPVB.join()!==target.join()&&mapInit.z!==z)mSet(target,true);}
+  mapInit.z=z;
+  if(MAPSEL||MPIN!=null)mapPop();
+  const P_=new Map();let start=null,moved=0;
+  m.addEventListener("pointerdown",e=>{if(e.button>0)return;P_.set(e.pointerId,[e.clientX,e.clientY]);start={vb:MAPVB.slice(),pts:new Map(P_)};moved=0;st.classList.add("grab");},{passive:true});
+  const up=e=>{if(!P_.has(e.pointerId))return;P_.delete(e.pointerId);if(P_.size){start={vb:MAPVB.slice(),pts:new Map(P_)};}else{st.classList.remove("grab","drag");if(moved>6)MDRAG=Date.now();mPopPos();}};
+  addEventListener("pointerup",up);addEventListener("pointercancel",up);
+  m.addEventListener("pointermove",e=>{if(!P_.has(e.pointerId)||!start)return;P_.set(e.pointerId,[e.clientX,e.clientY]);const r=m.getBoundingClientRect(),[x,y,w,h]=start.vb;
+    const a=[...P_.values()],b=[...start.pts.values()];if(a.length!==b.length)return;
+    if(a.length===1){const dx=a[0][0]-b[0][0],dy=a[0][1]-b[0][1];moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved<=6)return;st.classList.add("drag");
+      const v=mClamp([x-dx/r.width*w,y-dy/r.height*h,w,h]);m.setAttribute("viewBox",v.join(" "));MAPVB=v;mDecor(true);mPopPos();}
+    else{const d0=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]),d1=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(!d0)return;moved=99;
+      const f=d1/d0,cx0=(b[0][0]+b[1][0])/2-r.left,cy0=(b[0][1]+b[1][1])/2-r.top,cx1=(a[0][0]+a[1][0])/2-r.left,cy1=(a[0][1]+a[1][1])/2-r.top,
+        ux=x+cx0/r.width*w,uy=y+cy0/r.height*h,nw=w/f,nh=h/f;
+      const v=mClamp([ux-cx1/r.width*nw,uy-cy1/r.height*nh,nw,nh]);m.setAttribute("viewBox",v.join(" "));MAPVB=v;mDecor(true);}});
+  m.addEventListener("wheel",e=>{e.preventDefault();const r=m.getBoundingClientRect();mZoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  m.addEventListener("dblclick",e=>{const r=m.getBoundingClientRect();mZoomAt(2,e.clientX-r.left,e.clientY-r.top);});
+  if(MRO)MRO.disconnect();if("ResizeObserver" in window){MRO=new ResizeObserver(()=>{const S2=mStage();if(!S2||!MAPVB)return;const [x,y,w,h]=MAPVB,nh=w*S2.ar;if(Math.abs(nh-h)>.5){MAPVB=[x,y-(nh-h)/2,w,nh];m.setAttribute("viewBox",MAPVB.join(" "));}mDecor();});MRO.observe(m);}
+  setTimeout(()=>{const hn=st.querySelector(".mhint");if(hn)hn.classList.add("out");},3200);}
 function provinces(){
   let h=hero("38 provinces","Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
@@ -642,6 +708,10 @@ function pcityBlock(k){const L=(window.PCITIES||{})[k];if(!L||!L.length)return "
     cat=CATALOG.findIndex(x=>x.n===c[0]),act=ci?'data-act="city" data-id="'+ci.id+'"':cat>=0?'data-act="opencat" data-i="'+cat+'"':"";
     const inner='<span class="pci">'+ik(cap?"flag":"pin")+'</span><span class="t"><b class="notr">'+esc(c[0])+'</b><span class="small muted">'+esc(en?c[2]:c[1])+'</span></span>'+(cap?'<span class="tag">capitale</span>':"")+(act?'<span class="go">›</span>':"");
     return act?'<button class="pcity" '+act+'>'+inner+'</button>':'<div class="pcity">'+inner+'</div>';}).join("")+'</div>';}
+function gateCities(k){const p=PROV[k]||{};return (window.CITIES||[]).filter(c=>c.k===k).sort((a,b)=>(b.n===p.cap)-(a.n===p.cap));}
+function gateBlock(k){const L=gateCities(k),p=PROV[k]||{},en=ENX();if(!L.length)return "";
+  return '<div class="gates'+(L.length>1?" two":"")+'">'+L.map(c=>{const cap=c.n===p.cap;return '<button class="gate" data-act="city" data-id="'+c.id+'">'+wimg(c.w,"gimg",'<span class="cat-ph">'+vig("bromo")+'</span>')+
+   '<span class="gt"><span class="eyebrow">'+(cap?"La capitale":"Ville-porte")+(isBeen("v:"+c.id)?' · '+ik("stamp")+' visitée':"")+'</span><b class="notr">'+esc(c.n)+'</b><span class="small muted">'+esc(en?c.en:c.fr)+'</span><span class="gmeta small">'+(c.air&&c.air!=="—"?ik("plane")+' '+esc(c.air)+' · ':"")+esc(en?c.daysE:c.days)+' conseillés</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
 /* Tablette (et PC) : écran « liste + fiche » côte à côte ; on change de province sans revenir en arrière. */
 function listDetail(){const dev=DEV();if(dev==="tel"||innerWidth<900||ROUTE.v!=="prov"||!PROV[ROUTE.id])return;
   const app=$("#app"),cur=ROUTE.id,body=app.innerHTML;
@@ -653,10 +723,10 @@ function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");if(P&&!P.seenProv){P.seenProv=1;save();}
   let h='<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
    '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>'+favBar("p:"+k);
-  if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="carte">Retour à la carte</button></div>';
+  if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+gateBlock(k)+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="carte">Retour à la carte</button></div>';
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
-  h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+
+  h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+gateBlock(k)+
    '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"]].concat((window.PCITIES||{})[k]?[["s-vil","Villes"]]:[]).concat([["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"]]).concat((window.CATALOG||[]).some(x=>x.k===k)?[["s-cat","À goûter"]]:[]).concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
    '<h2 id="s-id">Fiche d\'identité</h2>'+idCard([["Capitale",p.cap],["Île",isl[1]],["Population",p.pop+" hab."],["Superficie",p.area],["Langue régionale",p.lang],["Langue officielle","indonésien"]],"Estimations BPS 2023, arrondies.")+
    pcityBlock(k)+'<h2 id="s-sav">À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
@@ -700,11 +770,11 @@ function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.ind
 let HERA=null;
 function history_(){const E=ERAS.filter(er=>HISTORY.some(e=>e.e===er[0])),ix=E.findIndex(er=>er[0]===HERA);
   let h=hero(HISTORY.length+" dates","Pop-culture & actualités","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
-   '<p class="muted">Du plus ancien, à gauche, à aujourd\'hui, à droite. Touche une période pour la déplier.</p>'+
+   '<p class="muted">Du plus ancien, à gauche, à aujourd\'hui, à droite. '+(DEV()==="pc"?"Clique une période pour la déplier ; les flèches du clavier passent à la suivante.":"Fais glisser la frise et touche une période pour la déplier.")+'</p>'+
    '<div class="frise" role="group" aria-label="Périodes"><span class="fline" aria-hidden="true"></span>'+E.map((er,i)=>{const ev=HISTORY.filter(e=>e.e===er[0]),on=er[0]===HERA;
      return '<button class="fera'+(on?" on":"")+'" data-act="hera" data-e="'+er[0]+'"'+(on?' aria-expanded="true"':' aria-expanded="false"')+'><span class="fdot" aria-hidden="true"></span><span class="fy">'+esc(ev[0].y)+'</span><b>'+esc(er[1])+'</b><span class="small muted">'+ev.length+' date'+(ev.length>1?"s":"")+'</span></button>';}).join("")+'</div>';
   if(ix>=0){const er=E[ix],ev=HISTORY.filter(e=>e.e===er[0]);
-    h+='<section class="fpanel"><div class="row between"><h2>'+esc(er[1])+'</h2><span class="small muted">'+esc(ev[0].y)+' → '+esc(ev[ev.length-1].y)+'</span></div>'+carou(ev.map(evCard).join(""),"evcar")+
+    h+='<section class="fpanel"><div class="row between"><h2>'+esc(er[1])+'</h2><span class="small muted">'+esc(ev[0].y)+(ev.length>1?' → '+esc(ev[ev.length-1].y):"")+'</span></div>'+(DEV()==="tel"?carou(ev.map(evCard).join(""),"evcar"):'<div class="evgrid">'+ev.map(evCard).join("")+'</div>')+
      '<div class="row between">'+(ix>0?'<button class="btn sm" data-act="hera" data-e="'+E[ix-1][0]+'">← '+esc(E[ix-1][1])+'</button>':'<span></span>')+(ix<E.length-1?'<button class="btn sm" data-act="hera" data-e="'+E[ix+1][0]+'">'+esc(E[ix+1][1])+' →</button>':"")+'</div></section>';}
   else h+='<div class="box empty fhint">'+ik("clock")+'<p class="muted">Choisis une période sur la frise pour voir ses grandes dates.</p></div>';
   $("#app").innerHTML=h;}
@@ -712,17 +782,28 @@ function initials(n){return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2
 function figCard(f){return '<details class="fig"><summary>'+wimg(MED().fig[FIGURES.indexOf(f)],"face",'<span class="mono">'+esc(initials(f.n))+'</span>')+'<span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
 function figures(){
   $("#app").innerHTML=hero(FIGURES.length+" portraits","Pop-culture & actualités","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
-function myIndo(){const n=seenCount();
-  return '<div class="card plain myindo"><div class="row between"><h3>Mon Indonésie</h3><span class="tag">'+n+' / 38</span></div>'+mapSvg({inert:true,cls:"mini"})+
-   '<p class="small muted">'+(n?"Tes régions favorites sont en couleur.":"Touche le cœur sur la fiche d'une région : elle se colore ici.")+'</p><button class="btn sm" data-act="tab" data-v="carte">Explorer la carte →</button></div>';}
+function myIndo(){const bp=beenProv(),n=bp.length,nb=beenKeys().length;
+  return '<button class="card plain myindo" data-act="tab" data-v="been"><div class="row between"><h3>Mon carnet de voyage</h3><span class="tag">'+n+' / 38 provinces</span></div>'+mapSvg({inert:true,cls:"mini",been:bp,seen:false})+
+   '<p class="small muted">'+(nb?nb+" tampon"+(nb>1?"s":"")+" : les provinces visitées sont en couleur.":"Sur une fiche (province, ville, lieu, plat), touche « J'y suis allé » : ton carnet se remplit ici.")+'</p><span class="linkbtn small">Ouvrir mon carnet →</span></button>';}
+/* Carnet de voyage : ce qu'on a vu et goûté, ce qu'il reste à voir, et les badges du voyageur. */
+const TRAVB=["stamp1","prov5","isl3","java6","food10","explo"];
+function beenView(){const bp=beenProv(),bi=beenIsl(),K=beenKeys().sort((a,b)=>been()[b]-been()[a]),li=UIL==="fr"?0:1;
+  const isFood=k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";};
+  const nf=K.filter(isFood).length,nl=K.filter(k=>!isFood(k)&&k[0]!=="p").length;
+  let h=hero(K.length+" tampon"+(K.length>1?"s":""),"Profil","Mon carnet de voyage","h1")+sayaNav("been");
+  h+='<div class="tiles sum"><div class="tile"><b>'+bp.length+'<small>/38</small></b><span>provinces</span></div><div class="tile"><b>'+bi.length+'<small>/'+ISLANDS.length+'</small></b><span>grandes îles</span></div><div class="tile"><b>'+nl+'</b><span>lieux et villes</span></div><div class="tile"><b>'+nf+'</b><span>plats goûtés</span></div></div>';
+  h+='<div class="beenwrap"><div class="mapwrap beenmap">'+mapSvg({inert:true,been:bp,seen:false})+'<div class="legend small"><span><i class="lg been"></i>Visitée</span><span><i class="lg"></i>Encore à découvrir</span></div></div>'+
+   '<div class="isl-prog">'+ISLANDS.map(i=>{const k=i[2].filter(x=>bp.includes(x)).length;return '<button class="ipr" data-act="isl" data-z="'+i[0]+'" data-go="carte"><span class="row between"><b>'+esc(i[1])+'</b><span class="small muted">'+k+' / '+i[2].length+'</span></span><span class="meter"><i style="width:'+Math.round(k/i[2].length*100)+'%"></i></span></button>';}).join("")+'</div></div>';
+  h+='<h2>Badges du voyageur</h2><div class="badges">'+BADGES.filter(b=>TRAVB.includes(b[0])).map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
+  h+='<div class="row between"><h2>Déjà visité, déjà goûté</h2><span class="small muted">'+K.length+'</span></div>'+
+   (K.length?'<div class="minilist">'+K.filter(k=>favInfo(k)).map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Ton carnet est vide. Sur la fiche d\'une province, d\'une ville, d\'un lieu ou d\'un plat, touche « J\'y suis allé » ou « Je l\'ai goûté ».</p><button class="btn" data-act="tab" data-v="carte">Ouvrir la carte →</button></div>');
+  /* il reste à voir : un incontournable par île, en commençant par les îles pas encore visitées */
+  const todo=[];ISLANDS.slice().sort((a,b)=>bi.includes(a[0])-bi.includes(b[0])).forEach(i=>{const c=CATALOG.map((x,j)=>[x,j]).find(([x])=>x.c==="place"&&i[2].includes(x.k)&&!isBeen("c:"+x.fk)&&x.w);if(c)todo.push(c);});
+  if(todo.length)h+='<h2>Il te reste à voir</h2><p class="small muted">'+(38-bp.length)+' provinces encore à découvrir. Une idée par île pour commencer :</p><div class="catgrid">'+todo.slice(0,6).map(([x,j])=>catCard(x,j)).join("")+'</div>';
+  $("#app").innerHTML=h;}
 function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=full[(new Date().getDate())%full.length],p=PROV[k];
   const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"),Pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"),f1=F[dd%F.length],p1=Pl[(dd*7)%Pl.length];
   return '<h2>À découvrir</h2>'+provCard(k,true)+'<div class="row between"><h2>À goûter, à voir</h2><button class="linkbtn" data-act="tab" data-v="catalog">Tout voir →</button></div><div class="catgrid">'+catCard(f1[0],f1[1])+catCard(p1[0],p1[1])+'</div>'+'<div class="gplay"><button class="todo" data-act="tab" data-v="game"><span class="ico">'+ik("pin")+'</span><span class="t"><b>Où est-ce ?</b><span class="small muted">Retrouve lieux et villes sur la carte</span></span><span class="go">→</span></button><button class="todo" data-act="tab" data-v="quiz"><span class="ico">'+ik("clock")+'</span><span class="t"><b>Avant ou après ?</b><span class="small muted">Remets l\'histoire dans l\'ordre</span></span><span class="go">→</span></button></div>';}
-function animMap(){const m=$("#imap"),tg=document.querySelector(".vbtarget");if(!m||!tg)return;
-  const to=tg.dataset.vb.split(" ").map(Number),from=(MAPVB||to).slice();MAPVB=to;
-  if(from.join()===to.join()||(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){m.setAttribute("viewBox",to.join(" "));return;}
-  const t0=performance.now(),D=650;(function step(now){const x=Math.min(1,(now-t0)/D),e=1-Math.pow(1-x,3);
-    m.setAttribute("viewBox",from.map((v,i)=>(v+(to[i]-v)*e).toFixed(2)).join(" "));if(x<1)requestAnimationFrame(step);})(t0);}
 
 /* ---------- cours avec la prof : emplacement réservé (visio, agenda, résumés) ---------- */
 function classes(){
@@ -739,7 +820,7 @@ function favOf(i){return isFav("c:"+CATALOG[i].fk)?1:0;}
 function catCard(it,i){const p=PROV[it.k]||{},f=favOf(i);
   return '<div class="ccat" data-name="'+esc((it.n+" "+(p.n||"")+" "+it.h).toLowerCase())+'"><button class="ccat-b" data-act="opencat" data-i="'+i+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig(it.c==="food"?"pasar":"bromo")+'</span>')+
    '<span class="ccat-t"><span class="eyebrow">'+catLab(it)+' · '+esc((p.n||"").replace(/^(DKI|DI) /,""))+'</span><b>'+esc(it.n)+'</b></span></button>'+
-   favBtn("c:"+it.fk)+'</div>';}
+   favBtn("c:"+it.fk)+(isBeen("c:"+it.fk)?'<span class="beenmk" title="'+beenLab("c:"+it.fk,true)+'">'+ik("stamp")+'</span>':"")+'</div>';}
 function catalog(){
   const G=window.CATGROUPS||[],home=CATF.c==="all"&&!CATF.mine,nm=CATALOG.filter((x,i)=>favOf(i)).length;
   const tags=home||CATF.mine?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
@@ -753,7 +834,7 @@ function catalog(){
       '<button class="cattile mine" data-act="catmine"><span class="cti mineic">'+ik("star")+'</span><span class="ov"><b>Ma liste</b><span>'+nm+' fiche'+(nm>1?"s":"")+'</span></span></button></div>'+
       '<div class="catgrid catall" hidden>'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>';}
   else{
-    h+='<div class="chips isl"><button class="chip back" data-act="catc" data-c="all">'+ik("back")+' Toutes les catégories</button>'+G.map(g=>'<button class="chip'+(CATF.c===g[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+g[0]+'">'+esc(g[1])+'</button>').join("")+
+    h+='<div class="chips isl"><button class="chip cback" data-act="catc" data-c="all">'+ik("back")+' Toutes les catégories</button>'+G.map(g=>'<button class="chip'+(CATF.c===g[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+g[0]+'">'+esc(g[1])+'</button>').join("")+
       '<button class="chip'+(CATF.mine?" on":"")+'" data-act="catmine">Ma liste <span class="cnt">'+nm+'</span></button></div>'+
       (tags.length?'<div class="chips tags">'+tags.map(t_=>'<button class="chip sm'+(CATF.tag===t_[0]?" on":"")+'" data-act="cattag" data-g="'+t_[0]+'">'+esc(t_[1])+'</button>').join("")+'</div>':"")+
       '<div class="catgrid">'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>'+
@@ -780,16 +861,29 @@ const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.
 function favs(){if(!P.favs)P.favs={};if(P.fav){const done=[];Object.keys(P.fav).forEach(n=>{P.favs["c:"+n]=Date.now();if(P.fav[n]===2)done.push("c:"+n);});if(done.length)cols().push({id:uid(),n:"Déjà goûté ou visité",items:done});delete P.fav;}return P.favs;}
 function cols(){if(!P.cols)P.cols=[];return P.cols;}
 function isFav(k){return !!favs()[k];}
+/* « Déjà visité / déjà goûté » : un carnet de voyage à côté des favoris (P.been, fusionné entre appareils comme les favoris).
+   Une ville ou un lieu visité compte aussi pour sa province. */
+function been(){if(!P.been)P.been={};return P.been;}
+function isBeen(k){return !!(P&&P.been&&P.been[k]);}
+function beenKeys(){return P&&P.been?Object.keys(P.been):[];}
+function provOfKey(k){const ty=k[0],id=k.slice(2);if(ty==="p")return id;if(ty==="v"){const c=(window.CITIES||[]).find(x=>x.id===id);return c&&c.k;}
+  if(ty==="c"){const i=catIdx(id);return i>=0&&CATALOG[i].c!=="food"?CATALOG[i].k:null;}return null;}
+function beenProv(){return [...new Set(beenKeys().map(provOfKey).filter(k=>k&&window.PROV&&PROV[k]))];}
+function beenIsl(){const bp=beenProv();return (window.ISLANDS||[]).filter(i=>i[2].some(k=>bp.includes(k))).map(i=>i[0]);}
+function beenLab(k,on){const food=k[0]==="c"&&(()=>{const i=catIdx(k.slice(2));return i>=0&&CATALOG[i].c==="food";})();
+  return food?(on?"Déjà goûté":"Je l'ai goûté"):k[0]==="i"?(on?"Déjà fait":"Je l'ai fait"):(on?"Déjà visité":"J'y suis allé");}
+function beenBtn(k,cls){const on=isBeen(k);return '<button class="btn bbtn'+(on?" on":"")+(cls?" "+cls:"")+'" data-act="been" data-k="'+esc(k)+'" aria-pressed="'+on+'">'+ik(on?"stamp":"check")+'<span>'+beenLab(k,on)+'</span></button>';}
 function catIdx(n){return CATALOG.findIndex(x=>x.fk===n);}
 function favInfo(k){const ty=k[0],id=k.slice(2);
   if(ty==="p"&&PROV[id])return {ty:"p",t:PROV[id].n,s:"Région · "+ISLOF(id)[1],w:MED().prov[id],act:'data-act="openprov" data-k="'+id+'"'};
   if(ty==="c"){const i=catIdx(id);if(i<0)return null;const x=CATALOG[i];return {ty:x.c==="food"?"f":"l",t:x.n,s:catLab(x)+" · "+((PROV[x.k]||{}).n||""),w:x.w,act:'data-act="opencat" data-i="'+i+'"'};}
+  if(ty==="v"){const x=(window.CITIES||[]).find(z=>z.id===id);if(!x)return null;return {ty:"l",t:x.n,s:"Ville · "+((PROV[x.k]||{}).n||""),w:x.w,act:'data-act="city" data-id="'+id+'"'};}
   if(ty==="i"){const x=(window.ITINS||[]).find(z=>z.id===id);if(!x)return null;return {ty:"i",t:x.t,s:"Itinéraire · "+x.d,w:x.w,act:'data-act="openit" data-id="'+id+'"'};}
   return null;}
 function favBtn(k,cls){const on=isFav(k);return '<button class="heart'+(on?" on":"")+(cls?" "+cls:"")+'" data-act="fv" data-k="'+esc(k)+'" aria-label="'+(on?"Retirer des favoris":"Ajouter aux favoris")+'" title="'+(on?"Retirer des favoris":"Ajouter aux favoris")+'">'+HEART+'</button>';}
 let COLPICK=null;
 function favBar(k){const on=isFav(k),inC=cols().filter(c=>c.items.includes(k));
-  let h='<div class="favbar"><button class="btn'+(on?" on":"")+'" data-act="fv" data-k="'+esc(k)+'">'+HEART+(on?"Dans mes favoris":"Ajouter aux favoris")+'</button><button class="btn" data-act="colpick" data-k="'+esc(k)+'">'+ik("plus")+(inC.length?"Collections · "+inC.length:"Ajouter à une collection")+'</button></div>';
+  let h='<div class="favbar"><button class="btn'+(on?" on":"")+'" data-act="fv" data-k="'+esc(k)+'">'+HEART+(on?"Dans mes favoris":"Ajouter aux favoris")+'</button>'+beenBtn(k)+'<button class="btn" data-act="colpick" data-k="'+esc(k)+'">'+ik("plus")+(inC.length?"Collections · "+inC.length:"Ajouter à une collection")+'</button></div>';
   if(COLPICK===k)h+='<div class="card plain colpick"><span class="eyebrow">Mes collections</span><div class="chips">'+cols().map(c=>'<button class="chip'+(c.items.includes(k)?" on":"")+'" data-act="colt" data-c="'+c.id+'" data-k="'+esc(k)+'">'+esc(c.n)+' <span class="cnt">'+c.items.length+'</span></button>').join("")+'</div>'+
     '<div class="row"><input class="input" id="newcol" maxlength="40" placeholder="Nouvelle collection : Voyage 2027, Street food…"><button class="btn sm primary" data-act="colnew" data-k="'+esc(k)+'">Créer</button></div></div>';
   return h;}
@@ -798,7 +892,7 @@ let FAVF={ty:"all",col:null};
 const FAVTY=[["all","Tout"],["p","Régions"],["f","Plats"],["l","Lieux"],["i","Itinéraires"]];
 function favsView(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
   const col=FAVF.col&&cols().find(c=>c.id===FAVF.col);
-  let h=hero(all.length+" favoris","Profil",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs"));
+  let h=hero(all.length+" favoris","Profil",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs")+'<button class="jprep" data-act="tab" data-v="been"><span class="di">'+ik("stamp")+'</span><span><b>Déjà visité, déjà goûté</b><span class="small muted">'+beenKeys().length+' tampon'+(beenKeys().length>1?"s":"")+' dans ton carnet de voyage · '+beenProv().length+' / 38 provinces</span></span><span class="go">→</span></button>');
   if(col){const L=col.items.filter(k=>favInfo(k));
     h+='<div class="row"><button class="btn sm" data-act="colback">'+ik("back")+' Tous mes favoris</button><button class="btn sm" data-act="colren" data-c="'+col.id+'">Renommer</button><button class="btn sm danger" data-act="coldel" data-c="'+col.id+'">'+(confirm_==="col"+col.id?"Touche encore pour supprimer":"Supprimer la collection")+'</button></div>'+
       (L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Collection vide : ajoute des régions, des plats, des lieux ou des itinéraires depuis leur fiche.</p></div>');
@@ -978,7 +1072,7 @@ function hydrateWp(){
 
 /* ---------- icônes au trait : remplacent les émojis de l'interface ---------- */
 const IK={
- plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',stamp:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 1.6"/><path d="M8.2 12.2l2.6 2.6 5-5.2"/>',bowl:'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 7c0-1.5 1-1.5 1-3M13 7c0-1.5 1-1.5 1-3"/>',ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',back:'<path d="M15 5l-7 7 7 7"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>',
 spk:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
 play:'<path d="M8 5.5l11 6.5-11 6.5z"/>',
 slow:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l-4-4"/>',
@@ -1929,31 +2023,77 @@ function ago(iso){const d=Date.parse(iso);if(!d)return "";const h=Math.round((Da
 function carou(inner,cls){return '<div class="carw"><button class="carb prev" data-act="car" data-d="-1" aria-label="Précédent">'+ik("back")+'</button><div class="carou '+(cls||"")+'">'+inner+'</div><button class="carb next" data-act="car" data-d="1" aria-label="Suivant">'+ik("back")+'</button></div>';}
 let NEWSALL=false,MUSO=null,TRO=null;
 /* Actualités dans la langue de l'interface (français ou anglais ; indonésien : anglais faute de fil indonésien). */
+/* Actualités façon lecteur de flux (Netvibes) : bannière, thèmes en couleur, « À la une » en grand, vignettes,
+   puis un widget par média. Un titre s'ouvre d'abord dans une fenêtre (extrait, thème, régions citées) ;
+   c'est la personne qui choisit ensuite d'aller lire l'article complet chez le média. */
+const NTH=[["pol","Politique","#7A5A82","flag",/élection|électo|président|prabowo|jokowi|gouvernement|ministr|parlement|politi|\bloi\b|armée|militaire|police|manifest|émeute|indépendan|election|president|minister|parliament|govern|\blaw\b|military|police|protest|riot|independence|court|tribunal|corruption/i],
+ ["eco","Économie","#3E7A5A","chart",/économ|croissance|investiss|export|nickel|pétrole|banque|roupie|commerce|inflation|budget|econom|invest|trade|bank|rupiah|oil|palm oil|market|growth|tariff|industr|business|buyers/i],
+ ["env","Nature et climat","#2F6E86","peak",/séisme|tremblement|éruption|volcan|inondation|tsunami|climat|forêt|déforest|incendie|pollution|orang-outan|earthquake|eruption|volcano|flood|climate|forest|fire|haze|landslide|glissement|environment|wildlife/i],
+ ["cul","Culture et voyage","#C2703D","star",/culture|festival|film|cinéma|musique|\bart\b|patrimoine|touris|music|heritage|cuisine|food|museum|musée|unesco/i],
+ ["spo","Sport","#B24A4A","medal",/football|badminton|sport|\bmatch\b|olymp|coupe du monde|world cup|league|\bjeux\b|games/i],
+ ["soc","Société","#6F6A62","user",/./]];
+const NPL=[[/papou|papua/i,"Papouasie","isl","papua"],[/\bbali\b/i,"Bali","p","ID-BA"],[/jakarta/i,"Jakarta","p","ID-JK"],[/\baceh\b/i,"Aceh","p","ID-AC"],[/yogya/i,"Yogyakarta","p","ID-YO"],[/lombok/i,"Lombok","p","ID-NB"],
+ [/\bjava\b|\bjava\b|\bjawa\b/i,"Java","isl","jawa"],[/sumatra/i,"Sumatra","isl","sumatra"],[/kalimantan|bornéo|borneo/i,"Kalimantan","isl","kalimantan"],[/sulawesi|célèbes/i,"Sulawesi","isl","sulawesi"],[/moluques|maluku/i,"Maluku","isl","maluku"],[/nusantara/i,"Nusantara","p","ID-KI"]];
+const NSRC={"RFI":"#C8102E","Le Monde":"#1C1B19","France 24":"#1E73BE","Antara":"#E8731C"};
+let NEWSO=null;
+function newsTheme(x){const t=x.t+" "+(x.x||"");return NTH.find(z=>z[4].test(t));}
+function newsPlaces(x){const t=x.t+" "+(x.x||""),seen=new Set();return NPL.filter(z=>z[0].test(t)&&!seen.has(z[1])&&seen.add(z[1]));}
+function newsCover(x,cls){const th=newsTheme(x);
+  return '<span class="ncov '+(cls||"")+'" style="--nc:'+th[2]+'">'+flatCover(th[2],th[3])+(x.i?'<img src="'+esc(x.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':"")+'<span class="ncic">'+ik(th[3])+'</span><span class="nth">'+esc(th[1])+'</span></span>';}
+function newsList(){const all=(window.NEWS||{}).items||[],want=UIL==="fr"?"fr":"en";let L=all.filter(x=>x.l===want);if(!L.length)L=all;return L;}
 function newsView(){
   let h=hero("","Pop-culture & actualités","L'Indonésie aujourd'hui","h1")+sejarahNav("culture");
   if(!window.NEWS){$("#app").innerHTML=h+(NEWSDONE?'<div class="box empty"><h3>Actualités bientôt disponibles</h3><p class="muted">Le fil se met à jour automatiquement plusieurs fois par jour. Reviens un peu plus tard.</p></div>':'<div class="box empty"><p class="muted">Chargement des actualités…</p></div>');
     if(!NEWSDONE)loadNews().then(()=>{NEWSDONE=true;if(ROUTE.v==="culture")render();});return;}
-  const all=window.NEWS.items||[],want=UIL==="fr"?"fr":"en";let L=all.filter(x=>x.l===want);if(!L.length)L=all;
-  const card=(x,big)=>'<a class="newsc'+(big?" lead":"")+'" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · <span>'+esc(ago(x.d))+'</span></span><b class="nt notr">'+esc(x.t)+'</b>'+(x.x?'<span class="small muted notr clamp">'+esc(x.x)+'</span>':"")+'<span class="small nlink">Lire sur '+esc(x.s)+' ↗</span></a>';
-  h+='<p class="muted small">Les derniers titres sur l\'Indonésie, repris de médias reconnus. Mis à jour '+esc(ago(window.NEWS.at))+'.</p>';
-  if(L[0])h+='<span class="eyebrow">À la une</span>'+card(L[0],true);
-  if(L.length>1)h+='<div class="row between"><h2>Dernières nouvelles</h2><span class="small muted">'+(L.length-1)+' titres</span></div>'+carou(L.slice(1,16).map(x=>card(x)).join(""),"newscar");
-  if(L.length>16){h+='<button class="btn" data-act="newsall">'+(NEWSALL?"Masquer le fil complet":"Voir tout le fil ("+L.length+" titres)")+'</button>';
-    if(NEWSALL)h+='<div class="stack news">'+L.slice(16,60).map(x=>'<a class="newsi" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nsrc"><b class="notr">'+esc(x.s)+'</b> · '+esc(ago(x.d))+'</span><b class="nt notr">'+esc(x.t)+'</b></a>').join("")+'</div>';}
-  h+='<p class="small muted">Sources : '+[...new Set(L.map(x=>x.s))].map(esc).join(", ")+'. Kita Belajar n\'affiche que les titres et un court extrait ; les articles appartiennent à leurs éditeurs.</p>'+(L.some(x=>x.s==="Antara")?'<p class="small muted">Antara est l\'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.</p>':"");
+  const L=newsList(),idx=x=>L.indexOf(x),F=NEWSF==="all"?L:L.filter(x=>newsTheme(x)[0]===NEWSF);
+  h+='<section class="nban">'+illus("news")+'<div class="nbo"><span class="eyebrow">Le fil du jour</span><b>'+L.length+' titres sur l\'Indonésie</b><span class="small">Mis à jour '+esc(ago(window.NEWS.at))+' · '+[...new Set(L.map(x=>x.s))].map(esc).join(", ")+'</span></div></section>';
+  const cnt=t_=>L.filter(x=>newsTheme(x)[0]===t_).length;
+  h+='<div class="chips nthc">'+[["all","Tout",L.length]].concat(NTH.map(z=>[z[0],z[1],cnt(z[0])]).filter(z=>z[2])).map(z=>'<button class="chip'+(NEWSF===z[0]?" on":"")+'" data-act="newsf" data-f="'+z[0]+'"'+(z[0]!=="all"?' style="--nc:'+NTH.find(q=>q[0]===z[0])[2]+'"':"")+'>'+(z[0]!=="all"?'<i class="ndot"></i>':"")+esc(z[1])+' <span class="cnt">'+z[2]+'</span></button>').join("")+'</div>';
+  const tile=(x,big)=>{const th=newsTheme(x);return '<button class="ntile'+(big?" lead":"")+'" data-act="newso" data-i="'+idx(x)+'">'+newsCover(x)+'<span class="ntx"><span class="nsrc"><i class="smk" style="--sc:'+(NSRC[x.s]||"#6F6A62")+'"></i><b class="notr">'+esc(x.s)+'</b> · '+esc(ago(x.d))+'</span><b class="nt notr">'+esc(x.t)+'</b>'+(big&&x.x?'<span class="small muted notr clamp3">'+esc(x.x)+'</span>':"")+'</span></button>';};
+  if(F.length){h+='<div class="ngrid">'+tile(F[0],true)+F.slice(1,5).map(x=>tile(x)).join("")+'</div>';}
+  else h+='<div class="box empty"><p class="muted">Aucun titre pour ce thème aujourd\'hui.</p></div>';
+  /* widgets par média */
+  const S=[...new Set(F.slice(5).map(x=>x.s))];
+  if(S.length)h+='<h2>Par média</h2><div class="nwid">'+S.map(src=>{const M=F.slice(5).filter(x=>x.s===src);return '<section class="nw"><header><i class="smk big" style="--sc:'+(NSRC[src]||"#6F6A62")+'">'+esc(src.split(" ").map(w=>w[0]).join("").slice(0,2))+'</i><b class="notr">'+esc(src)+'</b><span class="small muted">'+M.length+'</span></header>'+
+    M.slice(0,NEWSALL?20:5).map(x=>{const th=newsTheme(x);return '<button class="nwi" data-act="newso" data-i="'+idx(x)+'"><i class="ndot" style="--nc:'+th[2]+'"></i><span><b class="notr">'+esc(x.t)+'</b><span class="small muted">'+esc(ago(x.d))+' · '+esc(th[1])+'</span></span></button>';}).join("")+'</section>';}).join("")+'</div>'+
+    (F.slice(5).some((x,i,a)=>a.filter(y=>y.s===x.s).length>5)?'<button class="btn sm" data-act="newsall">'+(NEWSALL?"Moins de titres":"Plus de titres")+'</button>':"");
+  h+='<p class="small muted">Kita Belajar n\'affiche que les titres, un court extrait et la vignette fournis par chaque média ; les articles appartiennent à leurs éditeurs.'+(L.some(x=>x.s==="Antara")?' Antara est l\'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.':"")+'</p>';
+  const o=NEWSO!=null?L[NEWSO]:null;
+  if(o){const th=newsTheme(o),pl=newsPlaces(o);
+    h+='<div class="sheetbg" data-act="newsx"></div><section class="psheet pdlg ndlg" role="dialog" aria-modal="true" aria-label="'+esc(o.t)+'"><span class="handle" aria-hidden="true"></span>'+newsCover(o,"big")+
+     '<div class="row between"><span class="nsrc"><i class="smk" style="--sc:'+(NSRC[o.s]||"#6F6A62")+'"></i><b class="notr">'+esc(o.s)+'</b> · '+esc(ago(o.d))+' · '+esc(new Date(o.d).toLocaleDateString(UIL==="fr"?"fr-FR":"en-GB",{day:"numeric",month:"long"}))+'</span><button class="linkbtn" data-act="newsx" aria-label="Fermer">'+ik("cross")+'</button></div>'+
+     '<h2 class="notr">'+esc(o.t)+'</h2>'+(o.x?'<p class="notr">'+esc(o.x)+'</p>':"")+
+     (pl.length?'<div class="chips"><span class="small muted">Où ?</span>'+pl.map(z=>z[2]==="p"?'<button class="chip sm" data-act="openprov" data-k="'+z[3]+'">'+ik("pin")+' '+esc(z[1])+'</button>':'<button class="chip sm" data-act="isl" data-z="'+z[3]+'" data-go="carte">'+ik("map")+' '+esc(z[1])+'</button>').join("")+'</div>':"")+
+     '<div class="row"><a class="btn primary" href="'+esc(o.u)+'" target="_blank" rel="noopener">Lire l\'article complet sur '+esc(o.s)+' '+ik("ext")+'</a></div>'+
+     '<div class="row between ndn"><button class="btn sm" data-act="newso" data-i="'+((NEWSO+L.length-1)%L.length)+'">'+ik("back")+' Précédent</button><button class="btn sm" data-act="newso" data-i="'+((NEWSO+1)%L.length)+'">Suivant →</button></div></section>';}
   $("#app").innerHTML=h;}
 function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
-function musicView(){const M=(window.POP||{}).music||[],en=ENX();
-  let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Pop-culture & actualités","La musique indonésienne","h1")+sejarahNav("music")+
-   '<p class="muted">Des légendes que tout le pays connaît aux voix d\'aujourd\'hui. Touche un artiste pour sa fiche et une chanson à écouter.</p>';
-  M.forEach((g,gi)=>{h+='<h2>'+esc(en?g.ge:g.g)+'</h2>'+carou(g.items.map((x,i)=>{const k=gi+":"+i;return '<button class="artc'+(MUSO===k?" on":"")+'" data-act="muso" data-k="'+k+'">'+(x.w?wimg(x.w,"arti",'<span class="mono">'+esc(initials(x.n)||x.n.slice(0,2))+'</span>'):'<span class="arti"><span class="mono">'+esc(initials(x.n)||x.n.slice(0,2))+'</span></span>')+'<b class="notr">'+esc(x.n)+'</b><span class="small muted">'+esc(x.s)+'</span></button>';}).join(""),"artcar");
-    if(MUSO&&MUSO.split(":")[0]==gi){const x=g.items[+MUSO.split(":")[1]];if(x)h+='<article class="card spfiche"><div class="row between"><span class="eyebrow">'+esc(x.s)+' · '+esc(x.y)+'</span><button class="linkbtn small" data-act="muso" data-k="" aria-label="Fermer">✕</button></div><h3 class="notr">'+esc(x.n)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="btn primary sm" href="'+yt(x.n+" "+x.song)+'" target="_blank" rel="noopener">'+ik("play")+'<span>Écouter</span><span class="notr"> · '+esc(x.song)+'</span></a></article>';}});
+/* Musique : une bannière illustrée avec le Top 50 Indonésie de Spotify (lecteur chargé seulement si on le demande),
+   des vignettes d'artistes (photo libre ou affiche dessinée), et une fenêtre par artiste avec liens d'écoute. */
+let SPOTON=false;
+function artCover(x,cls){const ini=esc(initials(x.n)||x.n.slice(0,2));return wimg(x.w,"arti "+(cls||""),'<span class="artph">'+illus("music")+'<b>'+ini+'</b></span>');}
+function musicView(){const M=(window.POP||{}).music||[],en=ENX(),tel=DEV()==="tel";
+  let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Pop-culture & actualités","La musique indonésienne","h1")+sejarahNav("music");
+  h+='<section class="mban">'+illus("music")+'<div class="nbo light"><span class="eyebrow">Ce qu\'on écoute en ce moment</span><b>Le Top 50 Indonésie</b><span class="small">Le classement Spotify du pays, mis à jour chaque jour.</span>'+
+   '<button class="btn sm primary" data-act="spot">'+ik("play")+(SPOTON?"Masquer le lecteur":"Écouter ici")+'</button></div></section>';
+  if(SPOTON)h+='<iframe class="spotif" title="Top 50 Indonésie sur Spotify" src="https://open.spotify.com/embed/playlist/37i9dQZEVXbObFQZ3JLcXt?utm_source=generator&theme=0" height="'+(tel?232:352)+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
+  h+='<p class="muted">Des légendes que tout le pays connaît aux voix d\'aujourd\'hui. Touche un artiste pour son portrait et une chanson à écouter.</p>';
+  M.forEach((g,gi)=>{h+='<h2>'+esc(en?g.ge:g.g)+'</h2><div class="artgrid">'+g.items.map((x,i)=>{const k=gi+":"+i;return '<button class="artc" data-act="muso" data-k="'+k+'">'+artCover(x)+'<b class="notr">'+esc(x.n)+'</b><span class="small muted">'+esc(x.s)+'</span></button>';}).join("")+'</div>';});
+  const x=MUSO?((M[+MUSO.split(":")[0]]||{}).items||[])[+MUSO.split(":")[1]]:null;
+  if(x)h+='<div class="sheetbg" data-act="muso" data-k=""></div><section class="psheet pdlg mdlg" role="dialog" aria-modal="true" aria-label="'+esc(x.n)+'"><span class="handle" aria-hidden="true"></span>'+
+    '<div class="mdh">'+artCover(x,"big")+'<div><span class="eyebrow">'+esc(x.s)+' · '+esc(x.y)+'</span><h2 class="notr">'+esc(x.n)+'</h2><span class="small muted">À écouter : <b class="notr">'+esc(x.song)+'</b></span></div><button class="linkbtn" data-act="muso" data-k="" aria-label="Fermer">'+ik("cross")+'</button></div>'+
+    '<p>'+esc(en?x.en:x.fr)+'</p><div class="row"><a class="btn primary" href="https://open.spotify.com/search/'+encodeURIComponent(x.n+" "+x.song)+'" target="_blank" rel="noopener">'+ik("play")+'Écouter sur Spotify</a><a class="btn" href="'+yt(x.n+" "+x.song)+'" target="_blank" rel="noopener">Voir sur YouTube '+ik("ext")+'</a></div></section>';
   $("#app").innerHTML=h;}
+/* Tendances : vignettes en couleur par rubrique (photo quand il y en a une), fenêtre au clic avec la source. */
+const TRC={net:["Réseaux sociaux","#C25A7C","phone"],debat:["Débat","#7A5A82","ask"],food:["Cuisine","#C2703D","star"],mode:["Mode","#B0677F","user"]};
 function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
   let h=hero(T.length+" tendances","Pop-culture & actualités","Ce dont on parle","h1")+sejarahNav("trends")+
-   '<p class="muted">Les phénomènes qui ont fait parler en Indonésie : réseaux sociaux, cuisine, mode et débats. Touche une tendance pour la lire.</p>'+
-   carou(T.map((x,i)=>'<button class="trc'+(TRO===i?" on":"")+'" data-act="tro" data-i="'+i+'"><span class="eyebrow">'+esc(x.d)+'</span><b>'+esc(x.t)+'</b><span class="small muted clamp">'+esc(en?x.en:x.fr)+'</span></button>').join(""),"trcar");
-  if(TRO!=null&&T[TRO]){const x=T[TRO];h+='<article class="card spfiche"><div class="row between"><span class="eyebrow">'+esc(x.d)+'</span><button class="linkbtn small" data-act="tro" data-i="-1" aria-label="Fermer">✕</button></div><h3>'+esc(x.t)+'</h3><p>'+esc(en?x.en:x.fr)+'</p><a class="btn sm" href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a></article>';}
+   '<section class="mban tban">'+illus("trends")+'<div class="nbo"><span class="eyebrow">Réseaux, cuisine, mode, débats</span><b>Ce qui fait parler l\'Indonésie</b><span class="small">Choisis une tendance pour la lire, avec sa source.</span></div></section>'+
+   '<div class="trgrid">'+T.map((x,i)=>{const c=TRC[x.c]||TRC.net;return '<button class="trc" data-act="tro" data-i="'+i+'" style="--nc:'+c[1]+'"><span class="ncov">'+flatCover(c[1],c[2])+(x.w?wimg(x.w,"trimg"):"")+'<span class="nth">'+esc(c[0])+'</span><span class="ncic">'+ik(c[2])+'</span></span><span class="ntx"><span class="eyebrow">'+esc(x.d)+'</span><b>'+esc(x.t)+'</b><span class="small muted clamp3">'+esc(en?x.en:x.fr)+'</span></span></button>';}).join("")+'</div>';
+  if(TRO!=null&&T[TRO]){const x=T[TRO],c=TRC[x.c]||TRC.net;h+='<div class="sheetbg" data-act="tro" data-i="-1"></div><section class="psheet pdlg ndlg" role="dialog" aria-modal="true" aria-label="'+esc(x.t)+'" style="--nc:'+c[1]+'"><span class="handle" aria-hidden="true"></span><span class="ncov big">'+flatCover(c[1],c[2])+(x.w?wimg(x.w,"trimg"):"")+'<span class="nth">'+esc(c[0])+'</span></span>'+
+    '<div class="row between"><span class="eyebrow">'+esc(x.d)+'</span><button class="linkbtn" data-act="tro" data-i="-1" aria-label="Fermer">'+ik("cross")+'</button></div><h2>'+esc(x.t)+'</h2><p>'+esc(en?x.en:x.fr)+'</p>'+
+    '<div class="row"><a class="btn primary" href="'+esc(x.u)+'" target="_blank" rel="noopener">Lire la source : '+esc(x.src)+' '+ik("ext")+'</a></div>'+
+    '<div class="row between ndn"><button class="btn sm" data-act="tro" data-i="'+((TRO+T.length-1)%T.length)+'">'+ik("back")+' Précédente</button><button class="btn sm" data-act="tro" data-i="'+((TRO+1)%T.length)+'">Suivante →</button></div></section>';}
   $("#app").innerHTML=h;}
 /* Bonnes adresses : une carte avec une épingle par ville, des vignettes de villes, puis les fiches de la ville choisie
    en carrousel. Une fiche s'ouvre au clic ; chaque adresse a son lien Google Maps. */
@@ -2017,36 +2157,87 @@ function cityView(){const c=(window.CITIES||[]).find(x=>x.id===ROUTE.id);if(!c)r
   let tb=CTAB[c.id]&&tabs.some(t_=>t_[0]===CTAB[c.id])?CTAB[c.id]:tabs[0][0];
   const grid=L=>'<div class="cgrid2">'+L.map(([x,i])=>'<button class="gcard" data-act="opencat" data-i="'+i+'">'+wimg(x.w,"gcimg",'<span class="cat-ph">'+vig(x.c==="food"?"pasar":"bromo")+'</span>')+'<b>'+esc(x.n)+'</b>'+(x.k!==c.k&&PROV[x.k]?'<span class="gk">'+esc(PROV[x.k].n.replace(/^(DKI|DI) /,""))+'</span>':"")+'</button>').join("")+'</div>';
   let h='<div class="ccover">'+wimg(c.w,"cvimg",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<div class="cvt"><span class="eyebrow">'+esc(isl[1]||"")+' · '+esc(p.n||"")+'</span><h1>'+esc(c.n)+'</h1><span class="small">'+esc(en?c.en:c.fr)+'</span></div>'+(ci>=0?favBtn("c:"+CATALOG[ci].fk,"cvfav"):"")+'</div>'+
-   '<div class="pfacts"><div><b>'+esc(en?c.daysE:c.days)+'</b><span class="small muted">conseillés</span></div><div><b>'+esc(c.air)+'</b><span class="small muted">'+esc(c.airN)+'</span></div><div><b>'+esc(en?c.seasonE:c.season)+'</b><span class="small muted">meilleure saison</span></div></div>'+
+   '<div class="pfacts"><div><b>'+esc(en?c.daysE:c.days)+'</b><span class="small muted">conseillés</span></div><div><b>'+esc(c.air)+'</b><span class="small muted">'+esc(c.airN)+'</span></div>'+(c.season?'<div><b>'+esc(en?c.seasonE:c.season)+'</b><span class="small muted">meilleure saison</span></div>':"")+'</div>'+
+   '<div class="favbar">'+(ci<0?favBtn("v:"+c.id,"lg"):"")+beenBtn(ci>=0?"c:"+CATALOG[ci].fk:"v:"+c.id)+'</div>'+
+   (c.tip?'<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>Bon à savoir</h3><p>'+esc(en&&c.tipE?c.tipE:c.tip)+'</p></div>':"")+
    '<div class="ctabs" role="tablist">'+tabs.map(t_=>'<button class="'+(t_[0]===tb?"on":"")+'" role="tab" aria-selected="'+(t_[0]===tb)+'" data-act="ctab" data-id="'+c.id+'" data-g="'+t_[0]+'">'+esc(t_[1])+(t_[2]?' <span class="cnt">'+t_[2]+'</span>':"")+'</button>').join("")+'</div>';
   if(tb==="voir")h+=grid(voir);
   else if(tb==="manger")h+=grid(manger)+'<p class="small muted">Les spécialités de '+esc(p.n||c.n)+'. Toute la cuisine du pays est dans « À goûter, à voir ».</p>';
   else if(tb==="adr")h+='<div class="stack">'+adr.map(x=>spotCard(x,en)).join("")+'</div>';
-  else h+='<div class="stack"><div class="card plain"><h3>'+ik("plane")+' S\'y rendre</h3><p>'+esc(en?c.getE:c.get)+'</p></div><div class="card plain"><h3>'+ik("route")+' Se déplacer</h3><p>'+esc(en?c.moveE:c.move)+'</p></div>'+
+  else h+='<div class="stack">'+(c.get?'<div class="card plain"><h3>'+ik("plane")+' S\'y rendre</h3><p>'+esc(en?c.getE:c.get)+'</p></div>':"")+(c.move?'<div class="card plain"><h3>'+ik("route")+' Se déplacer</h3><p>'+esc(en?c.moveE:c.move)+'</p></div>':"")+
    '<button class="jprep" data-act="tab" data-v="prep"><span class="di">'+ik("plane")+'</span><span><b>Avant de partir</b><span class="small muted">Visa, argent, papiers, santé : '+prepDone()+' / '+prepTotal()+' réglés</span></span><span class="go">→</span></button>'+
    '<p class="small muted">Repères vérifiés en 12/2026. Horaires et dessertes changent : vérifie avant de réserver.</p></div>';
+  const oth=gateCities(c.k).filter(x=>x.id!==c.id);
+  if(oth.length)h+='<div class="chips">'+oth.map(x=>'<button class="chip" data-act="city" data-id="'+x.id+'">'+ik("pin")+' '+esc(x.n)+'</button>').join("")+'</div>';
   h+='<button class="btn" data-act="openprov" data-k="'+c.k+'">'+ik("map")+' La province : '+esc(p.n||"")+'</button>';
   $("#app").innerHTML=h;}
 
 /* ---------- Avant de partir : tuiles + tiroir à cocher ---------- */
 function prepTotal(){return (window.TIPS||[]).reduce((a,g)=>a+g.items.length,0);}
 function prepDone(){const m=(P&&P.prep)||{};return (window.TIPS||[]).reduce((a,g)=>a+g.items.filter((x,i)=>m[g.id+":"+i]).length,0);}
-function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepTotal(),dn=prepDone();
-  let h=hero(dn+" / "+tot,"Voyage & découverte","Avant de partir","h1")+jelajahNav("prep")+
-   '<p class="muted">Visa, argent, papiers, santé : l\'essentiel à régler avant le vol. Coche au fur et à mesure, c\'est gardé dans ton profil.</p>'+
-   '<div class="meter big"><i style="width:'+Math.round(dn/Math.max(1,tot)*100)+'%"></i></div>'+
-   '<div class="jgrid three">'+T.map(g=>{const k=g.items.filter((x,i)=>m[g.id+":"+i]).length,ok=k===g.items.length;
-     return '<button class="jt'+(ok?" ok":"")+'" data-act="prepg" data-g="'+g.id+'"><span class="di">'+ik(ok?"check":g.ic)+'</span><b>'+esc(en?g.ge:g.g)+'</b><span class="small muted">'+esc(en?g.sube:g.sub)+'</span><span class="small muted">'+k+' / '+g.items.length+'</span></button>';}).join("")+'</div>'+
-   '<p class="small muted">Ces règles changent souvent : chaque fiche indique sa source et la date de notre vérification.</p>';
+/* Illustrations au trait plein, façon affiche : aplats et dégradés de couchant (style aimé par Antoine, 12/12).
+   Un décor commun (ciel, soleil, montagnes, mer) et un motif par rubrique. */
+const ILLP={voyage:["#F8E6DA","#F9C9A0","#D8A7A6","#CB9BA6","#E5A08A","#9C7B99","#5A4659"],
+  news:["#EEF1F3","#F6D9BF","#B9C7CF","#A7B7C2","#C9D7DC","#8AA2B2","#3E4B5A"],
+  music:["#3E3556","#C9748A","#7A5A82","#5F4A72","#A0667E","#3B2F4D","#F4C987"],
+  trends:["#FCE7E3","#F7B9A8","#E7A9B3","#D695A6","#F2B6A5","#C98AA0","#6B3E52"],
+  history:["#F6EEDD","#EBC89A","#C9A98A","#B8977A","#D9B48F","#9A7B62","#4E3B2E"]};
+/* vignette d'affiche : dégradé de la couleur de la rubrique, soleil, collines et grand pictogramme au trait */
+function flatCover(col,icon){return '<svg class="fcov" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fc'+col.slice(1)+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".28"/><stop offset="1" stop-color="'+col+'" stop-opacity=".9"/></linearGradient></defs><rect width="320" height="180" fill="#FBEBDD"/><rect width="320" height="180" fill="url(#fc'+col.slice(1)+')"/>'+
+  '<circle cx="232" cy="118" r="44" fill="#F7B36B" opacity=".9"/><path d="M0 128 L70 112 L130 132 L210 104 L270 126 L320 116 V180 H0Z" fill="'+col+'" opacity=".55"/><path d="M0 150 L90 138 L170 156 L250 140 L320 150 V180 H0Z" fill="'+col+'" opacity=".85"/>'+
+  '<g transform="translate(40 34) scale(3.4)" fill="none" stroke="#FFF8EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(IK[icon]||"")+'</g></svg>';}
+function illus(kind,cls){const c=ILLP[kind]||ILLP.voyage,id="il"+kind;
+  let s='<svg class="illus '+(cls||"")+'" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient><linearGradient id="'+id+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[4]+'"/><stop offset="1" stop-color="'+c[5]+'"/></linearGradient></defs>'+
+   '<rect width="800" height="260" fill="url(#'+id+'s)"/>';
+  const sun=kind==="music"?'#F4C987':'#F7A65E';
+  s+='<circle cx="'+(kind==="news"?560:kind==="history"?250:kind==="voyage"?470:420)+'" cy="178" r="62" fill="'+sun+'" opacity=".95"/>';
+  s+='<path d="M0 150 L120 132 L190 160 L300 120 L370 165 L470 150 L560 118 L640 150 L720 128 L800 140 V190 H0Z" fill="'+c[2]+'"/>';
+  s+='<path d="M0 170 L90 158 L170 176 L260 150 L340 182 L430 168 L520 186 L610 160 L700 178 L800 165 V190 H0Z" fill="'+c[3]+'"/>';
+  s+='<rect y="186" width="800" height="74" fill="url(#'+id+'m)"/>';
+  const rx=kind==="news"?560:kind==="history"?250:kind==="voyage"?470:420;
+  for(let i=0;i<7;i++)s+='<rect x="'+(rx-46+i*4)+'" y="'+(196+i*9)+'" width="'+(92-i*8)+'" height="3" rx="1.5" fill="'+sun+'" opacity=".7"/>';
+  const ink=c[6];
+  if(kind==="voyage"){/* pinisi */s+='<g fill="'+ink+'" transform="translate(380 0)"><path d="M120 214 L300 210 L280 232 L140 234Z"/><path d="M178 210 V120 M238 210 V104" stroke="'+ink+'" stroke-width="3"/><path d="M150 206 L176 132 V204Z"/><path d="M182 204 L236 112 V206Z"/><path d="M242 206 V112 L300 206Z"/></g>'+
+    '<g transform="translate(-660 0)"><g fill="#FFF8EE"><circle cx="730" cy="228" r="16"/><circle cx="752" cy="214" r="16"/><circle cx="772" cy="234" r="16"/><circle cx="748" cy="246" r="16"/><circle cx="722" cy="248" r="14"/></g><circle cx="747" cy="233" r="9" fill="#F7CB6B"/></g>';}
+  if(kind==="news"){/* Monas et toits de la ville */s+='<g fill="'+ink+'"><path transform="translate(270 0)" d="M160 186 V150 h30 V128 h22 v58Z M232 186 v-44 h40 v44Z M300 186 v-30 h18 v-10 h18 v40Z"/><path d="M640 186 h44 l-8-10 h-28Z"/><path d="M652 176 h20 L666 100 h-8Z"/><path d="M658 100 q4-14 8 0Z" fill="#F7CB6B"/></g>';}
+  if(kind==="music"){/* ondes sonores et gong */s+='<g fill="none" stroke="#F4C987" stroke-width="3" stroke-linecap="round" opacity=".85" transform="translate(360 0)"><path d="M150 90 q20 20 0 40"/><path d="M170 76 q36 34 0 68"/><path d="M190 62 q52 48 0 96"/></g><g fill="'+ink+'"><circle cx="640" cy="190" r="34"/><circle cx="640" cy="190" r="12" fill="#F4C987"/><path d="M596 150 h88 v6 h-88Z M602 156 v80 M678 156 v80" stroke="'+ink+'" stroke-width="5"/></g>';}
+  if(kind==="trends"){/* palmier et bulles */s+='<g fill="'+ink+'"><path d="M640 236 q6-70 -6-120" stroke="'+ink+'" stroke-width="6" fill="none"/><path d="M634 116 q-40-10 -70 14 q34-6 70-14Z M634 116 q-20-30 -56-34 q26 14 56 34Z M634 116 q20-34 60-30 q-34 8 -60 30Z M634 116 q44 0 66 28 q-34-14 -66-28Z"/></g>'+
+    '<g transform="translate(330 -30)"><g fill="#FFF8EE" opacity=".9"><rect x="120" y="70" width="96" height="40" rx="20"/><rect x="230" y="96" width="60" height="30" rx="15"/></g><g fill="'+ink+'" opacity=".55"><circle cx="146" cy="90" r="5"/><circle cx="168" cy="90" r="5"/><circle cx="190" cy="90" r="5"/></g></g>';}
+  if(kind==="history"){/* stupas */s+='<g fill="'+ink+'"><path d="M470 186 h200 l-14-14 h-172Z M500 172 h140 l-12-12 h-116Z M526 160 h88 l-10-10 h-68Z"/><path d="M552 150 q18-34 36 0Z"/><path d="M568 120 h4 v-12 h-4Z"/><path d="M506 160 q8-16 16 0Z M618 160 q8-16 16 0Z M484 172 q8-16 16 0Z M640 172 q8-16 16 0Z"/></g>';}
+  s+='<g fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M560 60 q8-8 16 0 q8-8 16 0"/><path d="M610 40 q6-6 12 0 q6-6 12 0"/><path d="M660 70 q5-5 10 0 q5-5 10 0"/></g>';
+  return s+'</svg>';}
+/* ---------- Préparer mon voyage : une vraie to-do list, la date du départ, et une fenêtre centrée par rubrique
+   avec les démarches officielles (liens « Faire la démarche ») et des exemples de prestataires reconnus. ---------- */
+let PREPI=null;
+function tripDays(){if(!P||!P.trip||!/^\d{4}-\d\d-\d\d$/.test(P.trip))return null;return daysBetween(dkey(),P.trip);}
+function tipLinks(g,i){return ((window.TIPLINKS||{})[g.id+":"+i])||[];}
+function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepTotal(),dn=prepDone(),dd=tripDays(),pc=Math.round(dn/Math.max(1,tot)*100);
+  let h=hero(dn+" / "+tot,"Voyage & découverte","Préparer mon voyage","h1")+jelajahNav("prep");
+  h+='<section class="pbanner">'+illus("voyage")+'<div class="pbo"><span class="eyebrow">Mon prochain voyage</span><b class="pbd">'+(dd==null?"Quand pars-tu ?":dd>1?"J-"+dd:dd===1?"Demain !":dd===0?"C'est le grand jour":"Bon retour !")+'</b>'+
+    '<label class="pdate small">'+ik("cal")+'<span>Départ</span><input type="date" id="tripd" value="'+esc((P&&P.trip)||"")+'" min="'+dkey()+'"></label>'+
+    '<div class="pring" style="--p:'+pc+'"><span>'+pc+'%</span></div><span class="small pbs">'+dn+' sur '+tot+' réglés'+(dd!=null&&dd>0&&dn<tot?' · '+(tot-dn)+' à faire':"")+'</span></div></section>';
+  h+='<p class="muted">Coche au fur et à mesure : ta liste est gardée dans ton profil. Touche une ligne pour les explications, les sources et les liens vers les démarches.</p>';
+  h+='<div class="tdcols">'+T.map((g,gi)=>{const k=g.items.filter((x,i)=>m[g.id+":"+i]).length,ok=k===g.items.length;
+    return '<section class="tdg'+(ok?" ok":"")+'"><header><span class="di">'+ik(ok?"check":g.ic)+'</span><b>'+esc(en?g.ge:g.g)+'</b><span class="small muted">'+k+' / '+g.items.length+'</span></header><ul class="tdl">'+
+      g.items.map((x,i)=>{const kk=g.id+":"+i,on=!!m[kk],L=tipLinks(g,i),d1=L.find(l=>l[3]==="do");
+        return '<li class="'+(on?"done":"")+'"><button class="ck" data-act="prepck" data-k="'+kk+'" aria-pressed="'+on+'" aria-label="'+(on?"Décocher":"Cocher")+'">'+(on?ik("check"):"")+'</button><button class="tdt" data-act="prepi" data-g="'+g.id+'" data-i="'+i+'"><span>'+esc(en?x.te:x.t)+'</span>'+(L.length?'<span class="tdlk small">'+ik("ext")+(d1?esc(en?d1[1]:d1[0]):L.length+" lien"+(L.length>1?"s":""))+'</span>':"")+'</button></li>';}).join("")+'</ul></section>';}).join("")+'</div>'+
+   '<p class="small muted">Ces règles changent souvent : chaque ligne indique sa source et la date de notre vérification. Les prestataires cités sont des exemples connus, à comparer : aucun partenariat.</p>'+
+   '<button class="jprep" data-act="tab" data-v="been"><span class="di">'+ik("stamp")+'</span><span><b>Mon carnet de voyage</b><span class="small muted">Ce que tu as déjà vu et goûté, ce qu\'il te reste à voir</span></span><span class="go">→</span></button>';
   const gi=T.findIndex(g=>g.id===PREPG);
   if(gi>=0){const g=T[gi],pv=T[(gi+T.length-1)%T.length],nx=T[(gi+1)%T.length];
     const src=(n,u)=>u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">Source : '+esc(n)+' ↗</a>':'<span>Source : '+esc(n)+'</span>';
-    h+='<div class="sheetbg" data-act="prepx"></div><section class="psheet" role="dialog" aria-modal="true" aria-label="'+esc(en?g.ge:g.g)+'"><span class="handle" aria-hidden="true"></span>'+
-     '<div class="row between"><div class="row"><span class="di big">'+ik(g.ic)+'</span><div><span class="eyebrow">Avant de partir · '+(gi+1)+' / '+T.length+'</span><h2>'+esc(en?g.ge:g.g)+'</h2></div></div><button class="linkbtn" data-act="prepx" aria-label="Fermer">'+ik("cross")+'</button></div>'+
+    h+='<div class="sheetbg" data-act="prepx"></div><section class="psheet pdlg" role="dialog" aria-modal="true" aria-label="'+esc(en?g.ge:g.g)+'"><span class="handle" aria-hidden="true"></span>'+
+     '<div class="row between"><div class="row"><span class="di big">'+ik(g.ic)+'</span><div><span class="eyebrow">Préparer mon voyage · '+(gi+1)+' / '+T.length+'</span><h2>'+esc(en?g.ge:g.g)+'</h2></div></div><button class="linkbtn" data-act="prepx" aria-label="Fermer">'+ik("cross")+'</button></div>'+
      (g.facts?'<div class="pfacts">'+g.facts.map(f=>'<div><b>'+esc(en?f[2]:f[0])+'</b><span class="small muted">'+esc(en?f[3]:f[1])+'</span></div>').join("")+'</div>':"")+
-     '<ul class="pck">'+g.items.map((x,i)=>{const k=g.id+":"+i,on=!!m[k];return '<li class="'+(on?"done":"")+'"><button class="ck" data-act="prepck" data-k="'+k+'" aria-pressed="'+on+'" aria-label="'+(on?"Décocher":"Cocher")+'">'+(on?ik("check"):"")+'</button><details><summary><b>'+esc(en?x.te:x.t)+'</b></summary><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">Vérifié en '+esc(x.chk)+' · '+src(x.src,x.u)+(x.src2?' <span>·</span> '+src(x.src2,x.u2):"")+'</span></details></li>';}).join("")+'</ul>'+
+     '<ul class="pck">'+g.items.map((x,i)=>{const k=g.id+":"+i,on=!!m[k],L=tipLinks(g,i),D=L.filter(l=>l[3]==="do"),E=L.filter(l=>l[3]==="ex");
+       return '<li class="'+(on?"done":"")+'" id="pi-'+k.replace(":","-")+'"><button class="ck" data-act="prepck" data-k="'+k+'" aria-pressed="'+on+'" aria-label="'+(on?"Décocher":"Cocher")+'">'+(on?ik("check"):"")+'</button><details'+(PREPI===i?" open":"")+'><summary><b>'+esc(en?x.te:x.t)+'</b></summary><p>'+esc(en?x.en:x.fr)+'</p>'+
+        (D.length?'<div class="plinks">'+D.map(l=>'<a class="btn sm primary" href="'+esc(l[2])+'" target="_blank" rel="noopener">'+esc(en?l[1]:l[0])+' ↗</a>').join("")+'</div>':"")+
+        (E.length?'<div class="pex"><span class="small muted">Exemples reconnus, à comparer :</span><div class="chips">'+E.map(l=>'<a class="chip sm" href="'+esc(l[2])+'" target="_blank" rel="noopener">'+esc(en?l[1]:l[0])+' ↗</a>').join("")+'</div></div>':"")+
+        '<span class="small muted">Vérifié en '+esc(x.chk)+' · '+src(x.src,x.u)+(x.src2?' <span>·</span> '+src(x.src2,x.u2):"")+'</span></details></li>';}).join("")+'</ul>'+
      '<div class="row pnav"><button class="btn" data-act="prepg" data-g="'+pv.id+'">'+ik("back")+' '+esc(en?pv.ge:pv.g)+'</button><button class="btn primary" data-act="prepg" data-g="'+nx.id+'">'+esc(en?nx.ge:nx.g)+' →</button></div></section>';}
-  $("#app").innerHTML=h;}
+  $("#app").innerHTML=h;
+  const td=$("#tripd");if(td)td.addEventListener("change",()=>{if(td.value)P.trip=td.value;else delete P.trip;save();render();});
+  if(gi>=0&&PREPI!=null){const li=document.getElementById("pi-"+T[gi].id+"-"+PREPI);if(li)setTimeout(()=>li.scrollIntoView({block:"nearest"}),60);}}
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
@@ -2134,29 +2325,48 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")
 /* =====================================================================
    21. Événements
    ===================================================================== */
+/* Carrousels et frise à la souris : on attrape et on fait glisser (le doigt garde le défilement natif). */
+(function(){let D=null;
+  addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;const c=e.target.closest(".carou,.frise,.artgrid");if(!c||c.scrollWidth<=c.clientWidth+4)return;D={c,x:e.clientX,l:c.scrollLeft,m:0};});
+  addEventListener("pointermove",e=>{if(!D)return;const dx=e.clientX-D.x;D.m=Math.max(D.m,Math.abs(dx));if(D.m>5){D.c.classList.add("dragging");D.c.scrollLeft=D.l-dx;}});
+  addEventListener("pointerup",()=>{if(!D)return;const c=D.c,m=D.m;D=null;if(m>5){const stop=ev=>{ev.stopPropagation();ev.preventDefault();};addEventListener("click",stop,{capture:true,once:true});setTimeout(()=>removeEventListener("click",stop,{capture:true}),50);}setTimeout(()=>c.classList.remove("dragging"),0);});
+  /* molette verticale sur la frise = défilement horizontal, tant qu'il reste de la place */
+  addEventListener("wheel",e=>{const f=e.target.closest(".frise");if(!f||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=f.scrollWidth-f.clientWidth;if(max<4)return;
+    if((e.deltaY>0&&f.scrollLeft<max-1)||(e.deltaY<0&&f.scrollLeft>0)){e.preventDefault();f.scrollLeft+=e.deltaY;}},{passive:false});
+  addEventListener("keydown",e=>{if(ROUTE.v!=="history"||e.target.closest("input,textarea")||(e.key!=="ArrowRight"&&e.key!=="ArrowLeft"))return;
+    const E=ERAS.filter(er=>HISTORY.some(x=>x.e===er[0])),i=E.findIndex(er=>er[0]===HERA),n=e.key==="ArrowRight"?Math.min(E.length-1,i+1):Math.max(0,i<0?0:i-1);
+    if(E[n]){e.preventDefault();const b=document.querySelector('.fera[data-e="'+E[n][0]+'"]');if(b)b.click();}});})();
 function applyTheme(){const r=document.documentElement;if(DB.theme==="auto")delete r.dataset.theme;else r.dataset.theme=DB.theme;}
 document.addEventListener("input",e=>{if(e.target.id==="gq"){searchRun(e.target.value);return;}if(e.target.id!=="catq")return;const q=e.target.value.trim().toLowerCase();let n=0;const ch=document.querySelector(".cathome"),ca=document.querySelector(".catall");if(ch&&ca){ch.hidden=!!q;ca.hidden=!q;}
   document.querySelectorAll(".catgrid .ccat").forEach(c=>{const ok=!q||c.dataset.name.includes(q);c.hidden=!ok;if(ok)n++;});const z=document.querySelector(".catnone");if(z)z.hidden=n>0;});
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
+  if(MDRAG&&Date.now()-MDRAG<350&&el.closest("#imap"))return;
   const a=el.dataset.act,i=+el.dataset.i;HIT=hitSel(el);
   const st=ROUTE.v==="lesson"?ls(ROUTE.id):null;
   if(a!=="reset"&&a!=="delprof")confirm_=null;
   switch(a){
     /* navigation */
     case "tab":if(el.dataset.v==="path")path.scrolled=false;if((el.dataset.v==="game"||el.dataset.v==="quiz")&&GM&&GM.i>=GN)GM=null;go(el.dataset.v);return;
-    case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;break;
-    case "prov":{const k=el.dataset.k;if(MAPSEL===k&&PROV[k]){go({v:"prov",id:k});return;}MAPSEL=k;if(MAPZ==="all")MAPZ=ISLOF(k)[0]||"all";break;}
+    case "isl":MAPZ=el.dataset.z;if(MAPSEL&&MAPZ!=="all"&&ISLOF(MAPSEL)[0]!==MAPZ)MAPSEL=null;if(MAPZ==="all"&&el.closest(".mctl")){MAPSEL=null;MPIN=null;}mapInit.z=null;if(el.dataset.go){go("carte");return;}if(ROUTE.v==="carte"&&!el.closest(".mapstage"))window.scrollTo({top:0,behavior:"smooth"});break;
+    case "prov":{const k=el.dataset.k;if(ROUTE.v==="carte"){MAPSEL=MAPSEL===k?null:k;MPIN=null;mapPop();return;}MAPSEL=k;break;}
+    case "mpin":MPIN=el.dataset.i===""?null:+el.dataset.i;if(ROUTE.v==="carte"){if(MPIN!=null)MAPSEL=null;mapPop();return;}break;
+    case "mpclose":MAPSEL=null;MPIN=null;mapPop();return;
+    case "mzoom":{const S=mStage();if(S)mZoomAt(+el.dataset.d>0?1.8:1/1.8,S.r.width/2,S.r.height/2);return;}
+    case "mclu":{const b=el.dataset.b.split(" ").map(Number),c=[b[0]+b[2]/2,b[1]+b[3]/2],w=Math.max(b[2],b[3],GEO.w/14)*1.6;mSet(mFit([c[0]-w/2,c[1]-w/2,w,w],0),true);return;}
     case "openprov":go({v:"prov",id:el.dataset.k});return;
     case "back":{if(NAVD>0){history.back();return;}const v=ROUTE.v;go(v==="prov"?"carte":v==="cat"?"catalog":v==="it"?"itins":v==="favs"?"me":tabOf(v)!==v?tabOf(v):"home");return;}
     case "shint":{const i=$("#gq");if(i){i.value=el.dataset.q;searchRun(el.dataset.q);}return;}
     case "tournext":TOUR++;tourShow();return;
     case "tourend":tourEnd();if(ROUTE.v==="home")render();return;
-    case "newsf":NEWSF=el.dataset.f;break;
+    case "newsf":NEWSF=el.dataset.f;NEWSO=null;break;
+    case "newso":NEWSO=+el.dataset.i;break;
+    case "newsx":NEWSO=null;break;
     case "newsall":NEWSALL=!NEWSALL;break;
     case "hera":HERA=HERA===el.dataset.e?null:el.dataset.e;render();{const f=document.querySelector(".fera.on");if(f&&f.parentNode.scrollWidth>f.parentNode.clientWidth)f.parentNode.scrollLeft=f.offsetLeft-f.parentNode.clientWidth/2+f.clientWidth/2;}return;
-    case "muso":MUSO=el.dataset.k&&MUSO!==el.dataset.k?el.dataset.k:null;render();{const f=document.querySelector(".spfiche");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"});}return;
-    case "tro":{const i=+el.dataset.i;TRO=i<0||TRO===i?null:i;render();const f=document.querySelector(".spfiche");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"});return;}
+    case "muso":MUSO=el.dataset.k||null;break;
+    case "spot":SPOTON=!SPOTON;break;
+    case "tro":{const i=+el.dataset.i;TRO=i<0?null:i;break;}
     case "car":{const c=el.parentNode.querySelector(".carou");if(c)c.scrollBy({left:(+el.dataset.d)*c.clientWidth*.85,behavior:"smooth"});return;}
     case "tourstart":TOUR=0;tourShow();return;
     case "onbhide":P.onbDone=1;save();render();return;
@@ -2165,17 +2375,19 @@ document.addEventListener("click",async e=>{
     case "city":go({v:"ville",id:el.dataset.id});return;
     case "ctab":CTAB[el.dataset.id]=el.dataset.g;break;
     case "pins":P.nopins=pinsOn()?1:0;if(!P.nopins)delete P.nopins;save();MPIN=null;break;
-    case "mpin":MPIN=el.dataset.i===""?null:+el.dataset.i;break;
     case "spotc":SPOTC=el.dataset.c||"";SPOTO=null;if(ROUTE.v!=="spots"){go("spots");return;}break;
     case "spoto":{const i=+el.dataset.i;SPOTO=i<0||SPOTO===i?null:i;render();if(SPOTO!=null){const f=document.querySelector(".spfiche");if(f)f.scrollIntoView({behavior:"smooth",block:"nearest"});}return;}
     case "jedit":JEDIT=!JEDIT;break;
     case "jtog":{const k=el.dataset.v;let a=jOn().slice();a=a.includes(k)?a.filter(x=>x!==k):JTILES.map(x=>x[0]).filter(x=>a.includes(x)||x===k);if(a.length){P.jt=a;save();}break;}
     case "jdisc":DISC=(DISC||0)+1;break;
-    case "prepg":PREPG=el.dataset.g;break;
+    case "prepg":PREPG=el.dataset.g;PREPI=null;break;
+    case "prepi":PREPG=el.dataset.g;PREPI=+el.dataset.i;break;
     case "prepx":PREPG=null;break;
     case "prepck":{P.prep=P.prep||{};const k=el.dataset.k;if(P.prep[k])delete P.prep[k];else P.prep[k]=1;save();break;}
     case "cattag":CATF.tag=CATF.tag===el.dataset.g?null:el.dataset.g;break;
     case "catmine":CATF.mine=!CATF.mine;CATF.c="all";CATF.tag=null;window.scrollTo(0,0);break;
+    case "been":{const k=el.dataset.k,B=been();if(B[k])delete B[k];else{B[k]=Date.now();toast(beenLab(k,true)+" : ajouté à ton carnet de voyage");}save();
+      if(ROUTE.v==="carte"&&MAPSEL){mapPop();return;}break;}
     case "fv":{const k=el.dataset.k,F=favs();if(F[k])delete F[k];else{F[k]=Date.now();toast("Ajouté à tes favoris");}save();break;}
     case "colpick":COLPICK=COLPICK===el.dataset.k?null:el.dataset.k;break;
     case "colt":{const c=cols().find(x=>x.id===el.dataset.c),k=el.dataset.k;if(!c)break;const j=c.items.indexOf(k);if(j>=0)c.items.splice(j,1);else{c.items.push(k);favs()[k]=favs()[k]||Date.now();}save();break;}

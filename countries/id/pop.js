@@ -28,3 +28,9 @@ trends:[
  {t:"Les nouilles très pimentées",d:"2025 – 2026",fr:"Des chaînes comme Mie Gacoan ont fait des nouilles au piment (niveau 0 à 8) un rituel entre amis, bon marché et ouvert tard.",en:"Chains like Mie Gacoan turned chili noodles (spice level 0 to 8) into a cheap, late-night ritual with friends.",src:"IDN Times",u:"https://www.idntimes.com/food/diet/daftar-minuman-dan-makanan-viral-di-indonesia-sepanjang-2026-q9t01-00-s5qpm-6vjjk4"},
  {t:"Mode musulmane inspirée de la Corée",d:"2026",fr:"Hijabs pastel, coupes amples et codes de la K-pop : la mode modeste des jeunes Indonésiennes emprunte à Séoul.",en:"Pastel hijabs, loose cuts and K-pop codes: young Indonesian women's modest fashion borrows from Seoul.",src:"Kompas",u:"https://cahaya.kompas.com/aktual/26H03082906990/mengintip-tren-fesyen-muslim-gen-z-2026-terinspirasi-gaya-korea"}
 ]};
+/* Photos (articles Wikipédia, image libre seulement) et rubriques des tendances, ajoutées le 12/12/2026. */
+(function(){const W={"Iwan Fals":"Iwan Fals","Rhoma Irama":"Rhoma Irama","Dewa 19":"Dewa 19","Sheila on 7":"Sheila on 7","Bernadya":"Bernadya","Tulus":"Tulus (singer)","Raisa":"Raisa Andriana","Sal Priadi":"Sal Priadi","Hindia":"Baskara Putra","Nadin Amizah":"Nadin Amizah","Isyana Sarasvati":"Isyana Sarasvati","Didi Kempot":"Didi Kempot","Denny Caknan":"Denny Caknan"};
+  window.POP.music.forEach(g=>g.items.forEach(x=>{if(!x.w&&W[x.n])x.w=W[x.n];}));
+  /* c = rubrique (couleur et dessin de la vignette) ; w = photo quand un article existe */
+  const C=[["net","Pacu Jalur"],["debat",null],["net",null],["food","Matcha"],["food",null],["mode",null]];
+  window.POP.trends.forEach((x,i)=>{const c=C[i];if(c){x.c=x.c||c[0];if(c[1]&&!x.w)x.w=c[1];}});})();
