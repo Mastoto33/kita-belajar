@@ -123,11 +123,11 @@ const I18N={
   keys:"Astuce clavier : 1 à 4 pour répondre, Entrée pour continuer."
  },
  en:{
-  tabs:[["🏠","Accueil"],["🗺️","Parcours"],["🔁","Réviser"],["📈","Progrès"],["👤","Moi"]],
-  steps:[["🎯","Start"],["🎧","Écouter"],["📖","Lire"],["🧺","Mots"],["🧠","Règle"],["✏️","Pratique"],["🎮","Quiz"],["🏁","Fin"]],
-  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",
+  tabs:[["🏠","Home"],["🗺️","Path"],["🔁","Review"],["📈","Progress"],["👤","Me"]],
+  steps:[["🎯","Start"],["🎧","Listen"],["📖","Read"],["🧺","Words"],["🧠","Grammar"],["✏️","Practice"],["🎮","Quiz"],["🏁","Finish"]],
+  prev:"← Back",next:"Next →",finish:"Finish ✓",backPath:"← Path",
   hi:n=>"Bonjour "+n+" !",hiSub:"Bon courage 🥐",
-  lessonWord:"Leçon",today:"Today, you learn to…",warm:"🔥 Warm-up",
+  lessonWord:"Lesson",today:"Today, you learn to…",warm:"🔥 Warm-up",
   listenEb:"🎧 Écouter · Listen",listenH:"Listen first, read after",
   listenHelp:"Press <b>▶ Écouter</b> and listen <b>twice</b>. The text is hidden so your ears do the work. Then answer the questions.",
   slow:on=>"🐢 Slow audio: "+(on?"ON":"off"),play:"▶ Écouter",show:"👀 Show text",hide:"🙈 Hide text",transl:"🇬🇧 English",questions:"❓ Questions",
@@ -136,11 +136,11 @@ const I18N={
   flashHelp:"Tap the card to see the meaning. Mark the words you know: they go into your reviews.",tapFlip:"tap to flip",w3:"sounds like ",
   know:"✓ I know it",again:"↺ Review again",known:"known",hear:"Écouter",
   ruleEb:"🧠 Règle · Grammar",yourTurn:"🎯 Your turn",pron:"👄 Pronunciation",
-  practEb:"✏️ Pratique · Practice",fillH:"Fill the gaps",fillHelp:"Tap a word to place it. Tap a gap to empty it.",check:"Vérifier",restart:"Start again",
+  practEb:"✏️ Pratique · Practice",fillH:"Fill the gaps",fillHelp:"Tap a word to place it. Tap a gap to empty it.",check:"Check",restart:"Start again",
   perfect:"✅ Parfait !",misplaced:"❌ The red words are in the wrong place. Tap them and try again.",speakH:"🗣️ Speak",writeH:"✍️ Write",
   quizEb:"🎮 Mini-quiz",nq:n=>n+" questions",firstTry:"First-try score",quizTop:"🏆 Parfait !",quizGood:"👏 Très bien !",quizLow:"💪 Review the words and come back tomorrow.",cultIco:"🥐",
-  endEb:"🏁 Fin · Well done",lessonDone:id=>"Leçon "+id+" terminée !",rightFirst:"right on the first try",cando:"✅ Je sais… · I can…",hw:"🏠 Homework",
-  nextItem:"Next: ",redo:"↺ Redo this lesson",right:"✅ Bravo ! ",wrong:"❌ Not quite. Try again!",lessonDoneToast:"🎉 Leçon terminée ! +30 XP",
+  endEb:"🏁 Well done",lessonDone:id=>"Lesson "+id+" complete!",rightFirst:"right on the first try",cando:"✅ Je sais… · I can…",hw:"🏠 Homework",
+  nextItem:"Next: ",redo:"↺ Redo this lesson",right:"✅ Bravo ! ",wrong:"❌ Not quite. Try again!",lessonDoneToast:"🎉 Lesson complete! +30 XP",
   noAudio:"No French voice on this device. Read it out loud 😉",
   dayGoal:"Today's goal",xpToday:(x,g)=>x+" / "+g+" XP today",goalDone:"Goal reached, bravo ! 🎉",goalLeft:n=>n+" XP to go.",
   streak:"days in a row",streak1:"day in a row",level:"Level",words:"words learned",
@@ -152,11 +152,11 @@ const I18N={
   install:"📲 Install the app on this phone",installSub:"It opens full screen and works offline.",
   iosInstall:"On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.",
   pathTitle:"Your path",pathIntro:"Everything is open, nothing is locked. One lesson takes about 30 minutes.",
-  lessonsDone:"lessons",doneLbl:"✓ Terminé",goLbl:"Commencer →",contLbl:"Continuer →",soon:"bientôt",
+  lessonsDone:"lessons",doneLbl:"✓ Done",goLbl:"Start →",contLbl:"Continue →",soon:"coming soon",
   revTitle:"Vocabulary review",revIntro:"Words from your lessons come back at longer and longer intervals: 1 day, 2, 4, 8, 16, 32 days… A missed word starts again.",
   revStart:n=>"▶ Review "+n+" word"+(n>1?"s":""),freeStart:"🎲 Free practice (10 words)",revEmpty:"Open a lesson and go through the 🧺 Mots step: its words will arrive here.",
   qMeaning:"What does this word mean?",qWord:"How do you say it in French?",qEar:"Listen. What does it mean?",
-  revDoneH:"Terminé ! Review done",revDoneP:(a,b)=>a+" / "+b+" right answers",backHome:"← Accueil",nextQ:"Suivant →",
+  revDoneH:"Done! Review complete",revDoneP:(a,b)=>a+" / "+b+" right answers",backHome:"← Home",nextQ:"Next →",
   mistTitle:"Mistake notebook",mistIntro:"Every question you miss in a lesson or a test lands here. Get it right once to remove it.",
   mistStart:n=>"▶ Fix "+Math.min(n,10)+" mistake"+(n>1?"s":""),mistEmpty:"No mistakes waiting. Parfait ! 🏆",answer:"Answer: ",reviewLesson:"↻ Review lesson ",
   boxes:["New","Learning","Solid","Mastered"],
@@ -172,11 +172,11 @@ const I18N={
   backup:"Backup",exp:"⬇ Export my progress",imp:"⬆ Import a backup",impOk:"Backup imported ✓",impKo:"File not recognised.",
   reset:"Reset this profile's progress",resetConfirm:"Tap again to erase everything",resetDone:"Progress erased.",
   about:"Kita Belajar · free app, no ads. French A1 course made with love.",
-  chH:"💪 Défi · Challenge",chHelp:"Harder: rebuild the sentence in French, then type the words from memory.",buildQ:"Translate by putting the words in order:",typeQ:"Write in French:",
+  chH:"💪 Challenge",chHelp:"Harder: rebuild the sentence in French, then type the words from memory.",buildQ:"Translate by putting the words in order:",typeQ:"Write in French:",
   chOk:"✓ Bravo !",chKo:"Not yet. The right answer: ",chDone:n=>"Challenge: "+n+" right",clear:"Clear",
-  question:"Question",cont2:"Continuer",okShort:"Bravo !",tryAgain:"Not quite: try another answer.",firstTryShort:"right on the first try",seeAnswers:"See the answers",hideAnswers:"Hide the answers",
+  question:"Question",cont2:"Continue",okShort:"Bravo !",tryAgain:"Not quite: try another answer.",firstTryShort:"right on the first try",seeAnswers:"See the answers",hideAnswers:"Hide the answers",
   sumXp:"XP earned",sumAcc:"first try",sumTime:"of study",sumWords:"words to review",step:"Step",
-  here:"You are here",fx:"Sounds and vibration",typeIt:"Type the word in French",typeHint:"Accents and capitals don't count.",checkIt:"Vérifier",almost:"Almost! Watch the spelling: ",countOk:"I was right",
+  here:"You are here",fx:"Sounds and vibration",typeIt:"Type the word in French",typeHint:"Accents and capitals don't count.",checkIt:"Check",almost:"Almost! Watch the spelling: ",countOk:"I was right",
   keys:"Keyboard tip: 1 to 4 to answer, Enter to continue."
  }
 };
@@ -450,7 +450,7 @@ const BADGES=[
 ];
 function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code);}
 function checkBadges(){
-  if(!P||!C)return;const li=C.ui==="fr"?0:1;
+  if(!P||!C)return;const li=C.ui==="fr"&&UIL!=="en"?0:1;
   badgesFor().forEach(b=>{let ok=false;try{ok=b[4]();}catch(e){}if(!P.badges[b[0]]&&ok){P.badges[b[0]]=dkey();setTimeout(()=>toast("Badge : "+b[2][li]),1400);}});
 }
 
@@ -534,7 +534,7 @@ function barNav(){const root=["home","path","classes","map","culture","me"].incl
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 /* pastilles défilantes : la sous-rubrique active reste visible */
 function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
-function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")mapInit();if(window.MEDIA)hydrateWp();}
+function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();if(UID){const bb=$("#bback");if(bb)trNode(bb);}pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")mapInit();if(window.MEDIA)hydrateWp();}
 function render0(){
   if(RECOVER)return recoverView();
   if(ROUTE.v==="u")return pubView();
@@ -711,7 +711,7 @@ function pcityBlock(k){const L=(window.PCITIES||{})[k];if(!L||!L.length)return "
 function gateCities(k){const p=PROV[k]||{};return (window.CITIES||[]).filter(c=>c.k===k).sort((a,b)=>(b.n===p.cap)-(a.n===p.cap));}
 function gateBlock(k){const L=gateCities(k),p=PROV[k]||{},en=ENX();if(!L.length)return "";
   return '<div class="gates'+(L.length>1?" two":"")+'">'+L.map(c=>{const cap=c.n===p.cap;return '<button class="gate" data-act="city" data-id="'+c.id+'">'+wimg(c.w,"gimg",'<span class="cat-ph">'+vig("bromo")+'</span>')+
-   '<span class="gt"><span class="eyebrow">'+(cap?"La capitale":"Ville-porte")+(isBeen("v:"+c.id)?' · '+ik("stamp")+' visitée':"")+'</span><b class="notr">'+esc(c.n)+'</b><span class="small muted">'+esc(en?c.en:c.fr)+'</span><span class="gmeta small">'+(c.air&&c.air!=="—"?ik("plane")+' '+esc(c.air)+' · ':"")+esc(en?c.daysE:c.days)+' conseillés</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
+   '<span class="gt"><span class="eyebrow">'+(cap?"La capitale":"Ville-porte")+(isBeen("v:"+c.id)?' · '+ik("stamp")+' visitée':"")+'</span><b class="notr">'+esc(c.n)+'</b><span class="small muted">'+esc(en?c.en:c.fr)+'</span><span class="gmeta small">'+(c.air&&c.air!=="—"?ik("plane")+' '+esc(c.air)+' · ':"")+esc(en?c.daysE:c.days)+(en?' recommended':' conseillés')+'</span></span><span class="go">→</span></button>';}).join("")+'</div>';}
 /* Tablette (et PC) : écran « liste + fiche » côte à côte ; on change de province sans revenir en arrière. */
 function listDetail(){const dev=DEV();if(dev==="tel"||innerWidth<900||ROUTE.v!=="prov"||!PROV[ROUTE.id])return;
   const app=$("#app"),cur=ROUTE.id,body=app.innerHTML;
@@ -1476,7 +1476,7 @@ function village(){
 /* salutation selon l'heure, comme on le fait vraiment en Indonésie */
 function greet(){const h=new Date().getHours();
   if(C.code==="id")return h<11?["Selamat pagi","☀️ pagi = le matin, jusqu'à 11 h environ"]:h<15?["Selamat siang","🌤️ siang = le milieu de journée, de 11 h à 15 h"]:h<18?["Selamat sore","🌇 sore = l'après-midi, de 15 h à la tombée de la nuit"]:["Selamat malam","🌙 malam = le soir et la nuit"];
-  return h<18?["Bonjour","☀️ Until about 6 pm, the French say « Bonjour »."]:["Bonsoir","🌙 In the evening, the French say « Bonsoir »."];}
+  return h<18?["Bonjour","☀️ Until about 6 pm, the French say “Bonjour”."]:["Bonsoir","🌙 In the evening, the French say “Bonsoir”."];}
 /* mot du jour : tiré des leçons déjà ouvertes, change chaque jour */
 function wordOfDay(){
   const ids=C.lessonIds.filter(id=>P.L[id]&&(P.L[id].done||(P.L[id].seen||[]).length>1));if(!ids.length)ids.push(C.lessonIds[0]);
@@ -1525,7 +1525,7 @@ function path(){
   CUR=nextItem();
   let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
   if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
-  else h+='<div class="box blue deco"><h3>Comment ça marche · How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">The buttons speak French: <b>Suivant</b> = Next · <b>Retour</b> = Back · <b>Écouter</b> = Listen · <b>Vérifier</b> = Check · <b>Terminé</b> = Done</li></ul></div>';
+  else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
     h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
@@ -1616,8 +1616,10 @@ function pillsHtml(ST,st){
 function s0(s){return '<span class="emo">'+s[0]+'</span> '+esc(s[1]);}
 /* dialogues en bulles : le premier qui parle à gauche, l'autre à droite */
 function chatSides(){document.querySelectorAll(".dlg").forEach(d=>{const who=[];d.querySelectorAll(".line").forEach(l=>{const w=(l.querySelector(".who")||{}).textContent||"";if(!who.includes(w))who.push(w);l.classList.add(who.indexOf(w)%2?"r":"l");});});}
+/* cours de français en interface anglaise : le contenu des leçons est déjà en anglais + français, on ne le passe pas au dictionnaire (sinon « ou » devient « or ») */
+function NT(){return C&&C.code==="fr"&&UIL==="en"?" notr":"";}
 function frame(ST,st,b){
-  $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card">'+b+'</div>'+sheetHtml();
+  $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card'+NT()+'">'+b+'</div>'+sheetHtml();
   chatSides();
   $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
   $("#next").textContent=st.step===ST.length-1?t.finish:t.next;
@@ -1706,13 +1708,13 @@ function finishLesson(id){const st=ls(id);if(!st.done){st.done=true;gain(30);toa
 /* =====================================================================
    14. Récap (parcours français)
    ===================================================================== */
-const RSTEPS=[["📝","Résumé"],["🎮","Quiz"],["🗣️","Défi"]];
+const RSTEPS=[["📝","Summary"],["🎮","Quiz"],["🗣️","Challenge"]];
 function recap(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id);
   if(!st.seen.includes(st.step))st.seen.push(st.step);
   const hideEn=st.reveal.hideEn;let b="";
   if(st.step===0){
-    b=hero("🔁","Révision",esc(L.short))+
+    b=hero("🔁","Review",esc(L.short))+
       '<div class="box blue"><p>Before the next lessons, let\'s look back at what you learned. Tap 🔊 to listen and repeat out loud.</p><p class="small">Challenge: hide the English and try to translate each sentence in your head.</p></div>'+
       '<div class="row"><button class="btn sm '+(hideEn?"on":"")+'" data-act="reveal" data-k="hideEn">'+(hideEn?"👀 Show English":"🙈 Hide English")+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
       L.parts.map(p=>'<div class="box yellow"><h3>'+LESSONS[p.lesson].emoji+' '+p.lesson+' · '+esc(p.title)+'</h3><div class="stack">'+
@@ -1721,10 +1723,10 @@ function recap(){
   }else if(st.step===1){
     const sc=firstTry(id,"quiz"),n=L.quiz.length,dn=allDone(id,"quiz");
     b='<span class="eyebrow">🎮 Quiz · '+esc(L.short)+'</span><h2>'+n+' mixed questions</h2><p class="muted">Questions from both lessons. Wrong? Try again!</p>'+qFlow("quiz")+
-      (dn?'<div class="box '+(sc>=n-1?"green":sc>=n-3?"yellow":"red")+' pop"><h3>First-try score: '+sc+' / '+n+'</h3><p>'+(sc>=n-1?"🏆 Parfait ! You're ready for what's next.":sc>=n-3?"👏 Très bien ! Have one more look at the Résumé.":"💪 Go back to the two lessons, then try again tomorrow.")+'</p></div>':"");
+      (dn?'<div class="box '+(sc>=n-1?"green":sc>=n-3?"yellow":"red")+' pop"><h3>First-try score: '+sc+' / '+n+'</h3><p>'+(sc>=n-1?"🏆 Parfait ! You're ready for what's next.":sc>=n-3?"👏 Très bien ! Have one more look at the Summary.":"💪 Go back to the two lessons, then try again tomorrow.")+'</p></div>':"");
   }else{
     const nx=nextAfter(id),cd=[];(L.after||[]).forEach(a=>(LESSONS[a].cando||[]).forEach(c=>cd.push(c)));
-    b='<span class="eyebrow">🗣️ Défi · Speaking challenge</span><div class="box yellow"><h3>Your mission</h3><p>'+esc(L.challenge)+'</p></div>'+
+    b='<span class="eyebrow">🗣️ Speaking challenge</span><div class="box yellow"><h3>Your mission</h3><p>'+esc(L.challenge)+'</p></div>'+
       '<h3>✅ Je sais… · I can…</h3><p class="muted small">Tick what feels easy. If something isn\'t ticked, open that lesson again: that\'s normal!</p><div class="stack">'+cd.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>'+
       '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">Next: '+esc(itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">↺ Redo this review</button></div>';
   }
@@ -1787,7 +1789,7 @@ function jalan(){
 /* =====================================================================
    15. Mini-test d'unité en 3 parties (parcours français)
    ===================================================================== */
-const TSTEPS=[["🎧","Écoute"],["📖","Lecture"],["🧠","Langue"],["🏅","Résultat"]],EPASS=12;
+const TSTEPS=[["🎧","Listening"],["📖","Reading"],["🧠","Language"],["🏅","Result"]],EPASS=12;
 function tAll(L){return [].concat(L.listen.map((q,i)=>["listen",i,q]),L.readT.map((q,i)=>["readT",i,q]),L.lang.map((q,i)=>["lang",i,q]));}
 function tQ(sec,i){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),q=L[sec][i],k_=sec+i,a=st.ans[k_],res=st.submitted;
@@ -1802,26 +1804,26 @@ function exam(){
   if(!st.seen.includes(st.step))st.seen.push(st.step);
   const all=tAll(L),answered=all.filter(x=>st.ans[x[0]+x[1]]!=null).length;
   let b="";
-  if(st.step===0)b=hero(L.unit,"Évaluation",esc(L.short))+'<div class="box blue"><p><b>20 questions, 20 points.</b> You need <b>'+EPASS+' / 20</b> to validate the unit. One answer per question: you can change it until you see your result. No time limit, no stress 🙂</p></div>'+
+  if(st.step===0)b=hero(L.unit,"Assessment",esc(L.short))+'<div class="box blue"><p><b>20 questions, 20 points.</b> You need <b>'+EPASS+' / 20</b> to validate the unit. One answer per question: you can change it until you see your result. No time limit, no stress 🙂</p></div>'+
     '<div class="row"><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
-    '<h3>🎧 Part 1 · Listening (5 points)</h3><p class="muted small">Press ▶ Écouter, then choose the answer. No text to read here!</p><div>'+L.listen.map((_,i)=>tQ("listen",i)).join("")+'</div>';
+    '<h3>🎧 Part 1 · Listening (5 points)</h3><p class="muted small">Press ▶ Écouter (= Listen), then choose the answer. No text to read here!</p><div>'+L.listen.map((_,i)=>tQ("listen",i)).join("")+'</div>';
   else if(st.step===1){const r=L.read;b='<span class="eyebrow">📖 Part 2 · Reading (5 points)</span><h2>A message from '+esc(r.from)+'</h2>'+
     '<div class="phone"><div class="bubble"><div class="from">'+esc(r.from)+'</div>'+esc(r.text)+'</div></div><p class="muted small">💡 '+esc(r.gloss)+'</p><div>'+L.readT.map((_,i)=>tQ("readT",i)).join("")+'</div>';}
   else if(st.step===2)b='<span class="eyebrow">🧠 Part 3 · Language (10 points)</span><h2>Grammar and words</h2><div>'+L.lang.map((_,i)=>tQ("lang",i)).join("")+'</div>';
   else if(!st.submitted){
-    b='<span class="eyebrow">🏅 Résultat</span><h2>Ready?</h2><p>You answered <b>'+answered+' / 20</b> questions.</p>'+
+    b='<span class="eyebrow">🏅 Result</span><h2>Ready?</h2><p>You answered <b>'+answered+' / 20</b> questions.</p>'+
       (answered<20?'<div class="box yellow"><p>⚠️ '+(20-answered)+' question(s) without an answer will count as wrong. Use the tabs at the top to go back.</p></div>':'<div class="box green"><p>✅ All questions answered. Good luck!</p></div>')+
       '<div class="row"><button class="btn primary" data-act="esubmit">See my result</button></div>';
   }else{
     const sc=sec=>L[sec].filter((q,i)=>st.ans[sec+i]===q[2]).length;
     const tot=sc("listen")+sc("readT")+sc("lang"),pass=tot>=EPASS,wrong=all.filter(x=>st.ans[x[0]+x[1]]!==x[2][2]);
     const rev=[...new Set(wrong.map(x=>x[2][4]))].filter(x=>LESSONS[x]).sort(),nx=nextAfter(id);
-    b='<span class="eyebrow">🏅 Résultat</span><div class="big">'+tot+' / 20</div>'+
-      '<div class="stamp '+(pass?"ok":"ko")+' pop">'+(pass?"Unité "+L.unit+" validée ✓":"Pas encore validée")+'</div>'+
+    b='<span class="eyebrow">🏅 Result</span><div class="big">'+tot+' / 20</div>'+
+      '<div class="stamp '+(pass?"ok":"ko")+' pop">'+(pass?"Unit "+L.unit+" passed ✓":"Not passed yet")+'</div>'+
       '<p class="center">'+(tot===20?"🏆 Parfait ! A flawless score.":pass?"👏 Bravo ! You can move on to the next unit.":"💪 Almost! Review the lessons below and try again. You need "+EPASS+" / 20.")+'</p>'+
       '<div class="secs"><div class="sec"><b>'+sc("listen")+'/5</b>🎧 Listening</div><div class="sec"><b>'+sc("readT")+'/5</b>📖 Reading</div><div class="sec"><b>'+sc("lang")+'/10</b>🧠 Language</div></div>'+
       (rev.length?'<div class="box yellow"><h3>📚 To review</h3><div class="row">'+rev.map(x=>'<button class="btn sm" data-act="open" data-id="'+x+'">'+LESSONS[x].emoji+' '+x+' · '+esc(LESSONS[x].title)+'</button>').join("")+'</div></div>':"")+
-      (wrong.length?'<h3>❌ Your mistakes</h3><p class="muted small">They are also in your mistake notebook (🔁 Réviser).</p><div class="stack">'+wrong.map(x=>{const q=x[2],a=st.ans[x[0]+x[1]];return '<div class="mist"><b>'+esc(q[0])+'</b>'+(x[0]==="listen"?'<span class="muted small">🎧 « '+esc(q[5])+' »</span>':"")+'<span>Your answer: '+(a==null?"—":esc(q[1][a]))+' · Right answer: <b>'+esc(q[1][q[2]])+'</b></span><span class="muted small">'+esc(q[3])+'</span></div>';}).join("")+'</div>':"")+
+      (wrong.length?'<h3>❌ Your mistakes</h3><p class="muted small">They are also in your mistake notebook (🔁 Review).</p><div class="stack">'+wrong.map(x=>{const q=x[2],a=st.ans[x[0]+x[1]];return '<div class="mist"><b>'+esc(q[0])+'</b>'+(x[0]==="listen"?'<span class="muted small">🎧 « '+esc(q[5])+' »</span>':"")+'<span>Your answer: '+(a==null?"—":esc(q[1][a]))+' · Right answer: <b>'+esc(q[1][q[2]])+'</b></span><span class="muted small">'+esc(q[3])+'</span></div>';}).join("")+'</div>':"")+
       '<div class="row">'+(pass&&nx?'<button class="btn primary sm" data-act="open" data-id="'+nx.id+'">Next: '+esc(itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">↺ Take the test again</button></div>'+
       (st.best!=null?'<p class="muted small">Best score: '+st.best+' / 20</p>':"");
   }
@@ -1929,7 +1931,7 @@ function srsSession(){
   }
   const c=RS.cur,w=c.W.w,q=c.type==="rec"?t.qMeaning:c.type==="prod"?t.qWord:t.qEar;
   let h=topbar()+'<div class="progressline"><button class="linkbtn" data-act="rsend" aria-label="Stop">✕</button><div class="meter green"><i style="width:'+Math.round(100*RS.i/total)+'%"></i></div><span class="small muted">'+(RS.i+1)+'/'+total+'</span></div>'+
-    '<div class="card"><span class="eyebrow">'+esc(q)+'</span>';
+    '<div class="card'+NT()+'"><span class="eyebrow">'+esc(q)+'</span>';
   if(c.type==="rec")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word">'+esc(w[1])+'</span>'+sayBtn(w[1],t.hear)+'</div>';
   else if(c.type==="prod")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:24px">'+esc(w[2])+'</span></div>';
   else if(c.type==="type")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:22px">'+esc(w[2])+'</span></div>';
@@ -1967,7 +1969,7 @@ function mistSession(){
   if(!ref){$("#app").innerHTML=topbar()+'<div class="card"><span class="eyebrow">🩹 '+esc(t.mistTitle)+'</span><div class="badge"><span class="medal">'+(RS.ok===RS.n?"🏆":"🌟")+'</span><div><h2>'+esc(t.revDoneH)+'</h2><p class="muted">'+esc(t.revDoneP(RS.ok,RS.n))+'</p></div></div><div class="row"><button class="btn primary sm" data-act="rshome">'+esc(t.backHome)+'</button></div></div>';return;}
   const x=qResolve(ref),q=x.q,seed=ref,order=q[1].length>2?perm(q[1].length,seed):q[1].map((_,k)=>k),a=RS.ans;
   let h=topbar()+'<div class="progressline"><button class="linkbtn" data-act="rsend" aria-label="Stop">✕</button><div class="meter"><i style="width:'+Math.round(100*RS.i/total)+'%"></i></div><span class="small muted">'+(RS.i+1)+'/'+total+'</span></div>'+
-    '<div class="card"><span class="eyebrow">🩹 '+esc(t.mistTitle)+(LESSONS[x.lesson]?' · '+esc(x.lesson):"")+'</span>'+
+    '<div class="card'+NT()+'"><span class="eyebrow">🩹 '+esc(t.mistTitle)+(LESSONS[x.lesson]?' · '+esc(x.lesson):"")+'</span>'+
     (x.audio?'<div class="row"><button class="btn sm primary" data-act="say" data-t="'+esc(x.audio)+'">'+esc(t.play)+'</button></div>':"")+
     '<div class="qt">'+esc(q[0])+'</div><div class="opts">'+order.map(k=>{let c="opt";if(a!=null){if(k===q[2])c+=" right";else if(k===a)c+=" wrong";}
       return '<button class="'+c+'" data-act="mistans" data-k="'+k+'"'+(a!=null?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("")+'</div>';
@@ -1983,7 +1985,7 @@ function mistSession(){
 function fmtTime(sec){const m=Math.round(sec/60);return m<60?m+" "+t.min:Math.floor(m/60)+" "+t.h+" "+pad(m%60);}
 function stats(){
   const s=streakInfo(),lv=levelOf(P.xp),days=Object.values(P.days),sec=days.reduce((a,d)=>a+(d.sec||0),0),q=days.reduce((a,d)=>a+(d.q||0),0),ok=days.reduce((a,d)=>a+(d.ok||0),0);
-  const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=C.ui==="fr"?0:1;
+  const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=C.ui==="fr"&&UIL!=="en"?0:1;
   const today=dkey(),td=new Date(),m0=new Date(td.getFullYear(),td.getMonth(),1),off=(m0.getDay()+6)%7,nd=new Date(td.getFullYear(),td.getMonth()+1,0).getDate();
   let cal='<div class="cal">'+t.days.map(d=>'<b>'+d+'</b>').join("")+'<i class="pad"></i>'.repeat(off);let actN=0,goalN=0;
   for(let d=1;d<=nd;d++){const k=dkey(new Date(td.getFullYear(),td.getMonth(),d)),x=P.days[k]?P.days[k].xp:0,fut=k>today;if(x>0)actN++;if(x>=P.goal)goalN++;

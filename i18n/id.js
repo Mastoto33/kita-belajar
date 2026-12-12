@@ -531,9 +531,19 @@ const s = {
 "Have one more look at the": "Lihat sekali lagi",
 "They are also in your mistake notebook (🔁 Réviser).": "Soal-soal itu juga ada di buku kesalahanmu (🔁 Réviser).",
 "Press ▶ Écouter, then choose the answer. No text to read here!": "Tekan ▶ Écouter, lalu pilih jawabannya. Tidak ada teks untuk dibaca di sini!",
-"🗣️ Défi · Speaking challenge": "🗣️ Défi · Tantangan berbicara"
+"🗣️ Défi · Speaking challenge": "🗣️ Défi · Tantangan berbicara",
+/* cours de français : libellés passés en anglais le 12/12 */
+"Home": "Beranda", "Path": "Jalur", "Review": "Ulang", "Progress": "Kemajuan", "Me": "Saya",
+"Listen": "Dengar", "Read": "Baca", "Words": "Kosakata", "Grammar": "Tata bahasa", "Practice": "Latihan", "Finish": "Selesai",
+"← Back": "← Kembali", "Next →": "Berikutnya →", "Finish ✓": "Selesai ✓", "← Path": "← Jalur", "Lesson": "Pelajaran",
+"✓ Done": "✓ Selesai", "Start →": "Mulai →", "Continue →": "Lanjut →", "coming soon": "segera", "Done! Review complete": "Selesai! Pengulangan beres",
+"← Home": "← Beranda", "Check": "Periksa", "Summary": "Ringkasan", "Challenge": "Tantangan", "Listening": "Menyimak", "Reading": "Membaca",
+"Language": "Bahasa", "Result": "Hasil", "How it works": "Cara kerjanya", "Units 3 to 6 are being written: they open as soon as they are ready.": "Unit 3 sampai 6 sedang ditulis: akan terbuka begitu siap.",
+"🏁 Well done": "🏁 Bagus sekali", "💪 Challenge": "💪 Tantangan", "🎉 Lesson complete! +30 XP": "🎉 Pelajaran selesai! +30 XP", "Level A1": "Level A1", "Beginner": "Pemula", "Assessment": "Evaluasi", "🏅 Result": "🏅 Hasil", "Not passed yet": "Belum lulus", "🗣️ Speaking challenge": "🗣️ Tantangan berbicara", "They are also in your mistake notebook (🔁 Review).": "Semuanya juga ada di buku kesalahanmu (🔁 Ulang)."
 };
 const re = [
+  [/^Unit (\d+) passed ✓$/, "Unit $1 lulus ✓"],
+  [/^Lesson (\S+) complete!$/, "Pelajaran $1 selesai!"],
 [/^depuis les années (\d+)$/,"sejak tahun $1-an"],
 [/^depuis (\d{4})$/,"sejak $1"],
 [/^(\d+) artistes$/,"$1 artis"],

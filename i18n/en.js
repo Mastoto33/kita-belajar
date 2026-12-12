@@ -635,7 +635,16 @@ const s = {
 "Des légendes que tout le pays connaît aux voix d'aujourd'hui. Touche un artiste pour son portrait et une chanson à écouter.": "From legends the whole country knows to today's voices. Tap an artist for a portrait and a song to hear.",
 "Réseaux, cuisine, mode, débats": "Social media, food, fashion, debates", "Ce qui fait parler l'Indonésie": "What Indonesia is talking about", "Choisis une tendance pour la lire, avec sa source.": "Pick a trend to read it, with its source.",
 "Réseaux sociaux": "Social media", "Débat": "Debate", "Cuisine": "Food", "Mode": "Fashion",
-"Question": "Question"
+"Question": "Question",
+/* cours de français en anglais (vérif. du 12/12) */
+"Mot de passe oublié ?": "Forgot your password?", "Recevoir un lien de connexion": "Email me a sign-in link",
+"Débutant · Beginner": "Beginner", "Ouvrir la carte →": "Open the map →", "Café": "Café", "Café-restaurant": "Café-restaurant", "le nom": "le nom", 
+"Îles": "Islands", "Îles Mentawai": "Mentawai Islands", "Îles Raja Ampat": "Raja Ampat Islands",
+"Sur une fiche (province, ville, lieu, plat), touche « J'y suis allé » : ton carnet se remplit ici.": "On any page (province, city, place, dish), tap “I've been there”: your notebook fills up here.",
+"Ton carnet est vide. Sur la fiche d'une province, d'une ville, d'un lieu ou d'un plat, touche « J'y suis allé » ou « Je l'ai goûté ».": "Your notebook is empty. On the page of a province, city, place or dish, tap “I've been there” or “I've tasted it”.",
+"Du plus ancien, à gauche, à aujourd'hui, à droite. Clique une période pour la déplier ; les flèches du clavier passent à la suivante.": "From the oldest, on the left, to today, on the right. Click a period to open it; the arrow keys move to the next one.",
+"Kita Belajar n'affiche que les titres, un court extrait et la vignette fournis par chaque média ; les articles appartiennent à leurs éditeurs. Antara est l'agence de presse nationale indonésienne, publique : elle relaie surtout la parole officielle.": "Kita Belajar only shows the headline, a short excerpt and the thumbnail provided by each outlet; articles belong to their publishers. Antara is Indonesia's public national news agency: it mostly relays the official line.",
+"à l'instant": "just now", "hier": "yesterday", "Niveau A1": "Level A1", "Français": "French", "Moi": "Me"
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
@@ -724,7 +733,7 @@ const re = [
   [/^Étape (\d+) \/ (\d+)$/, "Step $1 / $2"],
   [/^Étape (\d+) · (.+)$/, "Step $1 · $2"],
   [/^Ulangan · Révision · (.+)$/, "Ulangan · Review · $1"],
-  [/^(.+) · Niveau (\d+) · (\d+) XP$/, "$1 · Level $2 · $3 XP"],
+  [/^(.+) · Niveau (\d+) · (\d+) XP$/, (m, a, b, c) => (a === "Français" ? "French" : a) + " · Level " + b + " · " + c + " XP"],
   [/^Audio lent : (non|OUI)$/, (m, a) => "Slow audio: " + (a === "OUI" ? "ON" : "off")],
   [/^🐢 Audio lent : (non|OUI)$/, (m, a) => "🐢 Slow audio: " + (a === "OUI" ? "ON" : "off")],
   [/^Sons et vibrations : (.+)$/, "Sounds and vibration: $1"],
@@ -749,7 +758,18 @@ const re = [
   [/^Language · Langue · Bahasa : (.+)$/, "Language · Langue · Bahasa: $1"],
   [/^C'est une capitale de province, à (.+)\. Touche sa province\.$/, "It's a provincial capital, on $1. Tap its province."],
   [/^Dans quelle province (de |d')(.+) \? Touche-la sur la carte\.$/, "Which province of $2? Tap it on the map."],
-  [/^Dans quelle province \? Touche-la sur la carte\.$/, "Which province? Tap it on the map."]
+  [/^Dans quelle province \? Touche-la sur la carte\.$/, "Which province? Tap it on the map."],
+  [/^Mini-test Unité (\d+)$/, "Unit $1 mini-test"],
+  [/^(.+)\. Inscrit au patrimoine culturel immatériel de l'UNESCO en (\d{4})\.$/, "$1. Inscribed on UNESCO's Intangible Cultural Heritage list in $2."],
+  [/^(\d+) régions? en favoris$/, (m, n) => n + " region" + (n === "1" ? "" : "s") + " in favourites"],
+  [/^(\d+) tampons? dans ton carnet de voyage · (.+)$/, (m, n, r) => n + " stamp" + (n === "1" ? "" : "s") + " in your travel notebook · " + r],
+  [/^(\d+) provinces · (\d+) visitées?$/, "$1 provinces · $2 visited"],
+  [/^(\d+) provinces encore à découvrir\. Une idée par île pour commencer :$/, "$1 provinces still to discover. One idea per island to start:"],
+  [/^il y a (\d+) h · (.+)$/, (m, h, x) => h + " h ago · " + (({"Société":"Society","Politique":"Politics","Économie":"Economy","Nature et climat":"Nature and climate","Culture et voyage":"Culture and travel"})[x] || x)],
+  [/^il y a (\d+) jours · (.+)$/, (m, h, x) => h + " days ago · " + (({"Société":"Society","Politique":"Politics","Économie":"Economy","Nature et climat":"Nature and climate","Culture et voyage":"Culture and travel"})[x] || x)],
+  [/^hier · (.+)$/, (m, x) => "yesterday · " + (({"Société":"Society","Politique":"Politics","Économie":"Economy","Nature et climat":"Nature and climate","Culture et voyage":"Culture and travel"})[x] || x)],
+  [/^il y a (\d+) h$/, "$1 h ago"], [/^il y a (\d+) jours$/, "$1 days ago"],
+  [/^Français · (.+)$/, "French · $1"]
 ];
 window.UIT.en = { s, re };
 })();
