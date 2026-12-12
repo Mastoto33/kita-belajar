@@ -531,6 +531,7 @@ function barNav(){const root=["home","path","classes","map","culture","me"].incl
 function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
 function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")animMap();if(window.MEDIA)hydrateWp();}
 function render0(){
+  if(RECOVER)return recoverView();
   if(ROUTE.v==="u")return pubView();
   if(!P&&ROUTE.v!=="welcome")ROUTE={v:"welcome"};
   const v=ROUTE.v,inLesson=v==="lesson";
@@ -1158,7 +1159,7 @@ function authForm(){
    '<div class="field"><label for="aemail">E-mail</label><input class="input" id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>'+
    '<div class="field"><label for="apass">Mot de passe</label><input class="input" id="apass" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum"></div>'+
    '<div class="split"><button class="btn primary" data-act="authin"'+dis+'>Se connecter</button><button class="btn" data-act="authup"'+dis+'>Créer un compte</button></div>'+
-   '<p class="center"><button class="linkbtn small" data-act="authlink"'+dis+'>Recevoir un lien de connexion par e-mail</button></p></div>'+
+   '<p class="center"><button class="linkbtn small" data-act="authforgot"'+dis+'>Mot de passe oublié ?</button> · <button class="linkbtn small" data-act="authlink"'+dis+'>Recevoir un lien de connexion</button></p></div>'+
    (AUTH.msg?'<p class="fb '+(AUTH.err?"ko":"ok")+'">'+esc(AUTH.msg)+'</p>':"");
 }
 function authView(){
@@ -1198,22 +1199,45 @@ async function authGoogle(){
 async function authDo(kind){
   const em=(($("#aemail")||{}).value||"").trim(),pw=(($("#apass")||{}).value||"");
   if(!em||!/@/.test(em)){AUTH={msg:"Entre ton e-mail · Enter your e-mail",err:true};return;}
-  if(kind!=="link"&&pw.length<6){AUTH={msg:"Mot de passe : 6 caractères minimum · Password: 6 characters minimum",err:true};return;}
+  if(kind!=="link"&&kind!=="forgot"&&pw.length<6){AUTH={msg:"Mot de passe : 6 caractères minimum · Password: 6 characters minimum",err:true};return;}
   if(!SYNC.sb){await SYNC.ready;}if(!SYNC.sb){AUTH={msg:"Connexion impossible pour l'instant · Can't reach the server",err:true};return;}
   AUTH.busy=true;render();
   const opt={emailRedirectTo:location.origin+location.pathname};let r;
   try{
     if(kind==="in")r=await SYNC.sb.auth.signInWithPassword({email:em,password:pw});
     else if(kind==="up")r=await SYNC.sb.auth.signUp({email:em,password:pw,options:opt});
+    else if(kind==="forgot")r=await SYNC.sb.auth.resetPasswordForEmail(em,{redirectTo:opt.emailRedirectTo});
     else r=await SYNC.sb.auth.signInWithOtp({email:em,options:opt});
   }catch(e){r={error:e};}
   AUTH.busy=false;
   if(r.error){AUTH={msg:authErr(String(r.error.message||r.error),kind),err:true};return;}
   if(kind==="up"&&r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){AUTH={msg:"Ce compte existe déjà : clique sur « Se connecter ». · This account already exists: tap Sign in.",err:true};return;}
   if(kind==="up"&&!(r.data&&r.data.session))AUTH={msg:"Compte créé ! Confirme ton e-mail avec le lien reçu, puis connecte-toi. · Account created! Confirm your e-mail, then sign in.",err:false};
+  else if(kind==="forgot")AUTH={msg:"Si un compte existe avec cette adresse, un e-mail vient de partir. Ouvre le lien sur cet appareil pour choisir un nouveau mot de passe. · Check your e-mail for a reset link.",err:false};
   else if(kind==="link")AUTH={msg:"Lien envoyé ! Ouvre-le sur cet appareil. · Link sent! Open it on this device.",err:false};
   else AUTH={msg:"",err:false};
 }
+/* ---------- nouveau mot de passe, après le lien « Mot de passe oublié » ---------- */
+let RECOVER=false;
+function recoverView(){
+  $("#tabs").hidden=true;$("#nav").hidden=true;$("#bar").hidden=true;
+  document.documentElement.dataset.brand="neutre";
+  $("#app").innerHTML='<div class="onb">'+logo("onb-logo")+'<h1 class="onb-h">Nouveau mot de passe</h1><p class="muted">Choisis ton nouveau mot de passe. Ta progression reste intacte.</p>'+
+   '<div class="card plain authcard"><div class="field"><label for="anewpw">Nouveau mot de passe</label><input class="input" id="anewpw" type="password" autocomplete="new-password" minlength="6" placeholder="6 caractères minimum"></div>'+
+   '<div class="field"><label for="anewpw2">Confirme-le</label><input class="input" id="anewpw2" type="password" autocomplete="new-password" minlength="6"></div>'+
+   '<button class="btn primary block" data-act="authnewpw"'+(AUTH.busy?" disabled":"")+'>Enregistrer</button></div>'+
+   (AUTH.msg?'<p class="fb '+(AUTH.err?"ko":"ok")+'">'+esc(AUTH.msg)+'</p>':"")+
+   '<p class="center"><button class="linkbtn small" data-act="authrecx">Plus tard</button></p></div>';}
+async function authNewPw(){
+  const a=($("#anewpw")||{}).value||"",b=($("#anewpw2")||{}).value||"";
+  if(a.length<6){AUTH={msg:"Mot de passe : 6 caractères minimum · Password: 6 characters minimum",err:true};return;}
+  if(a!==b){AUTH={msg:"Les deux mots de passe ne sont pas identiques. · Passwords don't match.",err:true};return;}
+  if(!SYNC.sb)await SYNC.ready;
+  AUTH.busy=true;render();let r;
+  try{r=await SYNC.sb.auth.updateUser({password:a});}catch(e){r={error:e};}
+  AUTH.busy=false;
+  if(r&&r.error){const m=String(r.error.message||r.error);AUTH={msg:/session|jwt|expired/i.test(m)?"Ce lien a expiré : redemande un e-mail depuis « Mot de passe oublié ». · This link has expired.":/different|same/i.test(m)?"Choisis un mot de passe différent de l'ancien. · Choose a different password.":authErr(m),err:true};return;}
+  RECOVER=false;AUTH={msg:"",err:false};toast("Mot de passe changé ✓");}
 /* ---------- premier pas : débuter ou passer le test de placement ---------- */
 function startView(){
   const pl=C.code==="id"&&window.placementView;
@@ -2074,12 +2098,13 @@ function accountHtml(){
 async function syncInit(){
   if(!SYNC.on)return;
   authUrlError();
+  if(/type=recovery/.test(location.hash)){RECOVER=true;render();}
   let ok;SYNC.ready=new Promise(r=>ok=r);
   try{
     await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
     SYNC.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
     const {data}=await SYNC.sb.auth.getSession();SYNC.user=data&&data.session?data.session.user:null;
-    SYNC.sb.auth.onAuthStateChange((ev,s)=>{const was=SYNC.user;SYNC.user=s?s.user:null;if(SYNC.user&&!was){AUTH={msg:"",err:false};DB.guest=false;syncPull();}else if(ROUTE.v==="me"||ROUTE.v==="welcome")render();});
+    SYNC.sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"&&!RECOVER){RECOVER=true;setTimeout(render,0);}const was=SYNC.user;SYNC.user=s?s.user:null;if(SYNC.user&&!was){AUTH={msg:"",err:false};DB.guest=false;syncPull();}else if(ROUTE.v==="me"||ROUTE.v==="welcome")render();});
     ok();
     if(SYNC.user)await syncPull();else if(ROUTE.v==="welcome")render();
   }catch(e){SYNC.state="err";ok&&ok();}
@@ -2260,6 +2285,9 @@ document.addEventListener("click",async e=>{
     case "authin":await authDo("in");break;
     case "authup":await authDo("up");break;
     case "authlink":await authDo("link");break;
+    case "authforgot":await authDo("forgot");break;
+    case "authnewpw":await authNewPw();break;
+    case "authrecx":RECOVER=false;AUTH={msg:"",err:false};break;
     case "authgoogle":await authGoogle();break;
     case "guest":DB.guest=true;save();break;
     case "meacc":{const c=$("#acccard");if(c){c.scrollIntoView({behavior:"smooth",block:"center"});const i=$("#aemail");if(i)setTimeout(()=>i.focus(),400);}return;}
