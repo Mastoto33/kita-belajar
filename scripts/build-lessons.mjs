@@ -28,6 +28,14 @@ const tr = (o, k) => typeof o === 'string' ? (SKIP.has(k) ? o : (EN[o] != null ?
 fs.mkdirSync(OUT + '/en', { recursive: true });
 fs.writeFileSync(OUT + '/en/index.js', head + 'window.LESSONS=window.LESSONS||{};Object.assign(window.LESSONS,' + JSON.stringify(tr(idx)) + ');\n');
 for (const [u, ls] of Object.entries(byUnit)) fs.writeFileSync(OUT + '/en/u' + u + '.js', head + 'Object.assign(window.LESSONS,' + JSON.stringify(tr(ls)) + ');\n');
+// Test de placement anglais : données traduites avec courses/id/en/placement.json, même code d'écran.
+const PLF = D + '/placement.js', PLJ = D + '/en/placement.json';
+if (fs.existsSync(PLF) && fs.existsSync(PLJ)) {
+  const src = fs.readFileSync(PLF, 'utf8'), cut = src.indexOf('\n/* ----'), pc = { window: {} }; vm.createContext(pc);
+  vm.runInContext(src.slice(0, cut), pc); const PD = JSON.parse(fs.readFileSync(PLJ, 'utf8'));
+  const ptr = o => typeof o === 'string' ? (PD[o] != null ? PD[o] : o) : Array.isArray(o) ? o.map(ptr) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ptr(v)])) : o;
+  fs.writeFileSync(OUT + '/en/placement.js', head + 'window.PLACEMENT=' + JSON.stringify(ptr(pc.window.PLACEMENT)) + ';\n' + src.slice(cut));
+}
 const used = new Set(); const walk = o => { if (typeof o === 'string') { if (EN[o] != null) used.add(o); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(L);
 console.log('anglais :', Object.keys(EN).length, 'traductions, dont', used.size, 'utilisées');
 console.log('leçons', Object.keys(L).length, 'unités', Object.keys(byUnit).length, 'index', Math.round(fs.statSync(OUT + '/index.js').size / 1024) + ' Ko');

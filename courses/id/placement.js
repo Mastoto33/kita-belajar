@@ -64,6 +64,7 @@ window.PLACEMENT={
   // app.js est encapsulé : on passe par window.KB
   const K=new Proxy({},{get:(_,k)=>window.KB[k]}),$=s=>document.querySelector(s),save=()=>K.save(),go=r=>K.go(r),hero=(...a)=>K.hero(...a);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const T=(fr,en)=>document.documentElement.lang==="en"?en:fr;
   const st=()=>{K.P.place=K.P.place||{run:null,res:null};return K.P.place;};
   // mélange stable des options (la bonne réponse n'est pas toujours en A)
   function order(n,seed,i){const a=[...Array(n).keys()];let x=(seed*9301+i*49297+233280)%233280;
@@ -90,14 +91,16 @@ window.PLACEMENT={
     let h=hero("A1 → B2","Jalan Bahasa","Tes penempatan","h1");
     if(!run){
       if(S.res)h+=resultBox(S.res,S.lastAns||[]);
-      h+=(S.res?'<details class="more"><summary>Comment marche le test ?</summary>':'')+'<div class="box blue"><p>Ce test sert à <b>trouver ton point de départ</b> dans le parcours. Il commence par des questions très simples et monte en difficulté, niveau par niveau. Il s\'arrête dès qu\'un niveau te résiste : inutile de forcer.</p>'+
-        '<ul class="clean small"><li>8 questions par niveau, 4 niveaux au plus (A1, A2, B1, B2).</li><li>Un niveau est validé si tu réussis au moins 3 questions sur 4 dans chacune de ses deux moitiés.</li><li>Si tu ne sais pas, touche <b>Je ne sais pas</b> plutôt que de deviner : le conseil sera plus juste.</li><li>Pas de correction pendant le test, tout s\'affiche à la fin.</li></ul></div>'+(S.res?'</details>':'');
-      h+='<div class="row"><button class="btn primary" data-pl="start">'+(S.res?"Refaire le test":"Commencer le test")+'</button><button class="btn" data-act="tab" data-v="path">Retour au parcours</button></div>';
+      h+=(S.res?'<details class="more"><summary>Comment marche le test ?</summary>':'')+T('<div class="box blue"><p>Ce test sert à <b>trouver ton point de départ</b> dans le parcours. Il commence par des questions très simples et monte en difficulté, niveau par niveau. Il s\'arrête dès qu\'un niveau te résiste : inutile de forcer.</p>'+
+        '<ul class="clean small"><li>8 questions par niveau, 4 niveaux au plus (A1, A2, B1, B2).</li><li>Un niveau est validé si tu réussis au moins 3 questions sur 4 dans chacune de ses deux moitiés.</li><li>Si tu ne sais pas, touche <b>Je ne sais pas</b> plutôt que de deviner : le conseil sera plus juste.</li><li>Pas de correction pendant le test, tout s\'affiche à la fin.</li></ul></div>',
+        '<div class="box blue"><p>This test helps you <b>find your starting point</b> in the path. It starts with very simple questions and gets harder, level by level. It stops as soon as a level is too hard for you: no need to force it.</p>'+
+        '<ul class="clean small"><li>8 questions per level, 4 levels at most (A1, A2, B1, B2).</li><li>A level is passed if you get at least 3 out of 4 questions right in each of its two halves.</li><li>If you don\'t know, tap <b>I don\'t know</b> rather than guessing: the advice will be more accurate.</li><li>No corrections during the test, everything is shown at the end.</li></ul></div>')+(S.res?'</details>':'');
+      h+='<div class="row"><button class="btn primary" data-pl="start">'+(S.res?"Refaire le test":"Commencer le test")+'</button><button class="btn" data-act="tab" data-v="path">'+T('Retour au parcours','Back to the path')+'</button></div>';
       $("#app").innerHTML=h;return;}
     const all=flat(),n=plan(run.ans),i=run.ans.length;
     if(i>=n){finish();return;}
     const x=all[i],h0=H[x.hi],stage=Math.floor(i/8),inStage=i%8;
-    h+='<div class="row between"><span class="eyebrow">Niveau '+esc(h0.lvl)+' · question '+(inStage+1)+' / 8</span><span class="small muted">'+(stage+1)+' / 4</span></div>'+
+    h+='<div class="row between"><span class="eyebrow">'+T('Niveau ','Level ')+esc(h0.lvl)+' · question '+(inStage+1)+' / 8</span><span class="small muted">'+(stage+1)+' / 4</span></div>'+
       '<div class="meter"><i style="width:'+Math.round(100*(stage*8+inStage)/32)+'%"></i></div>'+
       '<div class="q"><div class="qt">'+esc(x.q[0])+'</div><div class="opts">'+
       order(x.q[1].length,run.seed,i).map(k=>'<button class="opt" data-pl="ans" data-k="'+k+'">'+esc(x.q[1][k])+'</button>').join("")+
@@ -113,19 +116,19 @@ window.PLACEMENT={
   function resultBox(res,ans){
     const fail=res.scores.findIndex(s=>s!==null&&s<3),all=flat();
     const L=K.C.L["J"+res.start],h0=fail<0?null:H[fail];
-    const lvl=fail<0?"B2 acquis":fail===0?"Débutant":fail%2===0?PL.levels[H[fail-1].lvl]+" acquis":PL.levels[h0.lvl]+" en cours";
+    const lvl=fail<0?T("B2 acquis","B2 achieved"):fail===0?T("Débutant","Beginner"):fail%2===0?PL.levels[H[fail-1].lvl]+T(" acquis"," achieved"):PL.levels[h0.lvl]+T(" en cours"," in progress");
     let b='<div class="box green pop"><span class="eyebrow">Résultat</span><h2>'+esc(lvl)+'</h2>'+
-      '<p>'+(fail<0?"Tu as réussi tout le test. Le parcours n'a plus de secret majeur pour toi : passe l'examen blanc B2 pour vérifier, puis garde le rythme avec la révision."
-        :fail===0?"Commence au tout début : les premières leçons vont vite et posent des bases solides."
-        :"Tu peux commencer à <b>"+esc(h0.label)+"</b>. Les leçons d'avant restent ouvertes si tu veux les relire.")+'</p>'+
+      '<p>'+(fail<0?T("Tu as réussi tout le test. Le parcours n'a plus de secret majeur pour toi : passe l'examen blanc B2 pour vérifier, puis garde le rythme avec la révision.","You passed the whole test. The path holds no big secrets for you: take the B2 mock exam to check, then keep up the pace with reviews.")
+        :fail===0?T("Commence au tout début : les premières leçons vont vite et posent des bases solides.","Start at the very beginning: the first lessons go quickly and lay solid foundations.")
+        :T("Tu peux commencer à <b>"+esc(h0.label)+"</b>. Les leçons d'avant restent ouvertes si tu veux les relire.","You can start at <b>"+esc(h0.label)+"</b>. Earlier lessons stay open if you want to reread them."))+'</p>'+
       (L?'<p class="small muted">Point de départ conseillé : leçon '+res.start+' · '+esc(L.title)+'</p>':"")+
       '<div class="stack">'+H.map((h,hi)=>{const s=res.scores[hi];return '<div><div class="row between small"><span>'+esc(h.label)+'</span><span class="muted">'+(s===null?"non testé":s+" / 4")+'</span></div><div class="meter mini'+(s!==null&&s>=3?" green":"")+'"><i style="width:'+(s===null?0:s*25)+'%"></i></div></div>';}).join("")+'</div>'+
-      '<div class="row">'+(res.start>1?'<button class="btn primary sm" data-pl="go" data-mark="1">Commencer à la leçon '+res.start+'</button><button class="btn sm" data-pl="go">Y aller sans rien cocher</button>':'<button class="btn primary sm" data-pl="go">Commencer la leçon 1</button>')+'</div>'+
-      (res.start>1?'<p class="small muted">« Commencer » marque les leçons 1 à '+(res.start-1)+' comme acquises, pour que le parcours te ramène toujours au bon endroit. Tu peux les rouvrir quand tu veux.</p>':"")+'</div>';
+      '<div class="row">'+(res.start>1?'<button class="btn primary sm" data-pl="go" data-mark="1">'+T('Commencer à la leçon ','Start at lesson ')+res.start+'</button><button class="btn sm" data-pl="go">'+T('Y aller sans rien cocher','Go there without ticking anything')+'</button>':'<button class="btn primary sm" data-pl="go">'+T('Commencer la leçon 1','Start lesson 1')+'</button>')+'</div>'+
+      (res.start>1?'<p class="small muted">'+T('« Commencer » marque les leçons 1 à '+(res.start-1)+' comme acquises, pour que le parcours te ramène toujours au bon endroit. Tu peux les rouvrir quand tu veux.','“Start” marks lessons 1 to '+(res.start-1)+' as done, so the path always brings you back to the right place. You can reopen them whenever you like.')+'</p>':"")+'</div>';
     const miss=all.map((x,i)=>({x,i})).filter(o=>o.i<ans.length&&ans[o.i]!==o.x.q[2]);
-    if(miss.length)b+='<details class="more"><summary>Revoir mes erreurs ('+miss.length+')</summary>'+miss.map(o=>{const q=o.x.q,a=ans[o.i];
-      return '<div class="q"><div class="qt">'+esc(q[0])+'</div><div class="fb ko">'+(a===-1?"Je ne sais pas":"Ta réponse : "+esc(q[1][a]))+' · Réponse : <b>'+esc(q[1][q[2]])+'</b>. '+esc(q[3])+
-        (K.C.L["J"+q[4]]?'<div class="redo"><button class="linkbtn small" data-act="open" data-id="J'+q[4]+'">Voir la leçon '+q[4]+'</button></div>':"")+'</div></div>';}).join("")+'</details>';
+    if(miss.length)b+='<details class="more"><summary>'+T('Revoir mes erreurs (','Review my mistakes (')+miss.length+')</summary>'+miss.map(o=>{const q=o.x.q,a=ans[o.i];
+      return '<div class="q"><div class="qt">'+esc(q[0])+'</div><div class="fb ko">'+(a===-1?T("Je ne sais pas","I don't know"):T("Ta réponse : ","Your answer: ")+esc(q[1][a]))+T(' · Réponse : <b>',' · Answer: <b>')+esc(q[1][q[2]])+'</b>. '+esc(q[3])+
+        (K.C.L["J"+q[4]]?'<div class="redo"><button class="linkbtn small" data-act="open" data-id="J'+q[4]+'">'+T('Voir la leçon ','See lesson ')+q[4]+'</button></div>':"")+'</div></div>';}).join("")+'</details>';
     return b;}
 
   if(window.__plBound)return;window.__plBound=true;
