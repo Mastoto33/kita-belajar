@@ -1702,7 +1702,7 @@ function lesson(){
       '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+acc+' %</b><span>'+esc(t.sumAcc)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
       '<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>'+
       '<div class="box yellow"><h3>'+esc(t.hw)+'</h3><ul class="clean">'+L.homework.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul></div>'+
-      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc(t.nextItem+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
+      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc((UIL==="en"?"Next: ":t.nextItem)+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
     break;}
   }
   frame(t.steps,st,b);
@@ -1763,7 +1763,7 @@ function jalan(){
     b='<span class="eyebrow">📝 Catatan · Notes</span><h2>'+(L.review?"Ce qu'il faut retenir":"Comprendre le dialogue")+'</h2>'+
       (L.notes||[]).map((n,k)=>'<div class="box note'+(n.c?" yellow":"")+'"><h3><span class="nn">'+(k+1)+'</span>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+
       (L.more&&L.more.length?'<details class="more"><summary>Pour aller plus loin · '+L.more.length+' note'+(L.more.length>1?"s":"")+'</summary>'+L.more.map(n=>'<div class="box note"><h3>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+'</details>':"")+
-      '<h3>🧺 Kosakata · Les mots de la leçon</h3><p class="muted small">'+esc(t.tapListen)+' Ils partent dans tes révisions.</p><div class="grid">'+
+      '<h3>🧺 Kosakata · Les mots de la leçon</h3><p class="muted small">'+(UIL==="en"?'Tap to listen.':esc(t.tapListen))+(UIL==="en"?' They go into your reviews.':' Ils partent dans tes révisions.')+'</p><div class="grid">'+
       (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></button>').join("")+'</div>'+
       (L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"");
   }else if(st.step===2){
@@ -1776,10 +1776,10 @@ function jalan(){
     let w=active&&!L.review?jById(L.num-JWAVE+1):null;
     if(w&&(w.stub||!w.dialogues)){const wi=w.id;ensureLesson(wi).then(()=>{if(ROUTE.v==="lesson"&&LESSONS[wi]&&!LESSONS[wi].stub)render();}).catch(()=>{});w=null;}
     b='<span class="eyebrow">💪 Tantangan · Défi</span>'+challenge(id)+
-      (w?'<div class="box blue"><h3>🌊 Gelombang kedua · Deuxième vague</h3><p class="small">Reprends la leçon '+w.num+' en version active : lis le français, dis la phrase en indonésien, puis touche pour vérifier.</p><div class="stack">'+
+      (w?'<div class="box blue"><h3>🌊 Gelombang kedua · Deuxième vague</h3><p class="small">'+(UIL==="en"?'Go back over lesson '+w.num+' in active mode: read the English, say the sentence in Indonesian, then tap to check.':'Reprends la leçon '+w.num+' en version active : lis le français, dis la phrase en indonésien, puis touche pour vérifier.')+'</p><div class="stack">'+
         w.dialogues[0].lines.map((l,k)=>{const o=st.reveal["w"+k];return '<button class="phr" data-act="reveal" data-k="w'+k+'" style="text-align:left"><div><div class="tr">'+esc(l[3])+'</div><div class="tl'+(o?"":" blur")+'">'+esc(o?l[2]:"· · ·")+'</div></div></button>';}).join("")+
-        '</div><div class="row"><button class="btn sm" data-act="open" data-id="'+w.id+'">Ouvrir la leçon '+w.num+' →</button></div></div>':
-       !active&&!L.review?'<div class="box"><p class="small muted">🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.</p></div>':"");
+        '</div><div class="row"><button class="btn sm" data-act="open" data-id="'+w.id+'">'+(UIL==="en"?'Open lesson ':'Ouvrir la leçon ')+w.num+' →</button></div></div>':
+       !active&&!L.review?'<div class="box"><p class="small muted">'+(UIL==="en"?'🌊 From lesson '+JWAVE+', the second wave starts: each day you\'ll also go back over an earlier lesson, translating from English into Indonesian.':'🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.')+'</p></div>':"");
   }else{
     const sc=firstTry(id,"quiz"),n=(L.quiz||[]).length,nx=nextAfter(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
     b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉")+'</span><div><h2>'+(L.review?"Ulangan selesai!":"Pelajaran "+L.num+" selesai!")+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
@@ -1787,7 +1787,7 @@ function jalan(){
       (L.cando?'<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>':"")+
       (PLAT()?(k_=>k_?'<h3>Découvre la région de cette leçon</h3>'+provCard(k_):"")(Object.keys(PROV).find(k=>(PROV[k].units||[]).includes(L.unit))):"")+
       '<div class="box yellow"><p class="small">Assimil conseille une leçon par jour, pas plus : la régularité compte plus que la quantité. Demain, réécoute ce dialogue une fois avant d\'attaquer le suivant.</p></div>'+
-      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc(t.nextItem+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
+      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc((UIL==="en"?"Next: ":t.nextItem)+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
   }
   frame(JSTEPS,st,b);
 }
