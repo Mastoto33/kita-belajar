@@ -615,10 +615,31 @@ const s = {
 "Centres d'intérêt": "Interests", "Découvrir Kita Belajar →": "Discover Kita Belajar →", "Retour à mon profil": "Back to my profile",
 "Ce lien de profil n'est pas valide.": "This profile link is not valid.", "Plat": "Dish", "Lieu": "Place",
 "Itinéraires": "Itineraries",
+/* 12/12 : carte fluide, carnet de voyage, préparer mon voyage, actualités, musique, tendances */
+"Glisse pour te déplacer · molette pour zoomer": "Drag to move · scroll to zoom", "Glisse pour te déplacer · pince pour zoomer": "Drag to move · pinch to zoom",
+"Zoomer": "Zoom in", "Dézoomer": "Zoom out", "Voir tout l'archipel": "Show the whole archipelago", "Nos lieux": "Our places", "Visitées": "Visited", "Visitée": "Visited",
+"Fiche de la province →": "Province page →", "Fermer": "Close", "Ouvrir la fiche →": "Open the page →",
+"Déjà visité": "Been there", "J'y suis allé": "I've been there", "Déjà goûté": "Tasted", "Je l'ai goûté": "I've tasted it", "Déjà fait": "Done", "Je l'ai fait": "I've done it",
+"Carnet de voyage": "Travel log", "Mon carnet de voyage": "My travel log", "Ouvrir mon carnet →": "Open my travel log →", "grandes îles": "main islands", "lieux et villes": "places and cities", "plats goûtés": "dishes tasted",
+"Encore à découvrir": "Still to discover", "Badges du voyageur": "Traveller badges", "Déjà visité, déjà goûté": "Been there, tasted that", "Il te reste à voir": "Still to see",
+"La capitale": "The capital", "Ville-porte": "Gateway city", "Bon à savoir": "Good to know",
+"Mon prochain voyage": "My next trip", "Quand pars-tu ?": "When do you leave?", "Départ": "Departure", "Demain !": "Tomorrow!", "C'est le grand jour": "It's the big day", "Bon retour !": "Welcome back!",
+"Préparer mon voyage": "Plan my trip", "Exemples reconnus, à comparer :": "Well-known examples, to compare:",
+"Coche au fur et à mesure : ta liste est gardée dans ton profil. Touche une ligne pour les explications, les sources et les liens vers les démarches.": "Tick as you go: your list is saved in your profile. Tap a line for explanations, sources and links to the official steps.",
+"Ces règles changent souvent : chaque ligne indique sa source et la date de notre vérification. Les prestataires cités sont des exemples connus, à comparer : aucun partenariat.": "These rules change often: each line shows its source and when we checked it. The providers listed are well-known examples to compare: no partnership.",
+"Ce que tu as déjà vu et goûté, ce qu'il te reste à voir": "What you've seen and tasted, and what's left to see",
+"Le fil du jour": "Today's feed", "Politique": "Politics", "Économie": "Economy", "Nature et climat": "Nature and climate", "Culture et voyage": "Culture and travel", "Société": "Society",
+"Par média": "By outlet", "Plus de titres": "More headlines", "Moins de titres": "Fewer headlines", "Où ?": "Where?", "Précédent": "Previous", "Suivant →": "Next →", "Précédente": "Previous", "Suivante →": "Next →",
+"Ce qu'on écoute en ce moment": "What people are listening to", "Le Top 50 Indonésie": "Indonesia's Top 50", "Le classement Spotify du pays, mis à jour chaque jour.": "The country's Spotify chart, updated daily.",
+"Écouter ici": "Listen here", "Masquer le lecteur": "Hide the player", "Écouter sur Spotify": "Listen on Spotify", "Voir sur YouTube": "Watch on YouTube",
+"Des légendes que tout le pays connaît aux voix d'aujourd'hui. Touche un artiste pour son portrait et une chanson à écouter.": "From legends the whole country knows to today's voices. Tap an artist for a portrait and a song to hear.",
+"Réseaux, cuisine, mode, débats": "Social media, food, fashion, debates", "Ce qui fait parler l'Indonésie": "What Indonesia is talking about", "Choisis une tendance pour la lire, avec sa source.": "Pick a trend to read it, with its source.",
+"Réseaux sociaux": "Social media", "Débat": "Debate", "Cuisine": "Food", "Mode": "Fashion",
 "Question": "Question"
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+[/^(\d+) tampons?$/,"$1 stamp(s)"],[/^(\d+) \/ 38 provinces$/,"$1 / 38 provinces"],[/^(\d+) titres sur l'Indonésie$/,"$1 headlines about Indonesia"],[/^Lire l'article complet sur (.+)$/,"Read the full article on $1"],[/^(\d+) sur (\d+) réglés(.*)$/,"$1 of $2 done$3"],[/^J-(\d+)$/,"D-$1"],
 [/^Lire sur (.+) ↗$/,"Read on $1 ↗"],
 [/^(\d+) titres$/,"$1 headlines"],
 [/^Vérifié en (.+)\. Horaires et prix changent : vérifie avant d'y aller\.$/,"Checked $1. Opening hours and prices change: check before you go."],

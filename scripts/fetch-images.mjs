@@ -7,10 +7,10 @@ const UA = 'KitaBelajar-image-sync/1.0 (static educational site)';
 const OUT = 'img/id', CRED = 'countries/id/credits.js', W = 720;
 let sharp = null; try { sharp = (await import('sharp')).default; } catch (e) { console.log('sharp absent : photos gardées en JPEG'); }
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/mymap.js']) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
+for (const f of ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/mymap.js', 'countries/id/cities.js', 'countries/id/cities2.js', 'countries/id/pop.js']) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
 const M = ctx.window.MEDIA || {}, CAT = ctx.window.CATALOG || [];
 const Q = {}; ((ctx.window.MYMAP || {}).pins || []).forEach(x => { if (x.w && x.q) Q[x.w] = x.q; });
-const titles = new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...CAT.map(c => c.w), ...(ctx.window.ITINS || []).map(x => x.w), ...((ctx.window.MYMAP || {}).pins || []).map(x => x.w)].filter(Boolean));
+const titles = new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...CAT.map(c => c.w), ...(ctx.window.ITINS || []).map(x => x.w), ...((ctx.window.MYMAP || {}).pins || []).map(x => x.w), ...(ctx.window.CITIES || []).map(x => x.w), ...(((ctx.window.POP || {}).music) || []).flatMap(g => g.items.map(x => x.w)), ...(((ctx.window.POP || {}).trends) || []).map(x => x.w)].filter(Boolean));
 let old = {}; try { const c2 = { window: {} }; vm.createContext(c2); vm.runInContext(fs.readFileSync(CRED, 'utf8'), c2); old = c2.window.IMG || {}; } catch (e) {}
 fs.mkdirSync(OUT, { recursive: true });
 const slug = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
