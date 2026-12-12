@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['courses/id/jalan-*.js', 'scripts/build-lessons.mjs', '.github/workflows/lessons.yml']
+    paths: ['courses/id/jalan-*.js', 'courses/id/en/*.json', 'scripts/build-lessons.mjs', '.github/workflows/lessons.yml']
 permissions:
   contents: write
 concurrency: { group: lessons, cancel-in-progress: true }

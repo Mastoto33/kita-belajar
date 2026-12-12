@@ -248,9 +248,14 @@ function save(){
 let C=null,t=I18N.fr,LESSONS={},TESTS={};
 async function loadCourse(code){
   const c=COURSES[code];
+  /* leçons Jalan en anglais quand l'interface est en anglais (courses/id/dist/en/, générées depuis courses/id/en/*.json) */
+  const ll=code==="id"&&UIL==="en"?"en":"fr";
+  if(c.L&&c.LL&&c.LL!==ll){location.reload();return;}
   if(!c.L){
-    window.LESSONS={};window.TESTS={};
-    for(const f of c.files)await loadScript(f);
+    window.LESSONS={};window.TESTS={};c.LL=ll;
+    if(c.lazy0==null)c.lazy0=c.lazy||"";
+    if(c.lazy0)c.lazy=ll==="en"?c.lazy0.replace("/dist/","/dist/en/"):c.lazy0;
+    for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/"):f);
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
