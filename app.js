@@ -1616,8 +1616,8 @@ function pillsHtml(ST,st){
 function s0(s){return '<span class="emo">'+s[0]+'</span> '+esc(s[1]);}
 /* dialogues en bulles : le premier qui parle à gauche, l'autre à droite */
 function chatSides(){document.querySelectorAll(".dlg").forEach(d=>{const who=[];d.querySelectorAll(".line").forEach(l=>{const w=(l.querySelector(".who")||{}).textContent||"";if(!who.includes(w))who.push(w);l.classList.add(who.indexOf(w)%2?"r":"l");});});}
-/* cours de français en interface anglaise : le contenu des leçons est déjà en anglais + français, on ne le passe pas au dictionnaire (sinon « ou » devient « or ») */
-function NT(){return C&&C.code==="fr"&&UIL==="en"?" notr":"";}
+/* cours de français (interface anglaise ou indonésienne) : le contenu des leçons est déjà en anglais + français, on ne le passe pas au dictionnaire (sinon « ou » devient « or ») */
+function NT(){return C&&C.code==="fr"&&UIL!=="fr"?" notr":"";}
 function frame(ST,st,b){
   $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card'+NT()+'">'+b+'</div>'+sheetHtml();
   chatSides();
