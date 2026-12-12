@@ -1773,7 +1773,8 @@ function jalan(){
         return '<button class="phr" data-act="reveal" data-k="x'+k+'" style="text-align:left"><div><div class="tl">'+(k+1)+'. '+esc(q)+'</div><div class="tr'+(o?"":" blur")+'">'+esc(o?a:"· · ·")+'</div></div></button>';}).join("")+'</div>'+
       '<h2>Exercice 2 · Lengkapi</h2><p class="muted">Choisis le mot qui complète la phrase.</p>'+qFlow("quiz");
   }else if(st.step===3){
-    const w=active&&!L.review?jById(L.num-JWAVE+1):null;
+    let w=active&&!L.review?jById(L.num-JWAVE+1):null;
+    if(w&&(w.stub||!w.dialogues)){const wi=w.id;ensureLesson(wi).then(()=>{if(ROUTE.v==="lesson"&&LESSONS[wi]&&!LESSONS[wi].stub)render();}).catch(()=>{});w=null;}
     b='<span class="eyebrow">💪 Tantangan · Défi</span>'+challenge(id)+
       (w?'<div class="box blue"><h3>🌊 Gelombang kedua · Deuxième vague</h3><p class="small">Reprends la leçon '+w.num+' en version active : lis le français, dis la phrase en indonésien, puis touche pour vérifier.</p><div class="stack">'+
         w.dialogues[0].lines.map((l,k)=>{const o=st.reveal["w"+k];return '<button class="phr" data-act="reveal" data-k="w'+k+'" style="text-align:left"><div><div class="tr">'+esc(l[3])+'</div><div class="tl'+(o?"":" blur")+'">'+esc(o?l[2]:"· · ·")+'</div></div></button>';}).join("")+

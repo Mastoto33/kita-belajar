@@ -23,7 +23,7 @@ for (const [u, ls] of Object.entries(byUnit)) fs.writeFileSync(OUT + '/u' + u + 
 // Version anglaise : courses/id/en/*.json (texte français -> anglais), écrite dans dist/en/ avec la même forme.
 // Un texte sans traduction reste en français : on peut traduire semaine par semaine.
 const EN = {}; if (fs.existsSync(D + '/en')) for (const f of fs.readdirSync(D + '/en').filter(f => f.endsWith('.json')).sort()) Object.assign(EN, JSON.parse(fs.readFileSync(D + '/en/' + f, 'utf8')));
-const SKIP = new Set(['id', 'kind', 'title', 'emoji', 'level', 'say']);
+const SKIP = new Set(['id', 'kind', 'emoji', 'level', 'say']); // title traduit : seuls les titres de fiche culture sont en français
 const tr = (o, k) => typeof o === 'string' ? (SKIP.has(k) ? o : (EN[o] != null ? EN[o] : o)) : Array.isArray(o) ? o.map(x => tr(x, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([kk, v]) => [kk, tr(v, kk)])) : o;
 fs.mkdirSync(OUT + '/en', { recursive: true });
 fs.writeFileSync(OUT + '/en/index.js', head + 'window.LESSONS=window.LESSONS||{};Object.assign(window.LESSONS,' + JSON.stringify(tr(idx)) + ');\n');
