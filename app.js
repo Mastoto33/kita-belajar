@@ -2026,8 +2026,8 @@ function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepT
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
-  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Profil":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p></div></header>'+sayaNav("me")+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?'<div class="mevil">'+village()+'</div>'+myIndo()+favCard():"")+shareCard()+'<div class="card plain"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Profil":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p>'+meAccLine()+'</div></header>'+sayaNav("me")+
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?'<div class="mevil">'+village()+'</div>'+myIndo()+favCard():"")+shareCard()+'<div class="card plain" id="acccard"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -2061,6 +2061,11 @@ $("#importfile").addEventListener("change",e=>{
    ===================================================================== */
 const CFG=window.KB_CONFIG||{};
 const SYNC={on:!!(CFG.supabaseUrl&&CFG.supabaseKey),sb:null,user:null,state:"",busy:false,sent:false};
+/* ligne compte sous le nom : se déconnecter, ou se connecter quand on explore sans compte */
+function meAccLine(){
+  if(!SYNC.on)return "";
+  if(SYNC.user)return '<p class="small muted meacc">'+esc(SYNC.user.email||"")+' · <button class="linkbtn small" data-act="logout">'+esc(t.logout)+'</button></p>';
+  return '<p class="small meacc"><button class="linkbtn small" data-act="meacc">'+esc(UIL==="fr"?"Se connecter ou créer un compte":"Sign in or create an account")+'</button></p>';}
 function accountHtml(){
   if(!SYNC.on)return '<p class="small muted">'+esc(t.accountOff)+'</p>';
   if(SYNC.user)return '<p class="small">'+esc(t.logged(SYNC.user.email||""))+'</p><p class="small">'+esc(SYNC.state==="err"?t.syncErr:t.synced)+'</p><button class="btn sm" data-act="logout">'+esc(t.logout)+'</button>';
@@ -2257,7 +2262,11 @@ document.addEventListener("click",async e=>{
     case "authlink":await authDo("link");break;
     case "authgoogle":await authGoogle();break;
     case "guest":DB.guest=true;save();break;
-    case "logout":{for(let i=0;i<40&&SYNC.busy;i++)await new Promise(r=>setTimeout(r,150));clearTimeout(saveT);await syncPush();try{await SYNC.sb.auth.signOut();}catch(err){}SYNC.user=null;
+    case "meacc":{const c=$("#acccard");if(c){c.scrollIntoView({behavior:"smooth",block:"center"});const i=$("#aemail");if(i)setTimeout(()=>i.focus(),400);}return;}
+    case "logout":{for(let i=0;i<40&&SYNC.busy;i++)await new Promise(r=>setTimeout(r,150));clearTimeout(saveT);await syncPush();
+      // Jamais de perte : si la dernière sauvegarde sur le compte a échoué, on ne vide pas l'appareil.
+      if(SYNC.state==="err"&&Object.keys(DB.profiles).length){toast(UIL==="fr"?"Sauvegarde impossible : reconnecte-toi à Internet avant de te déconnecter.":"Can't save right now: get back online before signing out.");return;}
+      try{await SYNC.sb.auth.signOut();}catch(err){}SYNC.user=null;
       DB={v:1,profiles:{},cur:null,theme:DB.theme,updated:0};P=null;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(err){}go("welcome");return;}
   }
   render();
