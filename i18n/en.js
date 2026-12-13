@@ -252,6 +252,8 @@ const s = {
 "La carte des 38 provinces, fiche par fiche": "A map of the 38 provinces, one profile each",
 "Des leçons courtes façon Assimil, du premier « Bonjour » à la vraie conversation": "Short Assimil-style lessons, from your first “Bonjour” to real conversation",
 "La carte des 18 régions, fiche par fiche": "A map of the 18 regions, one profile each",
+"Les premières leçons de l'appli": "The app's first lessons",
+"Ouvrir ↓": "Open ↓",
 "Ton village": "Your village",
 "Termine ta première leçon : Ayu pose la première maison du village.": "Finish your first lesson: Ayu builds the first house in the village.",
 "Histoire, figures, plats et lieux à voir": "History, key figures, dishes and places to see",

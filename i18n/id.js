@@ -225,6 +225,8 @@ const s = {
 "La carte des 38 provinces, fiche par fiche": "Peta 38 provinsi, satu per satu",
 "Des leçons courtes façon Assimil, du premier « Bonjour » à la vraie conversation": "Pelajaran singkat ala Assimil, dari « Bonjour » pertama sampai percakapan sungguhan",
 "La carte des 18 régions, fiche par fiche": "Peta 18 region, satu per satu",
+"Les premières leçons de l'appli": "Pelajaran pertama aplikasi",
+"Ouvrir ↓": "Buka ↓",
 "Ton village": "Desamu",
 "Termine ta première leçon : Ayu pose la première maison du village.": "Selesaikan pelajaran pertamamu: Ayu membangun rumah pertama di desa.",
 "Histoire, figures, plats et lieux à voir": "Sejarah, tokoh, makanan, dan tempat menarik",
