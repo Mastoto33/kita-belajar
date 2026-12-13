@@ -41,17 +41,22 @@ const COURSES={
       {n:120,label:"Minggu 20",name:"Papua",sub:"Leçons 134 à 140 · environnement, causes, débat, requête",color:"#0E7C86"},
       {n:121,label:"Minggu 21",name:"Tanah Pasundan",sub:"Leçons 141 à 147 · proverbes, expressions, pantun, littérature",color:"#5E7D2F"},
       {n:122,label:"Minggu 22",name:"Jakarta, agen berkembang",sub:"Leçons 148 à 154 · monde professionnel, tribune, examen B2",color:"#1F3A5F"}]},
-  fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,bank:false,theme:"#2B4A9B",
-    pitch:{ayu:1.25,lea:1.12,antoine:0.85,other:1},
-    files:["courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],
-    levels:[{key:"a1",name:"Niveau A1",sub:"Débutant · Beginner",units:[1,2,3,4,5,6],desc:"From zero to your first real conversations: greetings, numbers, family, daily life, food, the city, plans and memories."}],
+  fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,bank:false,jalan:true,theme:"#2B4A9B",
+    pitch:{ayu:1.2,lea:1.1,antoine:0.85,hugo:0.92,girard:1.0,moreau:0.88,other:1},
+    /* « En route » : leçons courtes façon Assimil (courses/fr/route-wNN.js -> courses/fr/dist, scripts/build-lessons.mjs).
+       Les 8 leçons du premier parcours (1.1 à 2.4, récaps et mini-tests) restent en « Atelier » : la progression déjà faite est gardée. */
+    files:["courses/fr/dist/index.js","courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],lazy:"courses/fr/dist/u",
+    levels:[
+      {key:"fa1",name:"En route · A1",sub:"Débutant · Beginner",units:[201,202,203,204,205],jalan:true,desc:"One short lesson a day, a review every 7 days. Ayu, a young woman from Yogyakarta, lands in Paris for a year: from your first « Bonjour » to real conversations, all the way to Normandy."},
+      {key:"a1",name:"Atelier · Premiers pas",sub:"Bonus · Workshop",units:[1,2],desc:"The first lessons of the app, kept as extra practice: greetings, the alphabet, numbers, age, jobs, questions and family, with reviews and mini-tests."}],
     units:[
+      {n:201,label:"Semaine 1",name:"Bienvenue à Paris",sub:"Lessons 1 to 7 · greetings, hotel, café, metro, bakery",color:"#2B4A9B"},
+      {n:202,label:"Semaine 2",name:"La colocation",sub:"Lessons 8 to 14 · the flat, family, work, time, tastes",color:"#1F6E5A"},
+      {n:203,label:"Semaine 3",name:"Au marché",sub:"Lessons 15 to 21 · market, cheese, cooking, restaurant, plans",color:"#B5651D"},
+      {n:204,label:"Semaine 4",name:"Le métro et la ville",sub:"Lessons 22 to 28 · directions, museums, clothes, weather, paperwork",color:"#7B4FA6"},
+      {n:205,label:"Semaine 5",name:"Week-end en Normandie",sub:"Lessons 29 to 35 · train, Rouen, Mont-Saint-Michel, D-Day, first past tense",color:"#3E6E8E"},
       {n:1,name:"Bonjour !",sub:"Hello, the alphabet, numbers",color:"#1F9E89",lessons:["Bonjour !","L'alphabet et les sons","Je suis indonésienne","Les nombres de 0 à 20"]},
-      {n:2,name:"Moi et les autres",sub:"Age, jobs, questions, family",color:"#2B4BEE",lessons:["J'ai 27 ans","Les métiers","Poser des questions","La famille"]},
-      {n:3,name:"Mon quotidien",sub:"Verbs, time, my day, tastes",color:"#7B4FD6",lessons:["Les verbes en -ER","L'heure et les jours","Ma journée","J'aime, je n'aime pas"]},
-      {n:4,name:"À table !",sub:"Food, café, shopping, clothes",color:"#F08A24",lessons:["Les aliments","Au café","Faire les courses","Les vêtements et les couleurs"]},
-      {n:5,name:"En ville",sub:"City, directions, transport, home",color:"#E63946",lessons:["Ma ville","Demander son chemin","Les transports","Mon logement"]},
-      {n:6,name:"Projets et souvenirs",sub:"Weather, future, past, messages",color:"#C9A227",lessons:["Le temps et les saisons","Ce week-end, je vais…","Hier, j'ai…","Écrire un message"]}]}
+      {n:2,name:"Moi et les autres",sub:"Age, jobs, questions, family",color:"#2B4BEE",lessons:["J'ai 27 ans","Les métiers","Poser des questions","La famille"]}]}
 };
 
 /* =====================================================================
@@ -259,8 +264,12 @@ async function loadCourse(code){
     c.L=window.LESSONS;c.T=window.TESTS||{};
     buildCourse(c);
   }
-  if(code==="id"&&!window.GEO){try{for(const f of ["countries/id/geo.js","countries/id/provinces.js","countries/id/provinces2.js","countries/id/provinces3.js","countries/id/pcities.js","countries/id/history.js","countries/id/figures.js","countries/id/facts.js","countries/id/media.js","countries/id/catalog.js","countries/id/catalog2.js","countries/id/itins.js","countries/id/credits.js","countries/id/pop.js","countries/id/spots.js","countries/id/cities.js","countries/id/cities2.js","countries/id/mymap.js"])await loadScript(f);}catch(e){}}
-  if(code==="id"&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
+  const K_=CTRY[code];
+  /* une seule plateforme pays en mémoire : changer de pays recharge la page (les données pays sont des variables globales) */
+  if(K_&&window.CTRYL&&window.CTRYL!==code){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}location.reload();return new Promise(()=>{});}
+  if(K_&&!window.GEO){window.CTRYL=code;try{for(const f of K_.files)await loadScript(K_.dir+f);}catch(e){}}
+  if(K_&&K_.ctx&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
+  {const tc=K_&&K_.uitc&&window.UITC&&window.UITC[UIL];UIDC=tc?{s:tc.s||{},re:tc.re||[]}:null;}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   if(c.lazy&&P)await warmUnits();
   document.documentElement.dataset.course=c.code;
@@ -276,6 +285,27 @@ async function warmUnits(){
   const nx=typeof nextItem==="function"?nextItem():null;if(nx&&LESSONS[nx.id]&&LESSONS[nx.id].stub)us.add(LESSONS[nx.id].unit);
   await Promise.all([...us].map(u=>loadUnit(u).catch(()=>{})));
 }
+/* ---------- Plateformes pays : ce qui change d'un pays à l'autre (le reste de l'interface est commun).
+   files : données chargées depuis dir ; ctx : contenus écrits en français et traduits par countries/<pays>/i18n ;
+   uitc : dictionnaire d'interface propre au pays (countries/fr/ui.js : textes « Indonésie, provinces… » -> « France, régions… »),
+   consulté avant i18n/en.js. Les données de la France sont écrites directement en anglais (public : interface EN). ---------- */
+const CTRY={
+ id:{dir:"countries/id/",ctx:1,n:38,nRegs:"38 provinces",nFiches:"38 fiches",
+  files:["geo.js","provinces.js","provinces2.js","provinces3.js","pcities.js","history.js","figures.js","facts.js","media.js","catalog.js","catalog2.js","itins.js","credits.js","pop.js","spots.js","cities.js","cities2.js","mymap.js"],
+  islw:{sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"},
+  credit:"Fond de carte : geoBoundaries (CC BY 4.0), simplifié.",offLang:"indonésien",statSrc:"Estimations BPS 2023, arrondies.",
+  factsImg:"Subak (irrigation)",idSrc:"Sources : BPS, gouvernement indonésien, 2024.",factsSrc:"Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.",
+  spot:"37i9dQZEVXbObFQZ3JLcXt",pathName:"Jalan Bahasa · BIPA",hints:["Bali","rendang","volcan","Soekarno","batik","Toraja","merci"],
+  vil:"kampung",hero:"Lucas",big:"jawa"},
+ fr:{dir:"countries/fr/",uitc:1,n:18,nRegs:"18 regions",nFiches:"18 region cards",
+  files:["geo.js","regions.js","pcities.js","cities.js","history.js","figures.js","facts.js","media.js","catalog.js","itins.js","credits.js","pop.js","spots.js","ui.js"],
+  islw:{idf:"Eiffel Tower",nordest:"Strasbourg Cathedral",ouest:"Mont-Saint-Michel",sudouest:"Carcassonne",sudest:"Gorges du Verdon",dom:"Piton de la Fournaise"},
+  credit:"Base map: Admin Express (IGN), Etalab open licence, via france-geojson. Overseas regions in insets, not to scale.",offLang:"French",statSrc:"INSEE estimates, 1 January 2024, rounded.",
+  factsImg:"Fête de la Fédération",idSrc:"Sources: INSEE, French government, 2024-2025.",factsSrc:"Sources: INSEE, IGN, Organisation internationale de la Francophonie, UN Tourism, UNESCO, Ministry of Culture. Rounded figures.",
+  spot:"37i9dQZEVXbIPWwFssbupI",pathName:"En route · A1",hints:["Paris","croissant","Bretagne","Napoléon","fromage","Mont-Saint-Michel","merci"],
+  vil:"village",hero:"Ayu",big:"idf"}};
+const K=()=>CTRY[C&&C.code]||CTRY.id;
+let UIDC=null;
 /* ---------- contenus traduits (countries/id/i18n/<l>.js : texte français -> traduction) ---------- */
 const CTXSKIP=new Set(["k","w","c","g","tg","ic","e","p","cap","vig","id","f","src","units","pop","area","d","fk","n0"]);
 async function applyCtx(l){
@@ -294,18 +324,20 @@ const UILANGS=[["fr","Français","Interface en français"],["en","English","Inte
 const LEARNS={fr:["id"],en:["id","fr"],id:["fr"]};
 async function uiSet(l){l=l||"fr";if(l!=="fr"&&!(window.UIT&&window.UIT[l])){try{await loadScript("i18n/"+l+".js");}catch(e){}}
   UIL=l;const d=(window.UIT||{})[l];UID=l==="fr"||!d?null:{s:d.s||{},re:d.re||[]};document.documentElement.lang=l;}
-function trStr(v){if(!UID)return null;const k=v.trim();if(!k||k.length>400)return null;let r=UID.s[k];
+function trStr(v){if(!UID&&!UIDC)return null;const k=v.trim();if(!k||k.length>400)return null;let r=null;
+  if(UIDC){r=UIDC.s[k];if(r==null){for(const x of UIDC.re){if(x[0].test(k)){r=k.replace(x[0],x[1]);break;}}}if(r!=null)return v.replace(k,r);}
+  if(!UID)return null;r=UID.s[k];
   if(r==null){for(const x of UID.re){if(x[0].test(k)){r=k.replace(x[0],x[1]);break;}}}
   return r==null?null:v.replace(k,r);}
 const TRATTR=["placeholder","aria-label","title"];
-function trNode(root){if(!UID||!root)return;
+function trNode(root){if((!UID&&!UIDC)||!root)return;
   if(root.nodeType===3){const r=trStr(root.nodeValue);if(r!=null)root.nodeValue=r;return;}
   if(root.nodeType!==1||root.closest&&root.closest(".notr"))return;
   const w=document.createTreeWalker(root,5,{acceptNode:n=>n.nodeType===1&&(n.classList.contains("notr")||n.tagName==="SCRIPT"||n.tagName==="STYLE")?2:1});
   for(let n=root;n;n=w.nextNode()){
     if(n.nodeType===3){const r=trStr(n.nodeValue);if(r!=null)n.nodeValue=r;}
     else TRATTR.forEach(a=>{const v=n.getAttribute(a);if(v){const r=trStr(v);if(r!=null)n.setAttribute(a,r);}});}}
-new MutationObserver(ms=>{if(!UID)return;ms.forEach(m=>m.addedNodes.forEach(trNode));}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(ms=>{if(!UID&&!UIDC)return;ms.forEach(m=>m.addedNodes.forEach(trNode));}).observe(document.documentElement,{childList:true,subtree:true});
 function langView(){
   $("#tabs").hidden=true;$("#nav").hidden=true;$("#bar").hidden=true;document.documentElement.dataset.course="id";document.documentElement.dataset.brand="neutre";
   $("#app").innerHTML='<div class="notr onb">'+brandHero("Learn a language, understand a country.")+
@@ -323,12 +355,12 @@ function archSvg(c){
 const HUB={
   id:{country:"Indonésie",sub:"Bahasa Indonesia · Jakarta",cta:"Entrer en Indonésie",figs:[["17 000","îles"],["38","provinces"],["280 M","habitants"]],
     offer:[["book","154 leçons courtes, du premier « Halo » au niveau B2"],["pin","La carte des 38 provinces, fiche par fiche"],["cap","Histoire, figures, plats et lieux à voir"]]},
-  fr:{country:"France",sub:"Le français · Paris",cta:"Entrer en France",figs:[["68 M","habitants"],["13","régions"],["320 M","francophones"]],
-    offer:[["book","Un parcours A1 : se présenter, la famille, la ville, les repas"],["review","Révisions espacées et exercices à chaque leçon"],["speak","Leçons expliquées en anglais pour l'instant"]]}};
+  fr:{country:"France",sub:"Le français · Paris",cta:"Entrer en France",figs:[["68 M","habitants"],["18","régions"],["321 M","francophones"]],
+    offer:[["book","Des leçons courtes façon Assimil, du premier « Bonjour » à la vraie conversation"],["pin","La carte des 18 régions, fiche par fiche"],["cap","Histoire, figures, plats et lieux à voir"]]}};
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
-    if(c.bank&&u.n>100){
+    if(u.n>100){
       Object.keys(c.L).filter(id=>c.L[id].kind==="jalan"&&c.L[id].unit===u.n).sort((a,b)=>c.L[a].num-c.L[b].num).forEach(id=>u.items.push({type:"lesson",id}));
     }else if(c.bank){
       Object.keys(c.L).filter(id=>!c.L[id].kind&&unitOf(id)===u.n).sort((a,b)=>+a.split(".")[1]-+b.split(".")[1]).forEach(id=>u.items.push({type:"lesson",id}));
@@ -422,7 +454,7 @@ function mistValid(){return P.mist.filter(r=>qResolve(r));}
 function lessonsDone(){return C.lessonIds.filter(id=>P.L[id]&&P.L[id].done).length;}
 function testsPassed(){return C.order.filter(it=>(it.type==="bank"||it.type==="ujian")&&P.T[it.id]&&P.T[it.id].passed||it.type==="exam"&&P.L[it.id]&&P.L[it.id].passed).length;}
 /* badges : [clé, icône au trait (IK), titre FR/EN, condition FR/EN, test, cours concernés (vide = tous)] */
-function ulanganDone(){return C.lessonIds.filter(id=>{const L=LESSONS[id];return L&&L.kind==="jalan"&&/^Ulangan/i.test(L.title||"")&&P.L[id]&&P.L[id].done;}).length;}
+function ulanganDone(){return C.lessonIds.filter(id=>{const L=LESSONS[id];return L&&L.kind==="jalan"&&(L.review||/^Ulangan/i.test(L.title||""))&&P.L[id]&&P.L[id].done;}).length;}
 function levelDone(lv){const ids=C.lessonIds.filter(id=>LESSONS[id]&&LESSONS[id].level===lv);return ids.length>0&&ids.every(id=>P.L[id]&&P.L[id].done);}
 const BADGES=[
   ["first","seed",["Premier pas","First step"],["1 leçon terminée","1 lesson done"],()=>lessonsDone()>=1],
@@ -431,10 +463,11 @@ const BADGES=[
   ["ulangan","review",["Semaine bouclée","Week wrapped up"],["1 Ulangan terminée","1 Ulangan done"],()=>ulanganDone()>=1,"id"],
   ["test","flask",["Validé !","Passed!"],["1 test réussi","1 test passed"],()=>testsPassed()>=1,"fr"],
   ["place","target",["Point de départ","Starting point"],["Test de placement passé","Placement test taken"],()=>!!(P.place&&P.place.res),"id"],
-  ["a1","medal",["Niveau A1","Level A1"],["Toutes les leçons A1 terminées","All A1 lessons done"],()=>levelDone("A1"),"id"],
-  ["a2","medal",["Niveau A2","Level A2"],["Toutes les leçons A2 terminées","All A2 lessons done"],()=>levelDone("A2"),"id"],
-  ["b1","medal",["Niveau B1","Level B1"],["Toutes les leçons B1 terminées","All B1 lessons done"],()=>levelDone("B1"),"id"],
-  ["b2","cap",["Niveau B2","Level B2"],["Tout le parcours terminé","The whole path done"],()=>levelDone("B2"),"id"],
+  ["revue","review",["Semaine bouclée","Week wrapped up"],["1 révision de semaine terminée","1 weekly review done"],()=>ulanganDone()>=1,"fr"],
+  ["a1","medal",["Niveau A1","Level A1"],["Toutes les leçons A1 terminées","All A1 lessons done"],()=>levelDone("A1")],
+  ["a2","medal",["Niveau A2","Level A2"],["Toutes les leçons A2 terminées","All A2 lessons done"],()=>levelDone("A2")],
+  ["b1","medal",["Niveau B1","Level B1"],["Toutes les leçons B1 terminées","All B1 lessons done"],()=>levelDone("B1")],
+  ["b2","cap",["Niveau B2","Level B2"],["Tout le parcours terminé","The whole path done"],()=>levelDone("B2")],
   ["perfect","star",["Sans faute","Flawless"],["Un quiz parfait du premier coup","A perfect first-try quiz"],()=>P.stat.perfect>=1],
   ["s3","flame",["Ça chauffe","Warming up"],["3 jours de suite","3 days in a row"],()=>streakInfo().best>=3],
   ["s7","flame",["Une semaine","One week"],["7 jours de suite","7 days in a row"],()=>streakInfo().best>=7],
@@ -446,14 +479,17 @@ const BADGES=[
   ["goal7","target",["Objectif x7","Goal x7"],["Objectif du jour atteint 7 fois","Daily goal reached 7 times"],()=>Object.values(P.days).filter(d=>d.goal).length>=7],
   ["xp1k","star",["1000 XP","1000 XP"],["1000 XP gagnés","1000 XP earned"],()=>P.xp>=1000],
   ["fix20","mend",["Plus d'erreurs","Fixer"],["20 erreurs corrigées","20 mistakes fixed"],()=>(P.stat.fixed||0)>=20],
-  ["explo","map",["Explorateur","Explorer"],["5 régions en favoris","5 regions in favourites"],()=>Object.keys((P.favs)||{}).filter(k=>k.startsWith("p:")).length>=5,"id"],
-  ["stamp1","stamp",["Premier tampon","First stamp"],["1 lieu visité ou plat goûté","1 place visited or dish tasted"],()=>beenKeys().length>=1,"id"],
+  ["explo","map",["Explorateur","Explorer"],["5 régions en favoris","5 regions in favourites"],()=>Object.keys((P.favs)||{}).filter(k=>k.startsWith("p:")).length>=5,"plat"],
+  ["stamp1","stamp",["Premier tampon","First stamp"],["1 lieu visité ou plat goûté","1 place visited or dish tasted"],()=>beenKeys().length>=1,"plat"],
   ["prov5","pin",["Globe-trotter","Globetrotter"],["5 provinces visitées","5 provinces visited"],()=>beenProv().length>=5,"id"],
   ["isl3","peak",["Trois îles","Three islands"],["3 grandes îles visitées","3 main islands visited"],()=>beenIsl().length>=3,"id"],
   ["java6","flag",["Java au complet","All of Java"],["Les 6 provinces de Java visitées","All 6 Java provinces visited"],()=>((ISLANDS.find(i=>i[0]==="jawa")||[])[2]||[]).every(k=>beenProv().includes(k)),"id"],
-  ["food10","bowl",["Gourmet","Foodie"],["10 plats goûtés","10 dishes tasted"],()=>beenKeys().filter(k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";}).length>=10,"id"]
+  ["reg5","pin",["Globe-trotter","Globetrotter"],["5 régions visitées","5 regions visited"],()=>beenProv().length>=5,"fr"],
+  ["zone3","peak",["Trois horizons","Three horizons"],["3 grandes zones visitées","3 big areas visited"],()=>beenIsl().length>=3,"fr"],
+  ["outremer","flag",["Outre-mer","Overseas"],["1 région d'outre-mer visitée","1 overseas region visited"],()=>beenProv().some(k=>["FR-GP","FR-MQ","FR-GF","FR-RE","FR-YT"].includes(k)),"fr"],
+  ["food10","bowl",["Gourmet","Foodie"],["10 plats goûtés","10 dishes tasted"],()=>beenKeys().filter(k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";}).length>=10,"plat"]
 ];
-function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code);}
+function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code||b[5]==="plat"&&!!CTRY[C.code]);}
 function checkBadges(){
   if(!P||!C)return;const li=C.ui==="fr"&&UIL!=="en"?0:1;
   badgesFor().forEach(b=>{let ok=false;try{ok=b[4]();}catch(e){}if(!P.badges[b[0]]&&ok){P.badges[b[0]]=dkey();setTimeout(()=>toast("Badge : "+b[2][li]),1400);}});
@@ -470,7 +506,7 @@ function parseHash(){
   if(!P)return {v:"welcome"};
   if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
-  if((m=/^p\/(ID-[A-Z]{2})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
+  if((m=/^p\/([A-Z]{2}-[A-Z0-9]{2,3})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
   if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
   if((m=/^v\/([a-z0-9-]+)$/.exec(h))&&window.CITIES&&CITIES.some(x=>x.id===m[1]))return {v:"ville",id:m[1]};
   if((m=/^it\/([a-z0-9-]+)$/.exec(h))&&window.ITINS&&ITINS.some(x=>x.id===m[1]))return {v:"it",id:m[1]};
@@ -573,7 +609,7 @@ function render0(){
    Plateforme pays : Jelajah (carte, provinces, chiffres), Sejarah, Mon Indonésie
    ===================================================================== */
 const MED=()=>(window.MEDIA||{prov:{},item:{},hist:[],fig:[]});
-const PLAT=()=>C&&C.code==="id"&&!!window.PROV&&!!window.GEO;
+const PLAT=()=>C&&!!CTRY[C.code]&&!!window.PROV&&!!window.GEO;
 let MAPZ="all",MAPSEL=null,MAPVB=null;
 const ISLOF=k=>{const x=(window.ISLANDS||[]).find(i=>i[2].includes(k));return x||["","",[]];};
 let BB=null;
@@ -619,7 +655,7 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
 const ISLW={sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"};
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?null:isl[2];
-  let h=hero("38 provinces","Voyage & découverte","La carte","h1")+jelajahNav("carte")+
+  let h=hero(K().nRegs,"Voyage & découverte","La carte","h1")+jelajahNav("carte")+
    '<div class="mapstage" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],sel:MAPSEL,hl:keys,cls:"draw",been:beenProv()}).replace(/<\/svg>$/,'<g class="mlabels"></g><g class="mpins"></g></svg>')+
    '<div class="mtop"><div class="mchips" role="tablist" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
    '<div class="mctl" role="group" aria-label="Zoom"><button data-act="mzoom" data-d="1" aria-label="Zoomer">'+ik("plus")+'</button><button data-act="mzoom" data-d="-1" aria-label="Dézoomer">'+ik("minus")+'</button><button data-act="isl" data-z="all" aria-label="Voir tout l\'archipel">'+ik("fit")+'</button>'+
@@ -628,13 +664,13 @@ function jelajah(){
    '<div class="mhint small" aria-hidden="true">'+(DEV()==="pc"?"Glisse pour te déplacer · molette pour zoomer":"Glisse pour te déplacer · pince pour zoomer")+'</div>'+
    '<div class="mpop" id="mpop" hidden></div></div>';
   h+='<div class="vbtarget" hidden data-z="'+MAPZ+'"></div>';
-  h+=(MAPZ==="all"?'<h2>Les grandes îles</h2><div class="islgrid">'+ISLANDS.map(i=>'<button class="islc" data-act="isl" data-z="'+i[0]+'">'+wimg(ISLW[i[0]],"cat isl",'<span class="cat-ph">'+mapSvg({vb:vbFor(i[2],.08),inert:true,seen:false,cls:"mini"})+'</span>')+'<span class="ccat-t"><b>'+esc(i[1])+'</b><span class="small muted">'+i[2].length+' province'+(i[2].length>1?"s":"")+' · '+i[2].filter(k=>beenProv().includes(k)).length+' visitée'+(i[2].filter(k=>beenProv().includes(k)).length>1?"s":"")+'</span></span></button>').join("")+'</div>'
+  h+=(MAPZ==="all"?'<h2>Les grandes îles</h2><div class="islgrid">'+ISLANDS.map(i=>'<button class="islc" data-act="isl" data-z="'+i[0]+'">'+wimg(K().islw[i[0]],"cat isl",'<span class="cat-ph">'+mapSvg({vb:vbFor(i[2],.08),inert:true,seen:false,cls:"mini"})+'</span>')+'<span class="ccat-t"><b>'+esc(i[1])+'</b><span class="small muted">'+i[2].length+' province'+(i[2].length>1?"s":"")+' · '+i[2].filter(k=>beenProv().includes(k)).length+' visitée'+(i[2].filter(k=>beenProv().includes(k)).length>1?"s":"")+'</span></span></button>').join("")+'</div>'
      :'<h2>'+esc(isl[1])+'</h2><div class="stack">'+isl[2].map(k=>provCard(k)).join("")+'</div>')+
-   '<p class="small muted credit">Fond de carte : geoBoundaries (CC BY 4.0), simplifié.</p>';
+   '<p class="small muted credit">'+esc(K().credit)+'</p>';
   $("#app").innerHTML=h;}
 let MPIN=null,MDRAG=0,MRO=null;
 function pinsOn(){return !!window.MYMAP&&!(P&&P.nopins);}
-function pinXY(p){return [4.5+(p.lon-95.01)*21.552,6.3+(5.835-p.lat)*21.552];}
+function pinXY(p){const g=window.GEO&&GEO.proj;if(g)return [g.x0+(p.lon-g.lon0)*g.kx*g.k,g.y0+(g.lat1-p.lat)*g.k];return [4.5+(p.lon-95.01)*21.552,6.3+(5.835-p.lat)*21.552];}
 /* vue courante : le viewBox suit toujours les proportions de la scène (1 unité = même taille en x et en y) */
 function mStage(){const st=$("#mstage"),m=$("#imap");if(!st||!m)return null;const r=m.getBoundingClientRect();return {st,m,r,ar:r.height/Math.max(1,r.width)};}
 function mFit(box,pad){const S=mStage();if(!S)return box;pad=pad==null?.06:pad;let [x,y,w,h]=box;x-=w*pad;y-=h*pad;w*=1+2*pad;h*=1+2*pad;
@@ -683,7 +719,7 @@ function mapPop(){const pp=$("#mpop");if(!pp)return;const m=$("#imap");
      '<div class="mpbtns">'+(gc?'<button class="btn sm" data-act="city" data-id="'+gc.id+'" title="Fiche de la ville">'+ik("pin")+' '+esc(gc.n)+'</button>':"")+beenBtn("p:"+k,"sm")+favBtn("p:"+k)+'</div></div>';}
   pp.innerHTML=h;pp.hidden=!h;if(h){pp.classList.remove("in");void pp.offsetWidth;pp.classList.add("in");if(window.MEDIA)hydrateWp();}mDecor();}
 function mapInit(){const S=mStage();if(!S)return;const {st,m}=S;
-  const tg=document.querySelector(".vbtarget"),z=tg?tg.dataset.z:"all",isl=ISLANDS.find(i=>i[0]===z),target=mFit(z==="all"?(DEV()==="tel"?[150,40,560,300]:[0,0,GEO.w,GEO.h]):vbFor(isl[2],0),z==="all"?.02:.08);
+  const tg=document.querySelector(".vbtarget"),z=tg?tg.dataset.z:"all",isl=ISLANDS.find(i=>i[0]===z),target=mFit(z==="all"?(DEV()==="tel"?(GEO.tel||[150,40,560,300]):[0,0,GEO.w,GEO.h]):vbFor(isl[2],0),z==="all"?.02:.08);
   const fromOld=MAPVB&&MAPVB.length===4;if(!fromOld){m.setAttribute("viewBox",target.join(" "));MAPVB=target;mDecor();}else{m.setAttribute("viewBox",MAPVB.join(" "));mDecor();if(MAPVB.join()!==target.join()&&mapInit.z!==z)mSet(target,true);}
   mapInit.z=z;
   if(MAPSEL||MPIN!=null)mapPop();
@@ -704,7 +740,7 @@ function mapInit(){const S=mStage();if(!S)return;const {st,m}=S;
   if(MRO)MRO.disconnect();if("ResizeObserver" in window){MRO=new ResizeObserver(()=>{const S2=mStage();if(!S2||!MAPVB)return;const [x,y,w,h]=MAPVB,nh=w*S2.ar;if(Math.abs(nh-h)>.5){MAPVB=[x,y-(nh-h)/2,w,nh];m.setAttribute("viewBox",MAPVB.join(" "));}mDecor();});MRO.observe(m);}
   setTimeout(()=>{const hn=st.querySelector(".mhint");if(hn)hn.classList.add("out");},3200);}
 function provinces(){
-  let h=hero("38 provinces","Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
+  let h=hero(K().nRegs,"Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
 /* Grandes villes d'une province : la capitale d'abord ; une ville qui a sa fiche y renvoie, sinon recherche du catalogue. */
@@ -733,7 +769,7 @@ function provView(){
     $("#app").innerHTML=h;return;}
   h+=wimg(MED().prov[k],"hero big",p.vig?vig(p.vig,"lhero"):"")+'<p class="lead">'+esc(p.lead)+'</p>'+gateBlock(k)+
    '<nav class="toc" aria-label="Sommaire">'+[["s-id","Fiche"]].concat((window.PCITIES||{})[k]?[["s-vil","Villes"]]:[]).concat([["s-sav","À savoir"],["s-cul","Culture"],["s-mot","Mots"],["s-place","Sur place"]]).concat((window.CATALOG||[]).some(x=>x.k===k)?[["s-cat","À goûter"]]:[]).concat(p.units&&p.units.length?[["s-les","Leçons"]]:[]).map(x=>'<a href="javascript:void 0" data-act="toc" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
-   '<h2 id="s-id">Fiche d\'identité</h2>'+idCard([["Capitale",p.cap],["Île",isl[1]],["Population",p.pop+" hab."],["Superficie",p.area],["Langue régionale",p.lang],["Langue officielle","indonésien"]],"Estimations BPS 2023, arrondies.")+
+   '<h2 id="s-id">Fiche d\'identité</h2>'+idCard([["Capitale",p.cap],["Île",isl[1]],["Population",p.pop+" hab."],["Superficie",p.area],["Langue régionale",p.lang],["Langue officielle",K().offLang]],K().statSrc)+
    pcityBlock(k)+'<h2 id="s-sav">À savoir</h2><div class="stack">'+p.notes.map((n,i)=>'<div class="box note"><h3><span class="nn">'+(i+1)+'</span>'+esc(n.t)+'</h3><p>'+n.h+'</p></div>').join("")+'</div>'+
    '<h2 id="s-cul">Culture</h2><div class="cgrid">'+p.culture.map(c=>'<div class="ccard">'+wimg(MED().item[c[0]],"thumb")+'<b>'+esc(c[0])+'</b><p class="small">'+esc(c[1])+'</p></div>').join("")+'</div>'+
    '<h2 id="s-mot">Quelques mots d\'ici</h2><div class="card plain phr">'+p.phrases.map(x=>'<div class="row between"><b lang="'+(C.lang)+'">'+esc(x[0])+'</b><span class="small muted">'+esc(x[1])+'</span></div>').join("")+'</div>'+
@@ -759,14 +795,21 @@ const SYMIC={
  "Sang Saka Merah Putih":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 8v50"/><rect class="fr" x="12" y="12" width="40" height="13"/><rect class="fw" x="12" y="25" width="40" height="13"/></svg>',
  "Indonesia Raya":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 44V14l26-6v30"/><circle cx="18" cy="44" r="6"/><circle cx="44" cy="38" r="6"/><path d="M24 22l26-6"/></svg>',
  "Rupiah":'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="18" width="52" height="28" rx="3"/><circle cx="32" cy="32" r="7"/><path d="M12 24h6M46 40h6"/></svg>',
+ "Le drapeau tricolore":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 8v50"/><rect class="fb" x="12" y="12" width="13" height="26"/><rect class="fw" x="25" y="12" width="14" height="26"/><rect class="fr" x="39" y="12" width="13" height="26"/></svg>',
+ "Marianne":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 52c-2-8 0-14 6-18-4-2-6-6-5-11 2-8 12-12 20-8l6-3-2 7c3 4 3 9 0 13"/><path d="M28 34c4 2 9 2 12 0"/><path d="M20 22c6-8 18-12 28-8"/><path d="M24 58h22"/></svg>',
+ "La Marseillaise":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 44V14l26-6v30"/><circle cx="18" cy="44" r="6"/><circle cx="44" cy="38" r="6"/><path d="M24 22l26-6"/></svg>',
+ "Liberté, égalité, fraternité":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 54h48M12 54V28M24 54V28M40 54V28M52 54V28M8 28h48L32 12z"/><path d="M18 22h28" opacity=".5"/></svg>',
+ "Le 14 juillet":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 30V8M32 30l-16-12M32 30l16-12M32 30l-20 6M32 30l20 6"/><circle cx="32" cy="30" r="3"/><path d="M12 56l8-14M24 56l4-14M40 56l-4-14M52 56l-8-14"/></svg>',
+ "Le coq gaulois":'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 18c0-4 2-8 6-8l2-4 2 4 3-3v6c3 2 3 6 2 9l5 2-5 3c2 6 0 12-4 16-6 6-16 6-22 0-4-4-4-10 0-14 4-3 8-2 11 0"/><path d="M30 14h.5"/><path d="M28 50l-4 8M36 50l2 8"/><path d="M44 30c6-6 12-6 14-2-4 0-6 2-8 6"/></svg>',
+ "L'euro":'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22"/><path d="M42 22a12 12 0 1 0 0 20"/><path d="M18 28h18M18 36h18"/></svg>',
  _:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20"/></svg>'};
 function facts(){
   let h=hero("","Voyage & découverte","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
-   wimg("Subak (irrigation)","hero")+'<h2>Fiche d\'identité</h2>'+idCard(window.IDCARD||[],"Sources : BPS, gouvernement indonésien, 2024.")+'<h2>Les grands chiffres</h2>'+
+   wimg(K().factsImg,"hero")+'<h2>Fiche d\'identité</h2>'+idCard(window.IDCARD||[],K().idSrc)+'<h2>Les grands chiffres</h2>'+
    '<div class="fgrid2">'+FACTS.map(f=>'<div class="fact"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FIC[f.ic]+'</svg><b>'+esc(f.v)+'</b><span>'+esc(f.l)+'</span>'+(f.s?'<i>'+esc(f.s)+'</i>':"")+'</div>').join("")+'</div>'+
    '<h2>Symboles de la nation</h2><p class="small muted">Touche un symbole pour découvrir ce qu\'il raconte.</p><div class="symgrid">'+SYMBOLS.map((x,i)=>'<details class="symc"><summary><span class="symi">'+(SYMIC[x[0]]||SYMIC._)+'</span><b class="notr">'+esc(x[0])+'</b></summary><p class="small">'+esc(x[1])+'</p></details>').join("")+'</div>'+
-   '<h2>Patrimoine immatériel UNESCO</h2><p class="small muted">'+HERITAGE.length+' traditions inscrites par l\'UNESCO. Touche une vignette.</p><div class="herigrid">'+HERITAGE.map(x=>'<details class="heric"><summary>'+wimg(HERIW[x[0]]||x[0],"hti",'<span class="cat-ph">'+vig("pasar")+'</span>')+'<span class="hyr">'+x[2]+'</span><b class="notr">'+esc(x[0])+'</b></summary><p class="small">'+esc(x[1])+'. Inscrit au patrimoine culturel immatériel de l\'UNESCO en '+x[2]+'.</p></details>').join("")+'</div>'+
-   '<p class="small muted credit">Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.</p>';
+   '<h2>Patrimoine immatériel UNESCO</h2><p class="small muted">'+HERITAGE.length+' traditions inscrites par l\'UNESCO. Touche une vignette.</p><div class="herigrid">'+HERITAGE.map(x=>'<details class="heric"><summary>'+wimg((window.HERIW2||{})[x[0]]||HERIW[x[0]]||x[0],"hti",'<span class="cat-ph">'+vig("pasar")+'</span>')+'<span class="hyr">'+x[2]+'</span><b class="notr">'+esc(x[0])+'</b></summary><p class="small">'+esc(x[1])+'. Inscrit au patrimoine culturel immatériel de l\'UNESCO en '+x[2]+'.</p></details>').join("")+'</div>'+
+   '<p class="small muted credit">'+esc(K().factsSrc)+'</p>';
   $("#app").innerHTML=h;}
 function idCard(rows,src){return '<dl class="idcard">'+rows.map(r=>'<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>').join("")+'</dl>'+(src?'<p class="small muted">'+esc(src)+'</p>':"");}
 function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.indexOf(e)];
@@ -788,23 +831,23 @@ function figCard(f){return '<details class="fig"><summary>'+wimg(MED().fig[FIGUR
 function figures(){
   $("#app").innerHTML=hero(FIGURES.length+" portraits","Pop-culture & actualités","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
 function myIndo(){const bp=beenProv(),n=bp.length,nb=beenKeys().length;
-  return '<button class="card plain myindo" data-act="tab" data-v="been"><div class="row between"><h3>Mon carnet de voyage</h3><span class="tag">'+n+' / 38 provinces</span></div>'+mapSvg({inert:true,cls:"mini",been:bp,seen:false})+
+  return '<button class="card plain myindo" data-act="tab" data-v="been"><div class="row between"><h3>Mon carnet de voyage</h3><span class="tag">'+n+' / '+K().nRegs+'</span></div>'+mapSvg({inert:true,cls:"mini",been:bp,seen:false})+
    '<p class="small muted">'+(nb?nb+" tampon"+(nb>1?"s":"")+" : les provinces visitées sont en couleur.":"Sur une fiche (province, ville, lieu, plat), touche « J'y suis allé » : ton carnet se remplit ici.")+'</p><span class="linkbtn small">Ouvrir mon carnet →</span></button>';}
 /* Carnet de voyage : ce qu'on a vu et goûté, ce qu'il reste à voir, et les badges du voyageur. */
-const TRAVB=["stamp1","prov5","isl3","java6","food10","explo"];
-function beenView(){const bp=beenProv(),bi=beenIsl(),K=beenKeys().sort((a,b)=>been()[b]-been()[a]),li=UIL==="fr"?0:1;
+const TRAVB=["stamp1","prov5","isl3","java6","reg5","zone3","outremer","food10","explo"];
+function beenView(){const bp=beenProv(),bi=beenIsl(),BK=beenKeys().sort((a,b)=>been()[b]-been()[a]),li=UIL==="fr"?0:1;
   const isFood=k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";};
-  const nf=K.filter(isFood).length,nl=K.filter(k=>!isFood(k)&&k[0]!=="p").length;
-  let h=hero(K.length+" tampon"+(K.length>1?"s":""),"Profil","Mon carnet de voyage","h1")+sayaNav("been");
-  h+='<div class="tiles sum"><div class="tile"><b>'+bp.length+'<small>/38</small></b><span>provinces</span></div><div class="tile"><b>'+bi.length+'<small>/'+ISLANDS.length+'</small></b><span>grandes îles</span></div><div class="tile"><b>'+nl+'</b><span>lieux et villes</span></div><div class="tile"><b>'+nf+'</b><span>plats goûtés</span></div></div>';
+  const nf=BK.filter(isFood).length,nl=BK.filter(k=>!isFood(k)&&k[0]!=="p").length;
+  let h=hero(BK.length+" tampon"+(BK.length>1?"s":""),"Profil","Mon carnet de voyage","h1")+sayaNav("been");
+  h+='<div class="tiles sum"><div class="tile"><b>'+bp.length+'<small>/'+K().n+'</small></b><span>provinces</span></div><div class="tile"><b>'+bi.length+'<small>/'+ISLANDS.length+'</small></b><span>grandes îles</span></div><div class="tile"><b>'+nl+'</b><span>lieux et villes</span></div><div class="tile"><b>'+nf+'</b><span>plats goûtés</span></div></div>';
   h+='<div class="beenwrap"><div class="mapwrap beenmap">'+mapSvg({inert:true,been:bp,seen:false})+'<div class="legend small"><span><i class="lg been"></i>Visitée</span><span><i class="lg"></i>Encore à découvrir</span></div></div>'+
    '<div class="isl-prog">'+ISLANDS.map(i=>{const k=i[2].filter(x=>bp.includes(x)).length;return '<button class="ipr" data-act="isl" data-z="'+i[0]+'" data-go="carte"><span class="row between"><b>'+esc(i[1])+'</b><span class="small muted">'+k+' / '+i[2].length+'</span></span><span class="meter"><i style="width:'+Math.round(k/i[2].length*100)+'%"></i></span></button>';}).join("")+'</div></div>';
-  h+='<h2>Badges du voyageur</h2><div class="badges">'+BADGES.filter(b=>TRAVB.includes(b[0])).map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
-  h+='<div class="row between"><h2>Déjà visité, déjà goûté</h2><span class="small muted">'+K.length+'</span></div>'+
-   (K.length?'<div class="minilist">'+K.filter(k=>favInfo(k)).map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Ton carnet est vide. Sur la fiche d\'une province, d\'une ville, d\'un lieu ou d\'un plat, touche « J\'y suis allé » ou « Je l\'ai goûté ».</p><button class="btn" data-act="tab" data-v="carte">Ouvrir la carte →</button></div>');
+  h+='<h2>Badges du voyageur</h2><div class="badges">'+badgesFor().filter(b=>TRAVB.includes(b[0])).map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b><span>'+esc(b[3][li])+'</span></div>').join("")+'</div>';
+  h+='<div class="row between"><h2>Déjà visité, déjà goûté</h2><span class="small muted">'+BK.length+'</span></div>'+
+   (BK.length?'<div class="minilist">'+BK.filter(k=>favInfo(k)).map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Ton carnet est vide. Sur la fiche d\'une province, d\'une ville, d\'un lieu ou d\'un plat, touche « J\'y suis allé » ou « Je l\'ai goûté ».</p><button class="btn" data-act="tab" data-v="carte">Ouvrir la carte →</button></div>');
   /* il reste à voir : un incontournable par île, en commençant par les îles pas encore visitées */
   const todo=[];ISLANDS.slice().sort((a,b)=>bi.includes(a[0])-bi.includes(b[0])).forEach(i=>{const c=CATALOG.map((x,j)=>[x,j]).find(([x])=>x.c==="place"&&i[2].includes(x.k)&&!isBeen("c:"+x.fk)&&x.w);if(c)todo.push(c);});
-  if(todo.length)h+='<h2>Il te reste à voir</h2><p class="small muted">'+(38-bp.length)+' provinces encore à découvrir. Une idée par île pour commencer :</p><div class="catgrid">'+todo.slice(0,6).map(([x,j])=>catCard(x,j)).join("")+'</div>';
+  if(todo.length)h+='<h2>Il te reste à voir</h2><p class="small muted">'+(K().n-bp.length)+' provinces encore à découvrir. Une idée par île pour commencer :</p><div class="catgrid">'+todo.slice(0,6).map(([x,j])=>catCard(x,j)).join("")+'</div>';
   $("#app").innerHTML=h;}
 function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=full[(new Date().getDate())%full.length],p=PROV[k];
   const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"),Pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"),f1=F[dd%F.length],p1=Pl[(dd*7)%Pl.length];
@@ -854,7 +897,9 @@ function catView(){
    (tl.length?'<div class="chips">'+tl.map(t_=>'<span class="chip sm static">'+esc(t_[1])+'</span>').join("")+'</div>':"")+
    '<p class="lead">'+esc(it.h)+'</p>'+
    '<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>'+(food?"Le conseil":"Sur place")+'</h3><p>'+esc(it.tip)+'</p></div>';
-  if(food){const say="Saya mau "+it.n.toLowerCase().replace(/ (semarang|madura|makassar|aceh)$/,"")+" satu, ya.";
+  if(food&&C.code==="fr"){const say=it.say||("Je voudrais "+it.n+", s'il vous plaît.");
+    h+='<div class="card plain say1"><span class="eyebrow">To order</span><b lang="fr" class="notr">'+esc(say)+'</b><span class="small muted">'+esc(it.sayE||"“I'd like this, please.” Start with « Bonjour » and end with « Merci » : in France, it matters.")+'</span>'+sayBtn(say,"Écouter")+'</div>';}
+  else if(food){const say="Saya mau "+it.n.toLowerCase().replace(/ (semarang|madura|makassar|aceh)$/,"")+" satu, ya.";
     h+='<div class="card plain say1"><span class="eyebrow">Pour commander</span><b lang="id">'+esc(say)+'</b><span class="small muted">« J\'en voudrais une portion, s\'il vous plaît. » Et si ça pique trop : <b>tidak pedas</b>, sans piment.</span>'+sayBtn(say,"Écouter")+'</div>';}
   h+=favBar("c:"+it.fk);
   h+='<h2>Où ?</h2><div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:it.k,inert:true,seen:false,cls:"mini"})+'</div>'+(PROV[it.k]?provCard(it.k):"");
@@ -897,7 +942,7 @@ let FAVF={ty:"all",col:null};
 const FAVTY=[["all","Tout"],["p","Régions"],["f","Plats"],["l","Lieux"],["i","Itinéraires"]];
 function favsView(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
   const col=FAVF.col&&cols().find(c=>c.id===FAVF.col);
-  let h=hero(all.length+" favoris","Profil",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs")+'<button class="jprep" data-act="tab" data-v="been"><span class="di">'+ik("stamp")+'</span><span><b>Déjà visité, déjà goûté</b><span class="small muted">'+beenKeys().length+' tampon'+(beenKeys().length>1?"s":"")+' dans ton carnet de voyage · '+beenProv().length+' / 38 provinces</span></span><span class="go">→</span></button>');
+  let h=hero(all.length+" favoris","Profil",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs")+'<button class="jprep" data-act="tab" data-v="been"><span class="di">'+ik("stamp")+'</span><span><b>Déjà visité, déjà goûté</b><span class="small muted">'+beenKeys().length+' tampon'+(beenKeys().length>1?"s":"")+' dans ton carnet de voyage · '+beenProv().length+' / '+K().nRegs+'</span></span><span class="go">→</span></button>');
   if(col){const L=col.items.filter(k=>favInfo(k));
     h+='<div class="row"><button class="btn sm" data-act="colback">'+ik("back")+' Tous mes favoris</button><button class="btn sm" data-act="colren" data-c="'+col.id+'">Renommer</button><button class="btn sm danger" data-act="coldel" data-c="'+col.id+'">'+(confirm_==="col"+col.id?"Touche encore pour supprimer":"Supprimer la collection")+'</button></div>'+
       (L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Collection vide : ajoute des régions, des plats, des lieux ou des itinéraires depuis leur fiche.</p></div>');
@@ -982,7 +1027,7 @@ function searchRun(q){const box=$("#sres");if(!box)return;q=norm(q.trim());
   if(!R.length){box.innerHTML='<p class="muted">Aucun résultat pour « '+esc(q)+' ».</p>';return;}
   const G={};R.slice(0,60).forEach(r=>(G[r.g]=G[r.g]||[]).push(r));
   box.innerHTML=Object.keys(G).map(g=>'<h3 class="srg">'+esc(g)+' <span class="small muted">'+G[g].length+'</span></h3><div class="stack">'+G[g].slice(0,8).map(r=>'<button class="sr" '+r.a+'><b>'+esc(r.t)+'</b><span class="small muted">'+esc(r.s)+'</span></button>').join("")+'</div>').join("");}
-function searchHints(){return '<div class="chips">'+(PLAT()?["Bali","rendang","volcan","Soekarno","batik","Toraja","merci"]:["bonjour","café","famille"]).map(x=>'<button class="chip sm" data-act="shint" data-q="'+esc(x)+'">'+esc(x)+'</button>').join("")+'</div>';}
+function searchHints(){return '<div class="chips">'+(PLAT()?K().hints:["bonjour","café","famille"]).map(x=>'<button class="chip sm" data-act="shint" data-q="'+esc(x)+'">'+esc(x)+'</button>').join("")+'</div>';}
 function searchView(){
   $("#app").innerHTML='<header class="head"><span class="eyebrow">Recherche</span><h1>Que cherches-tu ?</h1></header><div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="gq" class="input" type="search" placeholder="Une province, un plat, un mot…" autocomplete="off" enterkeyhint="search"></div><div id="sres"></div>';
   searchRun("");setTimeout(()=>{const i=$("#gq");if(i)i.focus();},60);}
@@ -1151,9 +1196,17 @@ duo:'<circle class="sun" cx="60" cy="12" r="5"/><path d="M0 64h120"/><circle cx=
 jour:'<circle class="sun" cx="98" cy="14" r="6"/><path d="M0 64h120"/><circle cx="40" cy="36" r="18"/><path d="M40 24v12l8 5"/><path d="M70 62l34-18"/><path d="M74 60l4-6M82 56l4-6M90 52l4-6M98 48l3-5"/>',
 ville:'<circle class="sun" cx="20" cy="14" r="6"/><path d="M0 64h120"/><path d="M60 64q6-20 9-50M80 64q-6-20-9-50M69 14h2M70 14V6"/><path d="M63 48h14M66 34h8"/><path d="M62 64q8-10 16 0"/><path d="M8 64V40h26v24M8 40l4-6h18l4 6"/><path d="M14 46h4v6h-4zM24 46h4v6h-4z"/><path d="M94 64V46h16v18M96 40h12v6H96z"/>',
 projets:'<circle class="sun" cx="92" cy="18" r="6"/><path d="M0 64h120"/><path d="M28 34h40v30H28z"/><path d="M40 34v-6h16v6"/><path d="M28 46h40"/><path d="M78 38q4-8 12-6q6-6 14 0q8 0 8 8H78z"/>',
+eiffel:'<circle class="sun" cx="98" cy="16" r="6"/><path d="M0 64h120"/><path d="M44 64q10-18 14-56M76 64q-10-18-14-56"/><path d="M58 8h4M60 8V2"/><path d="M50 44h20M54 28h12"/><path d="M48 64q12-12 24 0"/><path d="M6 64V48h14v16M20 64V40h10v24M88 64V46h12v18M100 64V52h14v12"/>',
+mont:'<circle class="sun" cx="20" cy="16" r="6"/><path d="M0 60h120"/><path d="M30 60q14-4 22-18l8-6 8 6q8 14 22 18"/><path d="M58 36V14l2-8 2 8v22"/><path d="M48 46h24M52 40h16"/><path d="M4 66q8-3 16 0t16 0M70 68q8-3 16 0t16 0"/>',
+alpes:'<circle class="sun" cx="96" cy="14" r="6"/><path d="M0 64h120"/><path d="M0 64l30-36 14 14 22-30 28 34 12-10 14 18"/><path d="M58 24l8 6 6-6M24 36l6 4 4-4"/><path d="M14 64v-8M10 58l4-8 4 8M104 64v-8M100 58l4-8 4 8"/>',
+vigne:'<circle class="sun" cx="98" cy="14" r="6"/><path d="M0 64h120"/><path d="M0 42q30-10 60-4t60-2"/><path d="M10 64l14-18M34 64l12-18M58 64l10-18M82 64l8-18M106 64l6-18"/><path d="M40 30v-8h12v8M38 22l8-6 8 6"/>',
+phare:'<circle class="sun" cx="22" cy="16" r="6"/><path d="M0 56h120"/><path d="M72 56l4-38h10l4 38"/><path d="M74 18h14M78 18v-6h6v6M81 12V8"/><path d="M75 34h12M74 44h14"/><path d="M90 14l22-6M90 18l22 4"/><path d="M4 64q8-3 16 0t16 0 16 0M70 66q8-3 16 0t16 0"/>',
+calanque:'<circle class="sun" cx="60" cy="14" r="6"/><path d="M0 56h120"/><path d="M0 56V30l10-6 8 10 6-4 8 26M120 56V26l-12-4-6 10-8-2-10 26"/><path d="M44 50h22l-4 5H48z"/><path d="M55 50V36l8 12"/><path d="M36 64q8-3 16 0t16 0"/>',
+chateau:'<circle class="sun" cx="98" cy="14" r="6"/><path d="M0 64h120"/><path d="M24 64V36h72v28"/><path d="M24 36l6-14 6 14M84 36l6-14 6 14M52 36V26h16v10M52 26l8-10 8 10"/><path d="M54 64V52q6-6 12 0v12"/><path d="M34 44h6v6h-6zM80 44h6v6h-6z"/>',
+colombage:'<circle class="sun" cx="98" cy="14" r="6"/><path d="M0 64h120"/><path d="M20 64V30h40v34M20 30l20-18 20 18"/><path d="M20 42h40M20 54h40M30 30l10 12 10-12M30 64V54M50 64V54"/><path d="M68 64V38h34v26M66 38l19-16 19 16"/><path d="M68 50h34M78 38v26M92 38v26"/>',
 rest:'<circle class="sun" cx="60" cy="14" r="6"/><path d="M0 64h120"/><path d="M20 64q4-24-2-40M100 64q-4-24 2-40"/><path d="M18 24q-10-4-16 2M18 24q4-10 14-8M102 24q10-4 16 2M102 24q-4-10-14-8"/><path d="M22 42q38 18 76 0"/>'
 };
-const VMAP={id:{111:"pantai",112:"pantai",113:"jakarta",114:"bromo",115:"ubud",116:"jakarta",101:"jakarta",102:"kos",103:"pasar",104:"bandung",105:"jogja",106:"becak",107:"bromo",108:"suramadu",109:"ubud",110:"pantai",1:"duo",2:"kos",3:"bandung",4:"kos",5:"jogja",6:"jour",7:"bromo",8:"pantai",9:"ubud"},fr:{1:"cafe",2:"duo",3:"jour",4:"cafe",5:"ville",6:"projets"}};
+const VMAP={id:{111:"pantai",112:"pantai",113:"jakarta",114:"bromo",115:"ubud",116:"jakarta",101:"jakarta",102:"kos",103:"pasar",104:"bandung",105:"jogja",106:"becak",107:"bromo",108:"suramadu",109:"ubud",110:"pantai",1:"duo",2:"kos",3:"bandung",4:"kos",5:"jogja",6:"jour",7:"bromo",8:"pantai",9:"ubud"},fr:{1:"cafe",2:"duo",3:"jour",4:"cafe",5:"ville",6:"projets",201:"eiffel",202:"duo",203:"pasar",204:"ville",205:"mont",206:"cafe",207:"alpes",208:"calanque",209:"pantai",210:"vigne",211:"phare",212:"chateau",213:"colombage",214:"ville",215:"jour",216:"eiffel",217:"calanque",218:"vigne",219:"pantai",220:"bromo",221:"chateau",222:"projets"}};
 function vig(k,cls){const d=VG[k];if(!d)return "";return '<svg class="vig '+(cls||"")+'" viewBox="0 0 120 72" aria-hidden="true"><g class="ln">'+d.replace(/<path /g,'<path pathLength="1" ').replace(/<circle class="sun"([^>]*)\/>/,'</g><circle class="sun"$1/><g class="ln">')+'</g></svg>';}
 function unitVig(n,cls){return vig((VMAP[C.code]||{})[n],cls);}
 
@@ -1340,7 +1393,7 @@ async function authNewPw(){
 /* ---------- premier pas : débuter ou passer le test de placement ---------- */
 function startView(){
   const pl=C.code==="id"&&window.placementView;
-  $("#app").innerHTML=hero(pl?"A1 → B2":"A1","Selamat datang","Par où commencer ?","h1")+
+  $("#app").innerHTML=hero(pl||C.jalan?"A1 → B2":"A1",C.code==="id"?"Selamat datang":"Bienvenue","Par où commencer ?","h1")+
   '<p class="muted">'+esc(P.name)+', choisis ton point de départ. Tu pourras changer d\'avis à tout moment depuis Belajar.</p>'+
   '<div class="stack">'+
   '<button class="pickc" data-act="startpick" data-s="zero"><span class="flag">'+ik("seed")+'</span><span><b>Je débute</b><span class="muted small">On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.</span></span></button>'+
@@ -1372,7 +1425,7 @@ function welcome(){
 /* « Pour bien démarrer » : guide sans rien imposer ; le test de niveau reste une proposition */
 function starterBox(){
   if(!PLAT()||P.onbDone)return "";
-  const st=[["Choisir ton pays",true,""],["Faire le tour de l'appli (1 min)",!!DB.tour,'data-act="tourstart"'],["Ouvrir la carte et choisir une province",!!P.seenProv,'data-act="tab" data-v="carte"'],["Ta première leçon : « Selamat datang ! »",lessonsDone()>0,'data-act="open" data-id="J1"']],n=st.filter(x=>x[1]).length;
+  const st=[["Choisir ton pays",true,""],["Faire le tour de l'appli (1 min)",!!DB.tour,'data-act="tourstart"'],["Ouvrir la carte et choisir une province",!!P.seenProv,'data-act="tab" data-v="carte"'],["Ta première leçon : « "+itemTitle(C.lessonIds[0])+" »",lessonsDone()>0,'data-act="open" data-id="'+C.lessonIds[0]+'"']],n=st.filter(x=>x[1]).length;
   if(n===st.length){P.onbDone=1;save();return "";}
   let h='<section class="card plain starter"><div class="row between"><span class="eyebrow">Pour bien démarrer · '+n+' / '+st.length+'</span><button class="linkbtn small" data-act="onbhide">Masquer</button></div>'+
    st.map(x=>x[1]?'<div class="st-i done"><span class="ck">'+ik("check")+'</span><span>'+esc(x[0])+'</span></div>':'<button class="st-i" '+x[2]+'><span class="ck"></span><span>'+esc(x[0])+'</span><span class="go" aria-hidden="true">→</span></button>').join("")+'</section>';
@@ -1449,7 +1502,11 @@ function village(){
     ?'<g class="vsun"><circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="9"/>'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return '<path d="M'+(ax+13*Math.cos(a)).toFixed(1)+' '+(ay+13*Math.sin(a)).toFixed(1)+'L'+(ax+17*Math.cos(a)).toFixed(1)+' '+(ay+17*Math.sin(a)).toFixed(1)+'"/>';}).join("")+'</g>'
     :'<rect class="vnight" x="0" y="0" width="'+W+'" height="'+H+'" rx="16"/><g class="vstar">'+[[40,22],[92,40],[150,16],[210,34],[268,20],[320,44],[120,62],[300,70]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1"/>').join("")+'</g><path class="vmoon" d="M'+(ax+4).toFixed(1)+' '+(ay-9).toFixed(1)+'a9 9 0 1 0 6 15a7 7 0 1 1 -6 -15z"/>';
   /* décor au trait : volcan, collines, rizière, cocotiers */
-  let deco='<g '+ink+' class="vdeco"><path d="M196 '+(G-38)+'L232 70q6-5 12 0L284 '+(G-38)+'"/><path d="M232 70q6 6 12 0"/><path d="M0 '+(G-34)+'q60-22 120-6t120-4t120 6"/>'+
+  const FRV=C.code==="fr";
+  let deco=FRV
+    ?'<g '+ink+' class="vdeco"><path d="M0 '+(G-30)+'q50-26 110-12t120-10t130 8"/><path d="M206 '+(G-34)+'v-30l6-14 6 14v30M212 '+(G-78)+'v-8M209 '+(G-83)+'h6"/><path d="M200 '+(G-34)+'h24"/>'+
+      '<path d="M0 '+G+'H'+W+'"/><path d="M8 '+(G+8)+'h70M110 '+(G+8)+'h90M232 '+(G+8)+'h60" opacity=".5"/>'+poplar(16,G)+poplar(30,G)+poplar(344,G)+'</g>'
+    :'<g '+ink+' class="vdeco"><path d="M196 '+(G-38)+'L232 70q6-5 12 0L284 '+(G-38)+'"/><path d="M232 70q6 6 12 0"/><path d="M0 '+(G-34)+'q60-22 120-6t120-4t120 6"/>'+
     '<path d="M0 '+G+'H'+W+'"/><path d="M8 '+(G+8)+'h70M110 '+(G+8)+'h90M232 '+(G+8)+'h60" opacity=".5"/>'+
     palm(14,G)+palm(346,G)+'</g>';
   /* 22 parcelles : 11 devant, 11 derrière (plus petites) */
@@ -1459,7 +1516,7 @@ function village(){
   us.forEach((o,i)=>{const p=slot(i),k=unitProv(o.u.n),full=o.d>=o.n&&o.n>0,start=o.d>0;
     let g='<g transform="translate('+p.x.toFixed(1)+' '+p.y+') scale('+p.s+')">';
     if(!start)g+='<path '+ink+' d="M-7 0h14" opacity=".28"/>';
-    else{g+=house(full,lit,ink);if(full&&flags>0){flags--;g+='<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="r" d="M12 -34h9v3.5h-9z"/><path class="w" d="M12 -30.5h9v3.5h-9z"/></g>';}}
+    else{g+=FRV?houseFr(full,lit,ink):house(full,lit,ink);if(full&&flags>0){flags--;g+=FRV?'<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="b" d="M12 -34h3v7h-3z"/><path class="w" d="M15 -34h3v7h-3z"/><path class="r" d="M18 -34h3v7h-3z"/></g>':'<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="r" d="M12 -34h9v3.5h-9z"/><path class="w" d="M12 -30.5h9v3.5h-9z"/></g>';}}
     g+='</g>';
     const lab=(o.u.label||"")+" · "+(o.u.name||"")+(k&&PROV[k]?" · "+PROV[k].n:"")+" · "+o.d+"/"+o.n;
     const el=(start&&k?'<a href="#p/'+k+'" class="vh" aria-label="'+esc(lab)+'"><title>'+esc(lab)+'</title>'+g+'</a>':g);
@@ -1467,11 +1524,16 @@ function village(){
   const lp=cur<0?{x:14,y:G,s:1}:slot(cur),lx=lp.x+(cur<0?6:16*lp.s);
   const lucas='<g class="vlucas" transform="translate('+lx.toFixed(1)+' '+lp.y+') scale('+lp.s+')"><g '+ink+'><circle cx="0" cy="-15" r="2.6"/><path d="M0 -12.4V-5M0 -5l-2.6 5M0 -5l2.6 5M-3 -10l3 1.6 3 -1.6"/></g><path class="vbag" d="M2.4 -11.5h2.6v4h-2.6z"/></g>';
   const tot=us.reduce((a,o)=>a+o.n,0),dn=us.reduce((a,o)=>a+o.d,0),pct=tot?Math.round(100*dn/tot):0,built=us.filter(o=>o.d>=o.n&&o.n>0).length;
-  const alt="Ton kampung : "+built+" maisons sur "+us.length+", "+pct+" % du parcours, "+nb+" drapeaux";
+  const alt=(FRV?"Ton village : ":"Ton kampung : ")+built+" maisons sur "+us.length+", "+pct+" % du parcours, "+nb+" drapeaux";
   return '<section class="village'+(day?"":" night")+'" aria-label="'+esc(alt)+'"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(alt)+'">'+sky+deco+back+lucas+front+'</svg>'+
-    '<div class="vbar"><div><span class="eyebrow">Ton kampung</span><b class="vpct">'+pct+' %</b><span class="small muted">du parcours · '+built+' / '+us.length+' maisons</span></div>'+
+    '<div class="vbar"><div><span class="eyebrow">'+(FRV?"Ton village":"Ton kampung")+'</span><b class="vpct">'+pct+' %</b><span class="small muted">du parcours · '+built+' / '+us.length+' maisons</span></div>'+
     '<div class="vchips"><span title="Série">'+ik("flame")+' '+s.cur+'</span><span title="Drapeaux">'+ik("flag")+' '+nb+'</span><span title="Mots">'+ik("book")+' '+wordsLearned()+'</span></div></div>'+
-    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+(cur<0?'<p class="small muted vhint">Termine ta première leçon : Lucas pose la première maison du village.</p>':'')+'</section>';
+    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+(cur<0?'<p class="small muted vhint">'+(FRV?"Termine ta première leçon : Ayu pose la première maison du village.":"Termine ta première leçon : Lucas pose la première maison du village.")+'</p>':'')+'</section>';
+  function poplar(x,y){return '<path d="M'+x+' '+y+'v-10M'+x+' '+(y-10)+'q-6-8 0-30q6 22 0 30"/>';}
+  function houseFr(full,lit,ink){
+    const d=full?'':' stroke-dasharray="2.5 2.5"';
+    return '<g '+ink+d+'><path class="vfill" d="M-9 0v-13h18v13z"/><path class="vfill" d="M-12 -12l12-11 12 11z"/><path d="M5 -19v-5h3v8"/><path d="M-2 0v-6h4v6"/></g>'+
+      (full?'<rect class="vwin'+(lit?" lit":"")+'" x="-7" y="-10" width="4" height="4" rx=".5"/>':'');}
   function palm(x,y){return '<path d="M'+x+' '+y+'q-3-14 2-26M'+(x+2)+' '+(y-26)+'q-9-3-14 4M'+(x+2)+' '+(y-26)+'q9-4 14 3M'+(x+2)+' '+(y-26)+'q-3-7-10-8M'+(x+2)+' '+(y-26)+'q5-7 11-6"/>';}
   function house(full,lit,ink){
     const d=full?'':' stroke-dasharray="2.5 2.5"';
@@ -1528,8 +1590,9 @@ function itemBtn0(it){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(C.code==="id"?"Jalan Bahasa · BIPA":"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
-  if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
+  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
+  if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>: a dialogue, a few questions, short notes, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
+  else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
@@ -1742,54 +1805,54 @@ function recap(){
    14 bis. Jalan Bahasa : leçon courte façon Assimil (dialogue, notes, exercices, défi)
    Phase d'imprégnation jusqu'à la leçon 49, puis deuxième vague : la leçon N reprend la leçon N-49 en version active.
    ===================================================================== */
-const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JWAVE=50;
+const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["💬","Dialogue"],["📝","Notes"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
 function jById(n){return Object.keys(LESSONS).map(k=>LESSONS[k]).find(x=>x.kind==="jalan"&&x.num===n)||null;}
 function jalan(){
-  const id=ROUTE.id,L=LESSONS[id],st=ls(id),active=L.num>=JWAVE;
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),active=L.num>=JWAVE,F=C.code==="fr",E=F||UIL==="en",T2=(a,b)=>F?b:a;
   if(!st.seen.includes(st.step))st.seen.push(st.step);
   let b="";
   if(st.step===0){
     const hideFr=st.reveal.hideFr,noteAt={};(L.notes||[]).forEach((n,k)=>{if(n.l!=null)(noteAt[n.l]=noteAt[n.l]||[]).push(k+1);});
-    b=unitVig(L.unit,"lhero")+hero(L.review?"🔁":String(L.num),(L.review?"Ulangan · Révision":"Pelajaran "+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji)+
+    b=unitVig(L.unit,"lhero")+hero(L.review?"🔁":String(L.num),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji)+
       (L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
-      '<div class="row"><button class="btn sm primary" data-act="play" data-d="0">'+esc(t.play)+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm '+(hideFr?"on":"")+'" data-act="reveal" data-k="hideFr">'+(hideFr?"👀 Afficher le français":"🙈 Cacher le français")+'</button></div>'+
+      '<div class="row"><button class="btn sm primary" data-act="play" data-d="0">'+esc(t.play)+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm '+(hideFr?"on":"")+'" data-act="reveal" data-k="hideFr">'+(hideFr?T2("👀 Afficher le français","👀 Show the English"):T2("🙈 Cacher le français","🙈 Hide the English"))+'</button></div>'+
       L.dialogues.map((d,di)=>'<div class="dlg" data-dlg="'+di+'">'+(d.title?'<h3>'+d.ico+' '+esc(d.title)+'</h3>':"")+(d.sit?'<p class="muted small">'+esc(d.sit)+'</p>':"")+
         d.lines.map((l,li)=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl">'+esc(l[2])+(di===0&&noteAt[li]?' <sup class="muted">'+noteAt[li].join(",")+'</sup>':"")+'</div><div class="tr'+(hideFr?" blur":"")+'">'+esc(l[3])+'</div></div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>').join("")+
-      (L.comp&&L.comp.length?'<div class="comp"><h2>Paham? · As-tu compris ?</h2><p class="muted small">Quelques questions sur le dialogue, sans regarder la traduction si tu peux.</p>'+qFlow("comp")+'</div>':"")+
+      (L.comp&&L.comp.length?'<div class="comp"><h2>'+T2("Paham? · As-tu compris ?","Compris ? · Did you get it?")+'</h2><p class="muted small">'+T2("Quelques questions sur le dialogue, sans regarder la traduction si tu peux.","A few questions on the dialogue. Try not to look at the translation.")+'</p>'+qFlow("comp")+'</div>':"")+
       (L.pron?'<div class="box green"><h3>'+esc(t.pron)+'</h3><div class="rich">'+L.pron.html+'</div><div class="row">'+L.pron.say.map(s=>sayBtn(s)).join("")+'</div></div>':"")+
-      '<p class="small muted">Méthode : écoute le dialogue deux fois, lis-le avec la traduction, puis répète chaque phrase à voix haute.</p>';
+      '<p class="small muted">'+T2("Méthode : écoute le dialogue deux fois, lis-le avec la traduction, puis répète chaque phrase à voix haute.","Method: listen to the dialogue twice, read it with the translation, then repeat each sentence out loud.")+'</p>';
   }else if(st.step===1){
     srsAddLesson(id);
-    b='<span class="eyebrow">📝 Catatan · Notes</span><h2>'+(L.review?"Ce qu'il faut retenir":"Comprendre le dialogue")+'</h2>'+
+    b='<span class="eyebrow">'+T2("📝 Catatan · Notes","📝 Notes")+'</span><h2>'+(L.review?T2("Ce qu'il faut retenir","What to remember"):T2("Comprendre le dialogue","Understanding the dialogue"))+'</h2>'+
       (L.notes||[]).map((n,k)=>'<div class="box note'+(n.c?" yellow":"")+'"><h3><span class="nn">'+(k+1)+'</span>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+
-      (L.more&&L.more.length?'<details class="more"><summary>Pour aller plus loin · '+L.more.length+' note'+(L.more.length>1?"s":"")+'</summary>'+L.more.map(n=>'<div class="box note"><h3>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+'</details>':"")+
-      '<h3>🧺 Kosakata · Les mots de la leçon</h3><p class="muted small">'+(UIL==="en"?'Tap to listen.':esc(t.tapListen))+(UIL==="en"?' They go into your reviews.':' Ils partent dans tes révisions.')+'</p><div class="grid">'+
+      (L.more&&L.more.length?'<details class="more"><summary>'+T2("Pour aller plus loin · ","Going further · ")+L.more.length+' note'+(L.more.length>1?"s":"")+'</summary>'+L.more.map(n=>'<div class="box note"><h3>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+'</details>':"")+
+      '<h3>'+T2("🧺 Kosakata · Les mots de la leçon","🧺 Vocabulaire · The words of the lesson")+'</h3><p class="muted small">'+(E?'Tap to listen.':esc(t.tapListen))+(E?' They go into your reviews.':' Ils partent dans tes révisions.')+'</p><div class="grid">'+
       (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></button>').join("")+'</div>'+
       (L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"");
   }else if(st.step===2){
     const ex=L.ex1||[];
-    b='<span class="eyebrow">✏️ Latihan · Exercices</span><h2>Exercice 1 · Terjemahkan</h2><p class="muted">'+(active?"Traduis en indonésien, à voix haute ou par écrit, puis touche la phrase pour voir la réponse.":"Traduis chaque phrase dans ta tête, puis touche-la pour vérifier.")+'</p><div class="stack">'+
+    b='<span class="eyebrow">'+T2("✏️ Latihan · Exercices","✏️ Exercices · Practice")+'</span><h2>'+T2("Exercice 1 · Terjemahkan","Exercise 1 · Traduire")+'</h2><p class="muted">'+(active?T2("Traduis en indonésien, à voix haute ou par écrit, puis touche la phrase pour voir la réponse.","Translate into French, out loud or in writing, then tap the sentence to see the answer."):T2("Traduis chaque phrase dans ta tête, puis touche-la pour vérifier.","Translate each sentence in your head, then tap it to check."))+'</p><div class="stack">'+
       ex.map((x,k)=>{const o=st.reveal["x"+k],q=active?x[1]:x[0],a=active?x[0]:x[1];
         return '<button class="phr" data-act="reveal" data-k="x'+k+'" style="text-align:left"><div><div class="tl">'+(k+1)+'. '+esc(q)+'</div><div class="tr'+(o?"":" blur")+'">'+esc(o?a:"· · ·")+'</div></div></button>';}).join("")+'</div>'+
-      '<h2>Exercice 2 · Lengkapi</h2><p class="muted">Choisis le mot qui complète la phrase.</p>'+qFlow("quiz");
+      '<h2>'+T2("Exercice 2 · Lengkapi","Exercise 2 · Compléter")+'</h2><p class="muted">'+T2("Choisis le mot qui complète la phrase.","Choose the word that completes the sentence.")+'</p>'+qFlow("quiz");
   }else if(st.step===3){
     let w=active&&!L.review?jById(L.num-JWAVE+1):null;
     if(w&&(w.stub||!w.dialogues)){const wi=w.id;ensureLesson(wi).then(()=>{if(ROUTE.v==="lesson"&&LESSONS[wi]&&!LESSONS[wi].stub)render();}).catch(()=>{});w=null;}
-    b='<span class="eyebrow">💪 Tantangan · Défi</span>'+challenge(id)+
-      (w?'<div class="box blue"><h3>🌊 Gelombang kedua · Deuxième vague</h3><p class="small">'+(UIL==="en"?'Go back over lesson '+w.num+' in active mode: read the English, say the sentence in Indonesian, then tap to check.':'Reprends la leçon '+w.num+' en version active : lis le français, dis la phrase en indonésien, puis touche pour vérifier.')+'</p><div class="stack">'+
+    b='<span class="eyebrow">'+T2("💪 Tantangan · Défi","💪 Défi · Challenge")+'</span>'+challenge(id)+
+      (w?'<div class="box blue"><h3>'+T2("🌊 Gelombang kedua · Deuxième vague","🌊 Deuxième vague · Second wave")+'</h3><p class="small">'+(E?'Go back over lesson '+w.num+' in active mode: read the English, say the sentence in '+(F?'French':'Indonesian')+', then tap to check.':'Reprends la leçon '+w.num+' en version active : lis le français, dis la phrase en indonésien, puis touche pour vérifier.')+'</p><div class="stack">'+
         w.dialogues[0].lines.map((l,k)=>{const o=st.reveal["w"+k];return '<button class="phr" data-act="reveal" data-k="w'+k+'" style="text-align:left"><div><div class="tr">'+esc(l[3])+'</div><div class="tl'+(o?"":" blur")+'">'+esc(o?l[2]:"· · ·")+'</div></div></button>';}).join("")+
-        '</div><div class="row"><button class="btn sm" data-act="open" data-id="'+w.id+'">'+(UIL==="en"?'Open lesson ':'Ouvrir la leçon ')+w.num+' →</button></div></div>':
-       !active&&!L.review?'<div class="box"><p class="small muted">'+(UIL==="en"?'🌊 From lesson '+JWAVE+', the second wave starts: each day you\'ll also go back over an earlier lesson, translating from English into Indonesian.':'🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.')+'</p></div>':"");
+        '</div><div class="row"><button class="btn sm" data-act="open" data-id="'+w.id+'">'+(E?'Open lesson ':'Ouvrir la leçon ')+w.num+' →</button></div></div>':
+       !active&&!L.review?'<div class="box"><p class="small muted">'+(E?'🌊 From lesson '+JWAVE+', the second wave starts: each day you\'ll also go back over an earlier lesson, translating from English into '+(F?'French':'Indonesian')+'.':'🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.')+'</p></div>':"");
   }else{
     const sc=firstTry(id,"quiz"),n=(L.quiz||[]).length,nx=nextAfter(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
-    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉")+'</span><div><h2>'+(L.review?"Ulangan selesai!":"Pelajaran "+L.num+" selesai!")+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
+    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉")+'</span><div><h2>'+(L.review?T2("Ulangan selesai!","Révision terminée !"):T2("Pelajaran "+L.num+" selesai!","Leçon "+L.num+" terminée !"))+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
       '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
       (L.cando?'<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>':"")+
-      (PLAT()?(k_=>k_?'<h3>Découvre la région de cette leçon</h3>'+provCard(k_):"")(Object.keys(PROV).find(k=>(PROV[k].units||[]).includes(L.unit))):"")+
-      '<div class="box yellow"><p class="small">Assimil conseille une leçon par jour, pas plus : la régularité compte plus que la quantité. Demain, réécoute ce dialogue une fois avant d\'attaquer le suivant.</p></div>'+
+      (PLAT()?(k_=>k_?'<h3>'+T2("Découvre la région de cette leçon","Discover this lesson's region")+'</h3>'+provCard(k_):"")(Object.keys(PROV).find(k=>(PROV[k].units||[]).includes(L.unit))):"")+
+      '<div class="box yellow"><p class="small">'+T2("Assimil conseille une leçon par jour, pas plus : la régularité compte plus que la quantité. Demain, réécoute ce dialogue une fois avant d\'attaquer le suivant.","One lesson a day is enough: regularity matters more than quantity. Tomorrow, listen to this dialogue once more before you start the next one.")+'</p></div>'+
       '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc((UIL==="en"?"Next: ":t.nextItem)+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
   }
-  frame(JSTEPS,st,b);
+  frame(C&&C.code==="fr"?JSTEPSF:JSTEPS,st,b);
 }
 
 /* =====================================================================
@@ -2025,7 +2088,7 @@ function stats(){
    ===================================================================== */
 const ENX=()=>UIL==="en"||UIL==="id";
 let NEWSF="all",NEWSLOAD=null,NEWSDONE=false;
-function loadNews(){if(window.NEWS)return Promise.resolve();if(!NEWSLOAD)NEWSLOAD=loadScript("countries/id/news.js?d="+dkey()).catch(()=>{});return NEWSLOAD;}
+function loadNews(){if(window.NEWS)return Promise.resolve();if(!NEWSLOAD)NEWSLOAD=loadScript(K().dir+"news.js?d="+dkey()).catch(()=>{});return NEWSLOAD;}
 function ago(iso){const d=Date.parse(iso);if(!d)return "";const h=Math.round((Date.now()-d)/36e5);if(h<1)return "à l'instant";if(h<24)return "il y a "+h+" h";const j=Math.round(h/24);return j===1?"hier":"il y a "+j+" jours";}
 /* Carrousel : défilement horizontal aimanté, flèches sur PC. Les fiches s'ouvrent au clic, sous le carrousel. */
 function carou(inner,cls){return '<div class="carw"><button class="carb prev" data-act="car" data-d="-1" aria-label="Précédent">'+ik("back")+'</button><div class="carou '+(cls||"")+'">'+inner+'</div><button class="carb next" data-act="car" data-d="1" aria-label="Suivant">'+ik("back")+'</button></div>';}
@@ -2042,10 +2105,10 @@ const NTH=[["pol","Politique","#7A5A82","flag",/élection|électo|président|pra
  ["soc","Société","#6F6A62","user",/./]];
 const NPL=[[/papou|papua/i,"Papouasie","isl","papua"],[/\bbali\b/i,"Bali","p","ID-BA"],[/jakarta/i,"Jakarta","p","ID-JK"],[/\baceh\b/i,"Aceh","p","ID-AC"],[/yogya/i,"Yogyakarta","p","ID-YO"],[/lombok/i,"Lombok","p","ID-NB"],
  [/\bjava\b|\bjava\b|\bjawa\b/i,"Java","isl","jawa"],[/sumatra/i,"Sumatra","isl","sumatra"],[/kalimantan|bornéo|borneo/i,"Kalimantan","isl","kalimantan"],[/sulawesi|célèbes/i,"Sulawesi","isl","sulawesi"],[/moluques|maluku/i,"Maluku","isl","maluku"],[/nusantara/i,"Nusantara","p","ID-KI"]];
-const NSRC={"RFI":"#C8102E","Le Monde":"#1C1B19","France 24":"#1E73BE","Antara":"#E8731C"};
+const NSRC={"RFI":"#C8102E","Le Monde":"#1C1B19","France 24":"#1E73BE","Antara":"#E8731C","The Local":"#1E8E6E","The Connexion":"#B0412E","Euronews":"#0B3D91"};
 let NEWSO=null;
 function newsTheme(x){const t=x.t+" "+(x.x||"");return NTH.find(z=>z[4].test(t));}
-function newsPlaces(x){const t=x.t+" "+(x.x||""),seen=new Set();return NPL.filter(z=>z[0].test(t)&&!seen.has(z[1])&&seen.add(z[1]));}
+function newsPlaces(x){const t=x.t+" "+(x.x||""),seen=new Set();return (window.NEWSPL||NPL).filter(z=>z[0].test(t)&&!seen.has(z[1])&&seen.add(z[1]));}
 function newsCover(x,cls){const th=newsTheme(x);
   return '<span class="ncov '+(cls||"")+'" style="--nc:'+th[2]+'">'+flatCover(th[2],th[3])+(x.i?'<img src="'+esc(x.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':"")+'<span class="ncic">'+ik(th[3])+'</span><span class="nth">'+esc(th[1])+'</span></span>';}
 function newsList(){const all=(window.NEWS||{}).items||[],want=UIL==="fr"?"fr":"en";let L=all.filter(x=>x.l===want);if(!L.length)L=all;return L;}
@@ -2084,7 +2147,7 @@ function musicView(){const M=(window.POP||{}).music||[],en=ENX(),tel=DEV()==="te
   let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Pop-culture & actualités","La musique indonésienne","h1")+sejarahNav("music");
   h+='<section class="mban">'+illus("music")+'<div class="nbo light"><span class="eyebrow">Ce qu\'on écoute en ce moment</span><b>Le Top 50 Indonésie</b><span class="small">Le classement Spotify du pays, mis à jour chaque jour.</span>'+
    '<button class="btn sm primary" data-act="spot">'+ik("play")+(SPOTON?"Masquer le lecteur":"Écouter ici")+'</button></div></section>';
-  if(SPOTON)h+='<iframe class="spotif" title="Top 50 Indonésie sur Spotify" src="https://open.spotify.com/embed/playlist/37i9dQZEVXbObFQZ3JLcXt?utm_source=generator&theme=0" height="'+(tel?232:352)+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
+  if(SPOTON)h+='<iframe class="spotif" title="Top 50 Indonésie sur Spotify" src="https://open.spotify.com/embed/playlist/'+K().spot+'?utm_source=generator&theme=0" height="'+(tel?232:352)+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
   h+='<p class="muted">Des légendes que tout le pays connaît aux voix d\'aujourd\'hui. Touche un artiste pour son portrait et une chanson à écouter.</p>';
   M.forEach((g,gi)=>{h+='<h2>'+esc(en?g.ge:g.g)+'</h2><div class="artgrid">'+g.items.map((x,i)=>{const k=gi+":"+i;return '<button class="artc" data-act="muso" data-k="'+k+'">'+artCover(x)+'<b class="notr">'+esc(x.n)+'</b><span class="small muted">'+esc(x.s)+'</span></button>';}).join("")+'</div>';});
   const x=MUSO?((M[+MUSO.split(":")[0]]||{}).items||[])[+MUSO.split(":")[1]]:null;
@@ -2111,7 +2174,7 @@ function spotGmaps(x,c){return x.g||"https://www.google.com/maps/search/?api=1&q
 function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0);
   if(!SPOTC||!S.some(c=>c.city===SPOTC))SPOTC=(S[0]||{}).city||"";const cur=S.find(c=>c.city===SPOTC)||{items:[]},CI=window.CITIES||[];
   let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots");
-  const pins=S.map(c=>{const ll=SPOTXY[c.city];if(!ll)return "";const xy=pinXY({lon:ll[0],lat:ll[1]}),on=c.city===SPOTC;
+  const pins=S.map(c=>{const ll=(window.SPOTXYC||SPOTXY)[c.city];if(!ll)return "";const xy=pinXY({lon:ll[0],lat:ll[1]}),on=c.city===SPOTC;
     return '<g class="spin'+(on?" on":"")+'" data-act="spotc" data-c="'+esc(c.city)+'" tabindex="0" role="button" aria-label="'+esc(c.city+" : "+c.items.length+" adresses")+'" transform="translate('+xy[0].toFixed(1)+' '+xy[1].toFixed(1)+')"><circle r="'+(on?24:19)+'"/><text y="7">'+c.items.length+'</text>'+(on?'<text class="spl" y="-32">'+esc(c.city)+'</text>':"")+'</g>';}).join("");
   const map=mapSvg({vb:[0,0,GEO.w,GEO.h],inert:true,seen:false,cls:"mini"}).replace(/<\/svg>$/,'<g class="spins">'+pins+'</g></svg>');
   h+='<div class="spgrid"><div class="spmap card plain">'+map+'<p class="small muted">Touche une épingle ou une ville : ses adresses s\'affichent.</p></div>'+
@@ -2127,9 +2190,9 @@ function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.ite
 
 /* ---------- Jelajah : tableau de bord (comme ZCENE) ---------- */
 let SPOTC="",JEDIT=false,DISC=null,PREPG=null;
-const JTILES=[["carte","map","Carte",()=>"38 provinces"+(window.MYMAP?" · "+MYMAP.pins.length+" lieux":"")],["spots","pin","Bonnes adresses",()=>{const S=window.SPOTS||[];return S.reduce((a,c)=>a+c.items.length,0)+" adresses · "+S.length+" villes";}],
+const JTILES=[["carte","map","Carte",()=>K().nRegs+(window.MYMAP?" · "+MYMAP.pins.length+" lieux":"")],["spots","pin","Bonnes adresses",()=>{const S=window.SPOTS||[];return S.reduce((a,c)=>a+c.items.length,0)+" adresses · "+S.length+" villes";}],
  ["catalog","star","À goûter, à voir",()=>CATALOG.length+" fiches · "+CATALOG.filter((x,i)=>favOf(i)).length+" dans ma liste"],["itins","route","Itinéraires",()=>(window.ITINS||[]).length+" circuits"],
- ["prep","plane","Avant de partir",()=>prepDone()+" / "+prepTotal()+" réglés"],["game","target","Jeu",()=>"Où est-ce ?"],["provinces","flag","Provinces",()=>"38 fiches"],["facts","chart","Chiffres",()=>"L'essentiel en un coup d'œil"]];
+ ["prep","plane","Avant de partir",()=>prepDone()+" / "+prepTotal()+" réglés"],["game","target","Jeu",()=>"Où est-ce ?"],["provinces","flag","Provinces",()=>K().nFiches],["facts","chart","Chiffres",()=>"L'essentiel en un coup d'œil"]];
 const JDEF=["carte","spots","catalog","itins","prep","game"];
 function jOn(){const a=P&&Array.isArray(P.jt)?P.jt.filter(k=>JTILES.some(x=>x[0]===k)):JDEF;return a.length?a:JDEF;}
 function dayN(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)+d.getFullYear()*400;}
@@ -2428,7 +2491,7 @@ document.addEventListener("click",async e=>{
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
       const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);p.ui=UIL;DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
       await loadCourse(P.course);save();go("home");return;}
-    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="zero"){P.last="J1";save();go({v:"lesson",id:"J1"});}else go("home");return;}
+    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="zero"){const f=C.lessonIds[0];P.last=f;save();go({v:"lesson",id:f});}else go("home");return;}
     /* leçon */
     case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
     case "play":{hush();const lines=LESSONS[ROUTE.id].dialogues[+el.dataset.d].lines,d=+el.dataset.d;

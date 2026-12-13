@@ -1,0 +1,250 @@
+/* En route · Semaine 1 (leçons 1 à 7) · A1 · Bienvenue à Paris
+   Format Assimil (même forme que Jalan Bahasa) : dialogue [qui, rôle, français, anglais], notes (l = ligne du dialogue),
+   exercice 1 [français, anglais], quiz [question, options, bonne réponse, explication], mots [émoji, français, anglais, prononciation].
+   Héroïne : Ayu, Indonésienne de Yogyakarta, un an à Paris. Explications en anglais. Contenu original. */
+(function(){
+const F=o=>{o.kind="jalan";o.id="F"+o.num;LESSONS[o.id]=o;};
+
+F({num:1,unit:201,level:"A1",title:"Bonjour !",emoji:"✈️",
+ goal:"Ayu lands at Paris-Charles de Gaulle airport. Her very first French conversation, at passport control.",
+ dialogues:[{ico:"🛂",title:"Au contrôle des passeports",sit:"Roissy-Charles de Gaulle airport, 7:15 in the morning.",lines:[
+  ["L'agent","other","Bonjour, madame.","Hello, madam."],
+  ["Ayu","ayu","Bonjour, monsieur.","Hello, sir."],
+  ["L'agent","other","Votre passeport, s'il vous plaît.","Your passport, please."],
+  ["Ayu","ayu","Voilà.","Here you are."],
+  ["L'agent","other","Vous vous appelez Ayu Lestari ?","Your name is Ayu Lestari?"],
+  ["Ayu","ayu","Oui, je m'appelle Ayu Lestari.","Yes, my name is Ayu Lestari."],
+  ["L'agent","other","Vous venez d'où ?","Where are you from?"],
+  ["Ayu","ayu","Je viens d'Indonésie, de Yogyakarta.","I'm from Indonesia, from Yogyakarta."],
+  ["L'agent","other","Très bien. Bienvenue en France !","Very good. Welcome to France!"],
+  ["Ayu","ayu","Merci, monsieur !","Thank you, sir!"],
+  ["L'agent","other","Je vous en prie. Bonne journée !","You're welcome. Have a nice day!"]]}],
+ comp:[
+  ["What time of day is it?",["Early morning","Lunchtime","Late evening"],0,"7:15 in the morning: « Bonjour » is right."],
+  ["Where does Ayu come from?",["Jakarta","Yogyakarta","Bali"],1,"« Je viens d'Indonésie, de Yogyakarta. »"],
+  ["What does the officer say at the end?",["Bonne nuit !","Bonne journée !","Au revoir, Ayu !"],1,"« Bonne journée » = have a nice day."]],
+ notes:[
+  {l:0,t:"Bonjour, madame",h:"<p><b>Bonjour</b> works all day until evening; after about 6 p.m. say <b>bonsoir</b>. Add <b>madame</b> or <b>monsieur</b> with people you don't know: a bare « Bonjour » sounds a bit cold in France.</p>"},
+  {l:2,t:"S'il vous plaît",h:"<p><b>S'il vous plaît</b> = please (literally « if it pleases you »). With friends: <b>s'il te plaît</b>. You will hear it a hundred times a day.</p>"},
+  {l:5,t:"Je m'appelle…",h:"<p><b>Je m'appelle Ayu</b> = « I call myself Ayu ». The question is <b>Vous vous appelez comment ?</b> or, here, the officer just reads the name with a rising voice.</p>"},
+  {l:7,t:"Je viens de…",h:"<p><b>de</b> = from. Before a vowel it becomes <b>d'</b>: <i>d'Indonésie</i>, <i>d'Italie</i>. <i>Je viens de France, de Paris.</i></p>"},
+  {l:10,t:"Merci / Je vous en prie",h:"<p>To <b>merci</b>, people answer <b>je vous en prie</b> (polite), <b>de rien</b> (everyday) or <b>avec plaisir</b>. Like <i>sama-sama</i>.</p>"}],
+ pron:{html:"<p>French doesn't pronounce most final consonants: <i>passeport</i> = « pass-POR », <i>s'il vous plaît</i> = « seel voo PLEH ». The <b>r</b> is made at the back of the throat, a little like a soft gargle.</p>",say:["Bonjour, monsieur","S'il vous plaît","Merci"]},
+ culture:{title:"Arriving in France",text:"Most visitors from Indonesia need a Schengen visa, applied for on France-Visas before the trip. At the border, officers check your passport, your visa and sometimes your return ticket. A polite « Bonjour, monsieur » always helps!"},
+ ex1:[["Bonjour, madame.","Hello, madam."],["Je m'appelle Ayu.","My name is Ayu."],["Je viens d'Indonésie.","I come from Indonesia."],["Merci beaucoup !","Thank you very much!"],["Bonne journée !","Have a nice day!"]],
+ quiz:[
+  ["It's 8 p.m. You say:",["Bonjour","Bonsoir","Bonne journée"],1,"After about 6 p.m.: bonsoir."],
+  ["« I come from Indonesia » :",["Je viens de Indonésie.","Je viens d'Indonésie.","Je suis Indonésie."],1,"de + vowel = d'."],
+  ["Someone says « Merci ! ». You answer:",["Je vous en prie.","S'il vous plaît.","Bonjour."],0,"Je vous en prie = you're welcome."],
+  ["« Please » (polite):",["s'il te plaît","s'il vous plaît","merci"],1,"vous = polite form."],
+  ["« My name is Ayu » :",["Je m'appelle Ayu.","Je appelle Ayu.","Moi Ayu."],0,"je m'appelle."]],
+ words:[["👋","bonjour","hello, good morning","bon-ZHOOR"],["🌙","bonsoir","good evening","bon-SWAHR"],["🙏","merci","thank you","mehr-SEE"],["🙂","s'il vous plaît","please","seel voo PLEH"],["🛂","le passeport","passport","pass-POR"],["🇫🇷","la France","France","lah FRAHNSS"],["✅","oui","yes","wee"],["❌","non","no","noh(n)"]],
+ cando:["Greet someone politely","Say my name and where I'm from","Say thank you and answer it"]});
+
+F({num:2,unit:201,level:"A1",title:"À l'hôtel",emoji:"🏨",
+ goal:"Before her flat is ready, Ayu spends two nights in a small hotel in the Latin Quarter.",
+ dialogues:[{ico:"🛎️",title:"À la réception",sit:"Hôtel des Écoles, rue Cujas, 10 a.m.",lines:[
+  ["Le réceptionniste","other","Bonjour, madame. Je peux vous aider ?","Hello, madam. Can I help you?"],
+  ["Ayu","ayu","Bonjour. J'ai une réservation.","Hello. I have a booking."],
+  ["Le réceptionniste","other","C'est à quel nom ?","Under what name?"],
+  ["Ayu","ayu","Lestari. L-E-S-T-A-R-I.","Lestari. L-E-S-T-A-R-I."],
+  ["Le réceptionniste","other","Ah oui, deux nuits. Chambre douze, au troisième étage.","Ah yes, two nights. Room twelve, on the third floor."],
+  ["Ayu","ayu","Il y a un ascenseur ?","Is there a lift?"],
+  ["Le réceptionniste","other","Oui, il est là, à droite. Et voici la clé.","Yes, it's there, on the right. And here is the key."],
+  ["Ayu","ayu","Merci. Le petit-déjeuner est à quelle heure ?","Thank you. What time is breakfast?"],
+  ["Le réceptionniste","other","De sept heures à dix heures.","From seven to ten."],
+  ["Ayu","ayu","Parfait. Et le wifi ?","Perfect. And the wifi?"],
+  ["Le réceptionniste","other","Le code est sur la clé. Bon séjour !","The code is on the key. Enjoy your stay!"]]}],
+ comp:[
+  ["How long does Ayu stay?",["One night","Two nights","A week"],1,"« deux nuits »."],
+  ["Where is her room?",["Ground floor","Third floor","Twelfth floor"],1,"Chambre douze, au troisième étage."],
+  ["Where is the wifi code?",["On the key","On the wall","At breakfast"],0,"« Le code est sur la clé. »"]],
+ notes:[
+  {l:1,t:"J'ai : I have",h:"<p><b>avoir</b> (to have) starts here: <b>j'ai</b> (I have), <b>vous avez</b> (you have). <i>J'ai une réservation.</i> Note <b>je → j'</b> before a vowel.</p>"},
+  {l:3,t:"Spelling your name",h:"<p>You'll often need to spell your name. French letters to watch: <b>E</b> = « uh », <b>I</b> = « ee », <b>A</b> = « ah », <b>R</b> = « air », <b>J</b> = « zhee », <b>G</b> = « zhay ».</p>"},
+  {l:5,t:"Il y a",h:"<p><b>Il y a</b> = there is / there are, like Indonesian <i>ada</i>. <i>Il y a un ascenseur ?</i> = Is there a lift? Answer: <i>Oui, il y a…</i> or <i>Non, il n'y a pas d'ascenseur.</i></p>"},
+  {l:6,t:"Un, une : masculine and feminine",h:"<p>Every French noun is masculine or feminine: <b>un</b> ascenseur, <b>une</b> réservation, <b>la</b> clé, <b>le</b> code. Learn each word with its little article.</p>"},
+  {l:4,t:"Floors",h:"<p>The ground floor is <b>le rez-de-chaussée</b>; <b>le premier étage</b> is one floor up. So « au troisième étage » is three floors above the street.</p>"}],
+ pron:{html:"<p>The French <b>u</b> (as in <i>bienvenue</i>, <i>une</i>) doesn't exist in English or Indonesian: say « ee » with your lips rounded as for « oo ».</p>",say:["une réservation","une nuit","Bon séjour"]},
+ culture:{title:"Small hotels",text:"Paris is full of small family hotels with narrow staircases and tiny lifts for two people. Rooms are small, breakfast is usually extra, and a tourist tax is added per night."},
+ ex1:[["J'ai une réservation.","I have a booking."],["Il y a un ascenseur ?","Is there a lift?"],["Voici la clé.","Here is the key."],["Chambre douze.","Room twelve."],["Bon séjour !","Enjoy your stay!"]],
+ quiz:[
+  ["« I have a booking » :",["Je ai une réservation.","J'ai une réservation.","J'ai un réservation."],1,"je → j' + une (feminine)."],
+  ["« Is there a lift? » :",["Il y a un ascenseur ?","C'est un ascenseur ?","Il est ascenseur ?"],0,"il y a = there is."],
+  ["The opposite of « à droite » is:",["à gauche","en haut","là"],0,"droite = right, gauche = left."],
+  ["« Room twelve » :",["chambre deux","chambre douze","chambre dix"],1,"douze = 12."],
+  ["Which word is feminine?",["clé","code","ascenseur"],0,"la clé."]],
+ words:[["🏨","l'hôtel (m.)","hotel","lo-TEL"],["🛏️","la chambre","bedroom, room","lah SHAHM-bruh"],["🔑","la clé","key","lah KLAY"],["🛗","l'ascenseur (m.)","lift, elevator","lah-sahn-SUR"],["🥐","le petit-déjeuner","breakfast","luh puh-tee day-zhuh-NAY"],["➡️","à droite","on the right","ah DRWAHT"],["⬅️","à gauche","on the left","ah GOHSH"],["🌙","une nuit","a night","ün NWEE"]],
+ cando:["Check into a hotel","Spell my name","Ask if there is something"]});
+
+F({num:3,unit:201,level:"A1",title:"Un café, s'il vous plaît",emoji:"☕",
+ goal:"First morning in Paris: Ayu sits on a café terrace on boulevard Saint-Michel.",
+ dialogues:[{ico:"☕",title:"En terrasse",sit:"Café Le Luco, 9 a.m.",lines:[
+  ["Le serveur","other","Bonjour ! Qu'est-ce que je vous sers ?","Hello! What can I get you?"],
+  ["Ayu","ayu","Bonjour. Je voudrais un café, s'il vous plaît.","Hello. I'd like a coffee, please."],
+  ["Le serveur","other","Un café ou un café crème ?","An espresso or a coffee with milk?"],
+  ["Ayu","ayu","Un café crème. Et un croissant.","A coffee with milk. And a croissant."],
+  ["Le serveur","other","Très bien. C'est tout ?","Very well. Is that all?"],
+  ["Ayu","ayu","Oui, c'est tout. Merci.","Yes, that's all. Thank you."],
+  ["Ayu","ayu","Excusez-moi ! L'addition, s'il vous plaît.","Excuse me! The bill, please."],
+  ["Le serveur","other","Alors, ça fait six euros cinquante.","So, that's six euros fifty."],
+  ["Ayu","ayu","Je peux payer par carte ?","Can I pay by card?"],
+  ["Le serveur","other","Bien sûr. Sans contact, voilà. Merci, bonne journée !","Of course. Contactless, there you go. Thanks, have a nice day!"]]}],
+ comp:[
+  ["What does Ayu order?",["An espresso and a croissant","A coffee with milk and a croissant","A tea"],1,"un café crème + un croissant."],
+  ["How much does she pay?",["€5.60","€6.50","€16.50"],1,"six euros cinquante."],
+  ["How does she pay?",["Cash","By card","She doesn't pay"],1,"« par carte », sans contact."]],
+ notes:[
+  {l:1,t:"Je voudrais",h:"<p><b>Je voudrais</b> = I would like. It's the polite magic word for ordering anything: <i>Je voudrais un thé, une baguette, deux billets…</i></p>"},
+  {l:2,t:"Un café",h:"<p>In France <b>un café</b> is a small espresso. With milk: <b>un café crème</b> (or <i>un crème</i>). A big milky coffee for breakfast: <b>un café au lait</b> at home.</p>"},
+  {l:6,t:"Excusez-moi",h:"<p>To call the waiter, say <b>Excusez-moi !</b> or <b>S'il vous plaît !</b> with a small hand sign. Never whistle or click your fingers.</p>"},
+  {l:7,t:"Ça fait…",h:"<p><b>Ça fait six euros cinquante</b> = « that makes €6.50 ». Prices: <i>euros</i> then the cents without « centimes »: <i>deux euros vingt</i> = €2.20.</p>"},
+  {l:8,t:"Je peux… ?",h:"<p><b>Je peux</b> + verb = Can I…? <i>Je peux payer par carte ? Je peux m'asseoir ?</i> A rising voice is enough to make a question.</p>"}],
+ pron:{html:"<p>Nasal vowels: <b>an/en</b> (« croissant », « cent ») sound like « ahn » through the nose without saying the n. <b>on</b> (« bon ») is « ohn ». Practise: <i>un croissant, bien sûr</i>.</p>",say:["Je voudrais un café","Un croissant","Bien sûr"]},
+ culture:{title:"The café terrace",text:"A coffee at the counter (au comptoir) is cheaper than at a table, and a terrace is the most expensive. You can sit for an hour with one coffee: nobody will rush you. Service is included in the price."},
+ ex1:[["Je voudrais un café crème.","I'd like a coffee with milk."],["C'est tout, merci.","That's all, thanks."],["L'addition, s'il vous plaît.","The bill, please."],["Ça fait trois euros.","That's three euros."],["Je peux payer par carte ?","Can I pay by card?"]],
+ quiz:[
+  ["The most polite way to order:",["Je veux un café.","Je voudrais un café.","Un café !"],1,"je voudrais = I would like."],
+  ["« Un café » in France is:",["a big milky coffee","a small espresso","an iced coffee"],1,"Un café = espresso."],
+  ["To ask for the bill:",["L'addition, s'il vous plaît.","La carte, s'il vous plaît.","Le menu, merci."],0,"l'addition = the bill."],
+  ["€4.30 :",["quatre euros trente","trois euros quarante","quatre euros treize"],0,"trente = 30."],
+  ["« Can I…? » :",["Je peux… ?","Je voudrais… ?","C'est… ?"],0,"je peux = I can."]],
+ words:[["☕","un café","an espresso","uhn kah-FAY"],["🥐","un croissant","croissant","uhn krwah-SAHN"],["🍵","un thé","tea","uhn TAY"],["💧","de l'eau","water","duh LOH"],["🧾","l'addition (f.)","the bill","lah-dee-SYOHN"],["💳","par carte","by card","par KART"],["💶","un euro","euro","uhn uh-ROH"],["🙋","excusez-moi","excuse me","ex-kü-zay MWAH"]],
+ cando:["Order a drink and something to eat","Ask for the bill","Understand a price"]});
+
+F({num:4,unit:201,level:"A1",title:"Léa",emoji:"🏠",
+ goal:"Ayu meets Léa, her new flatmate, in front of their building in the 11th arrondissement.",
+ dialogues:[{ico:"🏠",title:"Devant l'immeuble",sit:"Rue Oberkampf, 6 p.m. Léa is waiting with the keys.",lines:[
+  ["Léa","lea","Salut ! Tu es Ayu ?","Hi! Are you Ayu?"],
+  ["Ayu","ayu","Oui ! Et tu es Léa ?","Yes! And you're Léa?"],
+  ["Léa","lea","C'est moi ! Enchantée. Ça va ? Le voyage, pas trop long ?","That's me! Nice to meet you. How are you? The trip, not too long?"],
+  ["Ayu","ayu","Ça va, merci. Seize heures d'avion… je suis fatiguée !","I'm fine, thanks. Sixteen hours on a plane… I'm tired!"],
+  ["Léa","lea","J'imagine ! Tu es indonésienne, c'est ça ?","I can imagine! You're Indonesian, right?"],
+  ["Ayu","ayu","Oui, je suis de Yogyakarta. Et toi, tu es parisienne ?","Yes, I'm from Yogyakarta. And you, are you Parisian?"],
+  ["Léa","lea","Non, je suis bretonne, de Rennes. Mais j'habite à Paris depuis cinq ans.","No, I'm from Brittany, from Rennes. But I've lived in Paris for five years."],
+  ["Ayu","ayu","Tu parles très vite !","You speak very fast!"],
+  ["Léa","lea","Pardon ! Je parle plus lentement. Bienvenue à la maison !","Sorry! I'll speak more slowly. Welcome home!"]]}],
+ comp:[
+  ["How does Ayu feel?",["Hungry","Tired","Sad"],1,"« je suis fatiguée »."],
+  ["Where is Léa from?",["Paris","Rennes, in Brittany","Lyon"],1,"« je suis bretonne, de Rennes »."],
+  ["What does Ayu say about Léa?",["She speaks too fast","She is very tall","She is late"],0,"« Tu parles très vite ! »"]],
+ notes:[
+  {l:0,t:"Tu or vous?",h:"<p><b>tu</b> = you (friends, family, young people of your age); <b>vous</b> = you (polite, or several people). Léa and Ayu are young flatmates: <b>tu</b> straight away. <b>Salut</b> = hi, only with <i>tu</i>.</p>"},
+  {l:2,t:"Ça va ?",h:"<p><b>Ça va ?</b> = how are you / is it OK? The answer is the same: <b>Ça va !</b> or <b>Ça va bien, merci.</b> It's the most useful phrase in French.</p>"},
+  {l:3,t:"Être : to be",h:"<div class='tbl'><b>je suis</b><span>I am</span><b>tu es</b><span>you are</span><b>il / elle est</b><span>he / she is</span><b>vous êtes</b><span>you are (polite)</span></div>"},
+  {l:4,t:"Indonésien, indonésienne",h:"<p>Adjectives change for a woman, usually with an <b>e</b>: <i>fatigué → fatiguée</i>, <i>français → française</i>. -<b>ien</b> becomes -<b>ienne</b>: <i>indonésien → indonésienne</i>, <i>parisien → parisienne</i>. Nationalities have no capital letter.</p>"},
+  {l:6,t:"Depuis",h:"<p><b>J'habite à Paris depuis cinq ans</b> = I've lived in Paris for five years. French uses the present tense with <b>depuis</b> (since / for).</p>"}],
+ pron:{html:"<p>Liaison: a silent final consonant is pronounced when the next word starts with a vowel. <i>vous êtes</i> = « voo-ZET », <i>cinq ans</i> = « sank-AHN ».</p>",say:["Enchantée","Je suis fatiguée","Vous êtes"]},
+ culture:{title:"La colocation",text:"Paris rents are very high, so many young people share a flat: la colocation. Flatmates (colocs) split rent and bills, and often become close friends."},
+ ex1:[["Salut ! Ça va ?","Hi! How are you?"],["Je suis indonésienne.","I'm Indonesian (f.)."],["Tu es parisienne ?","Are you Parisian (f.)?"],["J'habite à Paris.","I live in Paris."],["Tu parles très vite.","You speak very fast."]],
+ quiz:[
+  ["Ayu speaks to an old lady she doesn't know. She says:",["tu","vous","salut"],1,"vous = polite."],
+  ["« She is tired » :",["Elle est fatigué.","Elle est fatiguée.","Elle es fatiguée."],1,"elle est + feminine adjective."],
+  ["A woman from Indonesia is:",["indonésien","indonésienne","Indonésienne"],1,"-ien → -ienne, no capital."],
+  ["« You are » (polite):",["vous êtes","vous es","tu êtes"],0,"vous êtes."],
+  ["Answer to « Ça va ? » :",["Ça va, merci.","De rien.","Enchantée."],0,"ça va = I'm fine."]],
+ words:[["👋","salut","hi (informal)","sah-LÜ"],["🙂","ça va ?","how are you?","sah VAH"],["🤝","enchanté(e)","nice to meet you","ahn-shahn-TAY"],["😴","fatigué(e)","tired","fah-tee-GAY"],["🏠","habiter","to live (somewhere)","ah-bee-TAY"],["🗣️","parler","to speak","par-LAY"],["⚡","vite","fast","veet"],["🐢","lentement","slowly","lahnt-MAHN"]],
+ cando:["Choose between tu and vous","Say how I am","Give my nationality"]});
+
+F({num:5,unit:201,level:"A1",title:"Dans le métro",emoji:"🚇",
+ goal:"Ayu needs to cross Paris. At the Oberkampf metro station, she buys tickets from an agent.",
+ dialogues:[{ico:"🚇",title:"Au guichet",sit:"Oberkampf station, lines 5 and 9.",lines:[
+  ["Ayu","ayu","Bonjour, madame. Je voudrais des tickets, s'il vous plaît.","Hello, madam. I'd like some tickets, please."],
+  ["L'agente","other","Bonjour. Combien ?","Hello. How many?"],
+  ["Ayu","ayu","Dix tickets. C'est combien ?","Ten tickets. How much is it?"],
+  ["L'agente","other","Un ticket, c'est deux euros cinquante. Mais prenez l'application, c'est plus simple.","One ticket is €2.50. But get the app, it's simpler."],
+  ["Ayu","ayu","D'accord. Pour aller à la tour Eiffel, c'est quelle ligne ?","OK. To go to the Eiffel Tower, which line is it?"],
+  ["L'agente","other","Ligne neuf jusqu'à Trocadéro. Il y a quinze stations.","Line nine to Trocadéro. There are fifteen stations."],
+  ["Ayu","ayu","Quinze ? C'est loin !","Fifteen? That's far!"],
+  ["L'agente","other","Vingt minutes, environ. Attention aux pickpockets !","About twenty minutes. Watch out for pickpockets!"],
+  ["Ayu","ayu","Merci beaucoup, madame.","Thank you very much, madam."]]}],
+ comp:[
+  ["How many tickets does Ayu want?",["Two","Ten","Fifteen"],1,"« Dix tickets »."],
+  ["Which line goes to Trocadéro?",["Line 5","Line 9","Line 15"],1,"Ligne neuf."],
+  ["What warning does the agent give?",["The metro closes early","Watch out for pickpockets","It's expensive"],1,"Attention aux pickpockets !"]],
+ notes:[
+  {l:1,t:"Combien ?",h:"<p><b>Combien ?</b> = how many / how much? <b>C'est combien ?</b> = How much is it? Like <i>berapa</i>.</p>"},
+  {l:2,t:"Numbers 1 to 20",h:"<div class='tbl'><b>1 un</b><span>2 deux · 3 trois · 4 quatre · 5 cinq</span><b>6 six</b><span>7 sept · 8 huit · 9 neuf · 10 dix</span><b>11 onze</b><span>12 douze · 13 treize · 14 quatorze · 15 quinze</span><b>16 seize</b><span>17 dix-sept · 18 dix-huit · 19 dix-neuf · 20 vingt</span></div>"},
+  {l:4,t:"Pour aller à…",h:"<p><b>Pour aller à…</b> = to get to… This is the phrase to ask the way: <i>Pour aller à la gare, s'il vous plaît ?</i></p>"},
+  {l:4,t:"Quelle ?",h:"<p><b>quel / quelle</b> = which, what (before a noun). <i>C'est quelle ligne ? Quel quai ?</i></p>"},
+  {l:7,t:"Attention à…",h:"<p><b>Attention à</b> + noun = watch out for… <b>à + les = aux</b>: <i>attention aux pickpockets</i>. You'll also hear <i>Attention à la marche</i> (mind the step).</p>"}],
+ pron:{html:"<p>Count with the final consonants: <i>six</i> = « seess », <i>dix</i> = « deess », <i>huit</i> = « weet », <i>sept</i> = « set ». But before a noun they often fall silent: <i>dix tickets</i> = « dee tee-KAY ».</p>",say:["un, deux, trois","dix tickets","C'est combien ?"]},
+ culture:{title:"The Paris metro",text:"Sixteen lines, over 300 stations: you're never more than 500 m from a metro stop in Paris. Single tickets are now mostly on a phone app or a Navigo Easy card. It runs from about 5:30 a.m. to 1 a.m. (2 a.m. on Saturday nights)."},
+ ex1:[["Je voudrais dix tickets.","I'd like ten tickets."],["C'est combien ?","How much is it?"],["C'est quelle ligne ?","Which line is it?"],["C'est loin !","It's far!"],["Attention aux pickpockets.","Watch out for pickpockets."]],
+ quiz:[
+  ["15 :",["cinq","quinze","cinquante"],1,"quinze = 15."],
+  ["« How much is it? » :",["C'est combien ?","C'est quelle ?","Combien c'est loin ?"],0,"c'est combien."],
+  ["12 :",["deux","douze","vingt"],1,"douze."],
+  ["« à + les » becomes:",["à les","aux","au"],1,"aux."],
+  ["« To get to the station? » :",["Pour aller à la gare ?","Je vais gare ?","Aller gare ?"],0,"pour aller à…"]],
+ words:[["🚇","le métro","metro, subway","luh may-TROH"],["🎫","un ticket","ticket","uhn tee-KAY"],["〰️","une ligne","line","ün LEEN-yuh"],["🚉","une station","station (metro)","ün stah-SYOHN"],["❓","combien","how much, how many","kohm-BYAN"],["📏","loin","far","LWAN"],["📍","près","near","PREH"],["⚠️","attention","watch out","ah-tahn-SYOHN"]],
+ cando:["Count to 20","Buy tickets","Ask which line to take"]});
+
+F({num:6,unit:201,level:"A1",title:"À la boulangerie",emoji:"🥖",
+ goal:"Sunday morning: Léa sends Ayu to the bakery on the corner. A French ritual.",
+ dialogues:[{ico:"🥖",title:"Chez la boulangère",sit:"Boulangerie on rue Oberkampf, a queue to the door.",lines:[
+  ["La boulangère","other","Madame, bonjour ! Qu'est-ce qu'il vous faut ?","Hello, madam! What do you need?"],
+  ["Ayu","ayu","Bonjour ! Une baguette, s'il vous plaît.","Hello! A baguette, please."],
+  ["La boulangère","other","Une tradition ou une baguette classique ?","A tradition or a classic baguette?"],
+  ["Ayu","ayu","Euh… c'est quoi, la différence ?","Um… what's the difference?"],
+  ["La boulangère","other","La tradition est plus croustillante. Elle est très bonne.","The tradition is crunchier. It's very good."],
+  ["Ayu","ayu","Alors une tradition. Et deux croissants et des pains au chocolat.","Then a tradition. And two croissants and some pains au chocolat."],
+  ["La boulangère","other","Combien de pains au chocolat ?","How many pains au chocolat?"],
+  ["Ayu","ayu","Trois. Non, quatre !","Three. No, four!"],
+  ["La boulangère","other","Ça fait huit euros quarante. Et avec ceci ?","That's €8.40. Anything else?"],
+  ["Ayu","ayu","C'est tout, merci. Bon dimanche !","That's all, thanks. Have a nice Sunday!"]]}],
+ comp:[
+  ["Which baguette does Ayu choose?",["Classic","Tradition","None"],1,"« Alors une tradition. »"],
+  ["How many pains au chocolat?",["Two","Three","Four"],2,"« Trois. Non, quatre ! »"],
+  ["What does « Et avec ceci ? » mean?",["Anything else?","Do you have change?","Is it for here?"],0,"A shop phrase you'll hear everywhere."]],
+ notes:[
+  {l:1,t:"Un, une, des",h:"<p><b>un</b> (masc.), <b>une</b> (fem.) = a / an; <b>des</b> = some (plural, both genders). <i>une baguette, un croissant, des pains au chocolat</i>. The <b>s</b> of the plural is silent.</p>"},
+  {l:3,t:"C'est quoi ?",h:"<p><b>C'est quoi ?</b> = What is it? (everyday). More formal: <b>Qu'est-ce que c'est ?</b> Very useful in shops and markets.</p>"},
+  {l:4,t:"Plus + adjective",h:"<p><b>plus</b> + adjective = more…, -er. <i>plus croustillante</i> = crunchier, <i>plus simple</i> = simpler. <b>très</b> = very.</p>"},
+  {l:4,t:"Bon, bonne",h:"<p><b>bon</b> (masc.) / <b>bonne</b> (fem.) = good. <i>Elle est très bonne</i> (la baguette). Remember it in wishes: <i>Bon dimanche ! Bonne journée ! Bon appétit !</i></p>"},
+  {l:8,t:"Et avec ceci ?",h:"<p>Shopkeepers ask <b>Et avec ceci ?</b> (« and with this? ») = anything else? Answer <b>C'est tout</b> (that's all) or ask for something more.</p>"}],
+ pron:{html:"<p><b>ou</b> sounds « oo » (<i>tout, bonjour</i>); <b>oi</b> sounds « wa » (<i>trois, quoi, croissant</i>); <b>ai</b> sounds « eh » (<i>je voudrais, c'est vrai</i>), but <b>ain</b> is nasal: <i>pain</i> = « pan ».</p>",say:["une baguette","trois croissants","C'est tout, merci"]},
+ culture:{title:"The baguette",text:"The French buy about 6 billion baguettes a year, and since 2022 the craft and culture of baguette bread is on UNESCO's intangible heritage list. A « tradition » is made with only flour, water, salt and yeast."},
+ ex1:[["Une baguette, s'il vous plaît.","A baguette, please."],["C'est quoi ?","What is it?"],["Elle est très bonne.","It's very good."],["Des croissants.","Some croissants."],["Bon dimanche !","Have a nice Sunday!"]],
+ quiz:[
+  ["« some croissants » :",["un croissants","des croissants","les croissant"],1,"des + plural."],
+  ["« The tradition is good » :",["La tradition est bon.","La tradition est bonne.","La tradition et bonne."],1,"feminine: bonne."],
+  ["« Anything else? » at the shop:",["Et avec ceci ?","C'est tout.","Ça va ?"],0,"et avec ceci."],
+  ["« crunchier » :",["plus croustillant","très croustillant","croustillant plus"],0,"plus + adjective."],
+  ["€8.40 :",["huit euros quarante","huit euros quatorze","quatre euros huit"],0,"quarante = 40."]],
+ words:[["🥖","une baguette","baguette","ün bah-GET"],["🍫","un pain au chocolat","chocolate pastry","uhn pan oh shoh-koh-LAH"],["🍞","le pain","bread","luh PAN"],["🏪","la boulangerie","bakery","lah boo-lahn-zhuh-REE"],["😋","bon, bonne","good","bohn, bon"],["➕","plus","more","plü"],["✔️","c'est tout","that's all","say TOO"],["📅","dimanche","Sunday","dee-MAHNSH"]],
+ cando:["Buy bread and pastries","Use un, une, des","Ask what something is"]});
+
+F({num:7,unit:201,level:"A1",review:true,title:"Révision 1",emoji:"🔁",
+ goal:"First review. Nothing new: we put in order what you saw this week.",
+ dialogues:[{ico:"📱",title:"Un appel de Yogyakarta",sit:"Ayu's mother calls on video after her first week.",lines:[
+  ["Ibu","other","Ayu ! Ça va, ma chérie ?","Ayu! How are you, darling?"],
+  ["Ayu","ayu","Ça va très bien, Ibu ! Tu parles français ?","Very well, Mum! You speak French?"],
+  ["Ibu","other","Un peu ! Bonjour, merci, croissant…","A little! Bonjour, merci, croissant…"],
+  ["Ayu","ayu","Ha ha ! Ici, il y a une boulangerie à côté. Le pain est très bon.","Ha ha! Here, there's a bakery next door. The bread is very good."],
+  ["Ibu","other","Et Léa, elle est gentille ?","And Léa, is she nice?"],
+  ["Ayu","ayu","Oui, très gentille. Mais elle parle très vite !","Yes, very nice. But she speaks very fast!"],
+  ["Ibu","other","Bon courage, Ayu. Bonne nuit !","Hang in there, Ayu. Good night!"]]}],
+ comp:[
+  ["Does Ayu's mother speak French?",["Not at all","A little","Fluently"],1,"« Un peu ! »"],
+  ["What's next to Ayu's flat?",["A bakery","A metro station","A hotel"],0,"une boulangerie à côté."],
+  ["What's the problem with Léa?",["She's not nice","She speaks fast","She's never home"],1,"elle parle très vite."]],
+ notes:[
+  {t:"Être and avoir",h:"<div class='tbl'><b>je suis</b><span>j'ai</span><b>tu es</b><span>tu as</span><b>il / elle est</b><span>il / elle a</span><b>vous êtes</b><span>vous avez</span></div><p>The two most important verbs in French. Learn them by heart, aloud.</p>"},
+  {t:"Masculine, feminine, plural",h:"<p><b>un / le</b> (m.), <b>une / la</b> (f.), <b>des / les</b> (pl.). Before a vowel: <b>l'</b>. Adjectives agree: <i>il est fatigué, elle est fatiguée</i>; <i>bon / bonne</i>.</p>"},
+  {t:"Asking questions",h:"<p>Just raise your voice: <i>Tu es Ayu ?</i> Or use a question word: <b>combien</b> (how much), <b>quel / quelle</b> (which), <b>où</b> (where), <b>c'est quoi ?</b> (what is it?).</p>"},
+  {t:"Polite words",h:"<p><b>Bonjour / bonsoir, s'il vous plaît, merci, je vous en prie, excusez-moi, je voudrais…</b> With these, you can already get by in any shop.</p>"}],
+ ex1:[["Je m'appelle Ayu, je suis indonésienne.","My name is Ayu, I'm Indonesian."],["J'habite à Paris avec Léa.","I live in Paris with Léa."],["Je voudrais deux croissants.","I'd like two croissants."],["C'est combien ?","How much is it?"],["Il y a une boulangerie à côté.","There's a bakery next door."]],
+ quiz:[
+  ["« I am » :",["j'ai","je suis","je es"],1,"être: je suis."],
+  ["« you have » (polite):",["vous avez","vous êtes","tu as"],0,"avoir: vous avez."],
+  ["It's 9 p.m.:",["Bonjour !","Bonsoir !","Bon dimanche !"],1,"bonsoir."],
+  ["Which is feminine?",["croissant","baguette","ticket"],1,"une baguette."],
+  ["18 :",["dix-huit","huit-dix","vingt-huit"],0,"dix-huit."],
+  ["« Excuse me! » to a waiter:",["Excusez-moi !","Pardon moi !","Salut !"],0,"excusez-moi."],
+  ["« She is Parisian » :",["Elle est parisien.","Elle est parisienne.","Elle a parisienne."],1,"-ien → -ienne."],
+  ["« Is there a lift? » :",["Il y a un ascenseur ?","Il est un ascenseur ?","C'est ascenseur ?"],0,"il y a."]],
+ words:[["😊","gentil, gentille","nice, kind","zhahn-TEE, zhahn-TEE-yuh"],["🤏","un peu","a little","uhn PUH"],["📍","à côté","next door, nearby","ah koh-TAY"],["💪","bon courage","hang in there, good luck","bohn koo-RAHZH"]],
+ cando:["Use être and avoir","Introduce myself in a few sentences","Get by in a shop or café"]});
+
+})();

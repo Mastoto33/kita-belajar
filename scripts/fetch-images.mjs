@@ -4,10 +4,11 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 const UA = 'KitaBelajar-image-sync/1.0 (static educational site)';
-const OUT = 'img/id', CRED = 'countries/id/credits.js', W = 720;
+const CC = process.argv[2] || 'id', CNAME = { id: 'Indonesia', fr: 'France' }[CC] || '';
+const OUT = 'img/' + CC, CRED = 'countries/' + CC + '/credits.js', W = 720;
 let sharp = null; try { sharp = (await import('sharp')).default; } catch (e) { console.log('sharp absent : photos gardées en JPEG'); }
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/mymap.js', 'countries/id/cities.js', 'countries/id/cities2.js', 'countries/id/pop.js']) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
+for (const f of ['media.js', 'catalog.js', 'catalog2.js', 'itins.js', 'mymap.js', 'cities.js', 'cities2.js', 'pop.js', 'regions.js'].map(f => 'countries/' + CC + '/' + f)) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
 const M = ctx.window.MEDIA || {}, CAT = ctx.window.CATALOG || [];
 const Q = {}; ((ctx.window.MYMAP || {}).pins || []).forEach(x => { if (x.w && x.q) Q[x.w] = x.q; });
 const titles = new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...CAT.map(c => c.w), ...(ctx.window.ITINS || []).map(x => x.w), ...((ctx.window.MYMAP || {}).pins || []).map(x => x.w), ...(ctx.window.CITIES || []).map(x => x.w), ...(((ctx.window.POP || {}).music) || []).flatMap(g => g.items.map(x => x.w)), ...(((ctx.window.POP || {}).trends) || []).map(x => x.w)].filter(Boolean));
@@ -29,7 +30,7 @@ console.log('déjà là', Object.keys(IMG).length, 'à chercher', todo.length);
 // 1. image principale de chaque article, par lots de 40 : Wikipédia en anglais, puis en français et en indonésien
 const file = {};
 // pas de cartes de localisation : on veut des photos du territoire
-const NOMAP = n => !/(_|\s)in(_|\s)Indonesia|locator|location|lokasi|(_|\s)peta(_|\s)|(_|\s)map(\.|_|\s)|\.svg$/i.test(n);
+const NOMAP = n => !/(_|\s)in(_|\s)(Indonesia|France)|locator|location|lokasi|(_|\s)peta(_|\s)|(_|\s)map(\.|_|\s)|\.svg$/i.test(n);
 async function pageImages(host, list) {
   for (let i = 0; i < list.length; i += 40) {
     const part = list.slice(i, i + 40);
@@ -66,7 +67,7 @@ for (let i = 0; i < names.length; i += 40) {
   } catch (e) { console.log('lot commons', i, e.message); }
 }
 async function openverse(t, f) {
-  const q = Q[t] || t.replace(/\s*\(.*\)$/, '') + ' Indonesia';
+  const q = Q[t] || t.replace(/\s*\(.*\)$/, '') + ' ' + CNAME;
   const r = await j('https://api.openverse.org/v1/images/?page_size=10&mature=false&license_type=commercial,modification&q=' + encodeURIComponent(q));
   const hit = (r.results || []).find(x => x.url && /^(by|by-sa|cc0|pdm)$/.test(x.license) && (x.width || 1000) >= 600 && NOMAP(x.title || '') && NOMAP(x.url));
   if (!hit) return false;
