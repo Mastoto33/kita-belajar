@@ -39,3 +39,22 @@ if (fs.existsSync(PLF) && fs.existsSync(PLJ)) {
 const used = new Set(); const walk = o => { if (typeof o === 'string') { if (EN[o] != null) used.add(o); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(L);
 console.log('anglais :', Object.keys(EN).length, 'traductions, dont', used.size, 'utilisées');
 console.log('leçons', Object.keys(L).length, 'unités', Object.keys(byUnit).length, 'index', Math.round(fs.statSync(OUT + '/index.js').size / 1024) + ' Ko');
+// Parcours de français « En route » (courses/fr/route-wNN.js) : même découpage, contenu déjà en anglais + français.
+{
+  const D2 = 'courses/fr', OUT2 = D2 + '/dist';
+  const f2 = fs.existsSync(D2) ? fs.readdirSync(D2).filter(f => /^route-w\d+\.js$/.test(f)).sort().concat(['route-extra.js'].filter(f => fs.existsSync(D2 + '/' + f))) : [];
+  if (f2.length) {
+    const c2 = { LESSONS: {}, TESTS: {} }; c2.window = c2; vm.createContext(c2);
+    for (const f of f2) vm.runInContext(fs.readFileSync(D2 + '/' + f, 'utf8'), c2, { filename: f });
+    const ix = {}, bu = {};
+    for (const [id, l] of Object.entries(c2.LESSONS)) {
+      const s = { stub: 1 }; KEEP.forEach(k => { if (l[k] !== undefined) s[k] = l[k]; }); if (!s.id) s.id = id; ix[id] = s;
+      (bu[l.unit] = bu[l.unit] || {})[id] = l;
+    }
+    fs.rmSync(OUT2, { recursive: true, force: true }); fs.mkdirSync(OUT2, { recursive: true });
+    const h2 = '/* Généré par scripts/build-lessons.mjs depuis courses/fr/route-*.js : ne pas éditer. */\n';
+    fs.writeFileSync(OUT2 + '/index.js', h2 + 'window.LESSONS=window.LESSONS||{};Object.assign(window.LESSONS,' + JSON.stringify(ix) + ');\n');
+    for (const [u, ls] of Object.entries(bu)) fs.writeFileSync(OUT2 + '/u' + u + '.js', h2 + 'Object.assign(window.LESSONS,' + JSON.stringify(ls) + ');\n');
+    console.log('français : leçons', Object.keys(c2.LESSONS).length, 'unités', Object.keys(bu).length);
+  }
+}

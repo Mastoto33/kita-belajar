@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/mymap.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
+    paths: ['countries/fr/media.js', 'countries/fr/catalog.js', 'countries/fr/cities.js', 'countries/fr/pop.js', 'countries/fr/itins.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/mymap.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
 permissions:
   contents: write
 concurrency: { group: images, cancel-in-progress: true }
@@ -17,12 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install --no-save --no-package-lock sharp@0.33
-      - run: timeout 18m node scripts/fetch-images.mjs || true
+      - run: timeout 12m node scripts/fetch-images.mjs id || true
+      - run: timeout 10m node scripts/fetch-images.mjs fr || true
       - name: Enregistrer les photos
         run: |
           git config user.name "kita-belajar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add img countries/id/credits.js
+          git add img countries/id/credits.js countries/fr/credits.js
           git diff --cached --quiet && exit 0
           git commit -m "Photos libres mises à jour (Wikimedia Commons, Openverse)"
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break; sleep 5; done
