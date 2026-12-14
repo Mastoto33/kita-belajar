@@ -147,6 +147,6 @@ window.CATALOG=[
 {n:"Mataba",c:"food",g:"food",k:"FR-YT",tg:["veg"],w:"Cassava",h:"Cassava leaves pounded and cooked in coconut milk, Mayotte's daily dish.",tip:"Have it with grilled fish or « brochettes » from a roadside stall.",say:"Un mataba, s'il vous plaît.",sayE:"“A mataba, please.”"},
 {n:"Banane et poisson au coco",c:"food",g:"food",k:"FR-YT",tg:[],w:"Mayotte",h:"Plantain and fish cooked in coconut milk: Mayotte's cuisine mixes Comorian, Malagasy and Swahili influences.",tip:"Try it at a « voulé », the family picnics on the beach at the weekend.",say:"Du poisson au coco, s'il vous plaît.",sayE:"“Fish in coconut milk, please.”"},
 {n:"Îlot de sable blanc",c:"place",g:"nature",k:"FR-YT",tg:["mer"],w:"Mayotte",h:"A sandbar of white sand in the middle of the lagoon, which appears at low tide.",tip:"Book a boat trip that combines the sandbar with dolphins and snorkelling."},
-{n:"Mont Choungui",c:"place",g:"nature",k:"FR-YT",tg:["montagne"],w:"Mount Choungui",h:"A volcanic cone of 594 m in the south of Grande-Terre, with a view over the whole lagoon.",tip:"Start at dawn: the last part is steep and the heat comes quickly."}];
+{n:"Mont Choungui",c:"place",g:"nature",k:"FR-YT",tg:["montagne"],w:"Mont Choungui",h:"A volcanic cone of 594 m in the south of Grande-Terre, with a view over the whole lagoon.",tip:"Start at dawn: the last part is steep and the heat comes quickly."}];
 
 window.CATALOG.forEach(x=>{x.fk=x.n;});
