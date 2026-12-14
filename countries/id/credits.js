@@ -230,10 +230,10 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Tulus (singer)":{"f":"img/id/tulus-singer.webp","by":"Official twitter of the Ministry of Tourism and Creative …","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Tulus_Performs_at_Jakarta_International_Jazz_Java_Festival_2020_(cropped).jpg","ratio":0.934},
 "Raisa Andriana":{"f":"img/id/raisa-andriana.webp","by":"Dedi Widianto","lic":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Raisa_at_LA_Lights_Music_Project.jpg","ratio":0.666},
 "Sal Priadi":{"f":"img/id/sal-priadi.webp","by":"PFvideoworks","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Sal_Priadi_in_2020.png","ratio":0.667},
-"Nadin Amizah":{"f":"img/id/nadin-amizah.webp","by":"Nadin Amizah","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:WikipediaNadin.jpg","ratio":0.856},
-"Pacu Jalur":{"f":"img/id/pacu-jalur.webp","by":"Anonymous Unknown author","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:KITLV_A107_-_Kanorace_op_de_Inderagiri_(Batang_Koeantan)_te_Taloek,_KITLV_83168.tiff","ratio":1.288},
-"Matcha":{"f":"img/id/matcha.webp","by":"Evanhoever","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Matcha_Scoop.jpg","ratio":1.037},
 "Baskara Putra":{"f":"img/id/baskara-putra.webp","by":"David Wadie Fisher-Freberg","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Daniel_Baskara_Putra_(Hindia).jpg","ratio":0.753},
+"Nadin Amizah":{"f":"img/id/nadin-amizah.webp","by":"Nadin Amizah","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:WikipediaNadin.jpg","ratio":0.856},
 "Isyana Sarasvati":{"f":"img/id/isyana-sarasvati.webp","by":"Ditaap13","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Sarasvati_at_F2WL_Magnofestwo_(cropped).jpg","ratio":0.859},
 "Didi Kempot":{"f":"img/id/didi-kempot.webp","by":"Government of Purbalingga Regency, Indonesia","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Didi_Kempot_(cropped)_(2).jpg","ratio":0.755},
-"Denny Caknan":{"f":"img/id/denny-caknan.webp","by":"rian pratama","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Denny_Caknan_Boshe_Jogja.png","ratio":1.157}};
+"Denny Caknan":{"f":"img/id/denny-caknan.webp","by":"rian pratama","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Denny_Caknan_Boshe_Jogja.png","ratio":1.157},
+"Pacu Jalur":{"f":"img/id/pacu-jalur.webp","by":"Anonymous Unknown author","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:KITLV_A107_-_Kanorace_op_de_Inderagiri_(Batang_Koeantan)_te_Taloek,_KITLV_83168.tiff","ratio":1.288},
+"Matcha":{"f":"img/id/matcha.webp","by":"Evanhoever","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Matcha_Scoop.jpg","ratio":1.037}};
