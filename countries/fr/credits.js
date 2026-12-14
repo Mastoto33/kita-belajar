@@ -297,4 +297,5 @@ window.IMG={"Eiffel Tower":{"f":"img/fr/eiffel-tower.webp","by":"Benh LIEU SONG"
 "Gims":{"f":"img/fr/gims.webp","by":"Selbymay","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:NDLE2025Gims_1.jpg","ratio":0.667},
 "Danyèl Waro":{"f":"img/fr/danyel-waro.webp","by":"Anthony Chinnici","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Danyel_waro_1.JPG","ratio":0.75},
 "Seine":{"f":"img/fr/seine.webp","by":"Mortimer62","lic":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Bercy,_Paris_01.jpg","ratio":1.5},
-"Louvre":{"f":"img/fr/louvre.webp","by":"Benh LIEU SONG ( Flickr )","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg","ratio":2.38}};
+"Louvre":{"f":"img/fr/louvre.webp","by":"Benh LIEU SONG ( Flickr )","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg","ratio":2.38},
+"Gastronomic meal of the French":{"f":"img/fr/gastronomic-meal-of-the-french.webp","by":"Pierre-Auguste Renoir","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Renoir14.jpg","ratio":1.505}};
