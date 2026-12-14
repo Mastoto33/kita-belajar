@@ -8,6 +8,9 @@ on:
       cc:
         description: 'pays pour le mode review (fr, id)'
         default: fr
+      from:
+        description: 'mode review : premier sujet (0, 120, 240…)'
+        default: '0'
   push:
     branches: [main]
     paths: ['countries/fr/media.js', 'countries/fr/catalog.js', 'countries/fr/cities.js', 'countries/fr/pop.js', 'countries/fr/itins.js', 'countries/fr/photos.js', 'countries/fr/regions.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/mymap.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
@@ -25,7 +28,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-save --no-package-lock sharp@0.33
       - if: ${{ inputs.mode == 'review' }}
-        run: timeout 18m node scripts/review-images.mjs "${{ inputs.cc }}" || true
+        run: timeout 18m node scripts/review-images.mjs "${{ inputs.cc }}" "${{ inputs.from }}" || true
       - if: ${{ inputs.mode != 'review' }}
         run: timeout 12m node scripts/fetch-images.mjs id || true
       - if: ${{ inputs.mode != 'review' }}
