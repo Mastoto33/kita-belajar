@@ -301,14 +301,14 @@ async function warmUnits(){
    consulté avant i18n/en.js. Les données de la France sont écrites directement en anglais (public : interface EN). ---------- */
 const CTRY={
  id:{dir:"countries/id/",ctx:1,n:38,nRegs:"38 provinces",nFiches:"38 fiches",
-  files:["geo.js","provinces.js","provinces2.js","provinces3.js","pcities.js","history.js","figures.js","facts.js","media.js","catalog.js","catalog2.js","itins.js","credits.js","pop.js","spots.js","cities.js","cities2.js","mymap.js","tops.js"],
+  files:["geo.js","provinces.js","provinces2.js","provinces3.js","pcities.js","history.js","figures.js","facts.js","media.js","catalog.js","catalog2.js","itins.js","credits.js","pop.js","spots.js","cities.js","cities2.js","cityx.js","mymap.js","tops.js"],
   islw:{sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"},
   credit:"Fond de carte : geoBoundaries (CC BY 4.0), simplifié.",offLang:"indonésien",statSrc:"Estimations BPS 2023, arrondies.",
   factsImg:"Subak (irrigation)",idSrc:"Sources : BPS, gouvernement indonésien, 2024.",factsSrc:"Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.",
   spot:"37i9dQZEVXbObFQZ3JLcXt",pathName:"Jalan Bahasa · BIPA",hints:["Bali","rendang","volcan","Soekarno","batik","Toraja","merci"],
   vil:"kampung",hero:"Lucas",big:"jawa"},
  fr:{dir:"countries/fr/",uitc:1,ctx:1,cbase:"en",ctxL:["CITIES","SPOTS","TIPS","TOPS","PCITIES","POP"],cl:["fr"],n:18,nRegs:"18 regions",nFiches:"18 region cards",
-  files:["geo.js","regions.js","pcities.js","cities.js","history.js","figures.js","facts.js","media.js","catalog.js","itins.js","credits.js","pop.js","spots.js","ui.js","tops.js"],
+  files:["geo.js","regions.js","pcities.js","cities.js","cityx.js","history.js","figures.js","facts.js","media.js","catalog.js","itins.js","credits.js","pop.js","spots.js","ui.js","tops.js"],
   islw:{idf:"Eiffel Tower",nordest:"Strasbourg Cathedral",ouest:"Mont-Saint-Michel",sudouest:"Carcassonne",sudest:"Gorges du Verdon",dom:"Piton de la Fournaise"},
   credit:"Base map: Admin Express (IGN), Etalab open licence, via france-geojson. Overseas regions in insets, not to scale.",offLang:"French",statSrc:"INSEE estimates, 1 January 2024, rounded.",
   factsImg:"Fête de la Fédération",idSrc:"Sources: INSEE, French government, 2024-2025.",factsSrc:"Sources: INSEE, IGN, Organisation internationale de la Francophonie, UN Tourism, UNESCO, Ministry of Culture. Rounded figures.",
@@ -2310,26 +2310,39 @@ function jdash(){const on=jOn(),pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==
 /* ---------- Fiche ville : grande photo, repères, onglets (Voir · Manger · Adresses · Pratique) ---------- */
 const CTAB={};
 function spotCard(x,en){return '<article class="card plain spot'+(x.mine?" mine":"")+'"><div class="row between"><h3 class="notr">'+esc(x.n)+'</h3><span class="tag">'+esc(x.type)+'</span></div><span class="small muted">'+ik("pin")+' '+esc(x.where)+(x.mine?' · <span class="minetag">Notre carte</span>':"")+'</span><p>'+esc(en?x.en:x.fr)+'</p><span class="small muted">'+(x.src==="Notre carte"?'<a href="'+esc(x.g)+'" target="_blank" rel="noopener">Ouvrir dans Google Maps ↗</a>':'Vérifié en '+esc(x.chk)+' · <a href="'+esc(x.u)+'" target="_blank" rel="noopener">Source : '+esc(x.src)+' ↗</a>'+(x.g?' · <a href="'+esc(x.g)+'" target="_blank" rel="noopener">Plan ↗</a>':""))+'</span></article>';}
-function cityView(){const c=(window.CITIES||[]).find(x=>x.id===ROUTE.id);if(!c)return go("map");const en=ENX(),p=PROV[c.k]||{},isl=ISLOF(c.k);
+/* Fiche ville, façon Wikivoyage : Comprendre (intro, quartiers), puis onglets Voir, Faire, Manger, Sortir, Dormir, Environs, Adresses, Pratique.
+   Textes : countries/<pays>/cityx.js (window.CITYX[id] : i = [fr, en], listes [nom, fr, en]). Source d'inspiration : fr.wikivoyage.org (CC BY-SA). */
+function cxList(L,en){return '<ol class="cxl">'+L.map((x,j)=>'<li><span class="cxn">'+(j+1)+'</span><div><b>'+esc(x[0])+'</b><p>'+esc(en&&x[2]?x[2]:x[1])+'</p></div></li>').join("")+'</ol>';}
+function cityView(){const c=(window.CITIES||[]).find(x=>x.id===ROUTE.id);if(!c)return go("map");const en=ENX(),p=PROV[c.k]||{},isl=ISLOF(c.k),X=(window.CITYX||{})[c.id]||{};
   const ci=CATALOG.findIndex(x=>x.n===c.n),seen=new Set();
-  const voir=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"&&x.n!==c.n&&(x.k===c.k||(c.near||[]).includes(x.n))).filter(([x])=>!seen.has(x.n)&&seen.add(x.n));
+  const voir=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"&&x.n!==c.n&&x.k===c.k).filter(([x])=>!seen.has(x.n)&&seen.add(x.n));
+  const near=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place"&&(c.near||[]).includes(x.n)&&!seen.has(x.n));
   const manger=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"&&x.k===c.k);
-  const adr=((window.SPOTS||[]).find(x=>x.city===c.n)||{items:[]}).items;
-  const tabs=[["voir","Voir",voir.length],["manger","Manger",manger.length],["adr","Adresses",adr.length],["prat","Pratique",0]].filter(t_=>t_[0]==="prat"||t_[2]);
+  const adr=((window.SPOTS||[]).find(x=>x.city===c.n)||{items:[]}).items,n=k=>(X[k]||[]).length;
+  const tabs=[["voir","Voir",voir.length+n("v")],["faire","Faire",n("f")],["manger","Manger",manger.length+n("m")],["sortir","Sortir",n("s")],["dormir","Dormir",n("d")],["env","Aux environs",near.length+n("e")],["adr","Adresses",adr.length],["prat","Pratique",0]].filter(t_=>t_[0]==="prat"||t_[2]);
   let tb=CTAB[c.id]&&tabs.some(t_=>t_[0]===CTAB[c.id])?CTAB[c.id]:tabs[0][0];
   const grid=L=>'<div class="cgrid2">'+L.map(([x,i])=>'<button class="gcard" data-act="opencat" data-i="'+i+'">'+wimg(x.w,"gcimg",'<span class="cat-ph">'+vig(x.c==="food"?"pasar":"bromo")+'</span>')+'<b>'+esc(x.n)+'</b>'+(x.k!==c.k&&PROV[x.k]?'<span class="gk">'+esc(PROV[x.k].n.replace(/^(DKI|DI) /,""))+'</span>':"")+'</button>').join("")+'</div>';
+  const sub=t=>'<h3 class="cxh">'+esc(t)+'</h3>';
   let h='<div class="ccover">'+wimg(c.w,"cvimg",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<div class="cvt"><span class="eyebrow">'+esc(isl[1]||"")+' · '+esc(p.n||"")+'</span><h1>'+esc(c.n)+'</h1><span class="small">'+esc(en?c.en:c.fr)+'</span></div>'+(ci>=0?favBtn("c:"+CATALOG[ci].fk,"cvfav"):"")+'</div>'+
    '<div class="pfacts"><div><b>'+esc(en?c.daysE:c.days)+'</b><span class="small muted">conseillés</span></div><div><b>'+esc(c.air)+'</b><span class="small muted">'+esc(c.airN)+'</span></div>'+(c.season?'<div><b>'+esc(en?c.seasonE:c.season)+'</b><span class="small muted">meilleure saison</span></div>':"")+'</div>'+
-   '<div class="favbar">'+(ci<0?favBtn("v:"+c.id,"lg"):"")+beenBtn(ci>=0?"c:"+CATALOG[ci].fk:"v:"+c.id)+'</div>'+
-   (c.tip?'<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>Bon à savoir</h3><p>'+esc(en&&c.tipE?c.tipE:c.tip)+'</p></div>':"")+
-   (c.src?'<p class="small muted credit">Source : <a href="'+esc(c.src)+'" target="_blank" rel="noopener" class="notr">'+esc(srcName(c.src))+'</a></p>':"")+
-   '<div class="ctabs" role="tablist">'+tabs.map(t_=>'<button class="'+(t_[0]===tb?"on":"")+'" role="tab" aria-selected="'+(t_[0]===tb)+'" data-act="ctab" data-id="'+c.id+'" data-g="'+t_[0]+'">'+esc(t_[1])+(t_[2]?' <span class="cnt">'+t_[2]+'</span>':"")+'</button>').join("")+'</div>';
-  if(tb==="voir")h+=grid(voir);
-  else if(tb==="manger")h+=grid(manger)+'<p class="small muted">Les spécialités de '+esc(p.n||c.n)+'. Toute la cuisine du pays est dans « À goûter, à voir ».</p>';
+   '<div class="favbar">'+(ci<0?favBtn("v:"+c.id,"lg"):"")+beenBtn(ci>=0?"c:"+CATALOG[ci].fk:"v:"+c.id)+'</div>';
+  if(X.i)h+='<div class="cxintro"><h2>Comprendre '+esc(c.n)+'</h2>'+(en?X.i[1]:X.i[0]).split("\n").map(t=>'<p>'+esc(t)+'</p>').join("")+'</div>';
+  if(X.q&&X.q.length)h+='<h3 class="cxh">Les quartiers</h3><div class="cxq">'+X.q.map(q=>'<div class="cxqi"><b>'+esc(q[0])+'</b><span class="small">'+esc(en&&q[2]?q[2]:q[1])+'</span></div>').join("")+'</div>';
+  h+=(c.tip?'<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>Bon à savoir</h3><p>'+esc(en&&c.tipE?c.tipE:c.tip)+'</p></div>':"")+
+   '<div class="ctabs cxtabs" role="tablist">'+tabs.map(t_=>'<button class="'+(t_[0]===tb?"on":"")+'" role="tab" aria-selected="'+(t_[0]===tb)+'" data-act="ctab" data-id="'+c.id+'" data-g="'+t_[0]+'">'+esc(t_[1])+(t_[2]?' <span class="cnt">'+t_[2]+'</span>':"")+'</button>').join("")+'</div>';
+  if(tb==="voir")h+=(voir.length?grid(voir):"")+(n("v")?(voir.length?sub("Aussi à voir"):"")+cxList(X.v,en):"");
+  else if(tb==="faire")h+=cxList(X.f,en);
+  else if(tb==="manger")h+=(n("m")?sub("Spécialités et bonnes tables")+cxList(X.m,en):"")+(manger.length?sub("À goûter dans la région")+grid(manger):"");
+  else if(tb==="sortir")h+=cxList(X.s,en);
+  else if(tb==="dormir")h+='<p class="small muted">Où poser son sac, quartier par quartier. Compare ensuite les prix sur ton site de réservation habituel.</p>'+cxList(X.d,en);
+  else if(tb==="env")h+=(n("e")?cxList(X.e,en):"")+(near.length?sub("Nos fiches")+grid(near):"");
   else if(tb==="adr")h+='<div class="stack">'+adr.map(x=>spotCard(x,en)).join("")+'</div>';
   else h+='<div class="stack">'+(c.get?'<div class="card plain"><h3>'+ik("plane")+' S\'y rendre</h3><p>'+esc(en?c.getE:c.get)+'</p></div>':"")+(c.move?'<div class="card plain"><h3>'+ik("route")+' Se déplacer</h3><p>'+esc(en?c.moveE:c.move)+'</p></div>':"")+
+   (X.w?'<div class="card plain"><h3>'+ik("bulb")+' Prudence</h3><p>'+esc(en?X.w[1]:X.w[0])+'</p></div>':"")+
    '<button class="jprep" data-act="tab" data-v="prep"><span class="di">'+ik("plane")+'</span><span><b>Avant de partir</b><span class="small muted">Visa, argent, papiers, santé : '+prepDone()+' / '+prepTotal()+' réglés</span></span><span class="go">→</span></button>'+
    '<p class="small muted">Repères vérifiés en 12/2026. Horaires et dessertes changent : vérifie avant de réserver.</p></div>';
+  const wv=X.wv||c.n;
+  h+='<p class="small muted credit">Pour aller plus loin : <a href="https://fr.wikivoyage.org/wiki/'+encodeURIComponent(wv.replace(/ /g,"_"))+'" target="_blank" rel="noopener" class="notr">Wikivoyage · '+esc(wv)+'</a>'+(c.src?' · <a href="'+esc(c.src)+'" target="_blank" rel="noopener" class="notr">'+esc(srcName(c.src))+'</a>':"")+'</p>';
   const oth=gateCities(c.k).filter(x=>x.id!==c.id);
   if(oth.length)h+='<div class="chips">'+oth.map(x=>'<button class="chip" data-act="city" data-id="'+x.id+'">'+ik("pin")+' '+esc(x.n)+'</button>').join("")+'</div>';
   h+='<button class="btn" data-act="openprov" data-k="'+c.k+'">'+ik("map")+' La province : '+esc(p.n||"")+'</button>';
