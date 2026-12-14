@@ -367,6 +367,20 @@ const s = {
 "Quand partir ?": "Kapan sebaiknya pergi?",
 "Comment y aller ?": "Bagaimana ke sana?",
 "Comment se déplacer sur place ?": "Bagaimana berkeliling di sana?",
+"Faire": "Lakukan",
+"Sortir": "Hiburan",
+"Dormir": "Menginap",
+"Aux environs": "Sekitarnya",
+"Les quartiers": "Kawasan",
+"Prudence": "Keamanan",
+"Aussi à voir": "Juga layak dilihat",
+"Nos fiches": "Kartu kami",
+"Pour aller plus loin :": "Selengkapnya:",
+"Spécialités et bonnes tables": "Kuliner khas dan tempat makan",
+"À goûter dans la région": "Dicicipi di daerah ini",
+"Où poser son sac, quartier par quartier. Compare ensuite les prix sur ton site de réservation habituel.": "Tempat menginap, per kawasan. Lalu bandingkan harga di situs pemesanan biasamu.",
+"Voir": "Lihat",
+"Manger": "Makan",
 "Écouter": "Dengar", "Où ?": "Di mana?", "Dans les environs": "Di sekitarnya",
 "Chercher un plat, un lieu, une province…": "Cari makanan, tempat, provinsi…", "Aucun résultat pour cette recherche.": "Tidak ada hasil.",
 "Rien ici pour ce filtre.": "Tidak ada untuk filter ini.",
@@ -587,6 +601,7 @@ const s = {
 "🏁 Well done": "🏁 Bagus sekali", "💪 Challenge": "💪 Tantangan", "🎉 Lesson complete! +30 XP": "🎉 Pelajaran selesai! +30 XP", "Level A1": "Level A1", "Beginner": "Pemula", "Assessment": "Evaluasi", "🏅 Result": "🏅 Hasil", "Not passed yet": "Belum lulus", "🗣️ Speaking challenge": "🗣️ Tantangan berbicara", "They are also in your mistake notebook (🔁 Review).": "Semuanya juga ada di buku kesalahanmu (🔁 Ulang)."
 };
 const re = [
+[/^Comprendre (.+)$/, "Mengenal $1"],
   [/^(\d+) circuits, étape par étape\.$/, "$1 rute, langkah demi langkah."],
   [/^(\d+) \/ (\d+) démarches réglées\.$/, "$1 / $2 urusan beres."],
   [/^(\d+) incontournables?$/, "$1 tempat wajib"],

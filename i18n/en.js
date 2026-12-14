@@ -660,6 +660,20 @@ const s = {
 "Quand partir ?": "When to go?",
 "Comment y aller ?": "How to get there?",
 "Comment se déplacer sur place ?": "How to get around?",
+"Faire": "Do",
+"Sortir": "Go out",
+"Dormir": "Sleep",
+"Aux environs": "Around",
+"Les quartiers": "Neighbourhoods",
+"Prudence": "Stay safe",
+"Aussi à voir": "Also worth seeing",
+"Nos fiches": "Our cards",
+"Pour aller plus loin :": "To go further:",
+"Spécialités et bonnes tables": "Specialities and good tables",
+"À goûter dans la région": "To taste in the region",
+"Où poser son sac, quartier par quartier. Compare ensuite les prix sur ton site de réservation habituel.": "Where to stay, area by area. Then compare prices on your usual booking site.",
+"Voir": "See",
+"Manger": "Eat",
 "La capitale": "The capital", "Ville-porte": "Gateway city", "Bon à savoir": "Good to know",
 "Mon prochain voyage": "My next trip", "Quand pars-tu ?": "When do you leave?", "Départ": "Departure", "Demain !": "Tomorrow!", "C'est le grand jour": "It's the big day", "Bon retour !": "Welcome back!",
 "Préparer mon voyage": "Plan my trip", "Exemples reconnus, à comparer :": "Well-known examples, to compare:",
@@ -686,6 +700,7 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+[/^Comprendre (.+)$/, "Understanding $1"],
   [/^(\d+) circuits, étape par étape\.$/, "$1 itineraries, step by step."],
   [/^(\d+) \/ (\d+) démarches réglées\.$/, "$1 / $2 formalities done."],
   [/^(\d+) incontournables?$/, (m, n) => n + " must-see" + (n > 1 ? "s" : "")],
