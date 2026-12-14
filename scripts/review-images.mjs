@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import sharp from 'sharp';
-const UA = 'KitaBelajar-image-review/1.0 (static educational site)';
+const UA = 'KitaBelajar-image-review/1.1 (https://github.com/Mastoto33/kita-belajar; static educational site)';
 const CC = process.argv[2] || 'fr', ONLY = process.argv[3] ? new RegExp(process.argv[3], 'i') : null;
 const OUT = 'review/' + CC, TW = 200, TH = 150, NC = 6, ROWS = 10, LAB = 26;
 const ctx = { window: {} }; vm.createContext(ctx);
@@ -15,35 +15,42 @@ const W = ctx.window, M = W.MEDIA || {};
 let titles = [...new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...(W.CATALOG || []).map(c => c.w), ...(W.ITINS || []).map(x => x.w), ...(W.CITIES || []).map(x => x.w), ...(((W.POP || {}).music) || []).flatMap(g => g.items.map(x => x.w)), ...(((W.POP || {}).trends) || []).map(x => x.w)].filter(Boolean))];
 if (ONLY) titles = titles.filter(t => ONLY.test(t));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function j(u) { for (let i = 0; i < 4; i++) { let r; try { r = await fetch(u, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); } catch (e) { await sleep(2000); continue; } if (r.ok) return r.json(); await sleep(1500 * (i + 1)); } throw new Error('HTTP ' + u); }
+async function j(u) { let last = ''; for (let i = 0; i < 5; i++) { let r; try { r = await fetch(u, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(20000) }); } catch (e) { last = e.message; await sleep(2000); continue; } if (r.ok) { const d = await r.json(); if (d.error) { last = d.error.code; await sleep(5000 * (i + 1)); continue; } return d; } last = r.status; const ra = +r.headers.get('retry-after') || 0; await sleep(Math.max(ra * 1000, 3000 * (i + 1))); } throw new Error('HTTP ' + last + ' ' + u.slice(0, 90)); }
 // pas de cartes, drapeaux, blasons, logos, schémas : on veut des photos
 const BAD = /(_|\s|-)in(_|\s)(Indonesia|France|Europe)|locator|location|map|carte|plan(_|\s|\.)|flag|drapeau|coat[_ ]of[_ ]arms|blason|armoiries|logo|icon|symbol|signature|diagram|seal|emblem|commons-|wiki|stub|disambig|\.svg$|\.gif$/i;
 const OKX = /\.(jpe?g|png|webp)$/i;
-const cand = {};
-for (const t of titles) {
-  const list = [];
-  const add = n => { if (n && OKX.test(n) && !BAD.test(n) && !list.includes(n) && list.length < NC) list.push(n); };
-  try {
-    const q = await j('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|images&piprop=name&imlimit=60&titles=' + encodeURIComponent(t));
-    const pg = Object.values(q.query.pages)[0] || {};
-    add(pg.pageimage);
-    (pg.images || []).map(x => x.title.replace(/^File:/, '')).forEach(add);
-  } catch (e) { console.log('en', t, e.message); }
-  if (list.length < NC) try {
-    const s = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=12&srsearch=' + encodeURIComponent(t.replace(/\s*\(.*\)$/, '') + ' filetype:bitmap'));
-    (s.query.search || []).map(x => x.title.replace(/^File:/, '')).forEach(add);
-  } catch (e) { console.log('commons', t, e.message); }
-  cand[t] = list; await sleep(150);
+const cand = {}; titles.forEach(t => cand[t] = []);
+const add = (t, n) => { const list = cand[t]; if (list && n && OKX.test(n) && !BAD.test(n) && !list.includes(n) && list.length < NC) list.push(n); };
+// 1. par lots de 40 sujets : image principale puis autres images de l'article (Wikipédia en anglais)
+for (let i = 0; i < titles.length; i += 40) {
+  const part = titles.slice(i, i + 40), back = {}; part.forEach(t => back[t] = t);
+  let cont = {}, lead = {}, imgs = {};
+  for (let k = 0; k < 15; k++) {
+    let q; try { q = await j('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|images&piprop=name&imlimit=max&titles=' + encodeURIComponent(part.join('|')) + Object.entries(cont).map(([a, b]) => '&' + a + '=' + encodeURIComponent(b)).join('')); } catch (e) { console.log('lot', i, e.message); break; }
+    (q.query.normalized || []).forEach(n => { back[n.to] = back[n.from] || n.from; });
+    (q.query.redirects || []).forEach(n => { back[n.to] = back[n.from] || n.from; });
+    Object.values(q.query.pages || {}).forEach(pg => { const t = back[pg.title] || pg.title; if (pg.pageimage) lead[t] = pg.pageimage; (pg.images || []).forEach(x => (imgs[t] = imgs[t] || []).push(x.title.replace(/^File:/, ''))); });
+    if (!q.continue) break; cont = q.continue; await sleep(800);
+  }
+  part.forEach(t => { add(t, lead[t]); (imgs[t] || []).forEach(n => add(t, n)); });
+  console.log('lot', i, 'ok'); await sleep(1000);
+}
+// 2. recherche Commons pour les sujets qui ont moins de 3 candidats
+for (const t of titles.filter(t => cand[t].length < 3)) {
+  try { const s2 = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=12&srsearch=' + encodeURIComponent(t.replace(/\s*\(.*\)$/, '') + ' filetype:bitmap'));
+    ((s2.query || {}).search || []).forEach(x => add(t, x.title.replace(/^File:/, ''))); } catch (e) { console.log('commons', t, e.message); }
+  await sleep(1200);
 }
 // licence + vignettes
 const info = {}, names = [...new Set(Object.values(cand).flat())];
 for (let i = 0; i < names.length; i += 40) {
   const part = names.slice(i, i + 40);
   try {
-    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=' + (TW * 2) + '&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
+    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=330&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
     const norm = {}; (c.query.normalized || []).forEach(n => norm[n.to] = n.from);
     Object.values(c.query.pages).forEach(pg => { if (pg.imageinfo) info[(norm[pg.title] || pg.title).replace(/^File:/, '')] = pg.imageinfo[0]; });
-  } catch (e) { console.log('lot', i, e.message); }
+  } catch (e) { console.log('infos', i, e.message); }
+  await sleep(1000);
 }
 const ok = n => { const ii = info[n] || info[n.replace(/_/g, ' ')]; if (!ii) return null; const lic = ((ii.extmetadata || {}).LicenseShortName || {}).value || ''; if (!lic || /fair use|non-free/i.test(lic)) return null; if (ii.width < 500) return null; return ii; };
 const out = {};
@@ -67,7 +74,7 @@ for (let s = 0; s * ROWS < T.length; s++) {
     const t = rows[r], y = r * (TH + LAB);
     comp.push({ input: Buffer.from('<svg width="' + (TW * NC) + '" height="' + LAB + '"><rect width="100%" height="100%" fill="#222"/><text x="6" y="18" font-family="sans-serif" font-size="15" fill="#fff">' + esc((s * ROWS + r) + '. ' + t + '  (' + out[t].length + ')') + '</text></svg>'), top: y, left: 0 });
     for (let c = 0; c < out[t].length; c++) {
-      const b = await thumb(out[t][c]); await sleep(120);
+      const b = await thumb(out[t][c]); await sleep(300);
       if (b) comp.push({ input: b, top: y + LAB, left: c * TW });
       comp.push({ input: Buffer.from('<svg width="26" height="22"><rect width="26" height="22" fill="#000" opacity=".7"/><text x="8" y="16" font-family="sans-serif" font-size="15" fill="#ff0">' + c + '</text></svg>'), top: y + LAB, left: c * TW });
     }

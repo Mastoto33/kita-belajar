@@ -3,7 +3,7 @@
 // Lancé par .github/workflows/images.yml (les serveurs de GitHub ont accès à Wikimedia).
 import fs from 'node:fs';
 import vm from 'node:vm';
-const UA = 'KitaBelajar-image-sync/1.0 (static educational site)';
+const UA = 'KitaBelajar-image-sync/1.1 (https://github.com/Mastoto33/kita-belajar; static educational site)';
 const CC = process.argv[2] || 'id', CNAME = { id: 'Indonesia', fr: 'France' }[CC] || '';
 const OUT = 'img/' + CC, CRED = 'countries/' + CC + '/credits.js', W = 720;
 let sharp = null; try { sharp = (await import('sharp')).default; } catch (e) { console.log('sharp absent : photos gardées en JPEG'); }
@@ -64,7 +64,7 @@ const names = [...new Set(Object.values(file))];
 for (let i = 0; i < names.length; i += 40) {
   const part = names.slice(i, i + 40);
   try {
-    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=' + W + '&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
+    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=960&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
     const norm = {}; (c.query.normalized || []).forEach(n => norm[n.to] = n.from);
     Object.values(c.query.pages).forEach(pg => { if (pg.imageinfo) info[(norm[pg.title] || pg.title).replace(/^File:/, '')] = pg.imageinfo[0]; });
   } catch (e) { console.log('lot commons', i, e.message); }
