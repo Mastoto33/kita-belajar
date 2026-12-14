@@ -333,7 +333,8 @@ async function applyCtx(l,KC){KC=KC||K();
 /* ---------- langue de l'interface : traduction du rendu (dictionnaires i18n/en.js, i18n/id.js) ---------- */
 let UIL="fr",UID=null;
 const UILANGS=[["fr","Français","Interface en français"],["en","English","Interface in English"],["id","Bahasa Indonesia","Antarmuka dalam bahasa Indonesia"]];
-const LEARNS={fr:["id"],en:["id","fr"],id:["fr"]};
+/* toutes les langues s'apprennent avec toutes les interfaces (même sa propre langue : utile pour visiter la plateforme du pays) */
+const LEARNS={fr:["id","fr"],en:["id","fr"],id:["id","fr"]};
 async function uiSet(l){l=l||"fr";if(l!=="fr"&&!(window.UIT&&window.UIT[l])){try{await loadScript("i18n/"+l+".js");}catch(e){}}
   UIL=l;const d=(window.UIT||{})[l];UID=l==="fr"||!d?null:{s:d.s||{},re:d.re||[]};document.documentElement.lang=l;}
 function trStr(v){if(!UID&&!UIDC)return null;const k=v.trim();if(!k||k.length>400)return null;let r=null;
@@ -1321,7 +1322,7 @@ function profFor(code){if(!P)return null;const all=Object.values(DB.profiles).fi
   return all.find(p=>String(p.name||"").trim().toLowerCase()===nm)||all.sort((a,b)=>(b.updated||0)-(a.updated||0))[0]||null;}
 function learnCards(){const o=learnOpts();return '<div class="stack lsw-learn">'+o.map(c=>{const on=C&&C.code===c,q=profFor(c),n=q?Object.values(q.L||{}).filter(x=>x&&x.done).length:0;
     return '<button class="pickc lang'+(on?" on":"")+'" data-act="learn" data-c="'+c+'" aria-pressed="'+on+'">'+FLAG(c)+'<span><b class="notr">'+esc(LN(c)[0])+'</b><span class="muted small"><span class="notr">'+esc(LN(c)[1])+'</span> · <span>'+esc(on?"En cours":q?n+" leçon"+(n>1?"s":"")+" faite"+(n>1?"s":""):"Nouveau départ")+'</span></span></span><span class="go" aria-hidden="true">'+(on?ik("check"):"→")+'</span></button>';}).join("")+'</div>'+
-  (o.length<2?'<p class="small muted">Pour apprendre le français, passe l\'appli en anglais ou en indonésien.</p>':'<p class="small muted">Chaque langue garde sa progression : passe de l\'une à l\'autre quand tu veux.</p>');}
+  '<p class="small muted">Chaque langue garde sa progression : passe de l\'une à l\'autre quand tu veux.</p>';}
 function uiLangBtns(){return '<div class="seg notr lsw-ui">'+UILANGS.map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'" aria-pressed="'+(UIL===x[0])+'">'+FLAG(x[0],"sm")+' '+esc(x[1])+'</button>').join("")+'</div>';}
 function lswRender(){let b=document.getElementById("lswbox");if(!b){b=document.createElement("div");b.id="lswbox";document.body.appendChild(b);}
   if(!LSW||!P||!C){b.innerHTML="";return;}
@@ -1557,9 +1558,12 @@ function village(){
     W=360,H=172,G=156,ink='stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"';
   /* soleil ou lune sur un arc, de l'est (6 h) à l'ouest (18 h) */
   const f=day?(hr-6)/12:((hr+6)%24)/12,ax=24+f*(W-48),ay=74-56*Math.sin(Math.PI*f);
-  let sky=day
-    ?'<g class="vsun"><circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="9"/>'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return '<path d="M'+(ax+13*Math.cos(a)).toFixed(1)+' '+(ay+13*Math.sin(a)).toFixed(1)+'L'+(ax+17*Math.cos(a)).toFixed(1)+' '+(ay+17*Math.sin(a)).toFixed(1)+'"/>';}).join("")+'</g>'
-    :'<rect class="vnight" x="0" y="0" width="'+W+'" height="'+H+'" rx="16"/><g class="vstar">'+[[40,22],[92,40],[150,16],[210,34],[268,20],[320,44],[120,62],[300,70]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1"/>').join("")+'</g><path class="vmoon" d="M'+(ax+4).toFixed(1)+' '+(ay-9).toFixed(1)+'a9 9 0 1 0 6 15a7 7 0 1 1 -6 -15z"/>';
+  /* nuages et oiseaux qui traversent le ciel, fumée du volcan (animations CSS, coupées si « réduire les animations ») */
+  const cloud=(x,y,k,c)=>'<g class="vcloud '+c+'"><path transform="translate('+x+' '+y+') scale('+k+')" d="M0 10h40q8 0 8-7t-9-7q-2-9-12-9t-13 8q-8-2-12 4t1 11z"/></g>';
+  const birds='<g class="vbirds"><path d="M0 0q3-3 6 0q3-3 6 0"/><path d="M16 -8q2.4-2.4 4.8 0q2.4-2.4 4.8 0"/></g>';
+  let sky=(day?cloud(30,30,.55,"c1")+cloud(200,18,.4,"c2")+cloud(110,52,.32,"c3")+birds:"")+(day
+    ?'<g class="vsun"><circle cx="'+ax.toFixed(1)+'" cy="'+ay.toFixed(1)+'" r="9"/><g class="vrays">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return '<path d="M'+(ax+13*Math.cos(a)).toFixed(1)+' '+(ay+13*Math.sin(a)).toFixed(1)+'L'+(ax+17*Math.cos(a)).toFixed(1)+' '+(ay+17*Math.sin(a)).toFixed(1)+'"/>';}).join("")+'</g></g>'
+    :'<rect class="vnight" x="0" y="0" width="'+W+'" height="'+H+'" rx="16"/><g class="vstar">'+[[40,22],[92,40],[150,16],[210,34],[268,20],[320,44],[120,62],[300,70]].map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1" style="animation-delay:-'+(i*.7).toFixed(1)+'s"/>').join("")+'</g><path class="vmoon" d="M'+(ax+4).toFixed(1)+' '+(ay-9).toFixed(1)+'a9 9 0 1 0 6 15a7 7 0 1 1 -6 -15z"/>');
   /* décor au trait : volcan, collines, rizière, cocotiers */
   const FRV=C.code==="fr";
   let deco=FRV
@@ -1567,7 +1571,7 @@ function village(){
       '<path d="M0 '+G+'H'+W+'"/><path d="M8 '+(G+8)+'h70M110 '+(G+8)+'h90M232 '+(G+8)+'h60" opacity=".5"/>'+poplar(16,G)+poplar(30,G)+poplar(344,G)+'</g>'
     :'<g '+ink+' class="vdeco"><path d="M196 '+(G-38)+'L232 70q6-5 12 0L284 '+(G-38)+'"/><path d="M232 70q6 6 12 0"/><path d="M0 '+(G-34)+'q60-22 120-6t120-4t120 6"/>'+
     '<path d="M0 '+G+'H'+W+'"/><path d="M8 '+(G+8)+'h70M110 '+(G+8)+'h90M232 '+(G+8)+'h60" opacity=".5"/>'+
-    palm(14,G)+palm(346,G)+'</g>';
+    palm(14,G)+palm(346,G)+'</g><g class="vsmoke" '+ink+'><circle cx="238" cy="62" r="3"/><circle cx="238" cy="62" r="3"/><circle cx="238" cy="62" r="3"/></g>';
   /* 22 parcelles : 11 devant, 11 derrière (plus petites) */
   const slot=i=>i<11?{x:34+i*29.5,y:G,s:1}:{x:48+(i-11)*29.5,y:G-30,s:.72};
   let back="",front="",cur=-1;us.forEach((o,i)=>{if(o.d>0)cur=i;});
@@ -1575,25 +1579,26 @@ function village(){
   us.forEach((o,i)=>{const p=slot(i),k=unitProv(o.u.n),full=o.d>=o.n&&o.n>0,start=o.d>0;
     let g='<g transform="translate('+p.x.toFixed(1)+' '+p.y+') scale('+p.s+')">';
     if(!start)g+='<path '+ink+' d="M-7 0h14" opacity=".28"/>';
-    else{g+=FRV?houseFr(full,lit,ink):house(full,lit,ink);if(full&&flags>0){flags--;g+=FRV?'<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="b" d="M12 -34h3v7h-3z"/><path class="w" d="M15 -34h3v7h-3z"/><path class="r" d="M18 -34h3v7h-3z"/></g>':'<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="r" d="M12 -34h9v3.5h-9z"/><path class="w" d="M12 -30.5h9v3.5h-9z"/></g>';}}
+    else{g+='<g class="vpop" style="animation-delay:'+(.15+i*.06).toFixed(2)+'s">'+(FRV?houseFr(full,lit,ink):house(full,lit,ink))+'</g>';if(full&&flags>0){flags--;g+=FRV?'<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="b" d="M12 -34h3v7h-3z"/><path class="w" d="M15 -34h3v7h-3z"/><path class="r" d="M18 -34h3v7h-3z"/></g>':'<g class="vflag"><path '+ink+' d="M12 0V-34"/><path class="r" d="M12 -34h9v3.5h-9z"/><path class="w" d="M12 -30.5h9v3.5h-9z"/></g>';}}
     g+='</g>';
     const lab=(o.u.label||"")+" · "+(o.u.name||"")+(k&&PROV[k]?" · "+PROV[k].n:"")+" · "+o.d+"/"+o.n;
     const el=(start&&k?'<a href="#p/'+k+'" class="vh" aria-label="'+esc(lab)+'"><title>'+esc(lab)+'</title>'+g+'</a>':g);
     if(i<11)front+=el;else back+=el;});
   const lp=cur<0?{x:14,y:G,s:1}:slot(cur),lx=lp.x+(cur<0?6:16*lp.s);
-  const lucas='<g class="vlucas" transform="translate('+lx.toFixed(1)+' '+lp.y+') scale('+lp.s+')"><g '+ink+'><circle cx="0" cy="-15" r="2.6"/><path d="M0 -12.4V-5M0 -5l-2.6 5M0 -5l2.6 5M-3 -10l3 1.6 3 -1.6"/></g><path class="vbag" d="M2.4 -11.5h2.6v4h-2.6z"/></g>';
+  const lucas='<g class="vlucas" transform="translate('+lx.toFixed(1)+' '+lp.y+') scale('+lp.s+')"><g class="vwalk"><g class="vbob"><g '+ink+'><circle cx="0" cy="-15" r="2.6"/><path d="M0 -12.4V-5M0 -5l-2.6 5M0 -5l2.6 5M-3 -10l3 1.6 3 -1.6"/></g><path class="vbag" d="M2.4 -11.5h2.6v4h-2.6z"/></g></g></g>';
   const tot=us.reduce((a,o)=>a+o.n,0),dn=us.reduce((a,o)=>a+o.d,0),pct=tot?Math.round(100*dn/tot):0,built=us.filter(o=>o.d>=o.n&&o.n>0).length;
   const alt=(FRV?"Ton village : ":"Ton kampung : ")+built+" maisons sur "+us.length+", "+pct+" % du parcours, "+nb+" drapeaux";
-  return '<section class="village'+(day?"":" night")+'" aria-label="'+esc(alt)+'"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(alt)+'">'+sky+deco+back+lucas+front+'</svg>'+
+  const intro=!village.seen;village.seen=1;
+  return '<section class="village'+(day?"":" night")+(intro?" intro":"")+'" aria-label="'+esc(alt)+'"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(alt)+'">'+sky+deco+back+lucas+front+'</svg>'+
     '<div class="vbar"><div><span class="eyebrow">'+(FRV?"Ton village":"Ton kampung")+'</span><b class="vpct">'+pct+' %</b><span class="small muted">du parcours · '+built+' / '+us.length+' maisons</span></div>'+
     '<div class="vchips"><span title="Série">'+ik("flame")+' '+s.cur+'</span><span title="Drapeaux">'+ik("flag")+' '+nb+'</span><span title="Mots">'+ik("book")+' '+wordsLearned()+'</span></div></div>'+
     '<div class="meter"><i style="width:'+pct+'%"></i></div>'+(cur<0?'<p class="small muted vhint">'+(FRV?"Termine ta première leçon : Ayu pose la première maison du village.":"Termine ta première leçon : Lucas pose la première maison du village.")+'</p>':'')+'</section>';
-  function poplar(x,y){return '<path d="M'+x+' '+y+'v-10M'+x+' '+(y-10)+'q-6-8 0-30q6 22 0 30"/>';}
+  function poplar(x,y){return '<path class="vsway" d="M'+x+' '+y+'v-10M'+x+' '+(y-10)+'q-6-8 0-30q6 22 0 30"/>';}
   function houseFr(full,lit,ink){
     const d=full?'':' stroke-dasharray="2.5 2.5"';
     return '<g '+ink+d+'><path class="vfill" d="M-9 0v-13h18v13z"/><path class="vfill" d="M-12 -12l12-11 12 11z"/><path d="M5 -19v-5h3v8"/><path d="M-2 0v-6h4v6"/></g>'+
       (full?'<rect class="vwin'+(lit?" lit":"")+'" x="-7" y="-10" width="4" height="4" rx=".5"/>':'');}
-  function palm(x,y){return '<path d="M'+x+' '+y+'q-3-14 2-26M'+(x+2)+' '+(y-26)+'q-9-3-14 4M'+(x+2)+' '+(y-26)+'q9-4 14 3M'+(x+2)+' '+(y-26)+'q-3-7-10-8M'+(x+2)+' '+(y-26)+'q5-7 11-6"/>';}
+  function palm(x,y){return '<path class="vsway" d="M'+x+' '+y+'q-3-14 2-26M'+(x+2)+' '+(y-26)+'q-9-3-14 4M'+(x+2)+' '+(y-26)+'q9-4 14 3M'+(x+2)+' '+(y-26)+'q-3-7-10-8M'+(x+2)+' '+(y-26)+'q5-7 11-6"/>';}
   function house(full,lit,ink){
     const d=full?'':' stroke-dasharray="2.5 2.5"';
     return '<g '+ink+d+'><path d="M-8 0v-6M8 0v-6M0 0v-6"/><path d="M-11 -6h22"/><path class="vfill" d="M-9 -6v-10h18v10z"/><path class="vfill" d="M-13 -15q6-2 8-6l5-6 5 6q2 4 8 6z"/></g>'+
