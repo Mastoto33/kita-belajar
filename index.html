@@ -429,6 +429,48 @@ button.todo:hover,.pickc:hover{border-color:var(--ink)}
 .village .vbar>div:first-child{display:flex;flex-direction:column;gap:1px}.village .vpct{font-family:Outfit,Inter,sans-serif;font-size:26px;line-height:1.05}
 .village .vchips{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end}.village .vchips span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .village .vchips .ik{width:15px;height:15px}
+/* village animé : nuages, oiseaux, soleil, fumée du volcan, arbres au vent, maisons qui sortent de terre, Lucas/Ayu qui marche */
+.village .vcloud path{fill:var(--card);stroke:currentColor;stroke-width:1.1;opacity:.5}
+.village .vbirds path{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;opacity:.55}
+.village .vsmoke circle{opacity:0;transform-box:fill-box;transform-origin:50% 50%;fill:var(--card);vector-effect:non-scaling-stroke;stroke-width:1}
+.village .vsway{transform-box:fill-box;transform-origin:50% 100%}
+.village .vpop,.village .vbob,.village .vwalk{transform-box:fill-box;transform-origin:50% 100%}
+.village .vrays{transform-box:fill-box;transform-origin:50% 50%}
+.village .vbirds{transform:translate(-40px,40px)}
+@media (prefers-reduced-motion:no-preference){
+ .village .vcloud{animation:vdrift 60s linear infinite}
+ .village .vcloud.c2{animation-duration:85s;animation-delay:-40s}
+ .village .vcloud.c3{animation-duration:110s;animation-delay:-70s}
+ .village .vbirds{animation:vfly 26s linear infinite;animation-delay:-6s}
+ .village .vbirds path{animation:vflap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+ .village .vrays{animation:vspin 40s linear infinite}
+ .village .vsun circle{animation:vglow 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+ .village .vsway{animation:vsway 4.5s ease-in-out infinite alternate}
+ .village .vsway:nth-of-type(2n){animation-duration:5.5s;animation-delay:-2s}
+ .village .vsmoke circle{animation:vsmoke 6s ease-out infinite}
+ .village .vsmoke circle:nth-child(2){animation-delay:-2s}.village .vsmoke circle:nth-child(3){animation-delay:-4s}
+ .village .vstar circle{animation:vtwinkle 3s ease-in-out infinite alternate}
+ .village .vwin.lit{animation:vflick 2.6s ease-in-out infinite alternate}
+ .village .vflag .r,.village .vflag .w,.village .vflag .b{animation:vwave 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+ .village .vbob{animation:vbob 2.4s ease-in-out infinite}
+ .village.intro .vpop{animation:vpop .7s cubic-bezier(.3,1.5,.5,1) both}
+ .village.intro .vwalk{animation:vwalk 1.8s ease-out both}
+ .village.intro .meter i{animation:vgrow 1.2s .3s ease-out both;transform-origin:0 50%}
+}
+@keyframes vdrift{from{transform:translateX(-120px)}to{transform:translateX(420px)}}
+@keyframes vfly{from{transform:translate(-40px,40px)}50%{transform:translate(180px,22px)}to{transform:translate(420px,34px)}}
+@keyframes vflap{from{transform:scaleY(1)}to{transform:scaleY(-.4)}}
+@keyframes vspin{to{transform:rotate(360deg)}}
+@keyframes vglow{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes vsway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes vsmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.5}100%{opacity:0;transform:translate(14px,-30px) scale(2.4)}}
+@keyframes vtwinkle{from{opacity:.15}to{opacity:.8}}
+@keyframes vflick{from{opacity:1}to{opacity:.65}}
+@keyframes vwave{from{transform:skewY(-6deg)}to{transform:skewY(6deg)}}
+@keyframes vbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+@keyframes vpop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes vwalk{from{transform:translateX(-60px);opacity:0}30%{opacity:1}to{transform:translateX(0)}}
+@keyframes vgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .wotd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
 .wotd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
 .wrow{display:flex;align-items:center;gap:12px}
@@ -912,7 +954,7 @@ img.avatar.ph{object-fit:cover;padding:0}
 :root[data-theme="dark"] .logo .kn{stroke:#9A9389}:root[data-theme="dark"] .ki-sky{fill:#3B2220}:root[data-theme="dark"] .ki-mnt{fill:#C4443E}:root[data-theme="dark"] .ki-frm{stroke:#C4443E}:root[data-theme="dark"] .ki-lin{stroke:#3B2220}:root[data-theme="dark"] .kf-sky{fill:#1B2440}:root[data-theme="dark"] .kf-city{fill:#4A6BC4}:root[data-theme="dark"] .kf-frm{stroke:#4A6BC4}
 .brandhero .logo{animation:archin .7s var(--spring) both}@keyframes archin{from{opacity:0;transform:translateY(8px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.brandhero .logo{animation:none}}
-.village svg{max-height:230px}
+.village svg{max-height:380px}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gbtn .gg{width:18px;height:18px;flex:none}
 .fl{width:30px;height:20px;border-radius:4px;flex:none;display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px var(--line)}.fl.sm{width:18px;height:12px;border-radius:2px;margin-right:6px}
 .cflag .fl{width:22px;height:15px}
