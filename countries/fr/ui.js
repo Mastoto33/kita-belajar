@@ -1,6 +1,11 @@
 /* France platform: interface texts written for Indonesia, rewritten for France (French and English UI).
    Consulted before the general dictionary (i18n/en.js) when the French course is active. */
 window.UITC={"fr":{s:{
+"Base map: Admin Express (IGN), Etalab open licence, via france-geojson. Overseas regions in insets, not to scale.": "Fond de carte : Admin Express (IGN), licence ouverte Etalab, via france-geojson. Régions d'outre-mer en médaillons, pas à l'échelle.",
+"Sources: INSEE, IGN, Organisation internationale de la Francophonie, UN Tourism, UNESCO, Ministry of Culture. Rounded figures.": "Sources : INSEE, IGN, Organisation internationale de la Francophonie, ONU Tourisme, UNESCO, ministère de la Culture. Chiffres arrondis.",
+"INSEE estimates, 1 January 2024, rounded.": "Estimations INSEE au 1er janvier 2024, arrondies.",
+"Sources: INSEE, French government, 2024-2025.": "Sources : INSEE, gouvernement français, 2024-2025.",
+"18 region cards": "18 fiches régions",
 "L'indonésien": "Le français",
 "Provinces": "Régions",
 "provinces": "régions",
