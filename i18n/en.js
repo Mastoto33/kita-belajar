@@ -405,6 +405,10 @@ const s = {
 "Aucune voix indonésienne installée. Sur Android : Paramètres › Synthèse vocale › ajouter l'indonésien. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.": "No Indonesian voice installed. Android: Settings › Text-to-speech › add Indonesian. iPhone: Settings › Accessibility › Spoken Content › Voices.",
 "Pas de voix indonésienne sur cet appareil. Lis à voix haute 😉": "No Indonesian voice on this device. Read it out loud!",
 "Langue de l'appli": "App language",
+"J'apprends": "I'm learning",
+"Nouveau départ": "Fresh start",
+"Pour apprendre le français, passe l'appli en anglais ou en indonésien.": "To learn French, switch the app to English or Indonesian.",
+"Chaque langue garde sa progression : passe de l'une à l'autre quand tu veux.": "Each language keeps its own progress: switch whenever you like.",
 "Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.": "The lessons are still explained in French: their translation is coming bit by bit.",
 "Apparence": "Appearance", "Auto": "Auto", "Clair": "Light", "Sombre": "Dark",
 "Profils sur cet appareil": "Profiles on this device",
@@ -654,6 +658,7 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+  [/^(\d+) leçons? faites?$/, (m, n) => n + (n === "1" ? " lesson done" : " lessons done")],
 [/^(\d+) tampons?$/,"$1 stamp(s)"],[/^(\d+) \/ 38 provinces$/,"$1 / 38 provinces"],[/^(\d+) titres sur l'Indonésie$/,"$1 headlines about Indonesia"],[/^Lire l'article complet sur (.+)$/,"Read the full article on $1"],[/^(\d+) sur (\d+) réglés(.*)$/,"$1 of $2 done$3"],[/^J-(\d+)$/,"D-$1"],
 [/^Lire sur (.+) ↗$/,"Read on $1 ↗"],
 [/^(\d+) titres$/,"$1 headlines"],
