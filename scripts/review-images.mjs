@@ -7,13 +7,16 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import sharp from 'sharp';
 const UA = 'KitaBelajar-image-review/1.1 (https://github.com/Mastoto33/kita-belajar; static educational site)';
-const CC = process.argv[2] || 'fr', FROM = +(process.argv[3] || 0), T0 = Date.now(), BUDGET = 15 * 60 * 1000;
+const CC = process.argv[2] || 'fr', QMODE = process.argv[3] === 'q', FROM = QMODE ? 0 : +(process.argv[3] || 0), T0 = Date.now(), BUDGET = 15 * 60 * 1000;
 const OUT = 'review/' + CC, TW = 200, TH = 150, NC = 6, ROWS = 10, LAB = 26;
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['media.js', 'catalog.js', 'catalog2.js', 'itins.js', 'cities.js', 'cities2.js', 'pop.js', 'regions.js'].map(f => 'countries/' + CC + '/' + f)) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
+for (const f of ['media.js', 'catalog.js', 'catalog2.js', 'itins.js', 'cities.js', 'cities2.js', 'pop.js', 'regions.js', 'photos.js'].map(f => 'countries/' + CC + '/' + f)) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
 const W = ctx.window, M = W.MEDIA || {};
 // sujets visibles d'abord (régions, plats et lieux, villes, itinéraires), puis histoire, figures, musique
 let titles = [...new Set([...Object.values(M.prov || {}), ...(W.CATALOG || []).map(c => c.w), ...(W.CITIES || []).map(x => x.w), ...(W.ITINS || []).map(x => x.w), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...(((W.POP || {}).music) || []).flatMap(g => g.items.map(x => x.w)), ...(((W.POP || {}).trends) || []).map(x => x.w)].filter(Boolean))].slice(FROM, FROM + 120);
+// mode « q » : seulement les sujets à revoir (recherches PHOTOQ et nouveaux titres PHOTOREV)
+const PQ = W.PHOTOQ || {};
+if (QMODE) titles = [...Object.keys(PQ), ...(W.PHOTOREV || [])];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function j(u, tries = 5) { let last = ''; for (let i = 0; i < tries; i++) { let r; try { r = await fetch(u, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(20000) }); } catch (e) { last = e.message; await sleep(2000); continue; } if (r.ok) { const d = await r.json(); if (d.error) { last = d.error.code; await sleep(5000 * (i + 1)); continue; } return d; } last = r.status; const ra = +r.headers.get('retry-after') || 0; await sleep(Math.max(ra * 1000, 3000 * (i + 1))); } throw new Error('HTTP ' + last + ' ' + u.slice(0, 90)); }
 // pas de cartes, drapeaux, blasons, logos, schémas : on veut des photos
@@ -21,6 +24,11 @@ const BAD = /(_|\s|-)in(_|\s)(Indonesia|France|Europe)|locator|location|map|cart
 const OKX = /\.(jpe?g|png|webp)$/i;
 const cand = {}; titles.forEach(t => cand[t] = []);
 const add = (t, n) => { const list = cand[t]; if (list && n && OKX.test(n) && !BAD.test(n) && !list.includes(n) && list.length < NC) list.push(n); };
+for (const t of titles.filter(t => PQ[t])) {
+  try { const s2 = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=15&srsearch=' + encodeURIComponent(PQ[t] + ' filetype:bitmap'), 2);
+    ((s2.query || {}).search || []).forEach(x => add(t, x.title.replace(/^File:/, ''))); } catch (e) { console.log('q', t, e.message); }
+  await sleep(1500);
+}
 // 1. par lots de 40 sujets : image principale puis autres images de l'article (Wikipédia en anglais)
 for (let i = 0; i < titles.length; i += 40) {
   const part = titles.slice(i, i + 40), back = {}; part.forEach(t => back[t] = t);
@@ -58,7 +66,7 @@ const ok = n => { const ii = info[n] || info[n.replace(/_/g, ' ')]; if (!ii) ret
 const out = {};
 for (const t of titles) out[t] = cand[t].filter(ok);
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(OUT + '/candidates-' + FROM + '.json', JSON.stringify(out, null, 1));
+fs.writeFileSync(OUT + '/candidates-' + (QMODE ? 'q' : FROM) + '.json', JSON.stringify(out, null, 1));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 async function thumb(n) {
   const ii = ok(n); if (!ii) return null;
@@ -84,7 +92,7 @@ for (let s = 0; s * ROWS < T.length; s++) {
       comp.push({ input: Buffer.from('<svg width="26" height="22"><rect width="26" height="22" fill="#000" opacity=".7"/><text x="8" y="16" font-family="sans-serif" font-size="15" fill="#ff0">' + c + '</text></svg>'), top: y + LAB, left: c * TW });
     }
   }
-  await sharp({ create: { width: TW * NC, height: H, channels: 3, background: '#eee' } }).composite(comp).jpeg({ quality: 72 }).toFile(OUT + '/sheet-' + String(FROM + s * ROWS).padStart(3, '0') + '.jpg');
+  await sharp({ create: { width: TW * NC, height: H, channels: 3, background: '#eee' } }).composite(comp).jpeg({ quality: 72 }).toFile(OUT + '/sheet-' + (QMODE ? 'q' : '') + String(FROM + s * ROWS).padStart(3, '0') + '.jpg');
   console.log('planche', s, rows.length);
 }
 console.log('sujets', T.length, 'candidats', Object.values(out).reduce((a, l) => a + l.length, 0));
