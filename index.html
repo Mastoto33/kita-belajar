@@ -1496,6 +1496,48 @@ a.btn{text-decoration:none}
 [data-dev=tel] .nbo{max-width:78%}[data-dev=tel] .nbo b{font-size:20px}
 .nthc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .rlink{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}.rlink b{font-weight:600;line-height:1.35}.rlink:hover b{text-decoration:underline}
+/* Voyage façon magazine (inspiré de Votre Tour du Monde) */
+.vhero{position:relative;border-radius:24px;overflow:hidden;min-height:340px;background:var(--sand);display:flex;align-items:flex-end}
+.vhero figure.wp.vhimg,.vhero>.cat-ph{position:absolute;inset:0;margin:0}
+.vhero figure.wp figcaption{top:10px;bottom:auto;right:10px}
+.vhov{position:relative;width:100%;padding:70px 26px 24px;background:linear-gradient(transparent,rgba(15,12,8,.78));color:#fff;display:flex;flex-direction:column;gap:8px}
+.vhov h1{color:#fff;font-size:clamp(28px,4.4vw,44px);margin:0}.vhov p{margin:0;max-width:560px;opacity:.92}.vhov .eyebrow{color:#fff;opacity:.85}
+.vhov .btn:not(.primary){background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.vsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vstep{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer}
+.vstep .vn{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font:700 15px var(--display);margin-bottom:6px}
+.vstep b{font:600 16px/1.25 var(--display)}
+.vzones{margin-bottom:2px}
+.vdest{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.vdc,.vit,.vtop{position:relative;border:0;padding:0;border-radius:18px;overflow:hidden;background:var(--sand);text-align:left;cursor:pointer}
+.vdc{aspect-ratio:4/3}.vit{width:250px;height:200px}.vtop{width:200px;height:240px}
+.vdc figure.wp,.vit figure.wp,.vtop figure.wp,.vdc>.cat-ph{position:absolute;inset:0;margin:0}
+.vdc figure.wp figcaption,.vit figure.wp figcaption,.vtop figure.wp figcaption{top:6px;bottom:auto;right:6px;font-size:9px}
+.vdc .ov,.vit .ov,.vtop .ov{position:absolute;left:0;right:0;bottom:0;padding:40px 13px 12px;background:linear-gradient(transparent,rgba(15,12,8,.78));color:#fff;display:flex;flex-direction:column;gap:3px}
+.vdc .ov b,.vit .ov b,.vtop .ov b{font:600 17px/1.2 var(--display)}.vdc .ov span{font-size:12.5px;opacity:.9}
+.vit .tag{align-self:flex-start;background:rgba(255,255,255,.9);color:var(--ink)}
+.vt5{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:50%;background:var(--accent,#c0392b);color:#fff;display:grid;place-items:center;font:700 20px var(--display);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.vtools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.vtool{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;font-weight:500}
+.vtl{list-style:none;counter-reset:vt;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.vtl li{counter-increment:vt;position:relative}
+.vti{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:8px;text-align:left;cursor:pointer}
+.vti>span{display:flex;flex-direction:column;gap:2px}
+.vti figure.wp.vtiimg,.vti>.cat-ph{width:96px;height:80px;border-radius:12px;overflow:hidden;margin:0;position:relative}
+.vti figure.wp figcaption{display:none}
+.vtl li::before{content:counter(vt);position:absolute;left:-4px;top:-4px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font:700 13px var(--display)}
+@media (max-width:640px){.vsteps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-18px;padding-right:18px}.vstep{flex:0 0 70%;scroll-snap-align:start;padding:12px 14px}.vstep .vn{width:26px;height:26px;margin-bottom:2px}.vhero{min-height:300px}.vdest{grid-template-columns:repeat(2,1fr)}}
+.vexp{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:16px}
+.vexp li{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:16px;align-items:start}
+.vexi{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:var(--sand);cursor:pointer;width:100%}
+.vexi figure.wp,.vexi>.cat-ph{position:absolute;inset:0;margin:0}.vexi figure.wp figcaption{top:6px;bottom:auto;right:6px;font-size:9px}
+.vexn{position:absolute;left:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font:700 15px var(--display)}
+.vext h3{margin:0 0 4px}.vext h3 .linkbtn{font:inherit;color:inherit;text-align:left;padding:0}.vext p{margin:0 0 6px}
+.vtip{background:var(--accent-soft);border-radius:12px;padding:8px 12px;font-size:14.5px}
+.faq{display:flex;flex-direction:column;gap:8px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.faq summary{cursor:pointer;font-weight:600}.faq details p{margin:8px 0 0}
+@media (max-width:640px){.vexp li{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
