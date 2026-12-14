@@ -1,0 +1,78 @@
+// Planches de choix des photos : pour chaque sujet (fiche, plat, lieu, ville…), jusqu'à 6 photos libres candidates
+// (image principale de l'article Wikipédia, autres photos de l'article, recherche Wikimedia Commons), en vignettes numérotées.
+// Sert à choisir à l'œil la photo la plus représentative, puis à l'inscrire dans countries/<pays>/photos.js (window.PHOTOPICK).
+// Usage : node scripts/review-images.mjs fr [mot-clé]   → review/fr/sheet-NN.jpg + review/fr/candidates.json
+// Lancé par .github/workflows/images.yml en mode « review » (les serveurs de GitHub ont accès à Wikimedia).
+import fs from 'node:fs';
+import vm from 'node:vm';
+import sharp from 'sharp';
+const UA = 'KitaBelajar-image-review/1.0 (static educational site)';
+const CC = process.argv[2] || 'fr', ONLY = process.argv[3] ? new RegExp(process.argv[3], 'i') : null;
+const OUT = 'review/' + CC, TW = 200, TH = 150, NC = 6, ROWS = 10, LAB = 26;
+const ctx = { window: {} }; vm.createContext(ctx);
+for (const f of ['media.js', 'catalog.js', 'catalog2.js', 'itins.js', 'cities.js', 'cities2.js', 'pop.js', 'regions.js'].map(f => 'countries/' + CC + '/' + f)) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
+const W = ctx.window, M = W.MEDIA || {};
+let titles = [...new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...(W.CATALOG || []).map(c => c.w), ...(W.ITINS || []).map(x => x.w), ...(W.CITIES || []).map(x => x.w), ...(((W.POP || {}).music) || []).flatMap(g => g.items.map(x => x.w)), ...(((W.POP || {}).trends) || []).map(x => x.w)].filter(Boolean))];
+if (ONLY) titles = titles.filter(t => ONLY.test(t));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function j(u) { for (let i = 0; i < 4; i++) { let r; try { r = await fetch(u, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); } catch (e) { await sleep(2000); continue; } if (r.ok) return r.json(); await sleep(1500 * (i + 1)); } throw new Error('HTTP ' + u); }
+// pas de cartes, drapeaux, blasons, logos, schémas : on veut des photos
+const BAD = /(_|\s|-)in(_|\s)(Indonesia|France|Europe)|locator|location|map|carte|plan(_|\s|\.)|flag|drapeau|coat[_ ]of[_ ]arms|blason|armoiries|logo|icon|symbol|signature|diagram|seal|emblem|commons-|wiki|stub|disambig|\.svg$|\.gif$/i;
+const OKX = /\.(jpe?g|png|webp)$/i;
+const cand = {};
+for (const t of titles) {
+  const list = [];
+  const add = n => { if (n && OKX.test(n) && !BAD.test(n) && !list.includes(n) && list.length < NC) list.push(n); };
+  try {
+    const q = await j('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|images&piprop=name&imlimit=60&titles=' + encodeURIComponent(t));
+    const pg = Object.values(q.query.pages)[0] || {};
+    add(pg.pageimage);
+    (pg.images || []).map(x => x.title.replace(/^File:/, '')).forEach(add);
+  } catch (e) { console.log('en', t, e.message); }
+  if (list.length < NC) try {
+    const s = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=12&srsearch=' + encodeURIComponent(t.replace(/\s*\(.*\)$/, '') + ' filetype:bitmap'));
+    (s.query.search || []).map(x => x.title.replace(/^File:/, '')).forEach(add);
+  } catch (e) { console.log('commons', t, e.message); }
+  cand[t] = list; await sleep(150);
+}
+// licence + vignettes
+const info = {}, names = [...new Set(Object.values(cand).flat())];
+for (let i = 0; i < names.length; i += 40) {
+  const part = names.slice(i, i + 40);
+  try {
+    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=' + (TW * 2) + '&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
+    const norm = {}; (c.query.normalized || []).forEach(n => norm[n.to] = n.from);
+    Object.values(c.query.pages).forEach(pg => { if (pg.imageinfo) info[(norm[pg.title] || pg.title).replace(/^File:/, '')] = pg.imageinfo[0]; });
+  } catch (e) { console.log('lot', i, e.message); }
+}
+const ok = n => { const ii = info[n] || info[n.replace(/_/g, ' ')]; if (!ii) return null; const lic = ((ii.extmetadata || {}).LicenseShortName || {}).value || ''; if (!lic || /fair use|non-free/i.test(lic)) return null; if (ii.width < 500) return null; return ii; };
+const out = {};
+for (const t of titles) out[t] = cand[t].filter(ok);
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(OUT + '/candidates.json', JSON.stringify(out, null, 1));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+async function thumb(n) {
+  const ii = ok(n); if (!ii) return null;
+  for (let k = 0; k < 4; k++) {
+    try { const r = await fetch(ii.thumburl || ii.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+      if (r.status === 429) { await sleep(3000 * (k + 1)); continue; } if (!r.ok) return null;
+      return await sharp(Buffer.from(await r.arrayBuffer())).resize(TW, TH, { fit: 'cover' }).jpeg({ quality: 70 }).toBuffer(); } catch (e) { await sleep(1000); }
+  }
+  return null;
+}
+const T = Object.keys(out);
+for (let s = 0; s * ROWS < T.length; s++) {
+  const rows = T.slice(s * ROWS, (s + 1) * ROWS), comp = [], H = rows.length * (TH + LAB);
+  for (let r = 0; r < rows.length; r++) {
+    const t = rows[r], y = r * (TH + LAB);
+    comp.push({ input: Buffer.from('<svg width="' + (TW * NC) + '" height="' + LAB + '"><rect width="100%" height="100%" fill="#222"/><text x="6" y="18" font-family="sans-serif" font-size="15" fill="#fff">' + esc((s * ROWS + r) + '. ' + t + '  (' + out[t].length + ')') + '</text></svg>'), top: y, left: 0 });
+    for (let c = 0; c < out[t].length; c++) {
+      const b = await thumb(out[t][c]); await sleep(120);
+      if (b) comp.push({ input: b, top: y + LAB, left: c * TW });
+      comp.push({ input: Buffer.from('<svg width="26" height="22"><rect width="26" height="22" fill="#000" opacity=".7"/><text x="8" y="16" font-family="sans-serif" font-size="15" fill="#ff0">' + c + '</text></svg>'), top: y + LAB, left: c * TW });
+    }
+  }
+  await sharp({ create: { width: TW * NC, height: H, channels: 3, background: '#eee' } }).composite(comp).jpeg({ quality: 72 }).toFile(OUT + '/sheet-' + String(s).padStart(2, '0') + '.jpg');
+  console.log('planche', s, rows.length);
+}
+console.log('sujets', T.length, 'candidats', Object.values(out).reduce((a, l) => a + l.length, 0));

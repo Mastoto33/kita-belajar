@@ -89,4 +89,4 @@ window.CATALOG=[
 {n:"Cirque de Mafate",c:"place",g:"nature",k:"FR-RE",tg:["montagne","unesco"],w:"Mafate",h:"A huge volcanic amphitheatre with villages reachable only on foot.",tip:"Book your gîte in advance and carry cash: there are no cash machines."},
 {n:"Centre spatial guyanais",c:"place",g:"heritage",k:"FR-GF",tg:["nature"],w:"Guiana Space Centre",h:"Europe's spaceport at Kourou, where Ariane rockets take off.",tip:"Free guided tours; book ahead and check the launch calendar to watch a launch."},
 {n:"Lagon de Mayotte",c:"place",g:"nature",k:"FR-YT",tg:["mer"],w:"Mayotte",h:"One of the largest enclosed lagoons in the world, with turtles, dolphins and whales from July to October.",tip:"Go whale watching with a licensed operator who keeps a respectful distance."}];
-CATALOG.forEach(x=>{x.fk=x.n;});
+window.CATALOG.forEach(x=>{x.fk=x.n;});

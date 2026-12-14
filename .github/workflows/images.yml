@@ -1,9 +1,16 @@
 name: Photos libres (Wikimedia Commons)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'photos = télécharger ; review = planches de choix (review/<pays>/)'
+        default: photos
+      cc:
+        description: 'pays pour le mode review (fr, id)'
+        default: fr
   push:
     branches: [main]
-    paths: ['countries/fr/media.js', 'countries/fr/catalog.js', 'countries/fr/cities.js', 'countries/fr/pop.js', 'countries/fr/itins.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/mymap.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
+    paths: ['countries/fr/media.js', 'countries/fr/catalog.js', 'countries/fr/cities.js', 'countries/fr/pop.js', 'countries/fr/itins.js', 'countries/fr/photos.js', 'countries/fr/regions.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/mymap.js', 'scripts/fetch-images.mjs', '.github/workflows/images.yml']
 permissions:
   contents: write
 concurrency: { group: images, cancel-in-progress: true }
@@ -17,13 +24,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install --no-save --no-package-lock sharp@0.33
-      - run: timeout 12m node scripts/fetch-images.mjs id || true
-      - run: timeout 10m node scripts/fetch-images.mjs fr || true
+      - if: ${{ inputs.mode == 'review' }}
+        run: timeout 18m node scripts/review-images.mjs "${{ inputs.cc }}" || true
+      - if: ${{ inputs.mode != 'review' }}
+        run: timeout 12m node scripts/fetch-images.mjs id || true
+      - if: ${{ inputs.mode != 'review' }}
+        run: timeout 10m node scripts/fetch-images.mjs fr || true
       - name: Enregistrer les photos
         run: |
           git config user.name "kita-belajar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add img countries/id/credits.js countries/fr/credits.js
+          [ -d review ] && git add -f review
           git diff --cached --quiet && exit 0
           git commit -m "Photos libres mises à jour (Wikimedia Commons, Openverse)"
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break; sleep 5; done
