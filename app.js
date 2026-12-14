@@ -268,7 +268,7 @@ async function loadCourse(code){
   /* une seule plateforme pays en mémoire : changer de pays recharge la page (les données pays sont des variables globales) */
   if(K_&&window.CTRYL&&window.CTRYL!==code){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}location.reload();return new Promise(()=>{});}
   if(K_&&!window.GEO){window.CTRYL=code;try{for(const f of K_.files)await loadScript(K_.dir+f);}catch(e){}}
-  if(K_&&K_.ctx&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
+  if(K_&&K_.ctx&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL,K_);
   {const tc=K_&&K_.uitc&&window.UITC&&window.UITC[UIL];UIDC=tc?{s:tc.s||{},re:tc.re||[]}:null;}
   C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
   if(c.lazy&&P)await warmUnits();
@@ -297,7 +297,7 @@ const CTRY={
   factsImg:"Subak (irrigation)",idSrc:"Sources : BPS, gouvernement indonésien, 2024.",factsSrc:"Sources : BPS (Badan Pusat Statistik), Badan Bahasa, Badan Informasi Geospasial, PVMBG, UNESCO. Chiffres arrondis.",
   spot:"37i9dQZEVXbObFQZ3JLcXt",pathName:"Jalan Bahasa · BIPA",hints:["Bali","rendang","volcan","Soekarno","batik","Toraja","merci"],
   vil:"kampung",hero:"Lucas",big:"jawa"},
- fr:{dir:"countries/fr/",uitc:1,n:18,nRegs:"18 regions",nFiches:"18 region cards",
+ fr:{dir:"countries/fr/",uitc:1,ctx:1,cbase:"en",ctxL:["CITIES","SPOTS","TIPS","TOPS","PCITIES","POP"],cl:["fr"],n:18,nRegs:"18 regions",nFiches:"18 region cards",
   files:["geo.js","regions.js","pcities.js","cities.js","history.js","figures.js","facts.js","media.js","catalog.js","itins.js","credits.js","pop.js","spots.js","ui.js","tops.js"],
   islw:{idf:"Eiffel Tower",nordest:"Strasbourg Cathedral",ouest:"Mont-Saint-Michel",sudouest:"Carcassonne",sudest:"Gorges du Verdon",dom:"Piton de la Fournaise"},
   credit:"Base map: Admin Express (IGN), Etalab open licence, via france-geojson. Overseas regions in insets, not to scale.",offLang:"French",statSrc:"INSEE estimates, 1 January 2024, rounded.",
@@ -308,15 +308,17 @@ const K=()=>CTRY[C&&C.code]||CTRY.id;
 let UIDC=null;
 /* ---------- contenus traduits (countries/id/i18n/<l>.js : texte français -> traduction) ---------- */
 const CTXSKIP=new Set(["k","w","c","g","tg","ic","e","p","cap","vig","id","f","src","units","pop","area","d","fk","n0"]);
-async function applyCtx(l){
+async function applyCtx(l,KC){KC=KC||K();
   (window.CATALOG||[]).forEach(x=>{if(!x.fk)x.fk=x.n;});
-  if(window.CTXL&&window.CTXL!=="fr"&&window.CTXL!==l){location.reload();return;}
-  window.CTXL=l;if(l==="fr")return;
-  if(!(window.CTX&&window.CTX[l])){try{await loadScript("countries/id/i18n/"+l+".js");}catch(e){return;}}
+  if(window.CTXL&&window.CTXL!==(KC.cbase||"fr")&&window.CTXL!==l){location.reload();return;}
+  const base=KC.cbase||"fr";
+  window.CTXL=l;if(l===base||!(KC.cl||[base==="fr"?"en":"fr","id"]).includes(l))return;
+  if(!(window.CTX&&window.CTX[l])){try{await loadScript(KC.dir+"i18n/"+l+".js");}catch(e){return;}}
   const D=(window.CTX||{})[l];if(!D)return;Object.assign(D,(window.CTX_EXTRA||{})[l]||{});
   const tr=(o,seen)=>{if(!o||typeof o!=="object"||seen.has(o))return;seen.add(o);
     for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"){if(!CTXSKIP.has(k)&&D[v]!=null)o[k]=D[v];}else if(v&&typeof v==="object"){if(!CTXSKIP.has(k))tr(v,seen);}}};
-  const seen=new Set();["ISLANDS","PROV","ERAS","HISTORY","FIGURES","FACTS","SYMBOLS","HERITAGE","IDCARD","CATTAGS","CATALOG","CATGROUPS","ITINS"].forEach(K=>tr(window[K],seen));
+  const seen=new Set();["ISLANDS","PROV","ERAS","HISTORY","FIGURES","FACTS","SYMBOLS","HERITAGE","IDCARD","CATTAGS","CATALOG","CATGROUPS","ITINS"].concat(KC.ctxL||[]).forEach(K=>tr(window[K],seen));
+  const post=(window.CTXPOST||{})[l];if(post)post();
 }
 /* ---------- langue de l'interface : traduction du rendu (dictionnaires i18n/en.js, i18n/id.js) ---------- */
 let UIL="fr",UID=null;
