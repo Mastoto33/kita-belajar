@@ -1,6 +1,7 @@
 /* Good addresses in France: long-established places (source + month checked). k = region, chk = month of check.
    Written in English (fr = en). Report any closed place so it can be removed. */
-(function(){const W=t=>"https://en.wikipedia.org/wiki/"+encodeURI(t.replace(/ /g,"_")),FW=t=>"https://fr.wikipedia.org/wiki/"+encodeURI(t.replace(/ /g,"_"));
+(function(){const W=t=>"https://en.wikipedia.org/wiki/"+encodeURI(t.replace(/ /g,"_")),FW=t=>"https://fr.wikipedia.org/w/index.php?search="+encodeURIComponent(t);
+const BR=(n,type,where,en,a)=>({n,type,where,en,fr:en,src:"Votre Tour du Monde",u:"https://www.votretourdumonde.com/"+a,chk:"12/2026"});
 const S=(n,type,where,en,wk,fr)=>({n,type,where,en,fr:en,src:"Wikipedia",u:fr?FW(wk):W(wk),chk:"12/2026"});
 window.SPOTS=[
  {city:"Paris",k:"FR-IDF",items:[
@@ -13,7 +14,8 @@ window.SPOTS=[
  {city:"Lyon",k:"FR-ARA",items:[
   S("Les Halles de Lyon Paul Bocuse","Covered market","Part-Dieu","The food lovers' market: cheese, charcuterie, oysters at the counter. Go late morning and eat on site.","Les Halles de Lyon-Paul Bocuse"),
   S("Brasserie Georges","Brasserie","Near Perrache station","One of Europe's biggest brasseries, open since 1836, under an Art Deco ceiling.","Brasserie Georges"),
-  S("Musée des Confluences","Museum","Where the Rhône meets the Saône","Science and anthropology in a spectacular glass-and-steel building.","Musée des Confluences")]},
+  S("Musée des Confluences","Museum","Where the Rhône meets the Saône","Science and anthropology in a spectacular glass-and-steel building.","Musée des Confluences"),
+  BR("Les Fines Gueules","Bouchon","16 rue Lainerie, Vieux Lyon (5th)","A Lyon « bouchon » in the old town, recommended by Bruno Maltor: quenelles, andouillette and a pot of local wine.","que-faire-a-lyon/")]},
  {city:"Marseille",k:"FR-PAC",items:[
   S("MuCEM","Museum","J4 esplanade, Old Port","The museum of Mediterranean civilisations; the footbridge to Fort Saint-Jean and the roof terrace are free.","Museum of European and Mediterranean Civilisations"),
   S("Le Panier","Neighbourhood","Behind the Old Port","Marseille's oldest district: stairs, street art, small shops and the Vieille Charité.","Le Panier"),
@@ -29,9 +31,39 @@ window.SPOTS=[
  {city:"Lille",k:"FR-HDF",items:[
   S("Méert","Pâtisserie","Rue Esquermoise","Since 1761, famous for its vanilla-filled waffles. The tea room is a jewel.","Méert"),
   S("Vieille Bourse","Market, monument","Grand-Place","A Flemish Renaissance courtyard full of second-hand booksellers and chess players.","Vieille Bourse (Lille)"),
-  S("Braderie de Lille","Flea market","The whole city centre","Europe's largest flea market, the first weekend of September: mussels and fries everywhere.","Braderie de Lille")]}];
+  S("Braderie de Lille","Flea market","The whole city centre","Europe's largest flea market, the first weekend of September: mussels and fries everywhere.","Braderie de Lille")]},
+ {city:"Nantes",k:"FR-PDL",items:[
+  S("La Cigale","Brasserie","Place Graslin","A 1895 brasserie covered in mosaics and painted ceramics, a listed monument facing the theatre. Seafood platters and a Belle Époque setting.","La Cigale Nantes brasserie",true),
+  S("Passage Pommeraye","Shopping arcade","Between rue Crébillon and rue de la Fosse","A 19th-century shopping arcade on three levels, with statues and a grand staircase.","Passage Pommeraye",true),
+  BR("Le Lieu Unique","Arts centre and bar","Opposite the château, in the old LU factory","The former LU biscuit factory turned into an arts centre, with a lively bar and a bookshop. Climb the LU tower for the view.","que-visiter-a-nantes-guide-immanquables/"),
+  BR("Trentemoult","Village","Across the Loire, Navibus N1 from Gare maritime","An old fishermen's village of colourful houses on the south bank, with waterside restaurants. Getting there by river shuttle is part of the fun.","que-visiter-a-nantes-guide-immanquables/")]},
+ {city:"Tours",k:"FR-CVL",items:[
+  BR("Les Halles de Tours","Covered market","Place Gaston-Pailhou","The city's food market: rillettes, goat cheese, Vouvray wine. Have lunch at one of the counters.","que-faire-a-tours/"),
+  BR("Place Plumereau","Café terraces","Vieux-Tours","A square of half-timbered houses filled with café terraces: the place for an evening drink.","que-faire-a-tours/"),
+  BR("La Guinguette de Tours sur Loire","Open-air bar","On the banks of the Loire, by the Pont Wilson","A summer riverside bar with music and dancing, open from spring to autumn.","que-faire-a-tours/"),
+  BR("Maison Caffet","Pâtisserie","Centre of Tours","A pâtisserie praised by Bruno Maltor for its éclairs.","que-faire-a-tours/")]},
+ {city:"Toulouse",k:"FR-OCC",items:[
+  S("Marché Victor-Hugo","Covered market","Place Victor-Hugo","Toulouse's main food market, with little restaurants upstairs serving cassoulet at lunchtime.","Marché Victor-Hugo",true),
+  S("Cité de l'espace","Museum","East of the city","A space theme park with a full-size Ariane 5 rocket and a model of the Mir station.","Cité de l'espace"),
+  S("Les Abattoirs","Museum","Saint-Cyprien, by the Garonne","Modern and contemporary art in a former slaughterhouse, with a garden above the river.","Les Abattoirs")]},
+ {city:"Nice",k:"FR-PAC",items:[
+  S("Cours Saleya","Market","Old Nice","The flower and food market, every morning except Monday (antiques on Monday). Socca is sold hot at the stalls.","Cours Saleya"),
+  S("Colline du Château","Park and viewpoint","Above the old town","A park with a waterfall and the best view over the Baie des Anges. Free lift from the seafront.","Castle Hill, Nice"),
+  S("Musée Matisse","Museum","Cimiez","The painter's works in a red Genoese villa among olive trees, free for everyone.","Musée Matisse (Nice)")]},
+ {city:"Rennes",k:"FR-BRE",items:[
+  S("Marché des Lices","Market","Place des Lices","One of France's largest markets, every Saturday morning among half-timbered houses. Have a galette-saucisse.","Marché des Lices",true),
+  S("Parc du Thabor","Park","Centre","Rennes' romantic garden: a rose garden, a bandstand and an aviary.","Parc du Thabor")]},
+ {city:"Rouen",k:"FR-NOR",items:[
+  S("Gros-Horloge","Monument","Rue du Gros-Horloge","A Renaissance astronomical clock over an arch in the main street; climb up for the view of the cathedral.","Gros-Horloge",true),
+  S("Aître Saint-Maclou","Monument","Rue Martainville","A former plague cemetery with skulls and bones carved into its timber frames, now an arts centre.","Aître Saint-Maclou")]},
+ {city:"Dijon",k:"FR-BFC",items:[
+  S("Halles de Dijon","Covered market","Rue Quentin","An iron market hall attributed to the Eiffel workshops, open Tuesday, Thursday, Friday and Saturday mornings.","Halles de Dijon",true),
+  S("Mulot & Petitjean","Pâtisserie","Place Bossuet","Gingerbread (pain d'épices) makers since 1796. The nonnettes, little iced gingerbread cakes, are the thing to buy.","Mulot et Petitjean",true)]},
+ {city:"Guérande",k:"FR-PDL",items:[
+  BR("Le Logis","Restaurant","Inside the walled town","A restaurant recommended by Bruno Maltor, after a walk on the ramparts.","que-faire-en-loire-atlantique/"),
+  BR("La Fraiseraie (Pornic)","Ice cream","Pornic harbour, 30 min away","Strawberry sorbets and ice creams by the harbour of Pornic.","que-faire-en-loire-atlantique/")]}];
 })();
-window.SPOTXYC={"Paris":[2.3522,48.8566],"Lyon":[4.8357,45.764],"Marseille":[5.3698,43.2965],"Bordeaux":[-0.5792,44.8378],"Strasbourg":[7.7521,48.5734],"Lille":[3.0573,50.6292]};
+window.SPOTXYC={"Paris":[2.3522,48.8566],"Lyon":[4.8357,45.764],"Marseille":[5.3698,43.2965],"Bordeaux":[-0.5792,44.8378],"Strasbourg":[7.7521,48.5734],"Lille":[3.0573,50.6292],"Nantes":[-1.5536,47.2184],"Tours":[0.6848,47.3941],"Toulouse":[1.4442,43.6047],"Nice":[7.262,43.7102],"Rennes":[-1.6778,48.1173],"Rouen":[1.0993,49.4431],"Dijon":[5.0415,47.322],"Guérande":[-2.4286,47.3281]};
 
 /* Before you go: an Indonesian travelling to France. Written in English (French fields copied). */
 window.TIPS=[

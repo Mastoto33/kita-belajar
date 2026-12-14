@@ -328,6 +328,7 @@ const s = {
 "Langue régionale": "Bahasa daerah", "Estimations BPS 2023, arrondies.": "Perkiraan BPS 2023, dibulatkan.", "Quelques mots d'ici": "Beberapa kata setempat",
 "Dans tes leçons": "Di pelajaranmu", "Dans l'histoire": "Dalam sejarah", "Le conseil": "Saran", "Sur place": "Di tempat",
 "Pour commander": "Cara memesan", "« J'en voudrais une portion, s'il vous plaît. » Et si ça pique trop :": "« Saya mau satu porsi. » Kalau terlalu pedas:", ", sans piment.": ", tanpa cabai.",
+"À lire avant de partir": "Bacaan sebelum berangkat", "Nos guides de référence, écrits par des voyageurs (en français).": "Panduan rujukan kami, ditulis oleh para pelancong (dalam bahasa Prancis).",
 "Écouter": "Dengar", "Où ?": "Di mana?", "Dans les environs": "Di sekitarnya",
 "Chercher un plat, un lieu, une province…": "Cari makanan, tempat, provinsi…", "Aucun résultat pour cette recherche.": "Tidak ada hasil.",
 "Rien ici pour ce filtre.": "Tidak ada untuk filter ini.",
