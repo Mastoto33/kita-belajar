@@ -75,14 +75,17 @@ window.PHOTOPICK={
 "Dziani Dzaha": "Dziani Dzaha (2850515800).jpg",
 "Mont Choungui": "Choungui.jpg",
 "Charlemagne": "Bust of Charlemagne.png",
-"Edict of Nantes": "Edit de nantes.jpg"
+"Edict of Nantes": "Edit de nantes.jpg",
+"Louvre Pyramid": "View of the Louvre Palace from inside of the Louvre Pyramid.jpg",
+"Sacré-Cœur, Paris": "Le_sacre_coeur.jpg",
+"Farinata": "Socca in Nice.jpg",
+"Arras": "Grand-Place d'Arras - 06.jpg",
+"Accras de morue": "Accras de morue 2.jpg",
+"Louvre-Lens": "Le Louvre-Lens - Bollaert J1.jpg"
 };
 window.PHOTOQ={
 "Colombo (dish)": "colombo poulet Guadeloupe",
-"Accras de morue": "accras morue",
 "Petite France": "Petite France Strasbourg",
-"Louvre-Lens": "Louvre-Lens museum building",
-"Arras": "Grand-Place Arras",
 "Cité du Vin": "Cité du Vin Bordeaux building",
 "Loire à Vélo": "Loire bicycle route cyclists",
 "Navette (biscuit)": "navettes Marseille biscuits",
@@ -100,4 +103,4 @@ window.PHOTOQ={
 "Carnival": "carnaval Guadeloupe",
 "Corsican polyphonic song": "polyphonie corse"
 };
-window.PHOTOREV=["Farinata","Louvre Pyramid","Sacré-Cœur, Paris"];
+window.PHOTOREV=[];
