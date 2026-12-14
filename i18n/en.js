@@ -632,6 +632,7 @@ const s = {
 "Déjà visité": "Been there", "J'y suis allé": "I've been there", "Déjà goûté": "Tasted", "Je l'ai goûté": "I've tasted it", "Déjà fait": "Done", "Je l'ai fait": "I've done it",
 "Carnet de voyage": "Travel log", "Mon carnet de voyage": "My travel log", "Ouvrir mon carnet →": "Open my travel log →", "grandes îles": "main islands", "lieux et villes": "places and cities", "plats goûtés": "dishes tasted",
 "Encore à découvrir": "Still to discover", "Badges du voyageur": "Traveller badges", "Déjà visité, déjà goûté": "Been there, tasted that", "Il te reste à voir": "Still to see",
+"À lire avant de partir": "Read before you go", "Nos guides de référence, écrits par des voyageurs (en français).": "Our reference guides, written by travellers (in French).",
 "La capitale": "The capital", "Ville-porte": "Gateway city", "Bon à savoir": "Good to know",
 "Mon prochain voyage": "My next trip", "Quand pars-tu ?": "When do you leave?", "Départ": "Departure", "Demain !": "Tomorrow!", "C'est le grand jour": "It's the big day", "Bon retour !": "Welcome back!",
 "Préparer mon voyage": "Plan my trip", "Exemples reconnus, à comparer :": "Well-known examples, to compare:",

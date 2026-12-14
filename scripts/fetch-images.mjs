@@ -3,13 +3,15 @@
 // Lancé par .github/workflows/images.yml (les serveurs de GitHub ont accès à Wikimedia).
 import fs from 'node:fs';
 import vm from 'node:vm';
-const UA = 'KitaBelajar-image-sync/1.0 (static educational site)';
+const UA = 'KitaBelajar-image-sync/1.1 (https://github.com/Mastoto33/kita-belajar; static educational site)';
 const CC = process.argv[2] || 'id', CNAME = { id: 'Indonesia', fr: 'France' }[CC] || '';
 const OUT = 'img/' + CC, CRED = 'countries/' + CC + '/credits.js', W = 720;
 let sharp = null; try { sharp = (await import('sharp')).default; } catch (e) { console.log('sharp absent : photos gardées en JPEG'); }
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['media.js', 'catalog.js', 'catalog2.js', 'itins.js', 'mymap.js', 'cities.js', 'cities2.js', 'pop.js', 'regions.js'].map(f => 'countries/' + CC + '/' + f)) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
+for (const f of ['media.js', 'catalog.js', 'catalog2.js', 'itins.js', 'mymap.js', 'cities.js', 'cities2.js', 'pop.js', 'regions.js', 'photos.js'].map(f => 'countries/' + CC + '/' + f)) if (fs.existsSync(f)) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx);
 const M = ctx.window.MEDIA || {}, CAT = ctx.window.CATALOG || [];
+// photos choisies à l'œil sur les planches de scripts/review-images.mjs : { sujet: "Fichier Commons.jpg" }
+const PICK = ctx.window.PHOTOPICK || {};
 const Q = {}; ((ctx.window.MYMAP || {}).pins || []).forEach(x => { if (x.w && x.q) Q[x.w] = x.q; });
 const titles = new Set([...Object.values(M.prov || {}), ...Object.values(M.item || {}), ...(M.hist || []), ...(M.fig || []), ...(M.extra || []), ...CAT.map(c => c.w), ...(ctx.window.ITINS || []).map(x => x.w), ...((ctx.window.MYMAP || {}).pins || []).map(x => x.w), ...(ctx.window.CITIES || []).map(x => x.w), ...(((ctx.window.POP || {}).music) || []).flatMap(g => g.items.map(x => x.w)), ...(((ctx.window.POP || {}).trends) || []).map(x => x.w)].filter(Boolean));
 let old = {}; try { const c2 = { window: {} }; vm.createContext(c2); vm.runInContext(fs.readFileSync(CRED, 'utf8'), c2); old = c2.window.IMG || {}; } catch (e) {}
@@ -25,12 +27,13 @@ const write = () => {
   fs.writeFileSync(OUT + '/RAPPORT.txt', 'Images : ' + Object.keys(IMG).length + ' / ' + titles.size + ' (nouvelles : ' + ok + ')\n\nSans image :\n' + ko.join('\n') + '\n');
 };
 const todo = [];
-for (const t of titles) { if (old[t] && fs.existsSync(old[t].f)) IMG[t] = old[t]; else todo.push(t); }
+for (const t of titles) { if (old[t] && fs.existsSync(old[t].f) && (old[t].pick || '') === (PICK[t] || '')) IMG[t] = old[t]; else todo.push(t); }
 console.log('déjà là', Object.keys(IMG).length, 'à chercher', todo.length);
 // 1. image principale de chaque article, par lots de 40 : Wikipédia en anglais, puis en français et en indonésien
 const file = {};
 // pas de cartes de localisation : on veut des photos du territoire
-const NOMAP = n => !/(_|\s)in(_|\s)(Indonesia|France)|locator|location|lokasi|(_|\s)peta(_|\s)|(_|\s)map(\.|_|\s)|\.svg$/i.test(n);
+const NOMAP = n => !/(_|\s)in(_|\s)(Indonesia|France)|locator|location|lokasi|(_|\s)peta(_|\s)|(_|\s)map(\.|_|\s)|carte(_|\s|\.)|flag(_|\s|\.)|drapeau|coat(_|\s)of(_|\s)arms|blason|armoiries|logo|\.svg$/i.test(n);
+for (const t of todo) if (PICK[t]) file[t] = PICK[t];
 async function pageImages(host, list) {
   for (let i = 0; i < list.length; i += 40) {
     const part = list.slice(i, i + 40);
@@ -61,7 +64,7 @@ const names = [...new Set(Object.values(file))];
 for (let i = 0; i < names.length; i += 40) {
   const part = names.slice(i, i + 40);
   try {
-    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=' + W + '&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
+    const c = await j('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=960&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')));
     const norm = {}; (c.query.normalized || []).forEach(n => norm[n.to] = n.from);
     Object.values(c.query.pages).forEach(pg => { if (pg.imageinfo) info[(norm[pg.title] || pg.title).replace(/^File:/, '')] = pg.imageinfo[0]; });
   } catch (e) { console.log('lot commons', i, e.message); }
@@ -94,7 +97,7 @@ for (const t of todo) {
     const buf = Buffer.from(await r.arrayBuffer());
     if (sharp) await sharp(buf).rotate().resize({ width: W, height: 900, fit: 'inside', withoutEnlargement: true }).webp({ quality: 68 }).toFile(f); else fs.writeFileSync(f, buf);
     let by = strip((m.Artist || {}).value) || 'Wikimedia Commons'; if (by.length > 60) by = by.slice(0, 57) + '…';
-    IMG[t] = { f, by, lic, url: ii.descriptionurl, ratio: +(ii.width / ii.height).toFixed(3) }; ok++;
+    IMG[t] = { f, by, lic, url: ii.descriptionurl, ratio: +(ii.width / ii.height).toFixed(3) }; if (PICK[t]) IMG[t].pick = PICK[t]; ok++;
     if (ok % 10 === 0) { write(); console.log(ok, 'images'); }
     await sleep(600);
   } catch (e) {

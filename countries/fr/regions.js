@@ -160,3 +160,20 @@ window.PROV={
  phrases:[["Jéjé","Hello (Shimaore)"],["Marahaba","Thank you (Shimaore)"]],
  places:[["La plage de N'Gouja","Swim with green turtles grazing on the seagrass."],["Le lac Dziani","A green volcanic crater lake on Petite-Terre."],["L'îlot de sable blanc","A sandbank in the lagoon, reachable by boat at low tide."],["Le mont Choungui","A steep climb for the best view of the lagoon."]]}
 };
+/* À lire avant de partir : guides de Votre Tour du Monde (Bruno Maltor), notre référence voyage, en français. Vérifié 12/2026. */
+(function(){const B="https://www.votretourdumonde.com/",M=["Les plus beaux monuments français : 64 lieux",B+"beaux-monuments-francais/"],O=["Les 7 merveilles naturelles d'Outre-Mer",B+"les-7-merveilles-naturelles-doutre-mer/"],R={
+"FR-IDF":[["Que visiter à Paris et alentours : 10 choses insolites",B+"que-visiter-a-paris-alentours-10-choses-insolites-a-faire/"],["10 nouveaux lieux à découvrir à Paris",B+"10-nouveaux-lieux-a-decouvrir-a-paris/"],["Que visiter en Seine-et-Marne ?",B+"que-visiter-en-seine-et-marne/"],["5 spots extraordinaires à côté de Paris",B+"5-spots-extraordinaires-a-cote-de-paris/"]],
+"FR-HDF":[["Que visiter à Amiens et dans la vallée de la Somme ?",B+"que-visiter-a-amiens-et-vallee-de-somme/"],["La Somme : un département trop sous-coté",B+"la-somme/"],["Vivre à Lille, c'est cool ?",B+"vivre-a-lille/"]],
+"FR-GES":[["Il me fait découvrir les Vosges",B+"il-me-fait-decouvrir-les-vosges-et-cest-magique/"],M],
+"FR-NOR":[["Les 4 plus jolies villes de Normandie",B+"4-jolies-villes-de-normandie/"],["J'explore la Normandie à vélo",B+"jexplore-la-normandie-a-velo/"],["La Normandie en train",B+"la-normandie-en-train-avec-ambre-et-mathieu/"]],
+"FR-BRE":[["La Bretagne : meilleure région de France ?",B+"la-bretagne-meilleure-region-de-france/"],["La face cachée de la Bretagne",B+"la-face-cachee-de-la-bretagne/"]],
+"FR-PDL":[["Que visiter à Nantes ? Mes immanquables",B+"que-visiter-a-nantes-guide-immanquables/"],["Que faire en Sarthe et Mayenne ?",B+"que-faire-en-sarthe-et-mayenne/"],["Que faire sur l'île d'Yeu ?",B+"que-faire-sur-ile-yeu/"]],
+"FR-CVL":[["Que faire à Tours ?",B+"que-faire-a-tours/"],["Orléans et le Val de Loire : 10 expériences",B+"que-faire-a-orleans-val-de-loire/"],["Le Berry, au cœur de la diagonale du vide",B+"jai-visite-le-coeur-de-la-diagonale-du-vide-le-berry/"]],
+"FR-BFC":[M],
+"FR-NAQ":[["Que visiter à Poitiers et alentours ?",B+"que-visiter-poitiers-alentours/"],["Le Médoc, un paradis méconnu près de Bordeaux",B+"lemedoc-un-paradis-meconnu-a-cote-de-bordeaux/"],["Que faire en Corrèze ?",B+"que-faire-en-correze/"],["Vivre au Pays basque",B+"elle-vit-au-pays-basque-et-nous-partage-son-experience-avec-margot-you-make-fashion/"]],
+"FR-OCC":[["Je découvre l'Occitanie uniquement en train",B+"je-decouvre-loccitane-uniquement-en-train/"],["Vivre à Perpignan",B+"vivre-a-perpignan-cest-sympa-il-nous-partage-son-experience-avec-dylan-bibi/"],M],
+"FR-ARA":[["Que visiter en Auvergne ? Mes coups de cœur",B+"que-visiter-en-auvergne/"],["Que visiter en Haute-Loire ?",B+"que-visiter-en-haute-loire/"],["Que faire à Lyon ?",B+"que-faire-a-lyon/"],["Que visiter dans le Livradois-Forez ?",B+"que-visiter-livradois-forez/"]],
+"FR-PAC":[["La Côte d'Azur en dehors des clichés",B+"la-cote-dazur-en-dehors-des-cliches/"],["10 choses que vous ne saviez pas sur Marseille",B+"10-choses-que-vous-ne-saviez-pas-sur-marseille/"],["Que faire à Fréjus et alentours ?",B+"que-faire-a-frejus/"],["Le lac d'Allos, une des plus belles randos",B+"une-des-plus-belles-randos-de-france-lac-dallos/"]],
+"FR-COR":[["10 choses qui rendent la Corse unique",B+"10-choses-qui-rendent-la-corse-unique/"],["Il vit en Corse depuis 3 ans",B+"il-vit-en-corse-depuis-3-ans-voici-son-temoignage/"]],
+"FR-GP":[O],"FR-MQ":[O],"FR-GF":[O],"FR-RE":[O],"FR-YT":[O]};
+Object.keys(R).forEach(k=>{if(window.PROV[k])window.PROV[k].read=R[k];});})();

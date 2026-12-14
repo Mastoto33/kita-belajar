@@ -780,6 +780,7 @@ function provView(){
   if(cl.length)h+='<h2 id="s-cat">À goûter, à voir</h2><div class="catgrid">'+cl.map(([x,i])=>catCard(x,i)).join("")+'</div>';
   const ev=HISTORY.filter(e=>e.p===k),fg=FIGURES.filter(f=>f.p===k);
   if(ev.length||fg.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("")+(fg.length?'<div class="fgrid">'+fg.map(figCard).join("")+'</div>':"");
+  if(p.read&&p.read.length)h+='<h2 id="s-read">À lire avant de partir</h2><p class="small muted">Nos guides de référence, écrits par des voyageurs (en français).</p><div class="stack">'+p.read.map(r=>'<a class="card plain rlink" href="'+esc(r[1])+'" target="_blank" rel="noopener"><b class="notr">'+esc(r[0])+'</b><span class="small muted notr">'+esc(srcName(r[1]))+' ↗</span></a>').join("")+'</div>';
   $("#app").innerHTML=h;}
 const FIC={isl:'<path d="M3 17q3-2 6 0t6 0t6 0"/><path d="M7 14c0-4 2-7 5-7s5 3 5 7"/><path d="M12 7V4"/>',ppl:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20a6 6 0 0 1 12 0M14.5 20a4.5 4.5 0 0 1 7 0"/>',
  lang:'<path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M15 9h5v8h-1v3l-3-3h-4v-3"/>',eth:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
@@ -901,11 +902,15 @@ function catView(){
     h+='<div class="card plain say1"><span class="eyebrow">To order</span><b lang="fr" class="notr">'+esc(say)+'</b><span class="small muted">'+esc(it.sayE||"“I'd like this, please.” Start with « Bonjour » and end with « Merci » : in France, it matters.")+'</span>'+sayBtn(say,"Écouter")+'</div>';}
   else if(food){const say="Saya mau "+it.n.toLowerCase().replace(/ (semarang|madura|makassar|aceh)$/,"")+" satu, ya.";
     h+='<div class="card plain say1"><span class="eyebrow">Pour commander</span><b lang="id">'+esc(say)+'</b><span class="small muted">« J\'en voudrais une portion, s\'il vous plaît. » Et si ça pique trop : <b>tidak pedas</b>, sans piment.</span>'+sayBtn(say,"Écouter")+'</div>';}
+  if(it.src)h+='<p class="small muted credit">Source : <a href="'+esc(it.src)+'" target="_blank" rel="noopener" class="notr">'+esc(srcName(it.src))+'</a></p>';
   h+=favBar("c:"+it.fk);
   h+='<h2>Où ?</h2><div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:it.k,inert:true,seen:false,cls:"mini"})+'</div>'+(PROV[it.k]?provCard(it.k):"");
   const rel=CATALOG.map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&(x.k===it.k||ISLOF(x.k)[0]===isl[0])).sort((a,b)=>(b[0].k===it.k)-(a[0].k===it.k)).slice(0,4);
   if(rel.length)h+='<h2>Dans les environs</h2><div class="catgrid">'+rel.map(([x,j])=>catCard(x,j)).join("")+'</div>';
   $("#app").innerHTML=h;}
+/* sources de référence (blogs et guides de voyage) : nom lisible d'après l'adresse */
+const SRCN={"votretourdumonde.com":"Votre Tour du Monde · Bruno Maltor","routard.com":"Le Routard","petitfute.com":"Petit Futé","france.fr":"France.fr"};
+function srcName(u){const h=String(u).replace(/^https?:\/\/(www\.)?/,"").split("/")[0];return SRCN[h]||h;}
 /* ---------- favoris et collections (régions, plats, lieux, itinéraires) ---------- */
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 function favs(){if(!P.favs)P.favs={};if(P.fav){const done=[];Object.keys(P.fav).forEach(n=>{P.favs["c:"+n]=Date.now();if(P.fav[n]===2)done.push("c:"+n);});if(done.length)cols().push({id:uid(),n:"Déjà goûté ou visité",items:done});delete P.fav;}return P.favs;}
@@ -2268,6 +2273,7 @@ function cityView(){const c=(window.CITIES||[]).find(x=>x.id===ROUTE.id);if(!c)r
    '<div class="pfacts"><div><b>'+esc(en?c.daysE:c.days)+'</b><span class="small muted">conseillés</span></div><div><b>'+esc(c.air)+'</b><span class="small muted">'+esc(c.airN)+'</span></div>'+(c.season?'<div><b>'+esc(en?c.seasonE:c.season)+'</b><span class="small muted">meilleure saison</span></div>':"")+'</div>'+
    '<div class="favbar">'+(ci<0?favBtn("v:"+c.id,"lg"):"")+beenBtn(ci>=0?"c:"+CATALOG[ci].fk:"v:"+c.id)+'</div>'+
    (c.tip?'<div class="box note"><h3><span class="nn">'+ik("bulb")+'</span>Bon à savoir</h3><p>'+esc(en&&c.tipE?c.tipE:c.tip)+'</p></div>':"")+
+   (c.src?'<p class="small muted credit">Source : <a href="'+esc(c.src)+'" target="_blank" rel="noopener" class="notr">'+esc(srcName(c.src))+'</a></p>':"")+
    '<div class="ctabs" role="tablist">'+tabs.map(t_=>'<button class="'+(t_[0]===tb?"on":"")+'" role="tab" aria-selected="'+(t_[0]===tb)+'" data-act="ctab" data-id="'+c.id+'" data-g="'+t_[0]+'">'+esc(t_[1])+(t_[2]?' <span class="cnt">'+t_[2]+'</span>':"")+'</button>').join("")+'</div>';
   if(tb==="voir")h+=grid(voir);
   else if(tb==="manger")h+=grid(manger)+'<p class="small muted">Les spécialités de '+esc(p.n||c.n)+'. Toute la cuisine du pays est dans « À goûter, à voir ».</p>';
