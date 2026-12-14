@@ -47,16 +47,16 @@ const COURSES={
        Les 8 leçons du premier parcours (1.1 à 2.4, récaps et mini-tests) restent en « Atelier » : la progression déjà faite est gardée. */
     files:["courses/fr/dist/index.js","courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],lazy:"courses/fr/dist/u",
     levels:[
-      {key:"fa1",name:"En route · A1",sub:"Débutant · Beginner",units:[201,202,203,204,205],jalan:true,desc:"One short lesson a day, a review every 7 days. Ayu, a young woman from Yogyakarta, lands in Paris for a year: from your first « Bonjour » to real conversations, all the way to Normandy."},
-      {key:"a1",name:"Atelier · Premiers pas",sub:"Bonus · Workshop",units:[1,2],desc:"The first lessons of the app, kept as extra practice: greetings, the alphabet, numbers, age, jobs, questions and family, with reviews and mini-tests."}],
+      {key:"fa1",name:"En route · A1",sub:"Débutant · Beginner",units:[201,202,203,204,205],jalan:true,desc:"One short lesson a day, a review every 7 days. Ayu, a young woman from Yogyakarta, lands in Paris for a year: from your first « Bonjour » to real conversations, all the way to Normandy.",frDesc:"Une leçon courte par jour, une révision tous les 7 jours. Ayu, une jeune femme de Yogyakarta, arrive à Paris pour un an : du premier « Bonjour » aux vraies conversations, jusqu'en Normandie."},
+      {key:"a1",name:"Atelier · Premiers pas",sub:"Bonus · Workshop",units:[1,2],desc:"The first lessons of the app, kept as extra practice: greetings, the alphabet, numbers, age, jobs, questions and family, with reviews and mini-tests.",frDesc:"Les premières leçons de l'appli, gardées pour s'entraîner : salutations, alphabet, nombres, âge, métiers, questions et famille, avec révisions et mini-tests."}],
     units:[
-      {n:201,label:"Semaine 1",name:"Bienvenue à Paris",sub:"Lessons 1 to 7 · greetings, hotel, café, metro, bakery",color:"#2B4A9B"},
-      {n:202,label:"Semaine 2",name:"La colocation",sub:"Lessons 8 to 14 · the flat, family, work, time, tastes",color:"#1F6E5A"},
-      {n:203,label:"Semaine 3",name:"Au marché",sub:"Lessons 15 to 21 · market, cheese, cooking, restaurant, plans",color:"#B5651D"},
-      {n:204,label:"Semaine 4",name:"Le métro et la ville",sub:"Lessons 22 to 28 · directions, museums, clothes, weather, paperwork",color:"#7B4FA6"},
-      {n:205,label:"Semaine 5",name:"Week-end en Normandie",sub:"Lessons 29 to 35 · train, Rouen, Mont-Saint-Michel, D-Day, first past tense",color:"#3E6E8E"},
-      {n:1,name:"Bonjour !",sub:"Hello, the alphabet, numbers",color:"#1F9E89",lessons:["Bonjour !","L'alphabet et les sons","Je suis indonésienne","Les nombres de 0 à 20"]},
-      {n:2,name:"Moi et les autres",sub:"Age, jobs, questions, family",color:"#2B4BEE",lessons:["J'ai 27 ans","Les métiers","Poser des questions","La famille"]}]}
+      {n:201,label:"Semaine 1",name:"Bienvenue à Paris",sub:"Lessons 1 to 7 · greetings, hotel, café, metro, bakery",frSub:"Leçons 1 à 7 · salutations, hôtel, café, métro, boulangerie",color:"#2B4A9B"},
+      {n:202,label:"Semaine 2",name:"La colocation",sub:"Lessons 8 to 14 · the flat, family, work, time, tastes",frSub:"Leçons 8 à 14 · l'appartement, la famille, le travail, l'heure, les goûts",color:"#1F6E5A"},
+      {n:203,label:"Semaine 3",name:"Au marché",sub:"Lessons 15 to 21 · market, cheese, cooking, restaurant, plans",frSub:"Leçons 15 à 21 · marché, fromage, cuisine, restaurant, projets",color:"#B5651D"},
+      {n:204,label:"Semaine 4",name:"Le métro et la ville",sub:"Lessons 22 to 28 · directions, museums, clothes, weather, paperwork",frSub:"Leçons 22 à 28 · itinéraires, musées, vêtements, météo, démarches",color:"#7B4FA6"},
+      {n:205,label:"Semaine 5",name:"Week-end en Normandie",sub:"Lessons 29 to 35 · train, Rouen, Mont-Saint-Michel, D-Day, first past tense",frSub:"Leçons 29 à 35 · train, Rouen, Mont-Saint-Michel, Débarquement, premier passé composé",color:"#3E6E8E"},
+      {n:1,name:"Bonjour !",sub:"Hello, the alphabet, numbers",frSub:"Bonjour, l'alphabet, les nombres",color:"#1F9E89",lessons:["Bonjour !","L'alphabet et les sons","Je suis indonésienne","Les nombres de 0 à 20"]},
+      {n:2,name:"Moi et les autres",sub:"Age, jobs, questions, family",frSub:"L'âge, les métiers, les questions, la famille",color:"#2B4BEE",lessons:["J'ai 27 ans","Les métiers","Poser des questions","La famille"]}]}
 };
 
 /* =====================================================================
@@ -251,6 +251,16 @@ function save(){
    5. Parcours chargé, textes, audio
    ===================================================================== */
 let C=null,t=I18N.fr,LESSONS={},TESTS={};
+/* textes d'interface : I18N.en = cours de français en anglais. Interface en français (ou en indonésien, traduite depuis le français)
+   pour le cours de français : I18N.fr, dont on corrige les phrases propres à l'indonésien. */
+const I18N_FRFR={hiSub:"Bon courage 🥐",noAudio:"Pas de voix française sur cet appareil. Lis à voix haute 😉",qWord:"Comment dit-on en français ?",
+  voiceKo:"Aucune voix française installée. Sur Android : Paramètres › Synthèse vocale › ajouter le français. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.",
+  about:"Kita Belajar · appli libre, sans publicité. Cours de français fait avec amour.",chHelp:"Plus exigeant : reconstruis la phrase en français, puis écris les mots de mémoire.",
+  typeQ:"Écris en français :",typeIt:"Écris le mot en français"};
+/* niveaux et unités du cours de français : textes anglais (desc, sub) et français (frDesc, frSub), selon l'interface */
+function locCourse(c){const en=UIL==="en";[].concat(c.levels||[],c.units||[]).forEach(x=>{if(!x.frDesc&&!x.frSub)return;
+  if(!x._en)x._en={desc:x.desc,sub:x.sub};x.desc=!en&&x.frDesc||x._en.desc;x.sub=!en&&x.frSub||x._en.sub;});}
+function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR);return I18N[c.ui];}
 async function loadCourse(code){
   const c=COURSES[code];
   /* leçons Jalan en anglais quand l'interface est en anglais (courses/id/dist/en/, générées depuis courses/id/en/*.json) */
@@ -270,7 +280,7 @@ async function loadCourse(code){
   if(K_&&!window.GEO){window.CTRYL=code;try{for(const f of K_.files)await loadScript(K_.dir+f);}catch(e){}}
   if(K_&&K_.ctx&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL);
   {const tc=K_&&K_.uitc&&window.UITC&&window.UITC[UIL];UIDC=tc?{s:tc.s||{},re:tc.re||[]}:null;}
-  C=c;LESSONS=c.L;TESTS=c.T;t=I18N[c.ui];
+  C=c;LESSONS=c.L;TESTS=c.T;t=uiTexts(c);locCourse(c);
   if(c.lazy&&P)await warmUnits();
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=UIL;
@@ -491,7 +501,7 @@ const BADGES=[
 ];
 function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code||b[5]==="plat"&&!!CTRY[C.code]);}
 function checkBadges(){
-  if(!P||!C)return;const li=C.ui==="fr"&&UIL!=="en"?0:1;
+  if(!P||!C)return;const li=UIL!=="en"?0:1;
   badgesFor().forEach(b=>{let ok=false;try{ok=b[4]();}catch(e){}if(!P.badges[b[0]]&&ok){P.badges[b[0]]=dkey();setTimeout(()=>toast("Badge : "+b[2][li]),1400);}});
 }
 
@@ -1286,8 +1296,10 @@ function topbar(back){return back?'<div class="top"><button class="linkbtn" data
 function barStats(){if(!P||!C)return;const dev=DEV(),mag='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
   /* en-tête dépouillé : la recherche (et sur PC la langue apprise). Série et XP vivent sur l'accueil et dans Profil. */
   $("#barR").innerHTML=dev==="pc"&&PLAT()
-    ?'<button class="hsearch" data-act="tab" data-v="search">'+mag+'<span>Rechercher un mot, une province, un plat…</span><kbd>Ctrl K</kbd></button>'+lswBtn(true)
-    :lswBtn(false)+'<button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher">'+mag+'</button>';}
+    ?'<button class="hsearch" data-act="tab" data-v="search">'+mag+'<span>Rechercher un mot, une province, un plat…</span><kbd>Ctrl K</kbd></button><div class="hright">'+lswBtn(true)+meBtn()+'</div>'
+    :lswBtn(false)+'<button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher">'+mag+'</button>'+meBtn();}
+/* raccourci Profil et compte, toujours visible en haut à droite (l'onglet Profil reste) ; point vert = connecté à un compte */
+function meBtn(){return '<button class="hme'+(ROUTE.v==="me"?" on":"")+'" data-act="tab" data-v="me" aria-label="Profil et compte" title="Profil et compte">'+avatarHtml(P)+(SYNC.user?'<i class="hme-dot" aria-hidden="true"></i>':"")+'</button>';}
 /* ---------- Sélecteur de langues, ouvert depuis l'en-tête sur tous les écrans :
    langue de l'appli (FR / EN / ID) et langue apprise (= plateforme pays), à tout moment.
    Changer de langue apprise passe sur le profil de cette langue (même prénom), ou le crée : chaque langue garde sa progression. ---------- */
@@ -1589,7 +1601,7 @@ function wordOfDay(){
   const ids=C.lessonIds.filter(id=>P.L[id]&&(P.L[id].done||(P.L[id].seen||[]).length>1));if(!ids.length)ids.push(C.lessonIds[0]);
   const pool=[].concat(...ids.map(id=>(LESSONS[id]&&LESSONS[id].words||[]).filter(w=>w&&w[1]&&String(w[1]).length<=24)));if(!pool.length)return "";
   let hsh=0;for(const ch of dkey()+P.id)hsh=(hsh*31+ch.charCodeAt(0))>>>0;const w=pool[hsh%pool.length];
-  return '<div class="wotd"><div class="row between"><span class="eyebrow">'+(C.code==="id"?"Kata hari ini · Mot du jour":"Mot du jour · Word of the day")+'</span><button class="say" data-act="say" data-t="'+esc(w[1])+'" aria-label="🔊">🔊</button></div>'+
+  return '<div class="wotd"><div class="row between"><span class="eyebrow">'+(C.code==="id"?"Kata hari ini · Mot du jour":UIL==="en"?"Mot du jour · Word of the day":"Mot du jour")+'</span><button class="say" data-act="say" data-t="'+esc(w[1])+'" aria-label="🔊">🔊</button></div>'+
     '<div class="wrow"><span class="wem">'+w[0]+'</span><div><b class="ww">'+esc(w[1])+'</b><span class="wp">'+esc(w[3]||"")+'</span></div></div><p>'+esc(w[2])+'</p></div>';
 }
 function weekBars(){
@@ -1631,7 +1643,8 @@ function itemBtn0(it){
 function path(){
   CUR=nextItem();
   let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
-  if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>: a dialogue, a few questions, short notes, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
+  if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
+  else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>: a dialogue, a few questions, short notes, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
   else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
   if(C.code==="fr"&&C.units.some(u=>u.n===1)){const ol=[].concat(...[1,2].map(n=>(C.units.find(u=>u.n===n)||{items:[]}).items.filter(i=>i.type==="lesson"))),od=ol.filter(itemDone).length;
@@ -2096,7 +2109,7 @@ function mistSession(){
 function fmtTime(sec){const m=Math.round(sec/60);return m<60?m+" "+t.min:Math.floor(m/60)+" "+t.h+" "+pad(m%60);}
 function stats(){
   const s=streakInfo(),lv=levelOf(P.xp),days=Object.values(P.days),sec=days.reduce((a,d)=>a+(d.sec||0),0),q=days.reduce((a,d)=>a+(d.q||0),0),ok=days.reduce((a,d)=>a+(d.ok||0),0);
-  const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=C.ui==="fr"&&UIL!=="en"?0:1;
+  const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=UIL!=="en"?0:1;
   const today=dkey(),td=new Date(),m0=new Date(td.getFullYear(),td.getMonth(),1),off=(m0.getDay()+6)%7,nd=new Date(td.getFullYear(),td.getMonth()+1,0).getDate();
   let cal='<div class="cal">'+t.days.map(d=>'<b>'+d+'</b>').join("")+'<i class="pad"></i>'.repeat(off);let actN=0,goalN=0;
   for(let d=1;d<=nd;d++){const k=dkey(new Date(td.getFullYear(),td.getMonth(),d)),x=P.days[k]?P.days[k].xp:0,fut=k>today;if(x>0)actN++;if(x>=P.goal)goalN++;

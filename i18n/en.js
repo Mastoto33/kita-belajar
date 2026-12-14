@@ -405,6 +405,8 @@ const s = {
 "Aucune voix indonésienne installée. Sur Android : Paramètres › Synthèse vocale › ajouter l'indonésien. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.": "No Indonesian voice installed. Android: Settings › Text-to-speech › add Indonesian. iPhone: Settings › Accessibility › Spoken Content › Voices.",
 "Pas de voix indonésienne sur cet appareil. Lis à voix haute 😉": "No Indonesian voice on this device. Read it out loud!",
 "Langue de l'appli": "App language",
+"Profil et compte": "Profile and account",
+"Mot du jour": "Word of the day",
 "J'apprends": "I'm learning",
 "Nouveau départ": "Fresh start",
 "Pour apprendre le français, passe l'appli en anglais ou en indonésien.": "To learn French, switch the app to English or Indonesian.",

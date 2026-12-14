@@ -1044,6 +1044,13 @@ img.avatar.ph{object-fit:cover;padding:0}
 .hlang .hl-ui{font:600 11px var(--body);letter-spacing:.04em;border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--muted)}
 .hlang.sm{height:34px;padding:0 8px;border:1px solid var(--line);background:var(--card);border-radius:17px;gap:6px}
 .lswdlg h2{margin:0;font-size:20px}
+.hme{position:relative;border:0;background:none;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
+.hme .avatar{width:34px;height:34px;font-size:14px;box-shadow:0 0 0 1px var(--line)}
+.hme.on .avatar,.hme:hover .avatar{box-shadow:0 0 0 2px var(--accent)}
+.hme-dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2E8B57;border:2px solid var(--bg)}
+.hright{display:flex;align-items:center;gap:10px}
+[data-dev=tel] .hme .avatar,[data-dev=tab] .hme .avatar{width:40px;height:40px}
+[data-dev=pc] .hright{grid-column:3;justify-self:end}
 .lswdlg .eyebrow{display:block;margin-bottom:8px}
 .lsw-ui{flex-wrap:wrap}
 .lsw-ui .btn{display:inline-flex;align-items:center;gap:6px}
