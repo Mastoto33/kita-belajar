@@ -1587,6 +1587,21 @@ a.btn{text-decoration:none}
 .faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
 .faq summary{cursor:pointer;font-weight:600}.faq details p{margin:8px 0 0}
 @media (max-width:640px){.vexp li{grid-template-columns:1fr}}
+/* Fiche ville enrichie (façon Wikivoyage) */
+.cxintro{margin:18px 0 6px}.cxintro h2{margin:0 0 8px}.cxintro p{margin:0 0 10px;font-size:16px;line-height:1.6}
+.cxh{margin:18px 0 10px;font:600 15px var(--display)}
+.cxq{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.cxqi{flex:0 0 min(240px,72%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.cxqi b{font:600 15px var(--display)}
+.cxtabs{display:flex;overflow-x:auto;gap:2px;margin-top:16px;scrollbar-width:none}.cxtabs::-webkit-scrollbar{display:none}
+.cxtabs button{flex:1 0 auto;padding:8px 12px}
+.cxl{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.cxl li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;animation:cxin .35s ease both}
+.cxl li:nth-child(2){animation-delay:.04s}.cxl li:nth-child(3){animation-delay:.08s}.cxl li:nth-child(4){animation-delay:.12s}.cxl li:nth-child(5){animation-delay:.16s}.cxl li:nth-child(n+6){animation-delay:.2s}
+.cxl p{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink2,var(--ink))}
+.cxn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 13px var(--display)}
+@keyframes cxin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cxl li{animation:none}}
 </style>
 </head>
 <body>
