@@ -1594,6 +1594,8 @@ function path(){
   if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>: a dialogue, a few questions, short notes, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
   else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
+  if(C.code==="fr"&&C.units.some(u=>u.n===1)){const ol=[].concat(...[1,2].map(n=>(C.units.find(u=>u.n===n)||{items:[]}).items.filter(i=>i.type==="lesson"))),od=ol.filter(itemDone).length;
+    h+='<div class="card plain row between"><span><b>Atelier · Premiers pas</b><br><span class="small muted">Les premières leçons de l\'appli</span> <span class="small muted">· '+od+' / '+ol.length+'</span></span><button class="btn sm" data-act="atelier">Ouvrir ↓</button></div>';}
   C.levels.forEach(lv=>{
     const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
     h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
@@ -2482,6 +2484,7 @@ document.addEventListener("click",async e=>{
     case "gorder":gameNewOrder();window.scrollTo(0,0);break;
     case "openunit":{const u=C.units.find(x=>x.n===+el.dataset.n);if(!u)return;const ls_=u.items.filter(i=>i.type==="lesson"),f=ls_.find(i=>!itemDone(i))||ls_[0];if(f)openItem(f.id);return;}
     case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}
+    case "atelier":{P.open=P.open||{};P.open[1]=true;P.open[2]=true;path.scrolled=true;save();render();const u=document.getElementById("unit-1");if(u)try{u.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}return;}
     case "open":openItem(el.dataset.id);return;
     case "say":hush();speak(el.dataset.t,el.dataset.w);return;
     /* accueil */
