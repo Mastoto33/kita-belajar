@@ -67,7 +67,7 @@
  {id:"orleans",n:"Orléans",k:"FR-CVL",w:"Orléans",en:"Joan of Arc's city and the start of the Loire by bike",days:"1-2 d",air:"—",airN:"Fly to Paris",season:"Apr.-Oct.; Fêtes johanniques in early May",near:["Château de Chambord"],src:"https://www.votretourdumonde.com/que-faire-a-orleans-val-de-loire/",
   get:"Train from Paris Austerlitz: about 1 h.",move:"Tram and bikes; La Loire à Vélo follows the river in both directions.",
   tip:"Go out on a traditional Loire boat at sunset from Combleux, a little village of boatmen 10 km upstream."},
- {id:"clermont-ferrand",n:"Clermont-Ferrand",k:"FR-ARA",w:"Clermont-Ferrand",en:"A black-stone cathedral at the foot of the volcanoes",days:"2-3 d",air:"CFE",airN:"Clermont-Ferrand Auvergne",season:"May-Oct.",near:[],src:"https://www.votretourdumonde.com/que-visiter-en-auvergne/",
+ {id:"clermont-ferrand",n:"Clermont-Ferrand",k:"FR-ARA",w:"Clermont-Ferrand Cathedral",en:"A black-stone cathedral at the foot of the volcanoes",days:"2-3 d",air:"CFE",airN:"Clermont-Ferrand Auvergne",season:"May-Oct.",near:[],src:"https://www.votretourdumonde.com/que-visiter-en-auvergne/",
   get:"Train from Paris Bercy: about 3 h 30.",move:"Tram in town; a car is needed for the volcanoes and villages.",
   tip:"Climb the Puy Pariou at sunset for a view of the whole chain of volcanoes, then taste the five AOP cheeses of the Auvergne."},
  {id:"le-puy",n:"Le Puy-en-Velay",k:"FR-ARA",w:"Le Puy-en-Velay",en:"Volcanic peaks, chapels on rocks and the Way of St James",days:"1-2 d",air:"—",airN:"Fly to Lyon",season:"May-Sept.",near:[],src:"https://www.votretourdumonde.com/que-visiter-en-haute-loire/",

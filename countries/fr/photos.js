@@ -81,7 +81,16 @@ window.PHOTOPICK={
 "Farinata": "Socca in Nice.jpg",
 "Arras": "Grand-Place d'Arras - 06.jpg",
 "Accras de morue": "Accras de morue 2.jpg",
-"Louvre-Lens": "Le Louvre-Lens - Bollaert J1.jpg"
+"Louvre-Lens": "Le Louvre-Lens - Bollaert J1.jpg",
+"Petite France": "Straßburg (Frankreich), Petite France -- 2011 -- 1759.jpg",
+"Loire à Vélo": "Loire à vélo, La Chapelle-aux-Naux.JPG",
+"Bouillon d'awara": "Awara Broth on Easter Sunday.jpg",
+"Giants of the north": "Cinquième forum des Géants à Cambrai 2025 - 02.jpg",
+"Dunkirk Carnival": "SG107557.jpg",
+"Festival of Lights (Lyon)": "Fête des Lumières (Lyon, 2025, 8).jpg",
+"Carnival": "Carnaval tropical Paris 2014 Golden Stars 114 Guadeloupe.jpg",
+"Capitole de Toulouse": "Capitole Toulouse - Le donjon.jpg",
+"Cassava": "Cassava1 (3945716612).jpg"
 };
 window.PHOTOQ={
 "Colombo (dish)": "colombo poulet Guadeloupe",
