@@ -575,7 +575,7 @@ function barNav(){const root=["home","path","classes","map","culture","me"].incl
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 /* pastilles défilantes : la sous-rubrique active reste visible */
 function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
-function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();if(UID){const bb=$("#bback");if(bb)trNode(bb);}pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")mapInit();if(window.MEDIA)hydrateWp();}
+function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();if(UID){const bb=$("#bback");if(bb)trNode(bb);}pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")mapInit();if(window.MEDIA)hydrateWp();lswRender();}
 function render0(){
   if(RECOVER)return recoverView();
   if(ROUTE.v==="u")return pubView();
@@ -1286,8 +1286,42 @@ function topbar(back){return back?'<div class="top"><button class="linkbtn" data
 function barStats(){if(!P||!C)return;const dev=DEV(),mag='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
   /* en-tête dépouillé : la recherche (et sur PC la langue apprise). Série et XP vivent sur l'accueil et dans Profil. */
   $("#barR").innerHTML=dev==="pc"&&PLAT()
-    ?'<button class="hsearch" data-act="tab" data-v="search">'+mag+'<span>Rechercher un mot, une province, un plat…</span><kbd>Ctrl K</kbd></button><button class="hlang" data-act="tab" data-v="me" title="'+esc(C.name)+'">'+FLAG(C.code)+'<span>'+esc(C.name)+'</span></button>'
-    :'<button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher">'+mag+'</button>';}
+    ?'<button class="hsearch" data-act="tab" data-v="search">'+mag+'<span>Rechercher un mot, une province, un plat…</span><kbd>Ctrl K</kbd></button>'+lswBtn(true)
+    :lswBtn(false)+'<button class="sbtn" data-act="tab" data-v="search" aria-label="Rechercher">'+mag+'</button>';}
+/* ---------- Sélecteur de langues, ouvert depuis l'en-tête sur tous les écrans :
+   langue de l'appli (FR / EN / ID) et langue apprise (= plateforme pays), à tout moment.
+   Changer de langue apprise passe sur le profil de cette langue (même prénom), ou le crée : chaque langue garde sa progression. ---------- */
+let LSW=false;
+/* noms des langues apprises et de leur pays, déjà dans la langue de l'interface (.notr : le dictionnaire France change « Indonésie » en « France ») */
+const LNAMES={fr:{id:["Indonésien","Indonésie"],fr:["Français","France"]},en:{id:["Indonesian","Indonesia"],fr:["French","France"]},id:{id:["Bahasa Indonesia","Indonesia"],fr:["Bahasa Prancis","Prancis"]}};
+const LN=c=>(LNAMES[UIL]||LNAMES.fr)[c]||[c,c];
+function lswBtn(pc){const ul=UIL.toUpperCase(),nm=LN(C.code)[0];
+  return '<button class="hlang'+(pc?"":" sm")+'" data-act="lsw" aria-haspopup="dialog" aria-label="Langues">'+FLAG(C.code)+(pc?'<span class="notr">'+esc(nm)+'</span>':"")+'<span class="hl-ui notr">'+ul+'</span></button>';}
+function learnOpts(){const o=(LEARNS[UIL]||["id"]).slice();if(C&&!o.includes(C.code))o.unshift(C.code);return o.filter(c=>COURSES[c]&&LNAMES.fr[c]);}
+function profFor(code){if(!P)return null;const all=Object.values(DB.profiles).filter(p=>p.course===code),nm=String(P.name||"").trim().toLowerCase();
+  return all.find(p=>String(p.name||"").trim().toLowerCase()===nm)||all.sort((a,b)=>(b.updated||0)-(a.updated||0))[0]||null;}
+function learnCards(){const o=learnOpts();return '<div class="stack lsw-learn">'+o.map(c=>{const on=C&&C.code===c,q=profFor(c),n=q?Object.values(q.L||{}).filter(x=>x&&x.done).length:0;
+    return '<button class="pickc lang'+(on?" on":"")+'" data-act="learn" data-c="'+c+'" aria-pressed="'+on+'">'+FLAG(c)+'<span><b class="notr">'+esc(LN(c)[0])+'</b><span class="muted small"><span class="notr">'+esc(LN(c)[1])+'</span> · <span>'+esc(on?"En cours":q?n+" leçon"+(n>1?"s":"")+" faite"+(n>1?"s":""):"Nouveau départ")+'</span></span></span><span class="go" aria-hidden="true">'+(on?ik("check"):"→")+'</span></button>';}).join("")+'</div>'+
+  (o.length<2?'<p class="small muted">Pour apprendre le français, passe l\'appli en anglais ou en indonésien.</p>':'<p class="small muted">Chaque langue garde sa progression : passe de l\'une à l\'autre quand tu veux.</p>');}
+function uiLangBtns(){return '<div class="seg notr lsw-ui">'+UILANGS.map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'" aria-pressed="'+(UIL===x[0])+'">'+FLAG(x[0],"sm")+' '+esc(x[1])+'</button>').join("")+'</div>';}
+function lswRender(){let b=document.getElementById("lswbox");if(!b){b=document.createElement("div");b.id="lswbox";document.body.appendChild(b);}
+  if(!LSW||!P||!C){b.innerHTML="";return;}
+  const had=b.innerHTML!=="";
+  b.innerHTML='<div class="sheetbg" data-act="lswx"></div><section class="psheet pdlg lswdlg" role="dialog" aria-modal="true" aria-labelledby="lswh"><span class="handle" aria-hidden="true"></span>'+
+   '<div class="row between"><h2 id="lswh">Langues</h2><button class="linkbtn" data-act="lswx" aria-label="Fermer">'+ik("cross")+'</button></div>'+
+   '<div><span class="eyebrow">Langue de l\'appli</span>'+uiLangBtns()+'</div>'+
+   '<div><span class="eyebrow">J\'apprends</span>'+learnCards()+'</div></section>';
+  trNode(b);
+  if(!had){const f=b.querySelector(".lsw-ui .on");if(f)try{f.focus({preventScroll:true});}catch(e){}}}
+async function switchCourse(code){
+  if(!P||!COURSES[code])return;LSW=false;
+  if(C&&C.code===code){lswRender();return;}
+  let q=profFor(code);
+  if(!q){q=newProfile(P.name,code);["photo","goal","slow","fx"].forEach(k=>{if(P[k]!==undefined)q[k]=P[k];});DB.profiles[q.id]=q;}
+  q.ui=UIL;DB.cur=q.id;P=q;
+  try{history.replaceState(null,"","#home");}catch(e){}
+  save();lswRender();
+  await loadCourse(code);go("home");toast((UIL==="fr"?"Tu apprends maintenant le ":UIL==="id"?"Sekarang belajar bahasa ":"Now learning ")+(UIL==="fr"?LN(code)[0].toLowerCase():UIL==="id"?LN(code)[1]:LN(code)[0]));}
 function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
@@ -1419,7 +1453,8 @@ function welcome(){
     '<span class="eyebrow">Ce qui t\'attend</span><ul class="hs-off">'+H.offer.map(o=>'<li>'+ik(o[0])+'<span>'+esc(o[1])+'</span></li>').join("")+'</ul>'+
     '<button class="btn primary block" data-act="wgo">'+esc(H.cta)+'</button></section>'
    :'<p class="small muted center">Touche une arche pour voir ce qui t\'attend.</p>')+
-  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil.</p>')+'</div>';
+  (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil.</p>')+
+  '<p class="center small"><button class="linkbtn small notr" data-act="uireset">'+FLAG(UIL,"sm")+(UILANGS.find(x=>x[0]===UIL)||UILANGS[0])[1]+'</button></p></div>';
   const inp=$("#wname");if(inp)inp.addEventListener("input",()=>{W.name=inp.value;});
   if(H){const s=document.querySelector(".hubsheet");if(s&&s.scrollIntoView)setTimeout(()=>s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"}),60);}
 }
@@ -2326,7 +2361,8 @@ function me(){
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
     '<p class="small '+(v?"":"muted")+'">'+esc(v?t.voiceOk(v.name):t.voiceKo)+'</p></div>'+
-    '<div class="card plain"><h3>Langue de l\'appli</h3><div class="seg notr">'+UILANGS.map(x=>'<button class="btn sm'+(UIL===x[0]?" on":"")+'" data-act="uilang" data-l="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div>'+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
+    '<div class="card plain"><h3>J\'apprends</h3>'+learnCards()+'</div>'+
+    '<div class="card plain"><h3>Langue de l\'appli</h3>'+uiLangBtns()+(UIL!=="fr"&&C.code==="id"?'<p class="small muted">Les leçons sont encore expliquées en français : leur traduction arrive petit à petit.</p>':"")+'</div>'+
     '<div class="card plain"><h3>'+esc(t.theme)+'</h3><div class="seg">'+t.themes.map(x=>'<button class="btn sm'+(DB.theme===x[0]?" on":"")+'" data-act="theme" data-th="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
     '<div class="card plain"><h3>Affichage</h3><p class="small muted">Automatique : l\'appli s\'adapte à ton appareil (souris ou doigt, taille de l\'écran).</p><div class="seg">'+[["auto","Automatique"],["pc","Ordinateur"],["tab","Tablette"],["tel","Téléphone"]].map(x=>'<button class="btn sm'+((DB.dev||"auto")===x[0]?" on":"")+'" data-act="dev" data-d="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
     '<div class="card plain"><h3>'+esc(t.profiles)+'</h3><div class="stack">'+profs.map(p=>'<div class="prof'+(p.id===P.id?" cur":"")+'">'+avatarHtml(p)+'<span class="t"><b>'+esc(p.name||"—")+'</b><br><span class="small muted">'+COURSES[p.course].flag+' '+esc(COURSES[p.course].name)+' · ⭐ '+p.xp+'</span></span>'+
@@ -2495,6 +2531,9 @@ document.addEventListener("click",async e=>{
     case "say":hush();speak(el.dataset.t,el.dataset.w);return;
     /* accueil */
     case "uilang":DB.ui=el.dataset.l;if(P){P.ui=DB.ui;}await uiSet(DB.ui);save();if(window.CTXL&&window.CTXL!==DB.ui&&window.CTXL!=="fr"){location.reload();return;}if(P){await loadCourse(P.course);}render();return;
+    case "lsw":LSW=!LSW;lswRender();return;
+    case "lswx":{LSW=false;lswRender();const hb=document.querySelector(".hlang");if(hb)hb.focus();return;}
+    case "learn":await switchCourse(el.dataset.c);return;
     case "uireset":delete DB.ui;W.course=null;save();render();return;
     case "wcourse":W.course=el.dataset.c;W.name=($("#wname")||{}).value||W.name;welcome();return;
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
@@ -2605,6 +2644,7 @@ addEventListener("keydown",e=>{
     const o=scope.querySelectorAll(".opt");if(o[n-1]&&!o[n-1].disabled){e.preventDefault();o[n-1].click();}return;}
   if(e.key==="Enter"){const b=document.querySelector("#sheetgo,[data-act=srsnext],[data-act=mistnext]");if(b){e.preventDefault();b.click();return;}
     if(ROUTE.v==="lesson"&&!$("#nav").hidden){e.preventDefault();$("#next").click();}}
+  if(e.key==="Escape"&&LSW){LSW=false;lswRender();return;}
   if(e.key==="Escape"&&ROUTE.v==="lesson"){go("path");}
   if(e.key==="Escape"&&PREPG&&ROUTE.v==="prep"){PREPG=null;render();}
 });

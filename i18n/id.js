@@ -38,6 +38,10 @@ const s = {
 "Trop d'essais d'un coup : réessaie dans une heure, ou continue sans compte. · Too many attempts: try again in an hour.": "Terlalu banyak percobaan: coba lagi satu jam lagi, atau lanjut tanpa akun.",
 "Le serveur n'arrive pas à envoyer l'e-mail de confirmation. En attendant, tu peux continuer sans compte. · The server can't send the confirmation e-mail yet; you can go on without an account.": "Server belum bisa mengirim e-mail konfirmasi. Sementara itu, kamu bisa lanjut tanpa akun.",
 "Langue de l'appli": "Bahasa aplikasi",
+"J'apprends": "Saya belajar",
+"Nouveau départ": "Mulai baru",
+"Pour apprendre le français, passe l'appli en anglais ou en indonésien.": "Untuk belajar bahasa Prancis, ubah bahasa aplikasi ke bahasa Inggris atau Indonesia.",
+"Chaque langue garde sa progression : passe de l'une à l'autre quand tu veux.": "Setiap bahasa menyimpan kemajuannya sendiri: ganti kapan saja.",
 "Rechercher": "Cari", "Rechercher…": "Cari…", "Recherche": "Pencarian",
 "Que cherches-tu ?": "Kamu mencari apa?",
 "Une province, un plat, un mot…": "Kata, pelajaran…",
@@ -549,6 +553,7 @@ const s = {
 "🏁 Well done": "🏁 Bagus sekali", "💪 Challenge": "💪 Tantangan", "🎉 Lesson complete! +30 XP": "🎉 Pelajaran selesai! +30 XP", "Level A1": "Level A1", "Beginner": "Pemula", "Assessment": "Evaluasi", "🏅 Result": "🏅 Hasil", "Not passed yet": "Belum lulus", "🗣️ Speaking challenge": "🗣️ Tantangan berbicara", "They are also in your mistake notebook (🔁 Review).": "Semuanya juga ada di buku kesalahanmu (🔁 Ulang)."
 };
 const re = [
+  [/^(\d+) leçons? faites?$/, "$1 pelajaran selesai"],
   [/^Unit (\d+) passed ✓$/, "Unit $1 lulus ✓"],
   [/^Lesson (\S+) complete!$/, "Pelajaran $1 selesai!"],
 [/^depuis les années (\d+)$/,"sejak tahun $1-an"],
