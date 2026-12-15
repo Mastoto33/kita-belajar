@@ -44,25 +44,21 @@ const COURSES={
   fr:{code:"fr",flag:"🇫🇷",name:"Français",ui:"en",lang:"fr-FR",voiceRe:/^fr([-_]|$)/i,bank:false,jalan:true,theme:"#2B4A9B",
     pitch:{ayu:1.2,lea:1.1,antoine:0.85,hugo:0.92,girard:1.0,moreau:0.88,other:1},
     /* « En route » : leçons courtes façon Assimil (courses/fr/route-wNN.js -> courses/fr/dist, scripts/build-lessons.mjs).
-       Les 8 leçons du premier parcours (1.1 à 2.4, récaps et mini-tests) restent en « Atelier » : la progression déjà faite est gardée. */
-    files:["courses/fr/dist/index.js","courses/fr/u1.js","courses/fr/u2.js","courses/fr/recaps.js","courses/fr/tests.js"],lazy:"courses/fr/dist/u",
+       Un seul parcours A1 → A2 (unités 201 à 210). L'ancien « Atelier » (leçons 1.1 à 2.4) est retiré : son contenu est repris dans les leçons (route-extra.js). */
+    files:["courses/fr/dist/index.js"],lazy:"courses/fr/dist/u",
     levels:[
-      {key:"fa1",name:"En route · A1",sub:"Débutant · Beginner",units:[201,202,203,204,205],jalan:true,desc:"One short lesson a day, a review every 7 days. Ayu, a young woman from Yogyakarta, lands in Paris for a year: from your first « Bonjour » to real conversations, all the way to Normandy.",frDesc:"Une leçon courte par jour, une révision tous les 7 jours. Ayu, une jeune femme de Yogyakarta, arrive à Paris pour un an : du premier « Bonjour » aux vraies conversations, jusqu'en Normandie."},
-      {key:"fa2",name:"En route · A2",sub:"Élémentaire · Elementary",units:[206,207,208,209,210],jalan:true,desc:"Ayu starts an internship in a Lyon travel agency. Past tenses (passé composé and imparfait), future, conditional, pronouns, opinions, formal e-mails and the DELF A2 exam, from Lyon to the Alps, Marseille, Provence and Bordeaux.",frDesc:"Ayu commence un stage dans une agence de voyage lyonnaise. Les temps du passé (passé composé et imparfait), le futur, le conditionnel, les pronoms, l'opinion, l'e-mail formel et le DELF A2, de Lyon aux Alpes, à Marseille, en Provence et à Bordeaux."},
-      {key:"a1",name:"Atelier · Premiers pas",sub:"Bonus · Workshop",units:[1,2],desc:"The first lessons of the app, kept as extra practice: greetings, the alphabet, numbers, age, jobs, questions and family, with reviews and mini-tests.",frDesc:"Les premières leçons de l'appli, gardées pour s'entraîner : salutations, alphabet, nombres, âge, métiers, questions et famille, avec révisions et mini-tests."}],
+      {key:"fa",name:"En route · A1 → A2",sub:"Débutant → Élémentaire · Beginner → Elementary",units:[201,202,203,204,205,206,207,208,209,210],jalan:true,desc:"One path, ten weeks, one short lesson a day, like a school textbook: the goals and the words first, then the rule, then a dialogue where you use it, then exercises. Ayu, a young woman from Yogyakarta, lands in Paris, then works in Lyon: from your first « Bonjour » to the DELF A2.",frDesc:"Un seul parcours, dix semaines, une leçon courte par jour, comme dans un manuel : d'abord les objectifs et les mots, puis la règle, puis un dialogue qui l'utilise, puis les exercices. Ayu, une jeune femme de Yogyakarta, arrive à Paris puis travaille à Lyon : du premier « Bonjour » au DELF A2."}],
     units:[
-      {n:201,label:"Semaine 1",name:"Bienvenue à Paris",sub:"Lessons 1 to 7 · greetings, hotel, café, metro, bakery",frSub:"Leçons 1 à 7 · salutations, hôtel, café, métro, boulangerie",color:"#2B4A9B"},
-      {n:202,label:"Semaine 2",name:"La colocation",sub:"Lessons 8 to 14 · the flat, family, work, time, tastes",frSub:"Leçons 8 à 14 · l'appartement, la famille, le travail, l'heure, les goûts",color:"#1F6E5A"},
-      {n:203,label:"Semaine 3",name:"Au marché",sub:"Lessons 15 to 21 · market, cheese, cooking, restaurant, plans",frSub:"Leçons 15 à 21 · marché, fromage, cuisine, restaurant, projets",color:"#B5651D"},
-      {n:204,label:"Semaine 4",name:"Le métro et la ville",sub:"Lessons 22 to 28 · directions, museums, clothes, weather, paperwork",frSub:"Leçons 22 à 28 · itinéraires, musées, vêtements, météo, démarches",color:"#7B4FA6"},
-      {n:205,label:"Semaine 5",name:"Week-end en Normandie",sub:"Lessons 29 to 35 · train, Rouen, Mont-Saint-Michel, D-Day, first past tense",frSub:"Leçons 29 à 35 · train, Rouen, Mont-Saint-Michel, Débarquement, premier passé composé",color:"#3E6E8E"},
-      {n:206,label:"Semaine 6",name:"Lyon",sub:"Lessons 36 to 42 · passé composé, daily routine, être verbs, lui / leur, comparing",frSub:"Leçons 36 à 42 · passé composé, routine, verbes avec être, lui / leur, comparatif",color:"#9B2B3A"},
-      {n:207,label:"Semaine 7",name:"Les Alpes",sub:"Lessons 43 to 49 · imparfait, childhood, pharmacy, y and en",frSub:"Leçons 43 à 49 · imparfait, enfance, pharmacie, y et en",color:"#2F6F8F"},
-      {n:208,label:"Semaine 8",name:"Marseille",sub:"Lessons 50 to 56 · future, superlative, qui / que / où, opinions, complaints",frSub:"Leçons 50 à 56 · futur, superlatif, qui / que / où, opinion, réclamation",color:"#1F7A8C"},
-      {n:209,label:"Semaine 9",name:"La Provence",sub:"Lessons 57 to 63 · time words, celui / le mien, telling a story, feelings, formal e-mail",frSub:"Leçons 57 à 63 · repères de temps, celui / le mien, récit, sentiments, e-mail formel",color:"#7A5AA6"},
-      {n:210,label:"Semaine 10",name:"Bordeaux",sub:"Lessons 64 to 70 · si + future, adverbs, conditional, job interview, reported speech, DELF A2",frSub:"Leçons 64 à 70 · si + futur, adverbes, conditionnel, entretien, discours rapporté, DELF A2",color:"#7B2D45"},
-      {n:1,name:"Bonjour !",sub:"Hello, the alphabet, numbers",frSub:"Bonjour, l'alphabet, les nombres",color:"#1F9E89",lessons:["Bonjour !","L'alphabet et les sons","Je suis indonésienne","Les nombres de 0 à 20"]},
-      {n:2,name:"Moi et les autres",sub:"Age, jobs, questions, family",frSub:"L'âge, les métiers, les questions, la famille",color:"#2B4BEE",lessons:["J'ai 27 ans","Les métiers","Poser des questions","La famille"]}]}
+      {n:201,label:"A1 · Semaine 1",name:"Bienvenue à Paris",sub:"Lessons 1 to 7 · greetings, hotel, café, metro, bakery",frSub:"Leçons 1 à 7 · salutations, hôtel, café, métro, boulangerie",color:"#2B4A9B"},
+      {n:202,label:"A1 · Semaine 2",name:"La colocation",sub:"Lessons 8 to 14 · the flat, family, work, time, tastes",frSub:"Leçons 8 à 14 · l'appartement, la famille, le travail, l'heure, les goûts",color:"#1F6E5A"},
+      {n:203,label:"A1 · Semaine 3",name:"Au marché",sub:"Lessons 15 to 21 · market, cheese, cooking, restaurant, plans",frSub:"Leçons 15 à 21 · marché, fromage, cuisine, restaurant, projets",color:"#B5651D"},
+      {n:204,label:"A1 · Semaine 4",name:"Le métro et la ville",sub:"Lessons 22 to 28 · directions, museums, clothes, weather, paperwork",frSub:"Leçons 22 à 28 · itinéraires, musées, vêtements, météo, démarches",color:"#7B4FA6"},
+      {n:205,label:"A1 · Semaine 5",name:"Week-end en Normandie",sub:"Lessons 29 to 35 · train, Rouen, Mont-Saint-Michel, D-Day, first past tense",frSub:"Leçons 29 à 35 · train, Rouen, Mont-Saint-Michel, Débarquement, premier passé composé",color:"#3E6E8E"},
+      {n:206,label:"A2 · Semaine 6",name:"Lyon",sub:"Lessons 36 to 42 · passé composé, daily routine, être verbs, lui / leur, comparing",frSub:"Leçons 36 à 42 · passé composé, routine, verbes avec être, lui / leur, comparatif",color:"#9B2B3A"},
+      {n:207,label:"A2 · Semaine 7",name:"Les Alpes",sub:"Lessons 43 to 49 · imparfait, childhood, pharmacy, y and en",frSub:"Leçons 43 à 49 · imparfait, enfance, pharmacie, y et en",color:"#2F6F8F"},
+      {n:208,label:"A2 · Semaine 8",name:"Marseille",sub:"Lessons 50 to 56 · future, superlative, qui / que / où, opinions, complaints",frSub:"Leçons 50 à 56 · futur, superlatif, qui / que / où, opinion, réclamation",color:"#1F7A8C"},
+      {n:209,label:"A2 · Semaine 9",name:"La Provence",sub:"Lessons 57 to 63 · time words, celui / le mien, telling a story, feelings, formal e-mail",frSub:"Leçons 57 à 63 · repères de temps, celui / le mien, récit, sentiments, e-mail formel",color:"#7A5AA6"},
+      {n:210,label:"A2 · Semaine 10",name:"Bordeaux",sub:"Lessons 64 to 70 · si + future, adverbs, conditional, job interview, reported speech, DELF A2",frSub:"Leçons 64 à 70 · si + futur, adverbes, conditionnel, entretien, discours rapporté, DELF A2",color:"#7B2D45"}]}
 };
 
 /* =====================================================================
@@ -318,7 +314,7 @@ const CTRY={
   islw:{idf:"Eiffel Tower",nordest:"Strasbourg Cathedral",ouest:"Mont-Saint-Michel",sudouest:"Carcassonne",sudest:"Gorges du Verdon",dom:"Piton de la Fournaise"},
   credit:"Base map: Admin Express (IGN), Etalab open licence, via france-geojson. Overseas regions in insets, not to scale.",offLang:"French",statSrc:"INSEE estimates, 1 January 2024, rounded.",
   factsImg:"Fête de la Fédération",idSrc:"Sources: INSEE, French government, 2024-2025.",factsSrc:"Sources: INSEE, IGN, Organisation internationale de la Francophonie, UN Tourism, UNESCO, Ministry of Culture. Rounded figures.",
-  spot:"37i9dQZEVXbIPWwFssbupI",pathName:"En route · A1",hints:["Paris","croissant","Bretagne","Napoléon","fromage","Mont-Saint-Michel","merci"],
+  spot:"37i9dQZEVXbIPWwFssbupI",pathName:"En route · A1 → A2",hints:["Paris","croissant","Bretagne","Napoléon","fromage","Mont-Saint-Michel","merci"],
   vil:"village",hero:"Ayu",big:"idf"}};
 const K=()=>CTRY[C&&C.code]||CTRY.id;
 let UIDC=null;
@@ -1533,7 +1529,7 @@ function home(){
   '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+(PLAT()?village()+starterBox():'<div class="scenewrap">'+scene()+'</div>')+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
-    const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?JSTEPS.length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
+    const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?jSteps().length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
     h+='<button class="todo main" data-act="open" data-id="'+nx.id+'">'+logo("wmark")+'<span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(L&&L.sub||"")+'</span>'+(started&&nst?'<span class="meter mini"><i style="width:'+pc+'%"></i></span>':"")+'</span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
   h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
@@ -1661,8 +1657,8 @@ function itemBtn0(it){
 function path(){
   CUR=nextItem();
   let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
-  if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
-  else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>: a dialogue, a few questions, short notes, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
+  if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b>, comme dans un manuel : les objectifs et les mots, la règle, un dialogue qui l\'utilise, des exercices, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
+  else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>, like a textbook: the goals and the words, the rule, a dialogue that uses it, exercises, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
   else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
   else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
   if(C.code==="fr"&&C.units.some(u=>u.n===1)){const ol=[].concat(...[1,2].map(n=>(C.units.find(u=>u.n===n)||{items:[]}).items.filter(i=>i.type==="lesson"))),od=ol.filter(itemDone).length;
@@ -1878,37 +1874,48 @@ function recap(){
    14 bis. Jalan Bahasa : leçon courte façon Assimil (dialogue, notes, exercices, défi)
    Phase d'imprégnation jusqu'à la leçon 49, puis deuxième vague : la leçon N reprend la leçon N-49 en version active.
    ===================================================================== */
-const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["💬","Dialogue"],["📝","Notes"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
+const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["🎯","Goals"],["🧠","Rule"],["💬","Dialogue"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
+function jSteps(){return C&&C.code==="fr"?JSTEPSF:JSTEPS;}
 function jById(n){return Object.keys(LESSONS).map(k=>LESSONS[k]).find(x=>x.kind==="jalan"&&x.num===n)||null;}
 function jalan(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),active=L.num>=JWAVE,F=C.code==="fr",E=F||UIL==="en",T2=(a,b)=>F?b:a;
   if(!st.seen.includes(st.step))st.seen.push(st.step);
   let b="";
-  if(st.step===0){
+  /* Français : ordre d'un manuel. 0 objectifs + mots, 1 règle, 2 dialogue, 3 exercices, 4 défi, 5 bilan. */
+  const S=F?[-1,1,0,2,3,4][st.step]:st.step,hd=hero(L.review?"🔁":String(L.num),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji);
+  if(S===-1){
+    srsAddLesson(id);
+    b=unitVig(L.unit,"lhero")+hd+(L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
+      (L.cando&&L.cando.length?'<div class="box blue"><h3>🎯 '+(L.review?'In this review':'In this lesson, you will learn to')+'</h3><ul class="clean">'+L.cando.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul></div>':"")+
+      '<h2>🧺 '+(L.review?'Words to remember':'The words you need')+'</h2><p class="muted small">Tap a word to hear it. Say it out loud. They also go into your reviews.</p><div class="grid">'+
+      (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span>'+(w[3]?'<span class="small muted">'+esc(w[3])+'</span>':"")+'</button>').join("")+'</div>'+
+      '<p class="small muted">Next: the rule of the day, then a dialogue where you will see it in action.</p>';
+  }else if(S===0){
     const hideFr=st.reveal.hideFr,noteAt={};(L.notes||[]).forEach((n,k)=>{if(n.l!=null)(noteAt[n.l]=noteAt[n.l]||[]).push(k+1);});
-    b=unitVig(L.unit,"lhero")+hero(L.review?"🔁":String(L.num),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji)+
-      (L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
+    b=(F?'<span class="eyebrow">💬 Dialogue</span><p class="muted small">Now listen to the rule in action. The small numbers point to the rules you just read.</p>':unitVig(L.unit,"lhero")+hd)+
+      (!F&&L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
       '<div class="row"><button class="btn sm primary" data-act="play" data-d="0">'+esc(t.play)+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm '+(hideFr?"on":"")+'" data-act="reveal" data-k="hideFr">'+(hideFr?T2("👀 Afficher le français","👀 Show the English"):T2("🙈 Cacher le français","🙈 Hide the English"))+'</button></div>'+
       L.dialogues.map((d,di)=>'<div class="dlg" data-dlg="'+di+'">'+(d.title?'<h3>'+d.ico+' '+esc(d.title)+'</h3>':"")+(d.sit?'<p class="muted small">'+esc(d.sit)+'</p>':"")+
         d.lines.map((l,li)=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl">'+esc(l[2])+(di===0&&noteAt[li]?' <sup class="muted">'+noteAt[li].join(",")+'</sup>':"")+'</div><div class="tr'+(hideFr?" blur":"")+'">'+esc(l[3])+'</div></div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>').join("")+
       (L.comp&&L.comp.length?'<div class="comp"><h2>'+T2("Paham? · As-tu compris ?","Compris ? · Did you get it?")+'</h2><p class="muted small">'+T2("Quelques questions sur le dialogue, sans regarder la traduction si tu peux.","A few questions on the dialogue. Try not to look at the translation.")+'</p>'+qFlow("comp")+'</div>':"")+
       (L.pron?'<div class="box green"><h3>'+esc(t.pron)+'</h3><div class="rich">'+L.pron.html+'</div><div class="row">'+L.pron.say.map(s=>sayBtn(s)).join("")+'</div></div>':"")+
+      (F&&L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"")+
       '<p class="small muted">'+T2("Méthode : écoute le dialogue deux fois, lis-le avec la traduction, puis répète chaque phrase à voix haute.","Method: listen to the dialogue twice, read it with the translation, then repeat each sentence out loud.")+'</p>';
-  }else if(st.step===1){
+  }else if(S===1){
     srsAddLesson(id);
-    b='<span class="eyebrow">'+T2("📝 Catatan · Notes","📝 Notes")+'</span><h2>'+(L.review?T2("Ce qu'il faut retenir","What to remember"):T2("Comprendre le dialogue","Understanding the dialogue"))+'</h2>'+
+    b='<span class="eyebrow">'+T2("📝 Catatan · Notes","🧠 The rule")+'</span><h2>'+(L.review?T2("Ce qu'il faut retenir","What to remember"):T2("Comprendre le dialogue","Learn it before the dialogue"))+'</h2>'+(F&&!L.review?'<p class="muted small">Read each point, say the examples out loud. You will meet all of them in the dialogue.</p>':"")+
       (L.notes||[]).map((n,k)=>'<div class="box note'+(n.c?" yellow":"")+'"><h3><span class="nn">'+(k+1)+'</span>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+
       (L.more&&L.more.length?'<details class="more"><summary>'+T2("Pour aller plus loin · ","Going further · ")+L.more.length+' note'+(L.more.length>1?"s":"")+'</summary>'+L.more.map(n=>'<div class="box note"><h3>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+'</details>':"")+
-      '<h3>'+T2("🧺 Kosakata · Les mots de la leçon","🧺 Vocabulaire · The words of the lesson")+'</h3><p class="muted small">'+(E?'Tap to listen.':esc(t.tapListen))+(E?' They go into your reviews.':' Ils partent dans tes révisions.')+'</p><div class="grid">'+
-      (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></button>').join("")+'</div>'+
-      (L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"");
-  }else if(st.step===2){
+      (F?"":'<h3>'+T2("🧺 Kosakata · Les mots de la leçon","🧺 Vocabulaire · The words of the lesson")+'</h3><p class="muted small">'+(E?'Tap to listen.':esc(t.tapListen))+(E?' They go into your reviews.':' Ils partent dans tes révisions.')+'</p><div class="grid">'+
+      (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span></button>').join("")+'</div>')+
+      (!F&&L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"");
+  }else if(S===2){
     const ex=L.ex1||[];
     b='<span class="eyebrow">'+T2("✏️ Latihan · Exercices","✏️ Exercices · Practice")+'</span><h2>'+T2("Exercice 1 · Terjemahkan","Exercise 1 · Traduire")+'</h2><p class="muted">'+(active?T2("Traduis en indonésien, à voix haute ou par écrit, puis touche la phrase pour voir la réponse.","Translate into French, out loud or in writing, then tap the sentence to see the answer."):T2("Traduis chaque phrase dans ta tête, puis touche-la pour vérifier.","Translate each sentence in your head, then tap it to check."))+'</p><div class="stack">'+
       ex.map((x,k)=>{const o=st.reveal["x"+k],q=active?x[1]:x[0],a=active?x[0]:x[1];
         return '<button class="phr" data-act="reveal" data-k="x'+k+'" style="text-align:left"><div><div class="tl">'+(k+1)+'. '+esc(q)+'</div><div class="tr'+(o?"":" blur")+'">'+esc(o?a:"· · ·")+'</div></div></button>';}).join("")+'</div>'+
       '<h2>'+T2("Exercice 2 · Lengkapi","Exercise 2 · Compléter")+'</h2><p class="muted">'+T2("Choisis le mot qui complète la phrase.","Choose the word that completes the sentence.")+'</p>'+qFlow("quiz");
-  }else if(st.step===3){
+  }else if(S===3){
     let w=active&&!L.review?jById(L.num-JWAVE+1):null;
     if(w&&(w.stub||!w.dialogues)){const wi=w.id;ensureLesson(wi).then(()=>{if(ROUTE.v==="lesson"&&LESSONS[wi]&&!LESSONS[wi].stub)render();}).catch(()=>{});w=null;}
     b='<span class="eyebrow">'+T2("💪 Tantangan · Défi","💪 Défi · Challenge")+'</span>'+challenge(id)+
@@ -1925,7 +1932,7 @@ function jalan(){
       '<div class="box yellow"><p class="small">'+T2("Assimil conseille une leçon par jour, pas plus : la régularité compte plus que la quantité. Demain, réécoute ce dialogue une fois avant d\'attaquer le suivant.","One lesson a day is enough: regularity matters more than quantity. Tomorrow, listen to this dialogue once more before you start the next one.")+'</p></div>'+
       '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc((UIL==="en"?"Next: ":t.nextItem)+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
   }
-  frame(C&&C.code==="fr"?JSTEPSF:JSTEPS,st,b);
+  frame(jSteps(),st,b);
 }
 
 /* =====================================================================
@@ -2707,7 +2714,7 @@ document.addEventListener("click",async e=>{
   render();
 });
 $("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);st.sheet=null;if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
-$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?JSTEPS.length:t.steps.length;
+$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?jSteps().length:t.steps.length;
   st.sheet=null;if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
   if(L.kind==="test"){if(!st.submitted)return;}else finishLesson(id);
   st.step=0;go("path");});
