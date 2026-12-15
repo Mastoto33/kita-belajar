@@ -185,6 +185,7 @@ window.IMG={"Eiffel Tower":{"f":"img/fr/eiffel-tower.webp","by":"Benh LIEU SONG"
 "Aimé Césaire":{"f":"img/fr/aime-cesaire.webp","by":"Jean Baptiste Devaux","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Aime_Cesaire_2003.jpg","ratio":0.695},
 "Albert Camus":{"f":"img/fr/albert-camus.webp","by":"Photograph by United Press International","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Albert_Camus,_gagnant_de_prix_Nobel,_portrait_en_buste,_pos%C3%A9_au_bureau,_faisant_face_%C3%A0_gauche,_cigarette_de_tabagisme.jpg","ratio":0.833},
 "Zinedine Zidane":{"f":"img/fr/zinedine-zidane.webp","by":"Hadi Abyar","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg","ratio":0.754},
+"Gastronomic meal of the French":{"f":"img/fr/gastronomic-meal-of-the-french.webp","by":"Pierre-Auguste Renoir","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Renoir14.jpg","ratio":1.505},
 "Aubusson tapestry":{"f":"img/fr/aubusson-tapestry.webp","by":"Daderot","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Aubusson_-_Fables_de_La_Fontaine_1.JPG","ratio":0.75},
 "Compagnons du Tour de France":{"f":"img/fr/compagnons-du-tour-de-france.webp","by":"sybarite48","lic":"CC BY 2.0","url":"https://www.flickr.com/photos/26082117@N07/20030611706","ratio":1.51},
 "Alençon lace":{"f":"img/fr/alencon-lace.webp","by":"Anonymous Unknown author","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Strook_in_Alen%C3%A7on_naaldkant,_1750-1775.jpg","ratio":0.667},
@@ -298,4 +299,4 @@ window.IMG={"Eiffel Tower":{"f":"img/fr/eiffel-tower.webp","by":"Benh LIEU SONG"
 "Danyèl Waro":{"f":"img/fr/danyel-waro.webp","by":"Anthony Chinnici","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Danyel_waro_1.JPG","ratio":0.75},
 "Seine":{"f":"img/fr/seine.webp","by":"Mortimer62","lic":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Bercy,_Paris_01.jpg","ratio":1.5},
 "Louvre":{"f":"img/fr/louvre.webp","by":"Benh LIEU SONG ( Flickr )","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg","ratio":2.38},
-"Gastronomic meal of the French":{"f":"img/fr/gastronomic-meal-of-the-french.webp","by":"Pierre-Auguste Renoir","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Renoir14.jpg","ratio":1.505}};
+"Rhum Clément":{"f":"img/fr/rhum-clement.webp","by":"Sonnate","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rhum_Cl%C3%A9ment_en_Martinique.jpg","ratio":1.333}};
