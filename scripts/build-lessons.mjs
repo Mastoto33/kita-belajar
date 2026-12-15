@@ -10,7 +10,7 @@ const D = 'courses/id', OUT = D + '/dist';
 const files = fs.readdirSync(D).filter(f => /^jalan-w\d+\.js$/.test(f)).sort().concat(['jalan-extra.js', 'jalan-bipa.js'].filter(f => fs.existsSync(D + '/' + f)));
 const ctx = { LESSONS: {}, TESTS: {}, RECAPS: {} }; ctx.window = ctx; vm.createContext(ctx);
 for (const f of files) vm.runInContext(fs.readFileSync(D + '/' + f, 'utf8'), ctx, { filename: f });
-const L = ctx.LESSONS, KEEP = ['id', 'kind', 'unit', 'num', 'level', 'title', 'short', 'sub', 'emoji', 'goal', 'words', 'cando'];
+const L = ctx.LESSONS, KEEP = ['id', 'kind', 'unit', 'num', 'level', 'title', 'short', 'sub', 'emoji', 'goal', 'words', 'cando', 'type', 'en', 'min'];
 const idx = {}, byUnit = {};
 for (const [id, l] of Object.entries(L)) {
   const s = { stub: 1 }; KEEP.forEach(k => { if (l[k] !== undefined) s[k] = l[k]; }); if (!s.id) s.id = id; idx[id] = s;
@@ -42,7 +42,7 @@ console.log('leçons', Object.keys(L).length, 'unités', Object.keys(byUnit).len
 // Parcours de français « En route » (courses/fr/route-wNN.js) : même découpage, contenu déjà en anglais + français.
 {
   const D2 = 'courses/fr', OUT2 = D2 + '/dist';
-  const f2 = fs.existsSync(D2) ? fs.readdirSync(D2).filter(f => /^route-w\d+\.js$/.test(f)).sort().concat(['route-extra.js'].filter(f => fs.existsSync(D2 + '/' + f))) : [];
+  const f2 = fs.existsSync(D2) ? fs.readdirSync(D2).filter(f => /^a1-base\.js$/.test(f)).concat(fs.readdirSync(D2).filter(f => /^a1-u\d+\.js$/.test(f)).sort(), fs.readdirSync(D2).filter(f => /^route-w\d+\.js$/.test(f)).sort()).concat(['route-extra.js'].filter(f => fs.existsSync(D2 + '/' + f))) : [];
   if (f2.length) {
     const c2 = { LESSONS: {}, TESTS: {} }; c2.window = c2; vm.createContext(c2);
     for (const f of f2) vm.runInContext(fs.readFileSync(D2 + '/' + f, 'utf8'), c2, { filename: f });

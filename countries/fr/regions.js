@@ -11,7 +11,7 @@ window.ISLANDS=[
   ["sudest","South-East and Corsica",["FR-ARA","FR-PAC","FR-COR"]],
   ["dom","Overseas",["FR-GP","FR-MQ","FR-GF","FR-RE","FR-YT"]]];
 window.PROV={
-"FR-IDF":{n:"Île-de-France",cap:"Paris",pop:"12.4 M",area:"12,012 km²",lang:"French only (no regional language)",units:[201,202,203,204,216,222],
+"FR-IDF":{n:"Île-de-France",cap:"Paris",pop:"12.4 M",area:"12,012 km²",lang:"French only (no regional language)",units:[201,202,203,216,222],
  lead:"Paris and its region: one French person in five lives here, on 2% of the country's land. Museums, palaces and forests, all within an hour by train.",
  notes:[{t:"A region built around one city",h:"Paris itself has only 2.1 million inhabitants inside its ring road, the <b>périphérique</b>. The rest live in the <b>banlieue</b> (suburbs) and in the towns of the <i>grande couronne</i>, linked by the RER and the Transilien trains."},
   {t:"Twenty arrondissements",h:"Paris is divided into 20 <b>arrondissements</b> that spiral out like a snail shell from the Louvre (1st) to Ménilmontant (20th). Parisians say « j'habite dans le 11e » : the last two digits of the postcode tell you where."},
@@ -39,7 +39,7 @@ window.PROV={
  culture:[["Le marché de Noël","Strasbourg's Christmas market, held since 1570, is one of the oldest in Europe."],["La choucroute","Fermented cabbage with sausages and pork, served with an Alsace white wine."],["Les cigognes","Storks, nesting on roofs, are the symbol of Alsace."],["La flammekueche","A thin “tarte flambée” with cream, onions and bacon, baked in a wood oven."]],
  phrases:[["Hopla !","Come on! / There you go! (Alsatian)"],["Bredele","Little Christmas biscuits"],["Gueule de bois","Hangover (and a lot of champagne jokes)"]],
  places:[["La Petite France","Strasbourg's old tanners' quarter: canals and half-timbered houses, best by boat."],["Colmar","The “Little Venice” district; a base for the Alsace wine route."],["Reims","The cathedral where French kings were crowned, then a champagne house visit."],["Nancy","Place Stanislas, one of the most beautiful squares in Europe, lit up at night."]]},
-"FR-NOR":{n:"Normandy",cap:"Rouen",pop:"3.3 M",area:"29,907 km²",lang:"Norman",since:2016,units:[205],
+"FR-NOR":{n:"Normandy",cap:"Rouen",pop:"3.3 M",area:"29,907 km²",lang:"Norman",since:2016,units:[204],
  lead:"Green pastures, apple orchards, cliffs and the beaches of D-Day: the region of cream, cider, camembert and the painters who invented Impressionism.",
  notes:[{t:"The Vikings' land",h:"Normandy owes its name to the <b>Normands</b>, “men of the North”, Vikings who settled here in 911. Their duke William conquered England in 1066."},
   {t:"D-Day",h:"On 6 June 1944, Allied troops landed on five beaches (Utah, Omaha, Gold, Juno, Sword). Museums and cemeteries along the coast tell the story."},

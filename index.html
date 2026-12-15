@@ -1663,6 +1663,45 @@ a.btn{text-decoration:none}
 [data-dev=tel] .tab.on .ico{padding:3px 14px}
 [data-dev=tel] body.tabs-away .tabs{transform:translateY(110%)}
 [data-dev=pc] .hgrid.carnet{grid-template-columns:minmax(0,1fr) 340px}
+
+/* ============ V2 : leçons « par point de langue », page du niveau, Mémo ============ */
+.gobj{border-radius:16px;background:var(--accent-soft);padding:12px 14px;margin:6px 0 4px}.gobj p{margin:4px 0 0;font-weight:500}
+.gplan{margin:4px 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.grule{font-size:16px;line-height:1.55;margin:6px 0 10px}.grule p{margin:0 0 6px}
+.gtw{overflow-x:auto;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.gtab{width:100%;border-collapse:collapse;font-size:15px}
+.gtab th{text-align:left;font:600 11.5px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);background:var(--sand)}
+.gtab td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.gtab tr:last-child td{border-bottom:0}
+.gtab td.gsay{width:40px;padding:4px 8px 4px 0;text-align:right}.gtab .say{width:32px;height:32px;display:inline-grid;place-items:center}
+.gtab .say .ik{width:16px;height:16px}
+.gnote{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.5}
+.gnote.warn{border-color:var(--red);background:var(--red-soft)}.gnote.pron{border-color:var(--yellow);background:var(--yellow-soft)}
+.gex{margin-top:16px}
+.gdlg{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.gl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start}
+.gl .who{font:600 12px var(--body);color:var(--muted);padding-top:10px;min-width:64px}
+.gl .gb{background:var(--sand);border-radius:4px 16px 16px 16px;padding:9px 12px;display:flex;flex-direction:column;gap:2px}
+.gl.me .gb{background:var(--accent-soft)}.gl.me .who{color:var(--accent)}
+.gl .fr{font-size:16px}.gl .en{font-size:13.5px;color:var(--muted)}.gl .en.blur{filter:blur(5px)}
+.gl .say{width:34px;height:34px;display:grid;place-items:center;margin-top:4px}.gl .say .ik{width:16px;height:16px}
+.learnbox{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;margin:10px 0 16px;display:flex;flex-direction:column;gap:6px}
+.learnbox h2{margin:0}.learnbox p{margin:0}
+.memotabs{margin:8px 0 14px}
+.memou{margin:18px 0 8px;font-size:17px}
+details.memo{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+details.memo>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+details.memo>summary::-webkit-details-marker{display:none}
+details.memo>summary>span:nth-child(2),details.memo>summary>span:only-child{flex:1}
+details.memo .mnum{width:28px;height:28px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font:600 12.5px var(--body);flex:none}
+details.memo.done .mnum{background:var(--accent);color:var(--accent-ink)}
+details.memo>summary .ik{width:16px;height:16px;color:var(--green)}
+.memob{padding:0 14px 12px}.memob h4{margin:12px 0 4px;font-size:15px}
+.conjg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cj{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px}
+.cjh{border:0;background:none;padding:0 0 6px;display:flex;flex-direction:column;align-items:flex-start;color:var(--ink);font:inherit}.cjh b{font-size:16px}
+.cj table{width:100%;border-collapse:collapse;font-size:14px}.cj td{padding:3px 0}.cj td:first-child{width:46%;font-size:12.5px}
+.cj .say{width:26px;height:26px;display:grid;place-items:center;border:0;background:none}.cj .say .ik{width:14px;height:14px}
+.afx p{margin:4px 0 0}.afx-h{font:600 18px var(--display);color:var(--accent)}
 </style>
 </head>
 <body>
