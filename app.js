@@ -525,7 +525,7 @@ function parseHash(){
   if((m=/^c\/(\d+)$/.exec(h))&&window.CATALOG&&CATALOG[+m[1]])return {v:"cat",id:m[1]};
   if((m=/^v\/([a-z0-9-]+)$/.exec(h))&&window.CITIES&&CITIES.some(x=>x.id===m[1]))return {v:"ville",id:m[1]};
   if((m=/^it\/([a-z0-9-]+)$/.exec(h))&&window.ITINS&&ITINS.some(x=>x.id===m[1]))return {v:"it",id:m[1]};
-  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start","culture","music","trends","spots","carte","prep","been"].includes(h))return {v:h};
+  if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start","culture","music","trends","spots","carte","prep","been","settings"].includes(h))return {v:h};
   return {v:"home"};
 }
 function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="ville"?"#v/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
@@ -560,24 +560,31 @@ applyDev();
 let DEVT=0;addEventListener("resize",()=>{clearTimeout(DEVT);DEVT=setTimeout(()=>{if(applyDev()&&P&&C&&ROUTE.v!=="lesson")render();},150);});
 try{matchMedia("(pointer:fine)").addEventListener("change",()=>{if(applyDev()&&P&&C)render();});}catch(e){}
 /* Grandes entrées. Téléphone : 5 onglets, Ma prof rangée dans Apprendre. PC et tablette : Ma prof a sa propre entrée. */
-const NAVL={home:["Accueil","Accueil"],path:["Apprendre","Apprendre"],classes:["Ma prof","Ma prof"],map:["Voyage & découverte","Voyage"],culture:["Pop-culture & actu","Culture"],me:["Profil","Profil"]};
-function tabRoutes(){return PLAT()?(DEV()==="tel"?["home","path","map","culture","me"]:["home","path","classes","map","culture","me"]):["home","path","review","stats","me"];}
-function tabOf(v){if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
+const NAVL={home:["Apprendre","Apprendre"],review:["Réviser","Réviser"],map:["Découvrir","Découvrir"],me:["Carnet","Carnet"]};
+/* V2 : 4 onglets identiques sur tous les appareils et pour tous les pays. Ce qui sort de la V1 (voyage pratique, actus, musique) est masqué, pas supprimé. */
+const HIDDEN=["culture","music","trends","spots","prep","itins","it"];
+function tabRoutes(){return PLAT()?["home","review","map","me"]:["home","path","review","stats","me"];}
+function tabOf(v){if(PLAT()){if(["path","lesson","bank","placement","start","classes"].includes(v))return "home";if(["provinces","facts","prov","game","catalog","cat","carte","ville","history","figures","quiz","favs"].includes(v))return "map";if(["stats","been","settings"].includes(v))return "me";return v;}if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
 /* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
-const SUBS={path:[["path","Parcours"],["review","Réviser"]],map:[["map","Explorer"],["catalog","À goûter, à voir"],["spots","Bonnes adresses"],["prep","Préparer mon voyage"]],culture:[["culture","Actualités"],["music","Musique & tendances"],["history","Histoire & figures"],["quiz","Quiz"]],me:[["me","Profil"],["stats","Progrès"],["favs","Favoris"],["been","Carnet de voyage"]]};
+const SUBS={home:[["home","Aujourd'hui"],["path","Mon parcours"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["stats","Statistiques"],["been","Lieux visités"],["settings","Réglages"]]};
+function homeSubs(){const a=SUBS.home.slice();if(C&&C.code==="id"&&window.placementView)a.splice(2,0,["placement","Test de niveau"]);return a;}
 /* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
-function subOf(v){return ({carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",itins:"prep",it:"prep",trends:"music",figures:"history",lesson:"path",bank:"path",placement:"path"})[v]||v;}
-const LABEL={start:"Par où commencer ?",placement:"Test de placement",home:"Accueil",path:"Apprendre",review:"Réviser",stats:"Progrès",classes:"Ma prof",map:"Voyage & découverte",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Provinces",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Profil",search:"Recherche"};
+function subOf(v){return ({carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",figures:"history",quiz:"history",lesson:"path",bank:"path",start:"home"})[v]||v;}
+const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Apprendre",path:"Mon parcours",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Carnet",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),dev=DEV(),sv=subOf(ROUTE.v),base=t.tabsBase||t.tabs;
-  const due=P?srsDue().length+mistValid().length:0,badge=plat?"path":"review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
+  const due=P?srsDue().length+mistValid().length:0,badge="review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
   const lab=(r,i)=>plat?NAVL[r][dev==="pc"?0:1]:base[i][1];
   let h='<button class="side-brand" data-act="tab" data-v="home" aria-label="Accueil">'+logo()+'<span class="wm">kita<span>belajar</span></span></button>';
   map.forEach((r,i)=>{const on=r===cur,me=r==="me"&&plat&&dev==="tab";
-    h+='<button class="tab'+(on?" on":"")+(me?" tme":"")+'" data-act="tab" data-v="'+r+'"'+(on?' aria-current="page"':"")+'><span class="ico">'+(me?avatarHtml():ICONS[plat&&r==="path"?"learn":r])+'</span><span class="tlab">'+esc(lab(r,i))+'</span>'+(r===badge?dot:"")+'</button>';
-    if(plat&&dev==="pc"&&on&&SUBS[r])h+='<div class="subs">'+SUBS[r].map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'"'+(y[0]===sv?' aria-current="page"':"")+'>'+esc(y[1])+'</button>').join("")+'</div>';});
+    h+='<button class="tab'+(on?" on":"")+(me?" tme":"")+'" data-act="tab" data-v="'+r+'"'+(on?' aria-current="page"':"")+'><span class="ico">'+(me?avatarHtml():ICONS[plat&&r==="home"?"learn":r])+'</span><span class="tlab">'+esc(lab(r,i))+'</span>'+(r===badge?dot:"")+'</button>';
+    const SB=r==="home"?homeSubs():SUBS[r];if(plat&&dev==="pc"&&on&&SB)h+='<div class="subs">'+SB.map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'"'+(y[0]===sv?' aria-current="page"':"")+'>'+esc(y[1])+'</button>').join("")+'</div>';});
   $("#tabs-in").innerHTML=h;
+  $("#tabs-in").style.setProperty("--ntabs",map.length);
 }
+/* téléphone : la barre d'onglets s'efface en descendant et revient dès qu'on remonte (plus de place pour le contenu) */
+let SCY=0;addEventListener("scroll",()=>{const y=scrollY,b=document.body;if(DEV()!=="tel"){b.classList.remove("tabs-away");SCY=y;return;}
+  if(y>SCY+8&&y>120)b.classList.add("tabs-away");else if(y<SCY-8||y<60)b.classList.remove("tabs-away");if(Math.abs(y-SCY)>8)SCY=y;},{passive:true});
 function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   if(top!=="home"&&top!==v||["prov","cat","it","ville"].includes(v))c.push([top,LABEL[top]]);
   if(v==="prov"){c.push(["provinces","Provinces"]);c.push([null,PROV[ROUTE.id]?PROV[ROUTE.id].n:""]);}
@@ -586,11 +593,11 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   else if(v==="ville"){const ci=(window.CITIES||[]).find(x=>x.id===ROUTE.id);c.push([null,ci?ci.n:""]);}
   else if(v!=="home")c.push([null,LABEL[v]||""]);
   return c;}
-function barNav(){const root=["home","path","classes","map","culture","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
+function barNav(){const root=["home","review","map","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 /* pastilles défilantes : la sous-rubrique active reste visible */
 function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
-function render(){document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();if(UID){const bb=$("#bback");if(bb)trNode(bb);}pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte")mapInit();if(window.MEDIA)hydrateWp();lswRender();}
+function render(){document.body.classList.remove("tabs-away");document.documentElement.dataset.brand=P&&C?C.code:"neutre";applyDev();render0();afterRender();if(UID){const bb=$("#bback");if(bb)trNode(bb);}pillsInView();if(P&&C&&ROUTE.v!=="lesson")try{checkBadges();}catch(e){}if(ROUTE.v==="carte"||ROUTE.v==="map"&&PLAT())mapInit();if(window.MEDIA)hydrateWp();lswRender();}
 function render0(){
   if(RECOVER)return recoverView();
   if(ROUTE.v==="u")return pubView();
@@ -608,9 +615,10 @@ function render0(){
   if(v==="path")return path();
   if(v==="review")return review();
   if(v==="stats")return stats();
-  if(v==="me")return me();
+  if(v==="me")return PLAT()?carnet():me();
+  if(v==="settings")return me();
   if(v==="search")return searchView();
-  if(PLAT()){if(v==="map")return voyHome();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov"){provView();return listDetail();}if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();if(v==="been")return beenView();}
+  if(PLAT()){if(HIDDEN.includes(v)){ROUTE={v:"map"};try{history.replaceState(null,"","#map");}catch(e){}return jelajah();}if(v==="map")return jelajah();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov"){provView();return listDetail();}if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();if(v==="been")return beenView();}
   else if(["map","carte","prep","spots","ville","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
   if(v==="start")return startView();
@@ -650,16 +658,14 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
   return s+'</svg>';}
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
 function seg2(items,cur){return '<nav class="subnav sub2" aria-label="Rubriques">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+'</button>').join("")+'</nav>';}
-function belajarNav(cur){if(!PLAT())return "";const tel=DEV()==="tel";if(cur==="classes"&&!tel)return "";const due=srsDue().length+mistValid().length;
-  return subnav([["path","Parcours"],["review","Réviser",due?(due>99?"99+":due):0]].concat(tel?[["classes","Ma prof"]]:[]),cur);}
+function belajarNav(cur){if(!PLAT()||cur==="review")return "";return subnav(homeSubs(),cur==="lesson"||cur==="bank"?"path":cur);}
 function sayaNav(cur){if(!PLAT())return "";return subnav(SUBS.me,cur).replace('class="subnav"','class="subnav keep"');}
 function jelajahNav(cur){const g=subOf(cur);let h=subnav(SUBS.map,g);
-  if(["carte","provinces","facts","game"].includes(cur))h+=seg2([["carte","Carte"],["provinces","Provinces"],["facts","Chiffres"],["game","Jeu"]],cur);
+  if(["carte","map","provinces","facts","game"].includes(cur))h+=seg2([["map","Carte"],["provinces","Régions"],["facts","Chiffres"],["game","Jeu"]],cur==="carte"?"map":cur);
   else if(cur==="prep"||cur==="itins")h+=seg2([["prep","Avant de partir"],["itins","Itinéraires"]],cur);
   return h;}
-function sejarahNav(cur){const g=subOf(cur);let h=subnav(SUBS.culture,g);
-  if(cur==="music"||cur==="trends")h+=seg2([["music","Musique"],["trends","Tendances"]],cur);
-  else if(cur==="history"||cur==="figures")h+=seg2([["history","Histoire"],["figures","Figures"]],cur);
+function sejarahNav(cur){const g=subOf(cur);let h=subnav(SUBS.map,g);
+  if(["history","figures","quiz"].includes(cur))h+=seg2([["history","Histoire"],["figures","Figures"],["quiz","Avant ou après ?"]],cur);
   return h;}
 function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>'))+
@@ -670,7 +676,7 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
 const ISLW={sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"};
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?null:isl[2];
-  let h=hero(K().nRegs,"Voyage & découverte","La carte","h1")+jelajahNav("carte")+
+  let h=hero(K().nRegs,"Découvrir","La carte","h1")+jelajahNav("carte")+
    '<div class="mapstage" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],sel:MAPSEL,hl:keys,cls:"draw",been:beenProv()}).replace(/<\/svg>$/,'<g class="mlabels"></g><g class="mpins"></g></svg>')+
    '<div class="mtop"><div class="mchips" role="tablist" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
    '<div class="mctl" role="group" aria-label="Zoom"><button data-act="mzoom" data-d="1" aria-label="Zoomer">'+ik("plus")+'</button><button data-act="mzoom" data-d="-1" aria-label="Dézoomer">'+ik("minus")+'</button><button data-act="isl" data-z="all" aria-label="Voir tout l\'archipel">'+ik("fit")+'</button>'+
@@ -755,7 +761,7 @@ function mapInit(){const S=mStage();if(!S)return;const {st,m}=S;
   if(MRO)MRO.disconnect();if("ResizeObserver" in window){MRO=new ResizeObserver(()=>{const S2=mStage();if(!S2||!MAPVB)return;const [x,y,w,h]=MAPVB,nh=w*S2.ar;if(Math.abs(nh-h)>.5){MAPVB=[x,y-(nh-h)/2,w,nh];m.setAttribute("viewBox",MAPVB.join(" "));}mDecor();});MRO.observe(m);}
   setTimeout(()=>{const hn=st.querySelector(".mhint");if(hn)hn.classList.add("out");},3200);}
 function provinces(){
-  let h=hero(K().nRegs,"Voyage & découverte","Les provinces","h1")+jelajahNav("provinces");
+  let h=hero(K().nRegs,"Découvrir","Les provinces","h1")+jelajahNav("provinces");
   ISLANDS.forEach(i=>{h+='<h2 class="islh">'+esc(i[1])+' <span class="small muted">'+i[2].length+'</span></h2><div class="stack">'+i[2].map(k=>provCard(k)).join("")+'</div>';});
   $("#app").innerHTML=h;}
 /* Grandes villes d'une province : la capitale d'abord ; une ville qui a sa fiche y renvoie, sinon recherche du catalogue. */
@@ -825,7 +831,7 @@ const SYMIC={
  "L'euro":'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22"/><path d="M42 22a12 12 0 1 0 0 20"/><path d="M18 28h18M18 36h18"/></svg>',
  _:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20"/></svg>'};
 function facts(){
-  let h=hero("","Voyage & découverte","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
+  let h=hero("","Découvrir","L'Indonésie en chiffres","h1")+jelajahNav("facts")+
    wimg(K().factsImg,"hero")+'<h2>Fiche d\'identité</h2>'+idCard(window.IDCARD||[],K().idSrc)+'<h2>Les grands chiffres</h2>'+
    '<div class="fgrid2">'+FACTS.map(f=>'<div class="fact"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FIC[f.ic]+'</svg><b>'+esc(f.v)+'</b><span>'+esc(f.l)+'</span>'+(f.s?'<i>'+esc(f.s)+'</i>':"")+'</div>').join("")+'</div>'+
    '<h2>Symboles de la nation</h2><p class="small muted">Touche un symbole pour découvrir ce qu\'il raconte.</p><div class="symgrid">'+SYMBOLS.map((x,i)=>'<details class="symc"><summary><span class="symi">'+(SYMIC[x[0]]||SYMIC._)+'</span><b class="notr">'+esc(x[0])+'</b></summary><p class="small">'+esc(x[1])+'</p></details>').join("")+'</div>'+
@@ -838,7 +844,7 @@ function evCard(e){const f=e.f!=null?FIGURES[e.f]:null,wt=MED().hist[HISTORY.ind
 /* Histoire : une frise horizontale, du passé (à gauche) à aujourd'hui (à droite). On déplie une période au clic. */
 let HERA=null;
 function history_(){const E=ERAS.filter(er=>HISTORY.some(e=>e.e===er[0])),ix=E.findIndex(er=>er[0]===HERA);
-  let h=hero(HISTORY.length+" dates","Pop-culture & actualités","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
+  let h=hero(HISTORY.length+" dates","Découvrir","L'histoire de l'Indonésie","h1")+sejarahNav("history")+
    '<p class="muted">Du plus ancien, à gauche, à aujourd\'hui, à droite. '+(DEV()==="pc"?"Clique une période pour la déplier ; les flèches du clavier passent à la suivante.":"Fais glisser la frise et touche une période pour la déplier.")+'</p>'+
    '<div class="frise" role="group" aria-label="Périodes"><span class="fline" aria-hidden="true"></span>'+E.map((er,i)=>{const ev=HISTORY.filter(e=>e.e===er[0]),on=er[0]===HERA;
      return '<button class="fera'+(on?" on":"")+'" data-act="hera" data-e="'+er[0]+'"'+(on?' aria-expanded="true"':' aria-expanded="false"')+'><span class="fdot" aria-hidden="true"></span><span class="fy">'+esc(ev[0].y)+'</span><b>'+esc(er[1])+'</b><span class="small muted">'+ev.length+' date'+(ev.length>1?"s":"")+'</span></button>';}).join("")+'</div>';
@@ -850,7 +856,7 @@ function history_(){const E=ERAS.filter(er=>HISTORY.some(e=>e.e===er[0])),ix=E.f
 function initials(n){return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("");}
 function figCard(f){return '<details class="fig"><summary>'+wimg(MED().fig[FIGURES.indexOf(f)],"face",'<span class="mono">'+esc(initials(f.n))+'</span>')+'<span class="t"><b>'+esc(f.n)+'</b><span class="small muted">'+esc(f.d)+' · '+esc(f.r)+'</span></span></summary><p>'+f.h+'</p>'+(PROV[f.p]?'<button class="btn sm" data-act="openprov" data-k="'+f.p+'">'+ik("pin")+' '+esc(PROV[f.p].n)+'</button>':"")+'</details>';}
 function figures(){
-  $("#app").innerHTML=hero(FIGURES.length+" portraits","Pop-culture & actualités","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
+  $("#app").innerHTML=hero(FIGURES.length+" portraits","Découvrir","Figures emblématiques","h1")+sejarahNav("figures")+'<div class="fgrid">'+FIGURES.map(figCard).join("")+'</div>';}
 function myIndo(){const bp=beenProv(),n=bp.length,nb=beenKeys().length;
   return '<button class="card plain myindo" data-act="tab" data-v="been"><div class="row between"><h3>Mon carnet de voyage</h3><span class="tag">'+n+' / '+K().nRegs+'</span></div>'+mapSvg({inert:true,cls:"mini",been:bp,seen:false})+
    '<p class="small muted">'+(nb?nb+" tampon"+(nb>1?"s":"")+" : les provinces visitées sont en couleur.":"Sur une fiche (province, ville, lieu, plat), touche « J'y suis allé » : ton carnet se remplit ici.")+'</p><span class="linkbtn small">Ouvrir mon carnet →</span></button>';}
@@ -859,7 +865,7 @@ const TRAVB=["stamp1","prov5","isl3","java6","reg5","zone3","outremer","food10",
 function beenView(){const bp=beenProv(),bi=beenIsl(),BK=beenKeys().sort((a,b)=>been()[b]-been()[a]),li=UIL==="fr"?0:1;
   const isFood=k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";};
   const nf=BK.filter(isFood).length,nl=BK.filter(k=>!isFood(k)&&k[0]!=="p").length;
-  let h=hero(BK.length+" tampon"+(BK.length>1?"s":""),"Profil","Mon carnet de voyage","h1")+sayaNav("been");
+  let h=hero(BK.length+" tampon"+(BK.length>1?"s":""),"Carnet","Mon carnet de voyage","h1")+sayaNav("been");
   h+='<div class="tiles sum"><div class="tile"><b>'+bp.length+'<small>/'+K().n+'</small></b><span>provinces</span></div><div class="tile"><b>'+bi.length+'<small>/'+ISLANDS.length+'</small></b><span>grandes îles</span></div><div class="tile"><b>'+nl+'</b><span>lieux et villes</span></div><div class="tile"><b>'+nf+'</b><span>plats goûtés</span></div></div>';
   h+='<div class="beenwrap"><div class="mapwrap beenmap">'+mapSvg({inert:true,been:bp,seen:false})+'<div class="legend small"><span><i class="lg been"></i>Visitée</span><span><i class="lg"></i>Encore à découvrir</span></div></div>'+
    '<div class="isl-prog">'+ISLANDS.map(i=>{const k=i[2].filter(x=>bp.includes(x)).length;return '<button class="ipr" data-act="isl" data-z="'+i[0]+'" data-go="carte"><span class="row between"><b>'+esc(i[1])+'</b><span class="small muted">'+k+' / '+i[2].length+'</span></span><span class="meter"><i style="width:'+Math.round(k/i[2].length*100)+'%"></i></span></button>';}).join("")+'</div></div>';
@@ -877,7 +883,7 @@ function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=f
 /* ---------- cours avec la prof : emplacement réservé (visio, agenda, résumés) ---------- */
 function classes(){
   const F=[["clock","Agenda des cours","Tes prochains cours, rappelés la veille."],["phone","Rejoindre en visio","Un bouton pour entrer dans le Google Meet du cours, au bon moment."],["note","Résumé de chaque séance","Ce qu'on a vu, les mots nouveaux, ajoutés à tes révisions."],["pencil","Exercices de la prof","Des devoirs choisis pour toi, corrigés dans l'appli."]];
-  $("#app").innerHTML=hero("Bientôt","Ma prof","Cours avec ma prof","h1")+belajarNav("classes")+
+  $("#app").innerHTML=hero("À venir","Apprendre","Cours avec un prof","h1")+belajarNav("classes")+
    '<div class="box empty">'+vig("duo")+'<h3>Des cours en direct, avec une vraie prof</h3><p class="muted">Bientôt, tu pourras suivre ici des cours particuliers d\'indonésien en visio, et retrouver tout ce qui va avec au même endroit que tes leçons.</p></div>'+
    '<div class="stack">'+F.map(f=>'<div class="todo soon"><span class="ico">'+ik(f[0])+'</span><span class="t"><b>'+esc(f[1])+'</b><span class="small muted">'+esc(f[2])+'</span></span><span class="tag">Bientôt</span></div>').join("")+'</div>'+
    '<p class="small muted">En attendant, continue ton parcours : les cours en direct s\'appuieront dessus.</p><button class="btn" data-act="tab" data-v="path">Reprendre le parcours →</button>';}
@@ -894,7 +900,7 @@ function catalog(){
   const G=window.CATGROUPS||[],home=CATF.c==="all"&&!CATF.mine,nm=CATALOG.filter((x,i)=>favOf(i)).length;
   const tags=home||CATF.mine?[]:CATF.c==="food"?CATTAGS.food:CATTAGS.place.filter(t_=>CATALOG.some(x=>x.g===CATF.c&&x.tg.includes(t_[0])));
   let list=CATALOG.map((x,i)=>[x,i]).filter(([x,i])=>(CATF.c==="all"||(x.g||x.c)===CATF.c)&&(!CATF.tag||x.tg.includes(CATF.tag))&&(!CATF.mine||favOf(i)));
-  let h=hero(CATALOG.length+" fiches","Voyage & découverte","À goûter, à voir","h1")+jelajahNav("catalog")+
+  let h=hero(CATALOG.length+" fiches","Découvrir","À goûter, à voir","h1")+jelajahNav("catalog")+
    '<div class="catsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="catq" class="input" type="search" placeholder="Chercher un plat, un lieu, une province…" autocomplete="off"></div>';
   if(home){
     /* entrée par grandes vignettes : on choisit un univers avant de voir les fiches */
@@ -967,7 +973,7 @@ let FAVF={ty:"all",col:null};
 const FAVTY=[["all","Tout"],["p","Régions"],["f","Plats"],["l","Lieux"],["i","Itinéraires"]];
 function favsView(){const all=Object.keys(favs()).filter(k=>favInfo(k)).sort((a,b)=>favs()[b]-favs()[a]);
   const col=FAVF.col&&cols().find(c=>c.id===FAVF.col);
-  let h=hero(all.length+" favoris","Profil",col?col.n:"Mes favoris","h1")+(col?"":sayaNav("favs")+'<button class="jprep" data-act="tab" data-v="been"><span class="di">'+ik("stamp")+'</span><span><b>Déjà visité, déjà goûté</b><span class="small muted">'+beenKeys().length+' tampon'+(beenKeys().length>1?"s":"")+' dans ton carnet de voyage · '+beenProv().length+' / '+K().nRegs+'</span></span><span class="go">→</span></button>');
+  let h=hero(all.length+" favoris","Découvrir",col?col.n:"Mes favoris","h1")+(col?"":jelajahNav("favs")+'<button class="jprep" data-act="tab" data-v="been"><span class="di">'+ik("stamp")+'</span><span><b>Déjà visité, déjà goûté</b><span class="small muted">'+beenKeys().length+' tampon'+(beenKeys().length>1?"s":"")+' dans ton carnet de voyage · '+beenProv().length+' / '+K().nRegs+'</span></span><span class="go">→</span></button>');
   if(col){const L=col.items.filter(k=>favInfo(k));
     h+='<div class="row"><button class="btn sm" data-act="colback">'+ik("back")+' Tous mes favoris</button><button class="btn sm" data-act="colren" data-c="'+col.id+'">Renommer</button><button class="btn sm danger" data-act="coldel" data-c="'+col.id+'">'+(confirm_==="col"+col.id?"Touche encore pour supprimer":"Supprimer la collection")+'</button></div>'+
       (L.length?'<div class="minilist">'+L.map(favRow).join("")+'</div>':'<div class="box empty">'+vig("rest")+'<p class="muted">Collection vide : ajoute des régions, des plats, des lieux ou des itinéraires depuis leur fiche.</p></div>');
@@ -1021,7 +1027,7 @@ function itinPts(it){const c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});const ks=[];
 function routePath(pts){if(!pts.length)return "";let d="M"+pts[0].join(" ");for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(b[0]-a[0])*.18;d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+b.join(" ");}return d;}
 function itinCard(it){return '<div class="ccat itc"><button class="ccat-b" data-act="openit" data-id="'+it.id+'">'+wimg(it.w,"cat",'<span class="cat-ph">'+vig("bromo")+'</span>')+'<span class="ccat-t"><span class="eyebrow">'+esc(it.d)+' · '+esc(it.lv)+'</span><b>'+esc(it.t)+'</b></span></button>'+favBtn("i:"+it.id)+'</div>';}
 function itins(){const L=window.ITINS||[];
-  $("#app").innerHTML=hero(L.length+" itinéraires","Voyage & découverte","Itinéraires","h1")+jelajahNav("itins")+
+  $("#app").innerHTML=hero(L.length+" itinéraires","Découvrir","Itinéraires","h1")+jelajahNav("itins")+
    '<p class="muted">Des circuits éprouvés, tirés des guides de voyage de référence, avec le temps à prévoir à chaque étape. Mets-les en favoris, puis range-les dans tes collections.</p><div class="catgrid itgrid">'+L.map(itinCard).join("")+'</div>';}
 function itinView(){const it=(window.ITINS||[]).find(x=>x.id===ROUTE.id);if(!it)return go("itins");
   const ks=[...new Set(it.s.map(s=>s[1]))],pts=itinPts(it);
@@ -1058,15 +1064,15 @@ function searchView(){
   searchRun("");setTimeout(()=>{const i=$("#gq");if(i)i.focus();},60);}
 /* ---------- visite guidée au premier lancement ---------- */
 let TOUR=0;
-const TOURS=[["learn","Apprendre","Apprendre la langue","Un parcours de leçons courtes, du premier « Selamat pagi » au niveau B2, avec révisions espacées et progrès."],
- ["map","Voyage","Voyage & découverte","La carte des 38 provinces, les plats et lieux à voir, de bonnes adresses, des itinéraires et les chiffres clés."],
- ["culture","Culture","Pop-culture & actualités","L'actualité du pays, sa musique, ses tendances, et son histoire avec les figures qui l'ont faite."],
- ["me","Profil","Ton profil","Ta fiche, ta progression détaillée et tes favoris rangés en collections."]];
+const TOURS=[["learn","Apprendre","Ta leçon du jour","Un vrai parcours de A1 à B2 : la leçon suivante en un bouton, et ton compagnon de voyage qui avance de ville en ville."],
+ ["review","Réviser","Ne rien oublier","Les mots et les erreurs à revoir aujourd'hui, au bon moment."],
+ ["map","Découvrir","Connaître le pays","La carte des régions, les plats et les lieux à voir, l'histoire, et tes favoris."],
+ ["me","Carnet","Ton carnet","Ton personnage, ta progression par niveau, ce que tu sais faire, tes badges et tes souvenirs."]];
 function tourHtml(){const x=TOURS[TOUR];
   return '<div class="tour" role="dialog" aria-modal="true" aria-label="Visite guidée"><div class="tour-in"><div class="tour-ic">'+ICONS[x[0]]+'</div><span class="eyebrow">'+(TOUR+1)+' / '+TOURS.length+' · '+esc(x[1])+'</span><h2>'+esc(x[2])+'</h2><p>'+esc(x[3])+'</p>'+
    '<div class="tour-dots">'+TOURS.map((_,i)=>'<i class="'+(i===TOUR?"on":"")+'"></i>').join("")+'</div><div class="row between"><button class="linkbtn" data-act="tourend">Passer</button><button class="btn primary" data-act="'+(TOUR<TOURS.length-1?"tournext":"tourend")+'">'+(TOUR<TOURS.length-1?"Suivant →":"C'est parti")+'</button></div></div></div>';}
 function tourShow(){let t_=document.getElementById("tourbox");if(!t_){t_=document.createElement("div");t_.id="tourbox";document.body.appendChild(t_);}t_.innerHTML=tourHtml();
-  const map=tabRoutes(),cur=["path","map","culture","me"][TOUR];document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("tourhl",b.dataset.v===cur));}
+  const map=tabRoutes(),cur=["home","review","map","me"][TOUR];document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("tourhl",b.dataset.v===cur));}
 function tourEnd(){const t_=document.getElementById("tourbox");if(t_)t_.remove();document.querySelectorAll(".tab.tourhl").forEach(b=>b.classList.remove("tourhl"));DB.tour=1;save();}
 
 /* ---------- jeux : « Où est-ce ? » (carte) et « Avant ou après ? » (frise) ---------- */
@@ -1085,7 +1091,7 @@ function gameEnd(nav,again){const s=GM.score,msg=s===GN?"Sans faute !":s>=GN*.75
   return nav+'<div class="box empty gend">'+vig("rest")+'<span class="eyebrow">Résultat</span><h2>'+s+' / '+GN+'</h2><p>'+msg+' Tu gagnes <b>'+(s*3)+' XP</b>.</p><button class="btn primary" data-act="'+again+'">Rejouer</button></div>';}
 function gameWhere(){
   if(!GM||GM.kind!=="where")gameNewWhere();
-  const nav=hero("","Voyage & découverte","Où est-ce ?","h1")+jelajahNav("game");
+  const nav=hero("","Découvrir","Où est-ce ?","h1")+jelajahNav("game");
   if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gwhere");return;}
   const q=GM.qs[GM.i],isl=ISLOF(q.k),keys=isl[2],done=GM.pick!=null,ok=done&&GM.pick===q.k;
   let h=nav+'<div class="gbar"><span>Question '+(GM.i+1)+' / '+GN+'</span><span class="meter"><i style="width:'+Math.round(GM.i/GN*100)+'%"></i></span><b>'+GM.score+'</b></div>'+
@@ -1096,7 +1102,7 @@ function gameWhere(){
   $("#app").innerHTML=h;}
 function gameOrder(){
   if(!GM||GM.kind!=="order")gameNewOrder();
-  const nav=hero("","Pop-culture & actualités","Avant ou après ?","h1")+sejarahNav("quiz");
+  const nav=hero("","Découvrir","Avant ou après ?","h1")+sejarahNav("quiz");
   if(GM.i>=GN){$("#app").innerHTML=gameEnd(nav,"gorder");return;}
   const q=GM.qs[GM.i],done=GM.pick!=null,first=Math.min(q.a,q.b);
   const opt=x=>{const e=HISTORY[x],cl=done?(x===first?" good":x===GM.pick?" bad":""):"";
@@ -1497,27 +1503,90 @@ function starterBox(){
 /* Accueil de la plateforme : une action principale (reprendre), puis révisions et mot du jour.
    PC et tablette : le contexte (village, objectif, série, Ma prof) dans une colonne à droite.
    Téléphone : 4 blocs ; le village en petit dans la carte « Continuer », la semaine et les badges dans Profil. */
+/* ---------- V2 : le compagnon de voyage ----------
+   L'élève n'est pas le héros : il choisit un personnage fictif, lui donne un prénom, une silhouette et une couleur.
+   Ce personnage avance sur la carte du voyage (le village) et vivra les dialogues des nouvelles leçons. */
+const HCOLS=["#2B4A9B","#C8102E","#E07A2E","#2F8F6B","#7A5A82","#1F2A44"];
+const HSILS=["Cheveux courts","Cheveux longs","Chignon","Béret"];
+function heroName(){return P&&P.hero&&P.hero.n?P.hero.n:(C&&C.code==="fr"?"Ayu":"Lucas");}
+function heroG(h){h=h||{s:0,c:HCOLS[0]};const c=h.c||HCOLS[0],sl=+h.s||0,k='stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+  const hair=[
+    '<path fill="currentColor" d="M12.6 17.5q-.6-9.5 7.4-9.5t7.4 9.5q-3.2-4.2-7.4-4.2t-7.4 4.2z"/>',
+    '<path fill="currentColor" d="M12.4 19q-1.2-11 7.6-11t7.6 11l.4 9q-2.6.2-3-4l-.6-5.6q-4.4-3.4-8.8 0l-.6 5.6q-.4 4.2-3 4z"/>',
+    '<path fill="currentColor" d="M12.6 17.5q-.6-9.5 7.4-9.5t7.4 9.5q-3.2-4.2-7.4-4.2t-7.4 4.2z"/><circle fill="currentColor" cx="20" cy="7" r="3.4"/>',
+    '<path fill="currentColor" d="M12.8 18q0-5 7.2-5t7.2 5q-3.4-2.4-7.2-2.4t-7.2 2.4z"/><path fill="'+c+'" '+k+' d="M11 13.6q2-6.6 9.6-6.2 7.6.6 8.4 6.4q-9 2.4-18-.2z"/><path '+k+' fill="none" d="M20 7.4v-2"/>'][sl]||"";
+  return '<g class="herog"><path fill="'+c+'" opacity=".45" d="M9 31h4v13H9z"/><path '+k+' fill="none" d="M17 47v11M23 47v11M17 58h-3.4M23 58h3.4M13.2 33l-3.4 10M26.8 33l3.4 10"/>'+
+    '<path fill="'+c+'" '+k+' d="M12.4 47l2-15q5.6-4.4 11.2 0l2 15z"/><circle '+k+' fill="var(--card)" cx="20" cy="19" r="7.4"/>'+hair+
+    '<circle fill="currentColor" cx="17.4" cy="20" r=".9"/><circle fill="currentColor" cx="22.6" cy="20" r=".9"/><path '+k+' fill="none" stroke-width="1.2" d="M18.2 23q1.8 1.4 3.6 0"/></g>';}
+function heroFig(h,cls){return '<svg class="herofig'+(cls?" "+cls:"")+'" viewBox="0 0 40 62" aria-hidden="true">'+heroG(h)+'</svg>';}
+let HED=null;
+function heroOpen(){HED=Object.assign({n:"",s:0,c:HCOLS[0],g:"f"},P.hero||{});heroRender();}
+function heroRender(){let b=document.getElementById("herobox");if(!b){b=document.createElement("div");b.id="herobox";document.body.appendChild(b);}
+  if(!HED){b.innerHTML="";return;}const fr=C.code==="fr",inp=document.getElementById("heron");if(inp)HED.n=inp.value;
+  b.innerHTML='<div class="sheetbg" data-act="herox"></div><section class="psheet pdlg herodlg" role="dialog" aria-modal="true" aria-labelledby="heroh"><span class="handle" aria-hidden="true"></span>'+
+   '<div class="row between"><h2 id="heroh">Ton compagnon de voyage</h2><button class="linkbtn" data-act="herox" aria-label="Fermer">'+ik("cross")+'</button></div>'+
+   '<p class="small muted">Il ou elle arrive '+(fr?"en France":"en Indonésie")+' et apprend la langue avec toi. Tu le retrouves dans les dialogues et sur la carte du voyage.</p>'+
+   '<div class="herostage" style="color:var(--ink)">'+heroFig(HED,"big")+'</div>'+
+   '<div class="field"><label for="heron">Son prénom</label><input class="input" id="heron" maxlength="16" placeholder="'+(fr?"Mira":"Léo")+'" value="'+esc(HED.n)+'"></div>'+
+   '<div class="field"><label>Silhouette</label><div class="herosils">'+HSILS.map((x,i)=>'<button class="herosil'+(HED.s===i?" on":"")+'" data-act="herosil" data-s="'+i+'" aria-pressed="'+(HED.s===i)+'" aria-label="'+esc(x)+'">'+heroFig({s:i,c:HED.c})+'</button>').join("")+'</div></div>'+
+   '<div class="field"><label>Couleur</label><div class="herocols">'+HCOLS.map(c=>'<button class="herocol'+(HED.c===c?" on":"")+'" data-act="herocol" data-c="'+c+'" style="--hc:'+c+'" aria-pressed="'+(HED.c===c)+'" aria-label="'+c+'"></button>').join("")+'</div></div>'+
+   (fr?'<div class="field"><label>Dans les dialogues</label><div class="seg"><button class="btn sm'+(HED.g==="f"?" on":"")+'" data-act="herog" data-g="f">Elle · arrivée</button><button class="btn sm'+(HED.g==="m"?" on":"")+'" data-act="herog" data-g="m">Il · arrivé</button></div></div>':"")+
+   '<button class="btn primary block" data-act="herosave">C\'est parti</button></section>';
+  trNode(b);}
+/* ---------- Apprendre (tableau de bord) : une action principale, puis le reste en petit.
+   PC et tablette : le voyage (village) et le mot du jour dans une colonne à droite. Téléphone : une seule colonne courte. */
+function unitOfItem(id){return (C.units||[]).find(u=>(u.items||[]).some(i=>i.id===id));}
 function homePlat(){
-  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem(),dev=DEV();
-  const left=Math.max(0,g-d.xp);
+  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),due=srsDue().length,mist=mistValid().length,nx=nextItem(),dev=DEV(),left=Math.max(0,g-d.xp);
   let m='<div class="hello"><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted">'+esc(left?"Encore "+left+" XP pour ton objectif du jour.":"Objectif du jour atteint, bravo !")+'</p></div></div>'+starterBox();
-  if(nx){const started=itemStarted(nx),L=LESSONS[nx.id],u=(C.units||[]).find(u=>(u.items||[]).some(i=>i.id===nx.id));
+  if(!P.hero&&!P.heroLater)m+='<div class="hinv"><span class="hinv-f" style="color:var(--ink)">'+heroFig({s:1,c:"var(--accent)"})+'</span><span class="t"><b>Choisis ton compagnon de voyage</b><span class="small muted">Un personnage à qui tu donnes un prénom : il avance de ville en ville avec toi.</span><span class="row"><button class="btn primary sm" data-act="heroopen">Le créer</button><button class="linkbtn small" data-act="herolater">Plus tard</button></span></span></div>';
+  if(nx){const started=itemStarted(nx),L=LESSONS[nx.id],u=unitOfItem(nx.id),ls=u?u.items.filter(i=>i.type==="lesson"):[],dn=ls.filter(itemDone).length;
+    const stn=P.L[nx.id],nst=L&&L.kind==="jalan"?jSteps().length:0,sd=stn&&nst?Math.min(nst,(stn.seen||[]).length):0;
     m+='<section class="hcont"><span class="eyebrow">'+esc((started?"Continuer":"Commencer")+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span><h2>'+esc(itemTitle(nx.id))+'</h2>'+(L&&L.sub?'<p>'+esc(L.sub)+'</p>':"")+
       (dev==="tel"?'<div class="hvil">'+village()+'</div>':"")+
-      '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ 8 min · touche Entrée</span>':"")+'</section>';}
-  m+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">'+ik("review")+'</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">›</span></button>'
-     :'<div class="todo ok"><span class="ico">'+ik("check")+'</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span></div>';
-  if(mist)m+='<button class="todo" data-act="tab" data-v="review"><span class="ico">'+ik("mend")+'</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">›</span></button>';
-  m+=wordOfDay();
-  if(dev==="tel")m+='<button class="hprof" data-act="tab" data-v="classes"><span><b>Ma prof</b> <span class="muted">· cours avec ta prof, bientôt</span></span><span class="go">›</span></button>';
-  else m+=homeDiscover3();
+      (started&&nst?'<div class="hsteps" aria-label="'+sd+' / '+nst+'">'+[...Array(nst)].map((_,i)=>'<i class="'+(i<sd?"d":"")+'"></i>').join("")+'</div>':"")+
+      '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ 20 min · touche Entrée</span>':"")+
+      (ls.length?'<div class="hunit"><span class="hu-h" style="color:var(--bg)">'+heroFig(P.hero)+'</span><span class="hu-t"><b>'+esc(heroName())+'</b> · '+esc(u.name||"")+'</span><span class="hdots">'+ls.map(i=>'<i class="'+(itemDone(i)?"d":i.id===nx.id?"c":"")+'"></i>').join("")+'</span><span class="hu-n">'+dn+'/'+ls.length+'</span></div>':"")+'</section>';}
+  const rv=due+mist;
+  m+='<div class="htiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">Réviser</span><b>'+(rv?rv+" à revoir":"Tout est à jour")+'</b><span class="small muted">'+(rv?(due?due+" mot"+(due>1?"s":""):"")+(due&&mist?" · ":"")+(mist?mist+" erreur"+(mist>1?"s":""):""):"Reviens demain")+'</span></button>'+
+    '<div class="htile"><span class="eyebrow">Aujourd\'hui</span><div class="row"><div class="ring sm" style="--p:'+pct+'" role="img" aria-label="'+pct+'%"><div>'+pct+'%</div></div><span><b>'+d.xp+' / '+g+' XP</b><span class="small muted">'+ik("flame")+' '+s.cur+' jour'+(s.cur>1?"s":"")+'</span></span></div></div></div>';
+  const k=nx&&unitProv((unitOfItem(nx.id)||{}).n);
+  if(dev==="tel"&&k&&PROV[k])m+='<span class="eyebrow">Ta région du moment</span>'+provCard(k);
+  m+=alsoLearn();
+  if(dev!=="tel")m+=homeDiscover3();
   m+=installBox();
   let a='';
-  if(dev!=="tel"){
-    a+=village();
-    a+='<div class="card plain hgoal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div><div><b>'+esc(t.xpToday(d.xp,g))+'</b><span class="small muted">Série : '+s.cur+' jour'+(s.cur>1?"s":"")+' · niveau '+lv.n+'</span></div></div>';
-    a+='<div class="card plain hside-prof"><span class="eyebrow">Ma prof</span><b>Cours avec ta prof</b><span class="small muted">Le résumé et les exercices de tes séances arriveront ici.</span><button class="linkbtn" data-act="tab" data-v="classes">Ouvrir Ma prof →</button></div>';}
-  $("#app").innerHTML='<div class="hgrid"><div class="hmain">'+m+'</div>'+(a?'<aside class="hside" aria-label="Ma progression">'+a+'</aside>':"")+'</div>';
+  if(dev!=="tel")a+=village()+wordOfDay();
+  $("#app").innerHTML='<div class="hgrid"><div class="hmain">'+m+'</div>'+(a?'<aside class="hside" aria-label="Mon voyage">'+a+'</aside>':"")+'</div>';
+}
+function alsoLearn(){const n=C.lessonIds.length;
+  const row=(v,ic,b,sub,tag)=>'<button class="hrow'+(tag?" soon":"")+'" data-act="tab" data-v="'+v+'"><span class="ico">'+ik(ic)+'</span><span class="t"><b>'+esc(b)+'</b><span class="small muted">'+esc(sub)+'</span></span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'<span class="go">›</span>')+'</button>';
+  return '<section class="halso"><span class="eyebrow">Aussi dans Apprendre</span>'+
+    row("path","map","Mon parcours",n+" leçons, unité par unité")+
+    (C.code==="id"&&window.placementView?row("placement","target","Test de niveau","8 minutes pour te placer au bon endroit"):"")+
+    row("classes","user","Cours avec un prof","Des cours en direct qui suivent ta progression","À venir")+'</section>';}
+/* ---------- Carnet : le personnage et tout ce que l'élève a accompli ---------- */
+const CEFR=["A1","A2","B1","B2"];
+function cefrStats(){return CEFR.map(l=>{const ids=C.lessonIds.filter(id=>LESSONS[id]&&LESSONS[id].level===l);return {l,n:ids.length,d:ids.filter(id=>P.L[id]&&P.L[id].done).length};});}
+function curCefr(){const st=cefrStats().filter(x=>x.n);const c=st.find(x=>x.d<x.n);return c?c.l:(st.length?st[st.length-1].l:"A1");}
+function carnet(){
+  const s=streakInfo(),h=P.hero,li=UIL!=="en"?0:1,cs=cefrStats(),cur=curCefr(),dev=DEV();
+  const cando=[];C.lessonIds.forEach(id=>{if(P.L[id]&&P.L[id].done)(LESSONS[id].cando||[]).forEach(c=>cando.push(c));});
+  const bs=badgesFor(),got=bs.filter(b=>P.badges[b[0]]),bl=got.concat(bs.filter(b=>!P.badges[b[0]])).slice(0,8);
+  const ud=C.units.filter(u=>{const ls=u.items.filter(i=>i.type==="lesson");return ls.length&&ls.every(itemDone);});
+  const SV=["star","flag","pin","book","sun","medal","map","seed"];
+  let m='<header class="chead"><div class="chfig">'+heroFig(h||{s:1,c:"rgba(255,255,255,.5)"})+'</div><div class="cht"><span class="eyebrow">Mon carnet</span><h1>'+esc(h?h.n:P.name)+'</h1>'+
+     '<p class="small">'+esc((h?"Voyage avec "+P.name+" · ":"")+"Niveau "+cur)+'</p><button class="chbtn" data-act="heroopen">'+(h?"Modifier mon personnage":"Créer mon personnage")+'</button></div>'+
+     '<button class="chset" data-act="tab" data-v="settings" aria-label="Réglages" title="Réglages">'+ik("user")+'</button>'+
+     '<div class="chstats"><div><b>'+s.cur+'</b><span>jour'+(s.cur>1?"s":"")+' de suite</span></div><div><b>'+P.xp+'</b><span>XP</span></div><div><b>'+wordsLearned()+'</b><span>mots</span></div><div><b>'+lessonsDone()+'</b><span>leçons</span></div></div></header>'+sayaNav("me");
+  m+='<section class="card plain"><h3>Ma progression</h3><div class="cefr">'+cs.map(x=>{const pc=x.n?Math.round(100*x.d/x.n):0;
+     return '<div class="cf'+(x.l===cur?" cur":"")+(x.n?"":" off")+'"><b>'+x.l+'</b><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div><span class="small muted">'+(x.n?x.d+" / "+x.n:"Bientôt")+'</span></div>';}).join("")+'</div></section>';
+  m+='<section class="card plain"><div class="row between"><h3>Je sais faire</h3><span class="tag">'+cando.length+'</span></div>'+(cando.length?'<ul class="cando">'+cando.slice(-5).reverse().map(c=>'<li>'+ik("check")+'<span>'+esc(c)+'</span></li>').join("")+'</ul>':'<p class="small muted">Chaque leçon terminée ajoute ici ce que tu sais faire.</p>')+'</section>';
+  m+='<div class="row between"><h2>Badges · '+got.length+' / '+bs.length+'</h2><button class="linkbtn small" data-act="tab" data-v="stats">Tout voir →</button></div><div class="badges cbdg">'+bl.map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b></div>').join("")+'</div>';
+  let a='<span class="eyebrow">Mon voyage</span>'+village();
+  a+='<section class="card plain"><h3>Souvenirs</h3>'+(ud.length?'<div class="souv">'+ud.map((u,i)=>'<div class="sv">'+ik(SV[i%SV.length])+'<b>'+esc(u.name||"")+'</b><span>'+esc(u.label||"")+'</span></div>').join("")+'</div>':'<p class="small muted">Termine une unité pour rapporter ton premier souvenir de '+esc(((C.units.find(u=>u.items.some(i=>i.type==="lesson"))||{}).name)||"voyage")+'.</p>')+'</section>';
+  a+=favCard();
+  $("#app").innerHTML='<div class="hgrid carnet"><div class="hmain">'+m+(dev==="tel"?a:"")+'</div>'+(dev!=="tel"?'<aside class="hside">'+a+'</aside>':"")+'</div>';
 }
 function homeDiscover3(){const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="food"),Pl=CATALOG.map((x,i)=>[x,i]).filter(([x])=>x.c==="place");
   if(!F.length||!Pl.length)return "";const a=Pl[(dd*7)%Pl.length],b=F[dd%F.length],c=Pl[(dd*7+5)%Pl.length];
@@ -1587,14 +1656,14 @@ function village(){
     const el=(start&&k?'<a href="#p/'+k+'" class="vh" aria-label="'+esc(lab)+'"><title>'+esc(lab)+'</title>'+g+'</a>':g);
     if(i<11)front+=el;else back+=el;});
   const lp=cur<0?{x:14,y:G,s:1}:slot(cur),lx=lp.x+(cur<0?6:16*lp.s);
-  const lucas='<g class="vlucas" transform="translate('+lx.toFixed(1)+' '+lp.y+') scale('+lp.s+')"><g class="vwalk"><g class="vbob"><g '+ink+'><circle cx="0" cy="-15" r="2.6"/><path d="M0 -12.4V-5M0 -5l-2.6 5M0 -5l2.6 5M-3 -10l3 1.6 3 -1.6"/></g><path class="vbag" d="M2.4 -11.5h2.6v4h-2.6z"/></g></g></g>';
+  const lucas='<g class="vlucas" transform="translate('+lx.toFixed(1)+' '+lp.y+') scale('+lp.s+')"><g class="vwalk"><g class="vbob">'+(P.hero?'<g transform="translate(-6 -18.6) scale(.3)">'+heroG(P.hero)+'</g>':'<g '+ink+'><circle cx="0" cy="-15" r="2.6"/><path d="M0 -12.4V-5M0 -5l-2.6 5M0 -5l2.6 5M-3 -10l3 1.6 3 -1.6"/></g><path class="vbag" d="M2.4 -11.5h2.6v4h-2.6z"/>')+'</g></g></g>';
   const tot=us.reduce((a,o)=>a+o.n,0),dn=us.reduce((a,o)=>a+o.d,0),pct=tot?Math.round(100*dn/tot):0,built=us.filter(o=>o.d>=o.n&&o.n>0).length;
   const alt=(FRV?"Ton village : ":"Ton kampung : ")+built+" maisons sur "+us.length+", "+pct+" % du parcours, "+nb+" drapeaux";
   const intro=!village.seen;village.seen=1;
   return '<section class="village'+(day?"":" night")+(intro?" intro":"")+'" aria-label="'+esc(alt)+'"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(alt)+'">'+sky+deco+back+lucas+front+'</svg>'+
     '<div class="vbar"><div><span class="eyebrow">'+(FRV?"Ton village":"Ton kampung")+'</span><b class="vpct">'+pct+' %</b><span class="small muted">du parcours · '+built+' / '+us.length+' maisons</span></div>'+
     '<div class="vchips"><span title="Série">'+ik("flame")+' '+s.cur+'</span><span title="Drapeaux">'+ik("flag")+' '+nb+'</span><span title="Mots">'+ik("book")+' '+wordsLearned()+'</span></div></div>'+
-    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+(cur<0?'<p class="small muted vhint">'+(FRV?"Termine ta première leçon : Ayu pose la première maison du village.":"Termine ta première leçon : Lucas pose la première maison du village.")+'</p>':'')+'</section>';
+    '<div class="meter"><i style="width:'+pct+'%"></i></div>'+(cur<0?'<p class="small muted vhint">'+"Termine ta première leçon : "+heroName()+" pose la première maison du village."+'</p>':'')+'</section>';
   function poplar(x,y){return '<path class="vsway" d="M'+x+' '+y+'v-10M'+x+' '+(y-10)+'q-6-8 0-30q6 22 0 30"/>';}
   function houseFr(full,lit,ink){
     const d=full?'':' stroke-dasharray="2.5 2.5"';
@@ -1656,7 +1725,7 @@ function itemBtn0(it){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
+  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,PLAT()?"Mon parcours":esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
   if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b>, comme dans un manuel : les objectifs et les mots, la règle, un dialogue qui l\'utilise, des exercices, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
   else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>, like a textbook: the goals and the words, the rule, a dialogue that uses it, exercises, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
   else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
@@ -2143,7 +2212,7 @@ function stats(){
   const allL=C.units.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),doneL=lessonsDone(),pctAll=allL?Math.round(100*doneL/allL):0;
   const lvBars=C.levels.map(l=>{const us=C.units.filter(u=>l.units.includes(u.n)),n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0),pc=n?Math.round(100*d/n):0;
     return '<div><div class="row between"><b class="small">'+esc(l.name)+'</b><span class="small muted">'+pc+' % · '+d+' / '+n+'</span></div><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div></div>';}).join("");
-  let h=topbar()+hero(pctAll+" %",PLAT()?"Profil":C.name,esc(t.statsTitle),"h1")+sayaNav("stats")+
+  let h=topbar()+hero(pctAll+" %",PLAT()?"Carnet":C.name,esc(t.statsTitle),"h1")+sayaNav("stats")+
     '<div class="tiles"><div class="tile"><b>⭐ '+P.xp+'</b><span>'+esc(t.total)+'</span></div><div class="tile"><b>🔥 '+s.cur+'</b><span>'+esc(t.streak)+'</span></div><div class="tile"><b>🏅 '+s.best+'</b><span>'+esc(t.best)+'</span></div>'+
     '<div class="tile"><b>'+fmtTime(sec)+'</b><span>'+esc(t.time)+'</span></div><div class="tile"><b>'+(q?Math.round(100*ok/q):0)+'%</b><span>'+esc(t.acc)+'</span></div><div class="tile"><b>'+wordsLearned()+'</b><span>'+esc(t.words)+'</span></div></div>'+
     '<div class="card plain pgall"><div class="ring big" style="--p:'+pctAll+'"><b>'+pctAll+'%</b></div><div class="stack"><h3>Ton parcours</h3><p class="small muted">'+doneL+' leçon'+(doneL>1?"s":"")+' terminée'+(doneL>1?"s":"")+' sur '+allL+'</p>'+lvBars+'</div></div>'+
@@ -2193,7 +2262,7 @@ function newsCover(x,cls){const th=newsTheme(x);
   return '<span class="ncov '+(cls||"")+'" style="--nc:'+th[2]+'">'+flatCover(th[2],th[3])+(x.i?'<img src="'+esc(x.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':"")+'<span class="ncic">'+ik(th[3])+'</span><span class="nth">'+esc(th[1])+'</span></span>';}
 function newsList(){const all=(window.NEWS||{}).items||[],want=UIL==="fr"?"fr":"en";let L=all.filter(x=>x.l===want);if(!L.length)L=all;return L;}
 function newsView(){
-  let h=hero("","Pop-culture & actualités","L'Indonésie aujourd'hui","h1")+sejarahNav("culture");
+  let h=hero("","Découvrir","L'Indonésie aujourd'hui","h1")+sejarahNav("culture");
   if(!window.NEWS){$("#app").innerHTML=h+(NEWSDONE?'<div class="box empty"><h3>Actualités bientôt disponibles</h3><p class="muted">Le fil se met à jour automatiquement plusieurs fois par jour. Reviens un peu plus tard.</p></div>':'<div class="box empty"><p class="muted">Chargement des actualités…</p></div>');
     if(!NEWSDONE)loadNews().then(()=>{NEWSDONE=true;if(ROUTE.v==="culture")render();});return;}
   const L=newsList(),idx=x=>L.indexOf(x),F=NEWSF==="all"?L:L.filter(x=>newsTheme(x)[0]===NEWSF);
@@ -2224,7 +2293,7 @@ function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIC
 let SPOTON=false;
 function artCover(x,cls){const ini=esc(initials(x.n)||x.n.slice(0,2));return wimg(x.w,"arti "+(cls||""),'<span class="artph">'+illus("music")+'<b>'+ini+'</b></span>');}
 function musicView(){const M=(window.POP||{}).music||[],en=ENX(),tel=DEV()==="tel";
-  let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Pop-culture & actualités","La musique indonésienne","h1")+sejarahNav("music");
+  let h=hero(M.reduce((a,g)=>a+g.items.length,0)+" artistes","Découvrir","La musique indonésienne","h1")+sejarahNav("music");
   h+='<section class="mban">'+illus("music")+'<div class="nbo light"><span class="eyebrow">Ce qu\'on écoute en ce moment</span><b>Le Top 50 Indonésie</b><span class="small">Le classement Spotify du pays, mis à jour chaque jour.</span>'+
    '<button class="btn sm primary" data-act="spot">'+ik("play")+(SPOTON?"Masquer le lecteur":"Écouter ici")+'</button></div></section>';
   if(SPOTON)h+='<iframe class="spotif" title="Top 50 Indonésie sur Spotify" src="https://open.spotify.com/embed/playlist/'+K().spot+'?utm_source=generator&theme=0" height="'+(tel?232:352)+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
@@ -2238,7 +2307,7 @@ function musicView(){const M=(window.POP||{}).music||[],en=ENX(),tel=DEV()==="te
 /* Tendances : vignettes en couleur par rubrique (photo quand il y en a une), fenêtre au clic avec la source. */
 const TRC={net:["Réseaux sociaux","#C25A7C","phone"],debat:["Débat","#7A5A82","ask"],food:["Cuisine","#C2703D","star"],mode:["Mode","#B0677F","user"]};
 function trendsView(){const T=(window.POP||{}).trends||[],en=ENX();
-  let h=hero(T.length+" tendances","Pop-culture & actualités","Ce dont on parle","h1")+sejarahNav("trends")+
+  let h=hero(T.length+" tendances","Découvrir","Ce dont on parle","h1")+sejarahNav("trends")+
    '<section class="mban tban">'+illus("trends")+'<div class="nbo"><span class="eyebrow">Réseaux, cuisine, mode, débats</span><b>Ce qui fait parler l\'Indonésie</b><span class="small">Choisis une tendance pour la lire, avec sa source.</span></div></section>'+
    '<div class="trgrid">'+T.map((x,i)=>{const c=TRC[x.c]||TRC.net;return '<button class="trc" data-act="tro" data-i="'+i+'" style="--nc:'+c[1]+'"><span class="ncov">'+flatCover(c[1],c[2])+(x.w?wimg(x.w,"trimg"):"")+'<span class="nth">'+esc(c[0])+'</span><span class="ncic">'+ik(c[2])+'</span></span><span class="ntx"><span class="eyebrow">'+esc(x.d)+'</span><b>'+esc(x.t)+'</b><span class="small muted clamp3">'+esc(en?x.en:x.fr)+'</span></span></button>';}).join("")+'</div>';
   if(TRO!=null&&T[TRO]){const x=T[TRO],c=TRC[x.c]||TRC.net;h+='<div class="sheetbg" data-act="tro" data-i="-1"></div><section class="psheet pdlg ndlg" role="dialog" aria-modal="true" aria-label="'+esc(x.t)+'" style="--nc:'+c[1]+'"><span class="handle" aria-hidden="true"></span><span class="ncov big">'+flatCover(c[1],c[2])+(x.w?wimg(x.w,"trimg"):"")+'<span class="nth">'+esc(c[0])+'</span></span>'+
@@ -2253,7 +2322,7 @@ let SPOTO=null;
 function spotGmaps(x,c){return x.g||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.n+" "+(x.where||"")+" "+c);}
 function spotsView(){const S=window.SPOTS||[],en=ENX(),n=S.reduce((a,c)=>a+c.items.length,0);
   if(!SPOTC||!S.some(c=>c.city===SPOTC))SPOTC=(S[0]||{}).city||"";const cur=S.find(c=>c.city===SPOTC)||{items:[]},CI=window.CITIES||[];
-  let h=hero(n+" adresses","Voyage & découverte","Bonnes adresses","h1")+jelajahNav("spots");
+  let h=hero(n+" adresses","Découvrir","Bonnes adresses","h1")+jelajahNav("spots");
   const pins=S.map(c=>{const ll=(window.SPOTXYC||SPOTXY)[c.city];if(!ll)return "";const xy=pinXY({lon:ll[0],lat:ll[1]}),on=c.city===SPOTC;
     return '<g class="spin'+(on?" on":"")+'" data-act="spotc" data-c="'+esc(c.city)+'" tabindex="0" role="button" aria-label="'+esc(c.city+" : "+c.items.length+" adresses")+'" transform="translate('+xy[0].toFixed(1)+' '+xy[1].toFixed(1)+')"><circle r="'+(on?24:19)+'"/><text y="7">'+c.items.length+'</text>'+(on?'<text class="spl" y="-32">'+esc(c.city)+'</text>':"")+'</g>';}).join("");
   const map=mapSvg({vb:[0,0,GEO.w,GEO.h],inert:true,seen:false,cls:"mini"}).replace(/<\/svg>$/,'<g class="spins">'+pins+'</g></svg>');
@@ -2406,7 +2475,7 @@ let PREPI=null;
 function tripDays(){if(!P||!P.trip||!/^\d{4}-\d\d-\d\d$/.test(P.trip))return null;return daysBetween(dkey(),P.trip);}
 function tipLinks(g,i){return ((window.TIPLINKS||{})[g.id+":"+i])||[];}
 function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepTotal(),dn=prepDone(),dd=tripDays(),pc=Math.round(dn/Math.max(1,tot)*100);
-  let h=hero(dn+" / "+tot,"Voyage & découverte","Préparer mon voyage","h1")+jelajahNav("prep");
+  let h=hero(dn+" / "+tot,"Découvrir","Préparer mon voyage","h1")+jelajahNav("prep");
   h+='<section class="pbanner">'+illus("voyage")+'<div class="pbo"><span class="eyebrow">Mon prochain voyage</span><b class="pbd">'+(dd==null?"Quand pars-tu ?":dd>1?"J-"+dd:dd===1?"Demain !":dd===0?"C'est le grand jour":"Bon retour !")+'</b>'+
     '<label class="pdate small">'+ik("cal")+'<span>Départ</span><input type="date" id="tripd" value="'+esc((P&&P.trip)||"")+'" min="'+dkey()+'"></label>'+
     '<div class="pring" style="--p:'+pc+'"><span>'+pc+'%</span></div><span class="small pbs">'+dn+' sur '+tot+' réglés'+(dd!=null&&dd>0&&dn<tot?' · '+(tot-dn)+' à faire':"")+'</span></div></section>';
@@ -2435,8 +2504,8 @@ function prepView(){const T=window.TIPS||[],en=ENX(),m=(P&&P.prep)||{},tot=prepT
 function me(){
   const v=voice(),profs=Object.values(DB.profiles).sort((a,b)=>a.created-b.created);
   const lvm=levelOf(P.xp),stm=streakInfo().cur;
-  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Profil":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p>'+meAccLine()+'</div></header>'+sayaNav("me")+
-   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+(PLAT()?'<div class="mevil">'+village()+'</div>'+myIndo()+favCard():"")+shareCard()+'<div class="card plain" id="acccard"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
+  let h=topbar()+'<header class="mehead"><button class="avbtn" data-act="photo" aria-label="Changer la photo de profil">'+avatarHtml(P,"big")+'<span class="avcam">'+ik("camera")+'</span></button><div><span class="eyebrow">'+(PLAT()?"Réglages":esc(t.meTitle))+'</span><h1>'+esc(P.name||t.meTitle)+'</h1><p class="small muted">'+esc(C.name)+' · '+esc(t.level)+' '+lvm.n+' · '+P.xp+' XP</p>'+meAccLine()+'</div></header>'+sayaNav(PLAT()?"settings":"me")+(PLAT()?"":
+   '<div class="tiles"><div class="tile"><b>'+stm+'</b><span>'+esc(stm===1?t.streak1:t.streak)+'</span></div><div class="tile"><b>'+lessonsDone()+'</b><span>'+esc(t.lessonsDone)+'</span></div><div class="tile"><b>'+(PLAT()?Object.keys(favs()).length:wordsLearned())+'</b><span>'+(PLAT()?"favoris":esc(t.words))+'</span></div></div>'+(P.photo?'<p class="small"><button class="linkbtn small" data-act="photodel">Retirer ma photo</button></p>':'<p class="small muted">Touche le rond pour ajouter une photo de profil (facultatif).</p>')+"")+shareCard()+'<div class="card plain" id="acccard"><h3>'+esc(t.account)+'</h3>'+accountHtml()+'</div>'+
     '<div class="card plain"><div class="field"><label for="pname">'+esc(t.name)+'</label><input class="input" id="pname" maxlength="24" value="'+esc(P.name)+'"></div>'+
     '<div class="field"><label>'+esc(t.goal)+'</label><div class="seg">'+t.goals.map(g=>'<button class="btn sm'+(P.goal===g[1]?" on":"")+'" data-act="goal" data-g="'+g[1]+'">'+esc(g[0])+'<br><span class="small muted">'+g[1]+' XP</span></button>').join("")+'</div></div></div>'+
     '<div class="card plain"><h3>'+esc(t.audio)+'</h3><div class="row"><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm" data-act="say" data-t="'+(C.code==="id"?"Selamat pagi! Apa kabar?":"Bonjour ! Comment ça va ?")+'">'+esc(t.test)+'</button><button class="btn sm'+(P.fx!==false?" on":"")+'" data-act="fxtoggle">🔔 '+esc(t.fx)+' : '+(P.fx!==false?"✓":"—")+'</button></div>'+
@@ -2566,6 +2635,14 @@ document.addEventListener("click",async e=>{
     case "vz":VZ=el.dataset.z;break;
     case "vjump":{const t=document.getElementById(el.dataset.id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;}
     case "car":{const c=el.parentNode.querySelector(".carou");if(c)c.scrollBy({left:(+el.dataset.d)*c.clientWidth*.85,behavior:"smooth"});return;}
+    case "heroopen":heroOpen();return;
+    case "herox":HED=null;heroRender();return;
+    case "herolater":P.heroLater=1;save();render();return;
+    case "herosil":HED.s=+el.dataset.s;heroRender();return;
+    case "herocol":HED.c=el.dataset.c;heroRender();return;
+    case "herog":HED.g=el.dataset.g;heroRender();return;
+    case "herosave":{const inp=$("#heron"),n=(inp&&inp.value||"").trim().slice(0,16);if(!n){toast("Donne-lui un prénom.");if(inp)inp.focus();return;}
+      P.hero={n,s:HED.s,c:HED.c,g:HED.g};HED=null;heroRender();save();render();toast(n+" est prêt"+(P.hero.g==="m"||C.code!=="fr"?"":"e")+" pour le voyage !");return;}
     case "tourstart":TOUR=0;tourShow();return;
     case "onbhide":P.onbDone=1;save();render();return;
     case "opencat":go({v:"cat",id:el.dataset.i});return;
