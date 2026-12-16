@@ -159,10 +159,10 @@ const I18N={
   week:"Your week",allDone:"All done for today. À demain ! 👋",
   install:"📲 Install the app on this phone",installSub:"It opens full screen and works offline.",
   iosInstall:"On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.",
-  pathTitle:"Your path",pathIntro:"Everything is open, nothing is locked. One lesson takes about 30 minutes.",
+  pathTitle:"Your path",pathIntro:"Everything is open, nothing is locked. One lesson takes 20 to 30 minutes.",
   lessonsDone:"lessons",doneLbl:"✓ Done",goLbl:"Start →",contLbl:"Continue →",soon:"coming soon",
   revTitle:"Vocabulary review",revIntro:"Words from your lessons come back at longer and longer intervals: 1 day, 2, 4, 8, 16, 32 days… A missed word starts again.",
-  revStart:n=>"▶ Review "+n+" word"+(n>1?"s":""),freeStart:"🎲 Free practice (10 words)",revEmpty:"Open a lesson and go through the 🧺 Mots step: its words will arrive here.",
+  revStart:n=>"▶ Review "+n+" word"+(n>1?"s":""),freeStart:"🎲 Free practice (10 words)",revEmpty:"Open a lesson: its words will arrive here as you go through it.",
   qMeaning:"What does this word mean?",qWord:"How do you say it in French?",qEar:"Listen. What does it mean?",
   revDoneH:"Done! Review complete",revDoneP:(a,b)=>a+" / "+b+" right answers",backHome:"← Home",nextQ:"Next →",
   mistTitle:"Mistake notebook",mistIntro:"Every question you miss in a lesson or a test lands here. Get it right once to remove it.",
@@ -260,7 +260,9 @@ const I18N_FRFR={hiSub:"Bon courage 🥐",noAudio:"Pas de voix française sur ce
   voiceKo:"Aucune voix française installée. Sur Android : Paramètres › Synthèse vocale › ajouter le français. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.",
   about:"Kita Belajar · appli libre, sans publicité. Cours de français fait avec amour.",chHelp:"Plus exigeant : reconstruis la phrase en français, puis écris les mots de mémoire.",
   typeQ:"Écris en français :",typeIt:"Écris le mot en français",
-  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",hear:"Écouter",doneLbl:"✓ Faite",goLbl:"Commencer →",contLbl:"Continuer →",nextQ:"Suivant →",lessonDoneToast:"🎉 Leçon terminée ! +30 XP",quizGood:"👏 Très bien !",endEb:"🏁 Terminé · Bravo"};
+  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",hear:"Écouter",doneLbl:"✓ Faite",goLbl:"Commencer →",contLbl:"Continuer →",nextQ:"Suivant →",lessonDoneToast:"🎉 Leçon terminée ! +30 XP",quizGood:"👏 Très bien !",endEb:"🏁 Terminé · Bravo",
+  revEmpty:"Ouvre une leçon : ses mots arriveront ici au fil de la leçon.",mistEmpty:"Aucune erreur en attente. Parfait ! 🏆",perfect:"✅ Parfait !",quizTop:"🏆 Parfait !",
+  pathIntro:"Tout est ouvert : commence où tu veux. Compte 20 à 30 minutes par leçon."};
 /* niveaux et unités du cours de français : textes anglais (desc, sub) et français (frDesc, frSub), selon l'interface */
 function locCourse(c){const en=UIL==="en";[].concat(c.levels||[],c.units||[]).forEach(x=>{if(!x.frDesc&&!x.frSub)return;
   if(!x._en)x._en={desc:x.desc,sub:x.sub};x.desc=!en&&x.frDesc||x._en.desc;x.sub=!en&&x.frSub||x._en.sub;});}
@@ -385,10 +387,12 @@ function archSvg(c){
   if(c==="fr")return '<svg class="arch" viewBox="-53 -63 106 126" aria-hidden="true"><g clip-path="url(#kbarch)"><rect class="kf-sky" x="-60" y="-70" width="120" height="140"/><circle class="kf-sun" cx="-20" cy="-22" r="10"/><path class="kf-city" d="M-60 22L-36 6-24 14V0L-4 -18 16 0V-10H24V6L36 0 60 18V70H-60Z"/><rect class="kf-win" x="-38" y="30" width="7" height="10"/><rect class="kf-win" x="0" y="14" width="7" height="10"/><rect class="kf-win" x="36" y="30" width="7" height="10"/></g><path class="kf-frm" d="M-50 60V-10A50 50 0 0 1 50 -10V60Z"/></svg>';
   return '<svg class="arch" viewBox="-53 -63 106 126" aria-hidden="true"><path d="M-50 60V-10A50 50 0 0 1 50 -10V60Z" fill="none" stroke="#8A8378" stroke-width="3" stroke-dasharray="8 7"/><path d="M0 6V26M-10 16H10" stroke="#8A8378" stroke-width="3"/></svg>';}
 const HUB={
-  id:{country:"Indonésie",sub:"Bahasa Indonesia · Jakarta",cta:"Entrer en Indonésie",figs:[["17 000","îles"],["38","provinces"],["280 M","habitants"]],
-    offer:[["book","154 leçons courtes, du premier « Halo » au niveau B2"],["pin","La carte des 38 provinces, fiche par fiche"],["cap","Histoire, figures, plats et lieux à voir"]]},
-  fr:{country:"France",sub:"Le français · Paris",cta:"Entrer en France",figs:[["68 M","habitants"],["18","régions"],["321 M","francophones"]],
-    offer:[["book","Des leçons courtes façon Assimil, du premier « Bonjour » à la vraie conversation"],["pin","La carte des 18 régions, fiche par fiche"],["cap","Histoire, figures, plats et lieux à voir"]]}};
+  id:{country:"Indonésie",lang:"Indonésien",sub:"Bahasa Indonesia · Indonésie",cta:"Commencer l'indonésien",figs:[["A1 → B2","niveaux"],["154","leçons"],["8 min","test de niveau"]],
+    offer:[["book","Des leçons courtes : dialogues, règles de grammaire et exercices corrigés"],["target","Un test de niveau pour commencer au bon endroit, ou la leçon 1 si tu débutes"],["review","Des révisions espacées pour retenir les mots"],["pin","En plus : la carte et la culture des 38 provinces"]]},
+  fr:{country:"France",lang:"Français",sub:"Le français · France",cta:"Commencer le français",figs:[["A1 → A2","niveaux"],["59","leçons"],["20 à 30 min","par leçon"]],
+    offer:[["book","Une leçon = un point de grammaire : la règle, un tableau, des exercices corrigés"],["chat","Une histoire de la vie en France, avec ton propre personnage"],["review","Des révisions espacées pour retenir les mots"],["pin","En plus : la carte et la culture des 18 régions"]]}};
+/* langue des explications : celle de l'interface pour l'indonésien (français ou anglais), l'anglais pour le français */
+function explLang(c){return c==="fr"?"Explications en anglais":UIL==="en"?"Explications en anglais":"Explications en français";}
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
@@ -521,7 +525,9 @@ const BADGES=[
   ["outremer","flag",["Outre-mer","Overseas"],["1 région d'outre-mer visitée","1 overseas region visited"],()=>beenProv().some(k=>["FR-GP","FR-MQ","FR-GF","FR-RE","FR-YT"].includes(k)),"fr"],
   ["food10","bowl",["Gourmet","Foodie"],["10 plats goûtés","10 dishes tasted"],()=>beenKeys().filter(k=>{const i=k[0]==="c"?catIdx(k.slice(2)):-1;return i>=0&&CATALOG[i].c==="food";}).length>=10,"plat"]
 ];
-function badgesFor(){return BADGES.filter(b=>!b[5]||b[5]===C.code||b[5]==="plat"&&!!CTRY[C.code]);}
+const BLVL={a1:"A1",a2:"A2",b1:"B1",b2:"B2"};
+function levelExists(lv){return C.lessonIds.some(id=>LESSONS[id]&&LESSONS[id].level===lv);}
+function badgesFor(){return BADGES.filter(b=>(!b[5]||b[5]===C.code||b[5]==="plat"&&!!CTRY[C.code])&&(!BLVL[b[0]]||levelExists(BLVL[b[0]])||P.badges[b[0]]));}
 function checkBadges(){
   if(!P||!C)return;const li=UIL!=="en"?0:1;
   badgesFor().forEach(b=>{let ok=false;try{ok=b[4]();}catch(e){}if(!P.badges[b[0]]&&ok){P.badges[b[0]]=dkey();setTimeout(()=>toast("Badge : "+b[2][li]),1400);}});
@@ -1480,11 +1486,12 @@ async function authNewPw(){
 /* ---------- premier pas : débuter ou passer le test de placement ---------- */
 function startView(){
   const pl=C.code==="id"&&window.placementView;
-  $("#app").innerHTML=hero(pl||C.jalan?"A1 → B2":"A1",C.code==="id"?"Selamat datang":"Bienvenue","Par où commencer ?","h1")+
+  $("#app").innerHTML=hero(pl?"A1 → B2":C.jalan?"A1 → A2":"A1",C.code==="id"?"Selamat datang":"Bienvenue","Par où commencer ?","h1")+
   '<p class="muted">'+esc(P.name)+', choisis ton point de départ. Tu pourras changer d\'avis à tout moment depuis Belajar.</p>'+
   '<div class="stack">'+
   '<button class="pickc" data-act="startpick" data-s="zero"><span class="flag">'+ik("seed")+'</span><span><b>Je débute</b><span class="muted small">On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.</span></span></button>'+
-  (pl?'<button class="pickc" data-act="startpick" data-s="test"><span class="flag">'+ik("target")+'</span><span><b>J\'ai déjà des bases</b><span class="muted small">Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l\'A1 au B2.</span></span></button>':"")+
+  (pl?'<button class="pickc" data-act="startpick" data-s="test"><span class="flag">'+ik("target")+'</span><span><b>J\'ai déjà des bases</b><span class="muted small">Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l\'A1 au B2.</span></span></button>'
+   :'<button class="pickc" data-act="startpick" data-s="units"><span class="flag">'+ik("target")+'</span><span><b>J\'ai déjà des bases</b><span class="muted small">Choisis l\'unité qui te convient dans le parcours : tout est ouvert.</span></span></button>')+
   '</div><p class="center"><button class="linkbtn small" data-act="startpick" data-s="later">Plus tard, je veux d\'abord explorer</button></p>';}
 function welcome(){
   $("#tabs").hidden=true;$("#nav").hidden=true;
@@ -1492,15 +1499,15 @@ function welcome(){
   document.documentElement.dataset.course=W.course||"id";document.documentElement.dataset.brand=W.course||"neutre";
   const canBack=Object.keys(DB.profiles).length>0,cs=LEARNS[UIL],H=W.course&&HUB[W.course];
   $("#app").innerHTML='<div class="onb">'+(canBack?'<div class="top"><button class="linkbtn" data-act="tab" data-v="me">← Retour</button></div>':"")+
-  logo("onb-logo")+'<h1 class="onb-h">Quel pays veux-tu découvrir ?</h1><p class="muted">Chaque pays est une porte. Touche-la pour l\'aperçu.</p>'+
+  logo("onb-logo")+'<h1 class="onb-h">Quelle langue veux-tu apprendre ?</h1><p class="muted">Touche une langue pour voir le parcours. Tu pourras en changer à tout moment.</p>'+
   '<div class="field"><label for="wname">Ton prénom</label><input class="input" id="wname" autocomplete="given-name" maxlength="24" value="'+esc(W.name)+'"></div>'+
-  '<div class="arches" role="list">'+cs.map(c=>'<button class="archb'+(W.course===c?" on":"")+'" role="listitem" data-act="wcourse" data-c="'+c+'" aria-pressed="'+(W.course===c)+'">'+archSvg(c)+'<span class="an">'+FLAG(c,"sm")+HUB[c].country+'</span></button>').join("")+
+  '<div class="arches" role="list">'+cs.map(c=>'<button class="archb'+(W.course===c?" on":"")+'" role="listitem" data-act="wcourse" data-c="'+c+'" aria-pressed="'+(W.course===c)+'">'+archSvg(c)+'<span class="an">'+FLAG(c,"sm")+'<span class="notr">'+esc((LNAMES[UIL]||LNAMES.fr)[c][0])+'</span></span></button>').join("")+
    '<div class="archb soon" role="listitem" aria-disabled="true">'+archSvg("soon")+'<span class="an">Bientôt</span></div></div>'+
-  (H?'<section class="hubsheet" aria-label="'+esc(H.country)+'"><div class="row hs-h">'+FLAG(W.course)+'<div><h2>'+esc(H.country)+'</h2><span class="small muted">'+esc(H.sub)+'</span></div></div>'+
+  (H?'<section class="hubsheet" aria-label="'+esc((LNAMES[UIL]||LNAMES.fr)[W.course][0])+'"><div class="row hs-h">'+FLAG(W.course)+'<div><h2 class="notr">'+esc((LNAMES[UIL]||LNAMES.fr)[W.course][0])+'</h2><span class="small muted">'+esc(H.sub)+'</span><br><span class="small muted">'+esc(explLang(W.course))+'</span></div></div>'+
     '<div class="hs-figs">'+H.figs.map(f=>'<div><b>'+f[0]+'</b><span>'+esc(f[1])+'</span></div>').join("")+'</div>'+
     '<span class="eyebrow">Ce qui t\'attend</span><ul class="hs-off">'+H.offer.map(o=>'<li>'+ik(o[0])+'<span>'+esc(o[1])+'</span></li>').join("")+'</ul>'+
     '<button class="btn primary block" data-act="wgo">'+esc(H.cta)+'</button></section>'
-   :'<p class="small muted center">Touche une arche pour voir ce qui t\'attend.</p>')+
+   :'<p class="small muted center">Touche une langue pour voir ce qui t\'attend.</p>')+
   (SYNC.user?'':'<p class="small muted center">Sans compte, ta progression reste sur cet appareil.</p>')+
   '<p class="center small"><button class="linkbtn small notr" data-act="uireset">'+FLAG(UIL,"sm")+(UILANGS.find(x=>x[0]===UIL)||UILANGS[0])[1]+'</button></p></div>';
   const inp=$("#wname");if(inp)inp.addEventListener("input",()=>{W.name=inp.value;});
@@ -1513,12 +1520,10 @@ function welcome(){
 /* « Pour bien démarrer » : guide sans rien imposer ; le test de niveau reste une proposition */
 function starterBox(){
   if(!PLAT()||P.onbDone)return "";
-  const st=[["Choisir ton pays",true,""],["Faire le tour de l'appli (1 min)",!!DB.tour,'data-act="tourstart"'],["Ouvrir la carte et choisir une province",!!P.seenProv,'data-act="tab" data-v="carte"'],["Ta première leçon : « "+itemTitle(C.lessonIds[0])+" »",lessonsDone()>0,'data-act="open" data-id="'+C.lessonIds[0]+'"']],n=st.filter(x=>x[1]).length;
+  const st=[[C.code==="id"&&window.placementView?"Choisir ton point de départ : débutant ou test de niveau":"Choisir ton point de départ : débutant ou unité de ton choix",!!(P.onb||P.place&&P.place.res||lessonsDone()>0),'data-act="tab" data-v="start"'],["Créer ton compagnon de voyage (facultatif)",!!(P.hero||P.heroLater),'data-act="heroopen"'],["Ta première leçon : « "+itemTitle(C.lessonIds[0])+" »",lessonsDone()>0,'data-act="open" data-id="'+C.lessonIds[0]+'"']],n=st.filter(x=>x[1]).length;
   if(n===st.length){P.onbDone=1;save();return "";}
   let h='<section class="card plain starter"><div class="row between"><span class="eyebrow">Pour bien démarrer · '+n+' / '+st.length+'</span><button class="linkbtn small" data-act="onbhide">Masquer</button></div>'+
    st.map(x=>x[1]?'<div class="st-i done"><span class="ck">'+ik("check")+'</span><span>'+esc(x[0])+'</span></div>':'<button class="st-i" '+x[2]+'><span class="ck"></span><span>'+esc(x[0])+'</span><span class="go" aria-hidden="true">→</span></button>').join("")+'</section>';
-  if(C.code==="id"&&window.placementView&&!(P.place&&P.place.res)&&lessonsDone()<3)
-    h+='<button class="todo placebox" data-act="tab" data-v="placement"><span class="ico">'+ik("target")+'</span><span class="t"><b>Tu as déjà des bases ?</b><span class="small muted">Un test de 8 min te place au bon endroit. Quand tu veux.</span></span><span class="go">→</span></button>';
   return h;}
 /* Accueil de la plateforme : une action principale (reprendre), puis révisions et mot du jour.
    PC et tablette : le contexte (village, objectif, série, Ma prof) dans une colonne à droite.
@@ -1559,19 +1564,18 @@ function unitOfItem(id){return (C.units||[]).find(u=>(u.items||[]).some(i=>i.id=
 function homePlat(){
   const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),due=srsDue().length,mist=mistValid().length,nx=nextItem(),dev=DEV(),left=Math.max(0,g-d.xp);
   let m='<div class="hello"><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted">'+esc(left?"Encore "+left+" XP pour ton objectif du jour.":"Objectif du jour atteint, bravo !")+'</p></div></div>'+starterBox();
-  if(!P.hero&&!P.heroLater)m+='<div class="hinv"><span class="hinv-f" style="color:var(--ink)">'+heroFig({s:1,c:"var(--accent)"})+'</span><span class="t"><b>Choisis ton compagnon de voyage</b><span class="small muted">Un personnage à qui tu donnes un prénom : il avance de ville en ville avec toi.</span><span class="row"><button class="btn primary sm" data-act="heroopen">Le créer</button><button class="linkbtn small" data-act="herolater">Plus tard</button></span></span></div>';
+  if(!P.hero&&!P.heroLater&&P.onbDone)m+='<div class="hinv"><span class="hinv-f" style="color:var(--ink)">'+heroFig({s:1,c:"var(--accent)"})+'</span><span class="t"><b>Choisis ton compagnon de voyage</b><span class="small muted">Un personnage à qui tu donnes un prénom : il avance de ville en ville avec toi.</span><span class="row"><button class="btn primary sm" data-act="heroopen">Le créer</button><button class="linkbtn small" data-act="herolater">Plus tard</button></span></span></div>';
+  {const rv0=due+mist;if(rv0>=10)m+='<button class="hrev" data-act="tab" data-v="review"><span class="eyebrow">À faire d\'abord</span><b>Réviser '+rv0+' cartes</b><span class="small muted">Tes mots et tes erreurs t\'attendent : 10 minutes avant la leçon du jour.</span></button>';}
   if(nx){const started=itemStarted(nx),L=LESSONS[nx.id],u=unitOfItem(nx.id),ls=u?u.items.filter(i=>i.type==="lesson"):[],dn=ls.filter(itemDone).length;
     const stn=P.L[nx.id],nst=L&&L.kind==="jalan"?jSteps().length:0,sd=stn&&nst?Math.min(nst,(stn.seen||[]).length):0;
     m+='<section class="hcont"><span class="eyebrow">'+esc((started?"Continuer":"Commencer")+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span><h2>'+esc(itemTitle(nx.id))+'</h2>'+(L&&L.sub?'<p>'+esc(L.sub)+'</p>':"")+
       (dev==="tel"?'<div class="hvil">'+village()+'</div>':"")+
       (started&&nst?'<div class="hsteps" aria-label="'+sd+' / '+nst+'">'+[...Array(nst)].map((_,i)=>'<i class="'+(i<sd?"d":"")+'"></i>').join("")+'</div>':"")+
-      '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ 20 min · touche Entrée</span>':"")+
+      '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ '+((L&&L.min)||(C.code==="fr"?25:30))+' min · touche Entrée</span>':"")+
       (ls.length?'<div class="hunit"><span class="hu-h" style="color:var(--bg)">'+heroFig(P.hero)+'</span><span class="hu-t"><b>'+esc(heroName())+'</b> · '+esc(u.name||"")+'</span><span class="hdots">'+ls.map(i=>'<i class="'+(itemDone(i)?"d":i.id===nx.id?"c":"")+'"></i>').join("")+'</span><span class="hu-n">'+dn+'/'+ls.length+'</span></div>':"")+'</section>';}
   const rv=due+mist;
   m+='<div class="htiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">Réviser</span><b>'+(rv?rv+" à revoir":"Tout est à jour")+'</b><span class="small muted">'+(rv?(due?due+" mot"+(due>1?"s":""):"")+(due&&mist?" · ":"")+(mist?mist+" erreur"+(mist>1?"s":""):""):"Reviens demain")+'</span></button>'+
     '<div class="htile"><span class="eyebrow">Aujourd\'hui</span><div class="row"><div class="ring sm" style="--p:'+pct+'" role="img" aria-label="'+pct+'%"><div>'+pct+'%</div></div><span><b>'+d.xp+' / '+g+' XP</b><span class="small muted">'+ik("flame")+' '+s.cur+' jour'+(s.cur>1?"s":"")+'</span></span></div></div></div>';
-  const k=nx&&unitProv((unitOfItem(nx.id)||{}).n);
-  if(dev==="tel"&&k&&PROV[k])m+='<span class="eyebrow">Ta région du moment</span>'+provCard(k);
   m+=alsoLearn();
   if(dev!=="tel")m+=homeDiscover3();
   m+=installBox();
@@ -2809,7 +2813,7 @@ document.addEventListener("click",async e=>{
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
       const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);p.ui=UIL;DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
       await loadCourse(P.course);save();go("home");return;}
-    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="zero"){const f=C.lessonIds[0];P.last=f;save();go({v:"lesson",id:f});}else go("home");return;}
+    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="units")go("path");else if(s==="zero"){const f=C.lessonIds[0];P.last=f;save();go({v:"lesson",id:f});}else go("home");return;}
     /* leçon */
     case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
     case "play":{hush();const lines=LESSONS[ROUTE.id].dialogues[+el.dataset.d].lines,d=+el.dataset.d;
