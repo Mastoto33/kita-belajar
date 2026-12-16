@@ -266,7 +266,11 @@ const I18N_FRFR={hiSub:"Bon courage 🥐",noAudio:"Pas de voix française sur ce
 /* niveaux et unités du cours de français : textes anglais (desc, sub) et français (frDesc, frSub), selon l'interface */
 function locCourse(c){const en=UIL==="en";[].concat(c.levels||[],c.units||[]).forEach(x=>{if(!x.frDesc&&!x.frSub)return;
   if(!x._en)x._en={desc:x.desc,sub:x.sub};x.desc=!en&&x.frDesc||x._en.desc;x.sub=!en&&x.frSub||x._en.sub;});}
-function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR);return I18N[c.ui];}
+const I18N_FRID={prev:"← Kembali",next:"Lanjut →",finish:"Selesai ✓",backPath:"← Jalur belajar",hear:"Dengarkan",
+  step:"Tahap",question:"Pertanyaan",firstTryShort:"benar pada percobaan pertama",seeAnswers:"Lihat jawaban",hideAnswers:"Sembunyikan jawaban",
+  okShort:"Benar!",cont2:"Lanjut",right:"✅ Benar! ",wrong:"❌ Belum tepat. Coba lagi!",tryAgain:"Coba lagi.",
+  slow:on=>"🐢 Audio lambat: "+(on?"aktif":"nonaktif"),noAudio:"Tidak ada suara bahasa Prancis di perangkat ini.",lessonDoneToast:"🎉 Pelajaran selesai! +30 XP"};
+function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR,UIL==="id"?I18N_FRID:{});return I18N[c.ui];}
 /* Leçons remplacées : ancien identifiant → nouveau, par cours. Quand une leçon est réécrite sous un autre
    identifiant (ex. A2 de français, A1-A2 d'indonésien), on l'ajoute ici : la leçon faite, le meilleur score et
    la validation passent sur la nouvelle. L'ancienne entrée reste dans le profil (rien n'est effacé).
@@ -284,7 +288,7 @@ function migrateProfile(p,code,map){
 async function loadCourse(code){
   const c=COURSES[code];
   /* leçons Jalan en anglais quand l'interface est en anglais (courses/id/dist/en/, générées depuis courses/id/en/*.json) */
-  const ll=code==="id"&&UIL==="en"?"en":"fr";
+  const ll=code==="id"&&UIL==="en"?"en":code==="fr"&&UIL==="id"?"id":"fr";
   if(c.L&&c.LL&&c.LL!==ll){location.reload();return;}
   if(!c.L){
     window.LESSONS={};window.TESTS={};c.LL=ll;
@@ -292,6 +296,7 @@ async function loadCourse(code){
     if(c.lazy0)c.lazy=ll==="en"?c.lazy0.replace("/dist/","/dist/en/"):c.lazy0;
     for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/").replace("courses/id/placement.js","courses/id/dist/en/placement.js"):f);
     c.L=window.LESSONS;c.T=window.TESTS||{};
+    if(code==="fr"&&ll==="id"){try{await loadScript("courses/fr/local-id-u201.js");applyFrIdUnit(c.L);}catch(e){/* source anglaise disponible même hors connexion */}}
     buildCourse(c);
   }
   const K_=CTRY[code];
@@ -308,8 +313,26 @@ async function loadCourse(code){
 }
 /* ---------- leçons chargées au fil de l'avancée : un résumé de toutes au départ (courses/id/dist/index.js),
    le contenu complet d'une unité seulement quand on en a besoin (courses/id/dist/uNNN.js) ---------- */
+/* Traduction progressive : uniquement les textes vérifiés, jamais les clés ni les réponses.
+   Les résumés sont localisés à l'index puis les leçons complètes à leur chargement.
+   Si une source change, la leçon revient au texte d'origine plutôt que de mélanger
+   des explications incompatibles. */
+function applyFrIdUnit(lessons){
+  const patches=window.KB_FR_ID_U201||{};
+  for(const [id,entries] of Object.entries(patches)){
+    const L=lessons[id];if(!L||L.unit!==201||L.kbId)continue;
+    const edits=[];let valid=true;
+    for(const [path,source,target] of entries){
+      const obj=path.slice(0,-1).reduce((x,k)=>x?.[k],L),key=path[path.length-1];
+      if(L.stub&&obj?.[key]===undefined)continue;
+      if(!obj||obj[key]!==source){valid=false;break;}
+      edits.push([obj,key,target]);
+    }
+    if(valid&&edits.length){for(const [obj,key,target] of edits)obj[key]=target;L.kbId=true;}
+  }
+}
 const UNITLOAD={};
-function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();return UNITLOAD[u]||(UNITLOAD[u]=loadScript(C.lazy+u+".js").catch(e=>{delete UNITLOAD[u];throw e;}));}
+function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();const course=C;return UNITLOAD[u]||(UNITLOAD[u]=loadScript(course.lazy+u+".js").then(()=>{if(course.code==="fr"&&course.LL==="id"&&u===201){applyFrIdUnit(course.L);buildCourse(course);}}).catch(e=>{delete UNITLOAD[u];throw e;}));}
 function ensureLesson(id){const L=LESSONS[id];return L&&L.stub?loadUnit(L.unit):Promise.resolve();}
 async function warmUnits(){
   const us=new Set();Object.keys(P.L||{}).forEach(id=>{const L=LESSONS[id];if(L&&L.stub)us.add(L.unit);});
@@ -392,7 +415,7 @@ const HUB={
   fr:{country:"France",lang:"Français",sub:"Le français · France",cta:"Commencer le français",figs:[["A1 → A2","niveaux"],["59","leçons"],["20 à 30 min","par leçon"]],
     offer:[["book","Une leçon = un point de grammaire : la règle, un tableau, des exercices corrigés"],["chat","Une histoire de la vie en France, avec ton propre personnage"],["review","Des révisions espacées pour retenir les mots"],["pin","En plus : la carte et la culture des 18 régions"]]}};
 /* langue des explications : celle de l'interface pour l'indonésien (français ou anglais), l'anglais pour le français */
-function explLang(c){return c==="fr"?"Explications en anglais":UIL==="en"?"Explications en anglais":"Explications en français";}
+function explLang(c){return c==="fr"?(UIL==="id"?"Unit 1: penjelasan dalam bahasa Indonesia. Unit berikutnya: bahasa Inggris.":"Explications en anglais"):UIL==="en"?"Explications en anglais":"Explications en français";}
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
@@ -1751,7 +1774,7 @@ function itemBtn0(it){
 function path(){
   CUR=nextItem();
   let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,PLAT()?"Mon parcours":esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
-  if(C.code==="fr"&&C.goals)h+=learnBox();
+  if(C.code==="fr"&&C.goals){if(UIL==="id"){const n=C.lessonIds.filter(id=>LESSONS[id].kbId).length;h+='<div class="box blue notr"><b>Bahasa penjelasan</b><p class="small">'+(n?"Unit 1: "+n+" pelajaran tersedia dengan penjelasan bahasa Indonesia. Unit berikutnya masih dalam bahasa Inggris.":"Saat ini penjelasan dalam bahasa Inggris. Terjemahan bahasa Indonesia belum dapat dimuat.")+'</p></div>';}h+=learnBox();}
   else if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b>, comme dans un manuel : les objectifs et les mots, la règle, un dialogue qui l\'utilise, des exercices, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
   else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>, like a textbook: the goals and the words, the rule, a dialogue that uses it, exercises, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
   else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
@@ -1975,43 +1998,46 @@ function recap(){
    Données : courses/fr/a1-*.js (G({...}) dans a1-base.js). {N} = prénom du personnage, {masc|fém} = accord selon son genre.
    ===================================================================== */
 function hf(s){if(s==null)return "";const m=P&&P.hero&&P.hero.g==="m";return String(s).replace(/\{N\}/g,esc(heroName())).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(x,a,b)=>m?a:b);}
-function gSteps(L){return [["","Intro"]].concat(L.steps.map(s=>["",s.t])).concat(L.story?[["","L'histoire"]]:[]).concat([["","Bilan"]]);}
+function gSteps(L){return [["",L.kbId?"Tujuan":"Intro"]].concat(L.steps.map(s=>["",L.kbId?s.en:s.t])).concat(L.story?[["",L.kbId?"Dialog":"L'histoire"]]:[]).concat([["",L.kbId?"Evaluasi":"Bilan"]]);}
 function gNeed(L){return Math.ceil((L.bilan||[]).length*.8);}
 function gPass(id){return firstTry(id,"bilan")>=gNeed(LESSONS[id]);}
 const GTY={g:"Grammaire",v:"Vocabulaire",m:"Mission"};
-function gTable(tb){if(!tb||!tb.length)return "";const sc=Math.max(0,tb[0].findIndex(c=>/^(Exemple|Example|En phrase)/i.test(c)));
+function gTable(tb){if(!tb||!tb.length)return "";const sc=Math.max(0,tb[0].findIndex(c=>/^(Exemple|Example|En phrase|Contoh)/i.test(c)));
   const say=x=>String(x).replace(/<[^>]+>/g,"").replace(/\{N\}/g,heroName()).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>P&&P.hero&&P.hero.g==="m"?a:b);
   return '<div class="gtw"><table class="gtab"><thead><tr>'+tb[0].map(c=>'<th>'+hf(c)+'</th>').join("")+'<th aria-hidden="true"></th></tr></thead><tbody>'+
     tb.slice(1).map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0?'<b>'+hf(c)+'</b>':hf(c))+'</td>').join("")+'<td class="gsay"><button class="say" data-act="say" data-t="'+esc(say(r[sc]))+'" aria-label="Écouter">'+ik("spk")+'</button></td></tr>').join("")+'</tbody></table></div>';}
-function gNote(n){if(!n)return "";const ty=/attention/i.test(n[0])?"warn":/pronon/i.test(n[0])?"pron":"info";return '<div class="gnote '+ty+'"><b>'+hf(n[0])+'</b> '+hf(n[1])+'</div>';}
+function gNote(n){if(!n)return "";const ty=/attention|perhatian/i.test(n[0])?"warn":/pronon|pelafalan/i.test(n[0])?"pron":"info";return '<div class="gnote '+ty+'"><b>'+hf(n[0])+'</b> '+hf(n[1])+'</div>';}
 function gram(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),ST=gSteps(L),ns=L.steps.length,u=unitOfItem(id);
   if(!st.seen.includes(st.step))st.seen.push(st.step);
+  const I=(fr,id)=>L.kbId?id:fr;
   let b="";
   if(st.step===0){srsAddLesson(id);
-    b='<span class="eyebrow">'+esc(GTY[L.type]||"")+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(L.num+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
-      '<div class="gobj"><span class="eyebrow">Objectif · Goal</span><p>'+hf(L.goal)+'</p></div>'+
-      '<h3>Dans cette leçon</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b><span class="muted small"> · '+hf(s.en)+'</span></li>').join("")+(L.story?'<li><b>L\'histoire</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>Bilan</b><span class="muted small"> · '+(L.bilan||[]).length+' questions, '+gNeed(L)+' pour valider</span></li></ol>'+
-      (L.words&&L.words.length?'<h3>Les mots de la leçon</h3>'+gTable([["Français","English","On prononce"]].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"");}
+    b='<span class="eyebrow">'+esc(I(GTY[L.type]||"",({g:"Tata bahasa",v:"Kosakata",m:"Misi"})[L.type]||""))+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(L.num+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
+      '<div class="gobj"><span class="eyebrow">'+I("Objectif · Goal","Tujuan belajar")+'</span><p>'+hf(L.goal)+'</p></div>'+
+      '<h3>'+I("Dans cette leçon","Dalam pelajaran ini")+'</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b><span class="muted small"> · '+hf(s.en)+'</span></li>').join("")+(L.story?'<li><b>'+I("L'histoire","Dialog")+'</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>'+I("Bilan","Evaluasi")+'</b><span class="muted small"> · '+(L.bilan||[]).length+I(" questions, "," soal, ")+gNeed(L)+I(" pour valider"," benar untuk lulus")+'</span></li></ol>'+
+      (L.words&&L.words.length?'<h3>'+I("Les mots de la leçon","Kosakata pelajaran")+'</h3>'+(L.kbId?'<p class="small muted">Dengarkan audio; panduan pelafalan hanya perkiraan.</p>':"")+gTable([L.kbId?["Bahasa Prancis","Bahasa Indonesia","Perkiraan pelafalan"]:["Français","English","On prononce"]].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"");}
   else if(st.step<=ns){const i=st.step-1,s=L.steps[i],ex=s.ex;
-    b='<span class="eyebrow">Étape '+(i+1)+' / '+ns+'</span><h2>'+hf(s.t)+'</h2><p class="muted small">'+hf(s.en)+'</p>'+
+    b='<span class="eyebrow">'+I("Étape","Tahap")+' '+(i+1)+' / '+ns+'</span><h2>'+hf(s.t)+'</h2><p class="muted small">'+hf(s.en)+'</p>'+
       (s.rule?'<div class="grule">'+hf(s.rule)+'</div>':"")+gTable(s.table)+(s.note?(Array.isArray(s.note[0])?s.note:[s.note]).map(gNote).join(""):"")+
-      (ex?'<h3 class="gex">Exercice '+(i+1)+' · '+hf(ex[0])+'</h3><p class="small muted">'+hf(ex[1])+'</p>'+qFlow("x"+i):"");}
+      (ex?'<h3 class="gex">'+I("Exercice","Latihan")+' '+(i+1)+' · '+hf(ex[0])+'</h3><p class="small muted">'+hf(ex[1])+'</p>'+qFlow("x"+i):"");}
   else if(L.story&&st.step===ns+1){const S=L.story,hideEn=st.reveal.hideEn;
-    b='<span class="eyebrow">L\'histoire</span><h2>'+hf(S.t)+'</h2><p class="muted">'+hf(S.sit)+'</p>'+
-      '<div class="row"><button class="btn sm'+(hideEn?" on":"")+'" data-act="reveal" data-k="hideEn">'+(hideEn?"Show English":"Hide English")+'</button><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
+    b='<span class="eyebrow">'+I("L'histoire","Dialog")+'</span><h2>'+hf(S.t)+'</h2><p class="muted">'+hf(S.sit)+'</p>'+
+      '<div class="row"><button class="btn sm'+(hideEn?" on":"")+'" data-act="reveal" data-k="hideEn">'+(hideEn?I("Show English","Tampilkan terjemahan"):I("Hide English","Sembunyikan terjemahan"))+'</button><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>'+
       '<div class="gdlg">'+S.lines.map(l=>{const me=l[0]==="@",who=me?heroName():l[0],fr=hf(l[1]);
         return '<div class="gl'+(me?" me":"")+'"><span class="who">'+esc(who)+'</span><div class="gb"><span class="fr">'+fr+'</span>'+(l[2]?'<span class="en'+(hideEn?" blur":"")+'">'+hf(l[2])+'</span>':"")+'</div><button class="say" data-act="say" data-t="'+esc(fr.replace(/<[^>]+>/g,""))+'" aria-label="Écouter">'+ik("spk")+'</button></div>';}).join("")+'</div>'+
-      (L.comp&&L.comp.length?'<h3 class="gex">Compréhension</h3>'+qFlow("comp"):"");}
+      (L.comp&&L.comp.length?'<h3 class="gex">'+I("Compréhension","Pemahaman dialog")+'</h3>'+qFlow("comp"):"");}
   else{const dn=allDone(id,"bilan"),sc=firstTry(id,"bilan"),n=(L.bilan||[]).length,ok=sc>=gNeed(L);
-    b='<span class="eyebrow">Bilan</span><h2>'+esc(L.title)+'</h2><p class="muted">'+n+' questions sans aide. Il faut '+gNeed(L)+' bonnes réponses du premier coup pour valider la leçon. · '+n+' questions, no help: '+gNeed(L)+' right first time to pass.</p>'+qFlow("bilan")+
-      (dn?'<div class="box '+(ok?"green":"red")+' pop"><h3>'+sc+' / '+n+(ok?" · Leçon validée":" · Pas encore")+'</h3><p>'+(ok?"Bravo ! Les erreurs reviendront dans Réviser. Appuie sur Terminer.":"Relis les étapes, puis refais le bilan.")+'</p>'+(ok?"":'<button class="btn sm" data-act="gretry">Refaire le bilan</button>')+'</div>':"")+
+    b='<span class="eyebrow">'+I("Bilan","Evaluasi")+'</span><h2>'+esc(L.title)+'</h2><p class="muted">'+(L.kbId?n+" soal tanpa bantuan. Jawab "+gNeed(L)+" soal dengan benar pada percobaan pertama untuk lulus.":n+" questions sans aide. Il faut "+gNeed(L)+" bonnes réponses du premier coup pour valider la leçon. · "+n+" questions, no help: "+gNeed(L)+" right first time to pass.")+'</p>'+qFlow("bilan")+
+      (dn?'<div class="box '+(ok?"green":"red")+' pop"><h3>'+sc+' / '+n+(ok?I(" · Leçon validée"," · Lulus"):I(" · Pas encore"," · Belum lulus"))+'</h3><p>'+(ok?I("Bravo ! Les erreurs reviendront dans Réviser. Appuie sur Terminer.","Bagus! Kesalahan akan muncul kembali di bagian Ulang. Tekan Selesai."):I("Relis les étapes, puis refais le bilan.","Baca kembali materi, lalu ulangi evaluasi."))+'</p>'+(ok?"":'<button class="btn sm" data-act="gretry">'+I("Refaire le bilan","Ulangi evaluasi")+'</button>')+'</div>':"")+
       (L.culture?'<div class="gnote info"><b>'+hf(L.culture[0])+'</b> '+hf(L.culture[1])+'</div>':"")+
-      (L.cando&&L.cando.length?'<h3>Je sais… · I can…</h3><ul class="cando">'+L.cando.map(c=>'<li>'+ik("check")+'<span>'+hf(c)+'</span></li>').join("")+'</ul>':"");}
+      (L.cando&&L.cando.length?'<h3>'+I("Je sais… · I can…","Saya bisa…")+'</h3><ul class="cando">'+L.cando.map(c=>'<li>'+ik("check")+'<span>'+hf(c)+'</span></li>').join("")+'</ul>':"");}
+  if(UIL==="id"&&!L.kbId&&C.code==="fr"&&st.step===0)b='<div class="box outline small">Penjelasan pelajaran ini masih dalam bahasa Inggris. Terjemahan bahasa Indonesia tersedia bertahap.</div>'+b;
   frame(ST,st,b);
 }
 function learnBox(){const lv="A1",G=C.goals&&C.goals[lv];if(!G)return "";
   const ls_=C.lessonIds.map(i=>LESSONS[i]).filter(l=>l&&l.kind==="gram"&&l.level===lv),c=k=>ls_.filter(l=>l.type===k).length,mn=ls_.reduce((a,l)=>a+(l.min||0),0);
+  if(UIL==="id")return '<section class="learnbox notr"><span class="eyebrow">Apa yang akan kamu pelajari</span><h2>A1 · Dasar bahasa Prancis</h2><p class="small muted">'+c("g")+' tata bahasa · '+c("v")+' kosakata · '+c("m")+' misi · ≈ '+Math.round(mn/60)+' jam belajar</p><p class="small"><b>Di akhir tingkat A1, saya bisa:</b></p><ul class="cando">'+["Menyapa, memperkenalkan diri dan orang lain (tu atau vous)","Membicarakan keluarga, tempat tinggal dan kesukaan","Berhitung, menyebutkan waktu dan tanggal","Membeli makanan dan menanyakan arah","Menceritakan kegiatan sehari-hari dan mengajak pergi","Memahami pesan sederhana dan mengisi formulir"].map(g=>'<li>'+ik("check")+'<span>'+esc(g)+'</span></li>').join("")+'</ul><p class="small muted">Setiap pelajaran A1 berisi aturan, tabel, latihan, dialog, dan evaluasi.</p></section>';
   return '<section class="learnbox"><span class="eyebrow">Ce que tu vas apprendre</span><h2>'+esc(G.t)+'</h2><p class="small muted">'+c("g")+' leçons de grammaire · '+c("v")+' de vocabulaire · '+c("m")+' missions · ≈ '+Math.round(mn/60)+' h</p>'+
     '<p class="small"><b>À la fin du niveau, je saurai :</b></p><ul class="cando">'+G.goals.map(g=>'<li>'+ik("check")+'<span>'+esc(g[UIL==="fr"?0:1])+'</span></li>').join("")+'</ul>'+
     '<p class="small muted">Chaque leçon : la règle expliquée simplement, un tableau, des exercices corrigés, une histoire, puis un bilan. Les fiches restent dans le Mémo.</p></section>';}
@@ -2936,7 +2962,7 @@ document.addEventListener("click",async e=>{
 $("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);st.sheet=null;if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
 $("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?jSteps().length:L.kind==="gram"?gSteps(L).length:t.steps.length;
   st.sheet=null;if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
-  if(L.kind==="gram"){if(!allDone(id,"bilan")){toast("Termine le bilan pour valider la leçon.");return;}if(!gPass(id)){toast("Il faut "+gNeed(L)+" bonnes réponses : refais le bilan.");return;}}
+  if(L.kind==="gram"){if(!allDone(id,"bilan")){toast(L.kbId?"Selesaikan evaluasi untuk lulus.":"Termine le bilan pour valider la leçon.");return;}if(!gPass(id)){toast(L.kbId?"Perlu "+gNeed(L)+" jawaban benar: ulangi evaluasi.":"Il faut "+gNeed(L)+" bonnes réponses : refais le bilan.");return;}}
   if(L.kind==="test"){if(!st.submitted)return;}else if(!finishLesson(id))return;
   st.step=0;go("path");});
 addEventListener("keydown",e=>{

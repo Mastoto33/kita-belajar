@@ -7,6 +7,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -173,8 +174,68 @@ async function legacy() {
   } finally { await page.close(); }
 }
 
+
+async function frIdPilot() {
+  const name = 'français · interface indonésienne · unité pilote', steps = [], errs = [];
+  const page = await browser.newPage({ viewport: VIEWPORTS.telephone });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push(e.message));
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const go = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(500); };
+  const source = { window: { LESSONS: {} } };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'courses/fr/dist/u201.js'), 'utf8'), source);
+  const original = JSON.parse(JSON.stringify(source.window.LESSONS));
+  try {
+    await page.goto(BASE + '/index.html');
+    await page.click('[data-act=uilang][data-l=id]');
+    await page.click('[data-act=guest]');
+    await page.fill('#wname', 'Ayu');
+    await page.click('[data-act=wcourse][data-c=fr]');
+    check((await page.innerText('body')).includes('Unit 1: penjelasan dalam bahasa Indonesia'), 'choix du cours : portée de la traduction annoncée');
+    await page.click('[data-act=wgo]');
+    await page.waitForFunction(() => window.KB?.C?.code === 'fr' && window.KB.C.LL === 'id');
+    await go('l/FA1');
+    await page.waitForFunction(() => window.LESSONS?.FA1?.kbId && !window.LESSONS.FA1.stub && document.querySelector('.gobj'));
+    check(await page.locator('.gobj').innerText().then(s => s.includes('Tujuan belajar') && s.includes('Saya bisa')), 'objectifs de la leçon en indonésien');
+    check(await page.evaluate(original => Object.keys(original).every(id => {
+      const o = original[id], l = window.LESSONS[id];
+      return l.kbId && !l.stub && l.id === o.id && l.num === o.num && l.unit === o.unit &&
+        JSON.stringify(l.words.map(w => [w[0],w[1],w[3]])) === JSON.stringify(o.words.map(w => [w[0],w[1],w[3]])) &&
+        JSON.stringify(l.story.lines.map(x => x.slice(0,2))) === JSON.stringify(o.story.lines.map(x => x.slice(0,2))) &&
+        Object.keys(o).filter(k => /^x\d$|^bilan$|^comp$/.test(k)).every(k => l[k].length === o[k].length && l[k].every((q,i) => q[2] === o[k][i][2] && q[1].length === o[k][i][1].length));
+    }), original), 'six leçons traduites : identifiants, mots cibles, dialogues français, indices des bonnes réponses et nombre de questions inchangés');
+    await page.locator('.segs [data-i="1"]').click();
+    check(await page.locator('.grule').innerText().then(s => s.includes('Gunakan') && s.includes('bonjour')), 'théorie et mots cibles visibles');
+    const correct = await page.evaluate(() => window.LESSONS.FA1.x0[0][2]);
+    await page.click('[data-act=ans][data-sec=x0][data-i="0"][data-k="'+correct+'"]');
+    check(await page.locator('.sheet').innerText().then(s => s.includes('Pada pagi hari')), 'feedback et explication de la réponse en indonésien');
+    await page.click('#sheetgo');
+    const before = await page.evaluate(() => ({ id: KB.P.id, xp: KB.P.xp, srs: Object.keys(KB.P.srs).length, answer: KB.P.L.FA1.ans.x00.ok }));
+    check(before.answer && before.srs > 0, 'progression et révisions enregistrées');
+    await go('path');
+    await page.click('[data-act=lsw]');
+    await page.click('[data-act=uilang][data-l=en]');
+    await page.waitForFunction(() => window.KB?.C?.code === 'fr' && KB.C.LL === 'fr' && document.documentElement.lang === 'en');
+    await go('l/FA1');
+    await page.waitForFunction(() => window.LESSONS?.FA1 && !window.LESSONS.FA1.stub && document.querySelector('.grule'));
+    check(await page.evaluate(({original,before}) => {
+      const l = window.LESSONS.FA1;
+      return !l.kbId && l.goal === original.FA1.goal && l.x0[0][0] === original.FA1.x0[0][0] &&
+        KB.P.id === before.id && KB.P.xp === before.xp && Object.keys(KB.P.srs).length === before.srs && KB.P.L.FA1.ans.x00.ok;
+    }, {original,before}), 'retour en anglais : sources et progression intactes');
+    check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
+    results.push({ name, ok: true, steps });
+  } catch (e) {
+    steps.push('✗ ' + e.message);
+    if (errs.length) steps.push('  erreurs : ' + errs.join(' | '));
+    results.push({ name, ok: false, steps });
+    if (SHOTS) await page.screenshot({path: path.join(SHOTS, 'fr-id-pilot-echec.png')});
+  } finally { await page.close(); }
+}
+
 for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device);
 await legacy();
+await frIdPilot();
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
