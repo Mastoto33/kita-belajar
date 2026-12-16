@@ -49,3 +49,14 @@ Une fois ouverte, l'appli marche sans réseau.
 3. Ajouter le fichier dans `COURSES.id.files` (app.js) et dans `CORE` (sw.js), puis augmenter la version `V` de `sw.js`.
 
 Pour le français, le principe est le même : les titres prévus sont déjà listés dans `COURSES.fr.units` et apparaissent comme « bientôt » tant que la leçon n'existe pas.
+
+## Tests
+
+À lancer avant chaque PR (ils tournent aussi tout seuls sur GitHub, action « Tests ») :
+
+- `node scripts/check-content.mjs` : contrôle toutes les leçons des deux langues (champs obligatoires, bonne réponse parmi les options, unités, test de placement, traductions anglaises de l'indonésien), vérifie que les leçons préparées (`courses/*/dist`) correspondent aux sources et que les fichiers du cache hors ligne existent. `--all` affiche toutes les alertes, `--strict` les rend bloquantes.
+- `node tools/smoke.mjs [dossier-captures]` : tests de bout en bout avec Playwright. Indonésien et français, sur téléphone et PC : choix de la langue, entrée sans compte, première leçon jouée jusqu'au bout, Réviser, Mémo, Carnet, Découvrir. Plus un profil ancien (leçons disparues) et des adresses inconnues.
+- `node scripts/check-sw-version.mjs origin/main` : rappelle d'augmenter `V` dans `sw.js` quand un fichier de l'appli change.
+
+Leçons remplacées : ajouter la correspondance ancien → nouvel identifiant dans `MIGR` (app.js, juste avant `loadCourse`) pour que la progression suive.
+

@@ -3,7 +3,8 @@
 // Sortie (générée, ne pas éditer) :
 //   courses/id/dist/index.js : un résumé de chaque leçon (titre, unité, mots), chargé au démarrage ;
 //   courses/id/dist/uNNN.js  : le contenu complet d'une unité, chargé quand l'élève en a besoin.
-// Lancé par .github/workflows/lessons.yml à chaque push qui touche courses/id/jalan-*.js.
+// Lancé par .github/workflows/lessons.yml à chaque push sur main qui touche un fichier de cours (courses/id/*.js, courses/fr/*.js).
+// Contrôle : node scripts/check-content.mjs signale des leçons préparées qui ne correspondent plus aux sources.
 import fs from 'node:fs';
 import vm from 'node:vm';
 const D = 'courses/id', OUT = D + '/dist';
