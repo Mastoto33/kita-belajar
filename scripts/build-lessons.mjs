@@ -10,6 +10,7 @@ import vm from 'node:vm';
 const D = 'courses/id', OUT = D + '/dist';
 const files = fs.readdirSync(D).filter(f => /^jalan-w\d+\.js$/.test(f)).sort().concat(['jalan-extra.js', 'jalan-bipa.js'].filter(f => fs.existsSync(D + '/' + f)));
 const ctx = { LESSONS: {}, TESTS: {}, RECAPS: {} }; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('engine/exercices.js', 'utf8'), ctx, { filename: 'engine/exercices.js' }); // lecture des questions (KBX.parse)
 for (const f of files) vm.runInContext(fs.readFileSync(D + '/' + f, 'utf8'), ctx, { filename: f });
 const L = ctx.LESSONS, KEEP = ['id', 'kind', 'unit', 'num', 'level', 'title', 'short', 'sub', 'emoji', 'goal', 'words', 'cando', 'type', 'en', 'min'];
 const idx = {}, byUnit = {};
@@ -46,6 +47,7 @@ console.log('leçons', Object.keys(L).length, 'unités', Object.keys(byUnit).len
   const f2 = fs.existsSync(D2) ? fs.readdirSync(D2).filter(f => /^a1-base\.js$/.test(f)).concat(fs.readdirSync(D2).filter(f => /^a1-u\d+\.js$/.test(f)).sort(), fs.readdirSync(D2).filter(f => /^route-w\d+\.js$/.test(f)).sort()).concat(['route-extra.js'].filter(f => fs.existsSync(D2 + '/' + f))) : [];
   if (f2.length) {
     const c2 = { LESSONS: {}, TESTS: {} }; c2.window = c2; vm.createContext(c2);
+    vm.runInContext(fs.readFileSync('engine/exercices.js', 'utf8'), c2, { filename: 'engine/exercices.js' }); // lecture des questions (KBX.parse)
     for (const f of f2) vm.runInContext(fs.readFileSync(D2 + '/' + f, 'utf8'), c2, { filename: f });
     const ix = {}, bu = {};
     for (const [id, l] of Object.entries(c2.LESSONS)) {

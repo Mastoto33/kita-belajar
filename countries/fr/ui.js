@@ -62,8 +62,6 @@ window.UITC={"fr":{s:{
 "3 grandes îles visitées": "3 zones visitées",
 "5 provinces visitées": "5 régions visitées",
 "5 provinces visited": "5 regions visited",
-"Termine ta première leçon : Lucas pose la première maison du village.": "Termine ta première leçon : Ayu pose la première maison du village.",
-"Lucas": "Ayu",
 "18 regions": "18 régions",
 "18 region cards": "18 fiches régions",
 "grandes îles": "zones",
@@ -142,8 +140,6 @@ window.UITC={"fr":{s:{
 "3 grandes îles visitées": "3 areas visited",
 "5 provinces visitées": "5 regions visited",
 "5 provinces visited": "5 regions visited",
-"Termine ta première leçon : Lucas pose la première maison du village.": "Finish your first lesson: Ayu builds the first house in the village.",
-"Lucas": "Ayu",
 "18 regions": "18 regions",
 "18 region cards": "18 region cards",
 "grandes îles": "areas",
@@ -206,7 +202,6 @@ window.UITC={"fr":{s:{
 "18 regions": "18 region",
 "18 region cards": "18 profil region",
 "grandes îles": "wilayah",
-"Termine ta première leçon : Lucas pose la première maison du village.": "Selesaikan pelajaran pertamamu: Ayu membangun rumah pertama di desa."
 },
  re:[
   [/^(\d+) \/ 38 provinces$/,"$1 / 18 region"],
