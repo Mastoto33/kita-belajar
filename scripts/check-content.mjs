@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { ROOT, loadLessons, loadCourses, loadPlacement, loadEN } from './lib/content.mjs';
 
@@ -13,13 +14,22 @@ const errors = [], warnings = [];
 const err = (where, msg) => errors.push(where + ' : ' + msg);
 const warn = (where, msg) => warnings.push(where + ' : ' + msg);
 const str = s => typeof s === 'string' && s.trim().length > 0;
+const Qual = {}; const quality = (crit, id) => (Qual[crit] = Qual[crit] || []).push(id.replace(/^\w+ /, ''));
 
 // Une question = [énoncé, [options], index de la bonne réponse, explication]
 function checkQ(where, q) {
   if (!Array.isArray(q) || q.length < 3) return err(where, 'question mal formée');
   const [stem, opts, ok, why] = q;
   if (!str(stem)) err(where, 'énoncé vide');
-  if (!Array.isArray(opts) || opts.length < 2) return err(where, 'moins de 2 options');
+  const m = q[4] && typeof q[4] === 'object' ? q[4] : null, y = m ? m.y : '';
+  if (m && !['', 'T', 'R', 'A', 'E', 'X'].includes(y)) return err(where, 'type d\'exercice inconnu « ' + y + ' »');
+  if (!Array.isArray(opts) || opts.length < (['T', 'X', 'R', 'A'].includes(y) ? 1 : 2)) return err(where, 'moins de 2 options');
+  if ((y === 'T' || y === 'X') && (!Array.isArray(m.a) || !m.a.length || !m.a.every(str))) err(where, 'réponse attendue vide');
+  if (y === 'R' && (!Array.isArray(m.tk) || m.tk.length < 3)) err(where, 'phrase à reconstruire de moins de 3 mots');
+  if (y === 'A' && (!Array.isArray(m.p) || m.p.length < 3 || !m.p.every(p => str(p[0]) && str(p[1])))) err(where, 'association : il faut au moins 3 paires « gauche=droite »');
+  if (y === 'E' && !str(m.s)) err(where, 'écoute : texte à prononcer vide');
+  if (m && m.w) for (const k of Object.keys(m.w)) { if (!opts.includes(k)) err(where, 'explication « ~ » pour une réponse absente : ' + k); if (!str(m.w[k])) err(where, 'explication « ~ » vide'); }
+  if (y === 'A' || y === 'R') { if (/\{[^}]*\}/.test(stem + opts.join(' '))) err(where, 'gabarit {…} dans une question (Réviser affiche le texte brut)'); return; }
   opts.forEach((o, i) => { if (!str(o)) err(where, 'option ' + (i + 1) + ' vide'); });
   if (!Number.isInteger(ok) || ok < 0 || ok >= opts.length) err(where, 'bonne réponse hors des options (' + ok + ')');
   const seen = new Set(opts.map(o => String(o).trim().toLowerCase()));
@@ -73,6 +83,12 @@ function checkGram(id, L) {
   if (!Array.isArray(L.bilan) || !L.bilan.length) err(id, 'aucun bilan');
   (L.bilan || []).forEach((q, i) => checkQ(id + ' bilan ' + (i + 1), q));
   (L.comp || []).forEach((q, i) => checkQ(id + ' comp ' + (i + 1), q));
+  // Critères de qualité (docs/format-lecon.md §5) : notés à part, résumés en fin de rapport
+  const all = Object.keys(L).filter(k => /^x\d+$/.test(k)).flatMap(k => L[k]).concat(L.comp || [], L.bilan || []);
+  const types = new Set(all.map(q => (q[4] && q[4].y) || ''));
+  if (types.size < 2) quality('3 · un seul type d\'exercice', id);
+  const noWhy = all.filter(q => !(q[4] && q[4].w) && (!str(q[3]) || /^→ /.test(q[3]))).length;
+  if (noWhy) quality('4 · des erreurs sans explication', id + ' (' + noWhy + ')');
   checkWords(id, L.words, 3);
 }
 
@@ -100,6 +116,29 @@ for (const lang of ['id', 'fr']) {
     else err(w, 'format inconnu « ' + L.kind + ' »');
   }
   for (const u of inLevels) if (!used.has(u)) err(lang + ' unité ' + u, 'listée dans un niveau mais sans aucune leçon');
+  // Référentiel des points de langue (docs/format-lecon.md §6)
+  {
+    const ctx = { window: {} }; vm.createContext(ctx);
+    const f = 'courses/' + lang + '/points.js';
+    if (!fs.existsSync(path.join(ROOT, f))) err('points ' + lang, f + ' manquant');
+    else {
+      vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
+      const PTS = (ctx.window.POINTS || {})[lang] || [], ids = new Set(), taught = new Set();
+      for (const p of PTS) {
+        const w = 'points ' + p.id;
+        if (!new RegExp('^' + lang + '\\.[a-z0-9-]+$').test(p.id)) err(w, 'identifiant mal formé (attendu ' + lang + '.nom-en-minuscules)');
+        if (ids.has(p.id)) err(w, 'identifiant en double'); ids.add(p.id);
+        if (!['A1', 'A2', 'B1', 'B2'].includes(p.lv)) err(w, 'niveau inconnu « ' + p.lv + ' »');
+        if (!['gram', 'conj', 'lex', 'com'].includes(p.cat)) err(w, 'catégorie inconnue « ' + p.cat + ' »');
+        if (!Array.isArray(p.t) || p.t.length !== 3 || !p.t.every(str)) err(w, 'il faut un titre en français, anglais et indonésien');
+        if (!Array.isArray(p.by) || !p.by.length) err(w, 'enseigné dans aucune leçon');
+        for (const l of p.by || []) { if (!LS[l]) err(w, 'leçon ' + l + ' introuvable'); else taught.add(l); }
+      }
+      const orphan = Object.entries(LS).filter(([id, L]) => ['A1', 'A2'].includes(L.level) && !taught.has(id)).map(([id]) => id);
+      if (orphan.length) warn('points ' + lang, orphan.length + ' leçon(s) A1-A2 sans point de langue : ' + orphan.join(', '));
+      total['pts' + lang] = PTS.length;
+    }
+  }
 }
 
 // Test de placement (indonésien)
@@ -134,6 +173,7 @@ for (const lang of ['id', 'fr']) {
   try {
     fs.cpSync(path.join(ROOT, 'courses'), path.join(T, 'courses'), { recursive: true });
     fs.cpSync(path.join(ROOT, 'scripts'), path.join(T, 'scripts'), { recursive: true });
+    fs.cpSync(path.join(ROOT, 'engine'), path.join(T, 'engine'), { recursive: true });
     execFileSync(process.execPath, ['scripts/build-lessons.mjs'], { cwd: T, stdio: 'pipe' });
     const list = d => fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).filter(f => fs.statSync(path.join(d, f)).isFile()).sort() : [];
     for (const lang of ['id', 'fr']) {
@@ -163,6 +203,11 @@ for (const lang of ['id', 'fr']) {
 
 const strict = process.argv.includes('--strict');
 console.log('Leçons contrôlées : indonésien ' + total.id + ', français ' + total.fr);
+console.log('Points de langue : indonésien ' + (total.ptsid || 0) + ', français ' + (total.ptsfr || 0));
+if (Object.keys(Qual).length) {
+  console.log('\nQualité des leçons (docs/format-lecon.md §5, à reprendre aux lots 4 et 5) :');
+  for (const [c, ids] of Object.entries(Qual)) console.log('  · critère ' + c + ' : ' + ids.length + ' leçon(s)' + (process.argv.includes('--all') ? ' : ' + ids.join(', ') : ''));
+}
 if (warnings.length) {
   console.log('\nAlertes (' + warnings.length + ') :');
   const show = process.argv.includes('--all') ? warnings : warnings.slice(0, 25);
@@ -171,4 +216,4 @@ if (warnings.length) {
 }
 if (errors.length) { console.log('\nErreurs (' + errors.length + ') :'); errors.forEach(e => console.log('  ✗ ' + e)); }
 else console.log('\nAucune erreur.');
-process.exit(errors.length || (strict && warnings.length) ? 1 : 0);
+process.exit(errors.length || (strict && (warnings.length || Object.keys(Qual).length)) ? 1 : 0);
