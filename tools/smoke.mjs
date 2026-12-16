@@ -145,8 +145,116 @@ async function legacy() {
   } finally { await page.close(); }
 }
 
-for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device);
-await legacy();
+// Six types d'exercices, bilan d'unité et personnage de l'élève (lot 3), sur une copie de FA1 modifiée dans la page.
+// Questions de démonstration reprises de FA1 (contenu vérifié) : elles ne sont pas livrées aux élèves.
+const DEMO = [
+  "9 h, à la boulangerie : « ___, madame. »|Bonjour|Bonsoir~Bonsoir is for the evening, after about 6 pm.|Salut~Salut is for friends, not in a shop.§In the morning, in a shop: Bonjour, madame.",
+  "T:Je ___ Hugo.|m'appelle|t'appelles~T'appelles goes with tu.§Je m'appelle + name.",
+  "X:Write it for a woman: Enchanté.|Enchantée.§A woman writes enchantée.",
+  "R:Put the words in order: What's your name? (casual)|Tu t'appelles comment ?",
+  "A:Match.|bonjour=hello|merci=thank you|au revoir=goodbye",
+  "E:What do you hear?>>Bonsoir, monsieur.|Bonsoir, monsieur.|Bonjour, monsieur.|Bonsoir, madame."];
+async function exercices() {
+  const name = 'exercices variés, bilan et personnage (français, téléphone)', errs = [], steps = [];
+  const page = await browser.newPage({ viewport: VIEWPORTS.telephone });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push('erreur JS : ' + e.message));
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const go = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(500); };
+  const text = () => page.innerText('#app');
+  const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `exercices-${n}.png`) }); };
+  const clickText = async (sel, t) => { const ok = await page.evaluate(([sel, t]) => { const b = [...document.querySelectorAll(sel)].find(x => x.innerText.trim() === t && !x.disabled); if (b) b.click(); return !!b; }, [sel, t]); await page.waitForTimeout(80); return ok; };
+  const next = async () => { await page.click('#sheetgo'); await page.waitForTimeout(150); };
+  try {
+    await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+    await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
+    await page.fill('#wname', 'Test'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    await go('l/FA1');
+    check(await page.evaluate(() => !!(window.LESSONS.FA1 && window.LESSONS.FA1.steps)), 'leçon FA1 chargée');
+    await page.evaluate(D => { window.LESSONS.FA1.x0 = D.map(KBX.parse); }, DEMO);
+    await page.click('#next'); await page.waitForTimeout(300);
+    // 1. QCM avec explication propre à la mauvaise réponse
+    await clickText('[data-act=kbx][data-op=pick]', 'Bonsoir');
+    check(/Bonsoir is for the evening/.test(await text()), 'QCM : la mauvaise réponse affiche sa propre explication');
+    await clickText('[data-act=kbx][data-op=pick]', 'Bonjour'); await next();
+    // 2. Texte à trous tapé (apostrophe typographique et majuscule tolérées)
+    await page.fill('.kbxin', 'T’appelles'); await page.click('[data-op=type]'); await page.waitForTimeout(100);
+    check(/T'appelles goes with tu/.test(await text()), 'saisie : erreur prévue expliquée');
+    await page.fill('.kbxin', 'M’appelle'); await page.click('[data-op=type]'); await page.waitForTimeout(150);
+    check(await page.$('#sheetgo') !== null, 'saisie : « M’appelle » accepté (majuscule, apostrophe)');
+    await shot('01-saisie'); await next();
+    // 3. Transformation, accent oublié : accepté et signalé
+    await page.fill('.kbxin', 'enchantee'); await page.click('[data-op=type]'); await page.waitForTimeout(150);
+    check(/Attention à l'accent/.test(await page.innerText('body')), 'transformation : accent oublié accepté mais signalé');
+    await shot('02-accent'); await next();
+    // 4. Phrase à reconstruire
+    for (const w of ['Tu', "t'appelles", 'comment', '?']) await clickText('[data-op=tok]', w);
+    await page.click('[data-op=build]'); await page.waitForTimeout(150);
+    check(await page.$('#sheetgo') !== null, 'phrase à reconstruire : ordre juste accepté');
+    await next();
+    // 5. Association (une erreur, puis les bonnes paires)
+    await clickText('[data-op=left]', 'bonjour'); await clickText('[data-op=right]', 'thank you');
+    check(/Pas tout à fait/.test(await text()), 'association : mauvaise paire signalée');
+    await shot('03-association');
+    for (const [l, r] of [['bonjour', 'hello'], ['merci', 'thank you'], ['au revoir', 'goodbye']]) { await clickText('[data-op=left]', l); await clickText('[data-op=right]', r); }
+    check(await page.$('#sheetgo') !== null, 'association : toutes les paires trouvées');
+    await next();
+    // 6. Écoute
+    check(await page.$('[data-act=say][data-t="Bonsoir, monsieur."]') !== null, 'écoute : bouton Écouter présent');
+    await clickText('[data-op=pick]', 'Bonsoir, monsieur.'); await next();
+    const st = await page.evaluate(() => { const L = KB.P.L.FA1; return { a: L.ans, mist: KB.P.mist.slice() }; });
+    check(st.a.x00.t.length === 1 && st.a.x01.t.length === 1 && st.a.x02.t.length === 0 && st.a.x04.t.length === 1, 'erreurs comptées au premier essai seulement');
+    check(['L|FA1|x0|0', 'L|FA1|x0|1', 'L|FA1|x0|4'].every(r => st.mist.includes(r)), 'erreurs envoyées dans Réviser > Mes erreurs');
+    // Mes erreurs : rejouer une question tapée et une association
+    await page.evaluate(() => { KB.P.mist = ['L|FA1|x0|1', 'L|FA1|x0|4']; });
+    await go('review'); await page.click('[data-act=mistgo]'); await page.waitForTimeout(300);
+    for (let k = 0; k < 2; k++) {
+      if (await page.$('.kbxin')) { await page.fill('.kbxin', "m'appelle"); await page.click('[data-op=type]'); }
+      else for (const [l, r] of [['bonjour', 'hello'], ['merci', 'thank you'], ['au revoir', 'goodbye']]) { await clickText('[data-op=left]', l); await clickText('[data-op=right]', r); }
+      await page.waitForTimeout(150);
+      check(/Betul|Bravo|✅/.test(await text()), 'Mes erreurs : question ' + (k + 1) + ' rejouée avec le bon type d\'exercice');
+      await page.click('[data-act=mistnext]'); await page.waitForTimeout(150);
+    }
+    check((await page.evaluate(() => KB.P.mist.length)) === 0, 'Mes erreurs : questions corrigées retirées');
+    // Personnage : sans compagnon, Alex au masculin ; avec une compagne, son prénom au féminin
+    await go('l/FA1'); await page.evaluate(() => { KB.P.L.FA1.step = 4; }); await go('path'); await go('l/FA1');
+    let t = await text();
+    check(/Je m'appelle Alex/.test(t) && /le nouveau colocataire/.test(t), 'histoire sans compagnon : « Alex », accord au masculin');
+    await page.evaluate(() => { KB.P.hero = { n: 'Maya', g: 'f', s: 0, c: '#c0392b' }; }); await go('path'); await go('l/FA1');
+    t = await text();
+    check(/Je m'appelle Maya/.test(t) && /la nouvelle colocataire/.test(t) && !/Ayu|Lucas/.test(t), 'histoire avec compagne : « Maya », accord au féminin');
+    // Bilan d'unité : 4 questions, 3 justes = 75 % (réussi à 70 %), détail par point et compétence
+    await page.evaluate(() => KBX.bilan({ id: 'BDEMO', unit: 201, scope: 'unit', title: 'Bilan démo', qs: [
+      ['fr.saluer', 'langue', '20 h, au restaurant : « ___, monsieur. »|Bonsoir|Bonjour|Salut'],
+      ['fr.saluer', 'oral', 'E:What do you hear?>>Bonjour, madame.|Bonjour, madame.|Bonsoir, madame.'],
+      ['fr.tu-vous', 'langue', 'Avec un policier :|vous|tu'],
+      ['fr.tu-vous', 'ecrire', 'T:Vous ___ comment ?|vous appelez|t\'appelles']] }));
+    await go('l/BDEMO');
+    t = await text();
+    check(/Bilan démo/.test(t) && /4 questions/.test(t) && /70 %/.test(t) && /Comprendre à l'oral/.test(t), 'bilan : présentation (4 questions, seuil 70 %, compétences)');
+    await page.click('#next'); await page.waitForTimeout(200);
+    await clickText('.opt', 'Bonsoir'); await next();
+    await clickText('.opt', 'Bonsoir, madame.'); await clickText('.opt', 'Bonjour, madame.'); await next();
+    await clickText('.opt', 'vous'); await next();
+    await page.fill('.kbxin', 'vous appelez'); await page.click('[data-op=type]'); await page.waitForTimeout(100); await next();
+    t = await text();
+    check(/3 \/ 4/.test(t) && /Par compétence/.test(t) && /Saluer et prendre congé/.test(t) && /Tu ou vous/.test(t), 'bilan : score 3/4 et détail par compétence et par point de langue');
+    await shot('04-bilan');
+    await page.click('#next'); await page.waitForTimeout(300);
+    check(await page.evaluate(() => !!(KB.P.L.BDEMO && KB.P.L.BDEMO.done)), 'bilan réussi enregistré');
+    check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
+    results.push({ name, ok: true, steps });
+  } catch (e) {
+    if (!steps.length || !steps[steps.length - 1].startsWith('✗')) steps.push('✗ ' + e.message);
+    if (errs.length) steps.push('  erreurs : ' + errs.slice(0, 3).join(' | '));
+    await shot('echec');
+    results.push({ name, ok: false, steps });
+  } finally { await page.close(); }
+}
+
+// ONLY=exercices : ne lance que ce scénario (mise au point)
+if (process.env.ONLY !== 'exercices') { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
+await exercices();
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
