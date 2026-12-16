@@ -1854,7 +1854,7 @@ function frame(ST,st,b){
   $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card'+NT()+'">'+b+'</div>'+sheetHtml();
   chatSides();
   $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
-  $("#next").textContent=st.step===ST.length-1?t.finish:t.next;
+  $("#next").textContent=st.step===ST.length-1?(LESSONS[ROUTE.id]?.kind==="jalan"&&jalanPending(ROUTE.id)?jalanLabel("resume"):t.finish):t.next;
   $("#nav").classList.toggle("under",!!st.sheet);
   document.querySelectorAll(".chin").forEach(inp=>{const j=+inp.dataset.j;inp.addEventListener("input",()=>{const c=st.ch&&st.ch.w[j];if(c){c.v=inp.value;if(c.res===false)c.res=null;}});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();const b=inp.parentNode.querySelector("[data-act=chtype]");if(b)b.click();}});});
@@ -1934,8 +1934,11 @@ function lesson(){
   }
   frame(t.steps,st,b);
 }
-function finishLesson(id){const st=ls(id);if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);burst();
-  const L=LESSONS[id];if(L.quiz&&L.quiz.length&&firstTry(id,"quiz")===L.quiz.length)P.stat.perfect=(P.stat.perfect||0)+1;}}
+function finishLesson(id){const st=ls(id);
+  if(LESSONS[id].kind==="jalan"&&jalanResume(id))return false;
+  if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);burst();
+  const L=LESSONS[id];if(L.quiz&&L.quiz.length&&firstTry(id,"quiz")===L.quiz.length)P.stat.perfect=(P.stat.perfect||0)+1;}
+  return true;}
 
 /* =====================================================================
    14. Récap (parcours français)
@@ -2057,6 +2060,30 @@ function memoView(){
    ===================================================================== */
 const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["🎯","Goals"],["🧠","Rule"],["💬","Dialogue"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
 function jSteps(){return C&&C.code==="fr"?JSTEPSF:JSTEPS;}
+/* Les étapes restent libres à consulter. Seule la validation exige les questions de
+   compréhension et le quiz ; le défi de production reste facultatif. Ne jamais retirer
+   une validation déjà enregistrée, notamment lors d'une révision de la leçon. */
+function jalanPending(id){
+  if(ls(id).done)return null;
+  return ["comp","quiz"].find(sec=>!allDone(id,sec))||null;
+}
+function jalanLabel(key){
+  const words={
+    resume:["Reprendre les exercices","Continue the exercises","Lanjutkan latihan"],
+    pending:["Bilan à compléter","Review to complete","Evaluasi belum selesai"],
+    ready:["Bilan de la leçon","Lesson summary","Ringkasan pelajaran"],
+    help:["Réponds aux questions de compréhension et d'entraînement pour terminer la leçon. Le défi reste facultatif.","Answer the comprehension and practice questions to finish the lesson. The challenge is optional.","Jawab pertanyaan pemahaman dan latihan untuk menyelesaikan pelajaran. Tantangan bersifat opsional."]
+  };
+  return words[key][UIL==="en"?1:UIL==="id"?2:0];
+}
+function jalanResume(id){
+  const sec=jalanPending(id);if(!sec)return false;
+  const st=ls(id),L=LESSONS[id],fr=C.code==="fr";
+  st.qi=st.qi||{};st.qi[sec]=L[sec].findIndex((_,i)=>!(st.ans[sec+i]&&st.ans[sec+i].ok));
+  st.step=sec==="comp"?(fr?2:0):(fr?3:2);st.sheet=null;
+  save();render();const flow=document.getElementById("qf-"+sec);
+  if(flow)flow.scrollIntoView({block:"start"});return true;
+}
 function jById(n){return Object.keys(LESSONS).map(k=>LESSONS[k]).find(x=>x.kind==="jalan"&&x.num===n)||null;}
 function jalan(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),active=L.num>=JWAVE,F=C.code==="fr",E=F||UIL==="en",T2=(a,b)=>F?b:a;
@@ -2106,12 +2133,14 @@ function jalan(){
        !active&&!L.review?'<div class="box"><p class="small muted">'+(E?'🌊 From lesson '+JWAVE+', the second wave starts: each day you\'ll also go back over an earlier lesson, translating from English into '+(F?'French':'Indonesian')+'.':'🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.')+'</p></div>':"");
   }else{
     const sc=firstTry(id,"quiz"),n=(L.quiz||[]).length,nx=nextAfter(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
-    b='<span class="eyebrow">'+esc(t.endEb)+'</span><div class="badge"><span class="medal">'+(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉")+'</span><div><h2>'+(L.review?T2("Ulangan selesai!","Révision terminée !"):T2("Pelajaran "+L.num+" selesai!","Leçon "+L.num+" terminée !"))+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
+    const pending=jalanPending(id),done=st.done,status=done?(L.review?T2("Ulangan selesai!","Révision terminée !"):T2("Pelajaran "+L.num+" selesai!","Leçon "+L.num+" terminée !")):jalanLabel(pending?"pending":"ready");
+    b='<span class="eyebrow">'+esc(done?t.endEb:jalanLabel("ready"))+'</span><div class="badge"><span class="medal">'+(done?(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉"):"○")+'</span><div><h2>'+esc(status)+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
+      (pending?'<div class="box yellow"><p>'+esc(jalanLabel("help"))+'</p></div>':"")+
       '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
       (L.cando?'<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>':"")+
       (PLAT()?(k_=>k_?'<h3>'+T2("Découvre la région de cette leçon","Discover this lesson's region")+'</h3>'+provCard(k_):"")(Object.keys(PROV).find(k=>(PROV[k].units||[]).includes(L.unit))):"")+
       '<div class="box yellow"><p class="small">'+T2("Assimil conseille une leçon par jour, pas plus : la régularité compte plus que la quantité. Demain, réécoute ce dialogue une fois avant d\'attaquer le suivant.","One lesson a day is enough: regularity matters more than quantity. Tomorrow, listen to this dialogue once more before you start the next one.")+'</p></div>'+
-      '<div class="row">'+(nx?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc((UIL==="en"?"Next: ":t.nextItem)+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
+      '<div class="row">'+(nx&&!pending?'<button class="btn primary sm" data-act="finishto" data-id="'+nx.id+'">'+esc((UIL==="en"?"Next: ":t.nextItem)+itemTitle(nx.id))+' →</button>':"")+'<button class="btn sm" data-act="redo">'+esc(t.redo)+'</button></div>';
   }
   frame(jSteps(),st,b);
 }
@@ -2848,7 +2877,7 @@ document.addEventListener("click",async e=>{
     case "regap":st.blanks=st.blanks.map(()=>null);st.checked=false;break;
     case "cando":st.cando=st.cando.includes(i)?st.cando.filter(x=>x!==i):st.cando.concat(i);break;
     case "redo":{const keep=P.L[ROUTE.id]||{};P.L[ROUTE.id]=Object.assign(fresh(ROUTE.id),{done:!!keep.done,sec:keep.sec||0},keep.best!=null?{best:keep.best,passed:keep.passed}:{});flipped=false;window.scrollTo(0,0);break;}
-    case "finishto":finishLesson(ROUTE.id);openItem(el.dataset.id);return;
+    case "finishto":if(finishLesson(ROUTE.id))openItem(el.dataset.id);return;
     /* mini-test FR */
     case "eans":if(st.submitted)return;st.ans[el.dataset.sec+i]=+el.dataset.k;break;
     case "esubmit":{const id=ROUTE.id,L=LESSONS[id];st.submitted=true;let tot=0;
@@ -2908,7 +2937,7 @@ $("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();con
 $("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?jSteps().length:L.kind==="gram"?gSteps(L).length:t.steps.length;
   st.sheet=null;if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
   if(L.kind==="gram"){if(!allDone(id,"bilan")){toast("Termine le bilan pour valider la leçon.");return;}if(!gPass(id)){toast("Il faut "+gNeed(L)+" bonnes réponses : refais le bilan.");return;}}
-  if(L.kind==="test"){if(!st.submitted)return;}else finishLesson(id);
+  if(L.kind==="test"){if(!st.submitted)return;}else if(!finishLesson(id))return;
   st.step=0;go("path");});
 addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="k"||e.key==="K")&&P&&C){e.preventDefault();go("search");return;}

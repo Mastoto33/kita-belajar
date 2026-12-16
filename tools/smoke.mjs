@@ -70,6 +70,17 @@ async function scenario(course, device) {
     await first.click(); await page.waitForTimeout(500);
     check((await page.evaluate(() => location.hash)).includes(id), 'leçon ' + id + ' ouverte');
     await shot('02-lecon');
+    // Un élève peut parcourir librement les étapes, mais ne doit pas obtenir la
+    // validation (ni le bonus de 30 XP) en sautant les questions obligatoires.
+    if (course === 'id') {
+      const xp = await page.evaluate(() => KB.P.xp);
+      await page.locator('.segs [data-act=go]').last().click();
+      check(await page.$('[data-act=finishto]') === null, 'bilan incomplet : aucune validation directe vers la leçon suivante');
+      check(await page.locator('#next').innerText() === 'Reprendre les exercices', 'bilan incomplet : action claire pour reprendre');
+      await page.click('#next');
+      check(await page.evaluate(() => !KB.P.L[KB.ROUTE.id].done && KB.P.L[KB.ROUTE.id].step === 0), 'bilan incomplet : revient à la compréhension sans valider');
+      check(await page.evaluate(() => KB.P.xp) === xp, 'bilan incomplet : aucun XP de fin accordé');
+    }
     // Joue la leçon : bonne réponse quand une question attend, sinon « Suivant ».
     let guard = 0;
     for (; guard < 600; guard++) {
@@ -92,6 +103,23 @@ async function scenario(course, device) {
     check(!!(prof.L && prof.L[id] && prof.L[id].done), 'leçon ' + id + ' terminée et enregistrée');
     check(Object.keys(prof.srs || {}).length > 0, 'mots de la leçon ajoutés aux révisions');
     await shot('03-fin-lecon');
+
+    // Le français A2 utilise aussi le format Jalan mais avec un ordre d'étapes différent.
+    if (course === 'fr' && device === 'pc') {
+      const second = await page.evaluate(() => KB.C.lessonIds.find(id => window.LESSONS[id].kind === 'jalan'));
+      check(!!second, 'français A2 : une leçon Jalan existe');
+      await go('l/' + second);
+      await page.waitForFunction(id => window.LESSONS[id] && !window.LESSONS[id].stub && !!document.querySelector('.segs [data-act=go]'), second);
+      const xp = await page.evaluate(() => KB.P.xp);
+      await page.locator('.segs [data-act=go]').last().click();
+      check(await page.$('[data-act=finishto]') === null, 'français A2 : bilan incomplet sans validation directe');
+      await page.click('#next');
+      check(await page.evaluate(() => {
+        const id = KB.ROUTE.id, L = window.LESSONS[id], st = KB.P.L[id];
+        return !st.done && st.step === ((L.comp || []).length ? 2 : 3);
+      }), 'français A2 : reprise au bon écran sans valider');
+      check(await page.evaluate(() => KB.P.xp) === xp, 'français A2 : aucun XP de fin accordé');
+    }
 
     for (const [route, label, must] of [['review', 'Réviser', /Révision du vocabulaire/], ['memo', 'Mémo', /Mémo/], ['me', 'Carnet', /Mon carnet|MON CARNET/i], ['map', 'Découvrir', /Découvrir|DÉCOUVRIR/i]]) {
       await go(route);
