@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port;
 
-const VIEWPORTS = { telephone: { width: 390, height: 844 }, pc: { width: 1280, height: 900 } };
+const VIEWPORTS = { telephone: { width: 390, height: 844 }, tablette: { width: 820, height: 1180 }, pc: { width: 1280, height: 900 } };
 const results = [];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
@@ -46,11 +46,22 @@ async function scenario(course, device) {
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
     await page.click('[data-act=uilang] >> nth=0'); await page.waitForTimeout(300);
     await page.click('[data-act=guest]'); await page.waitForTimeout(300);
+    check(/Quelle langue veux-tu apprendre/.test(await text()), 'premier écran : choix de la langue à apprendre');
     await page.fill('#wname', 'Test');
     await page.click(`[data-act=wcourse][data-c=${course}]`); await page.waitForTimeout(300);
+    check(/Explications en (anglais|français)/.test(await text()), 'aperçu : langue des explications annoncée');
+    await shot('00-choix-langue');
     await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
     check(await page.$('[data-act=tab][data-v=review]') !== null, 'accueil affiché après le choix du cours');
+    const starter = await page.$$eval('.starter .st-i', els => els.map(e => e.innerText));
+    check(starter.length === 3 && !starter.some(x => /carte|province|région/i.test(x)), 'démarrage guidé : 3 étapes, sans détour par la carte');
     await shot('01-accueil');
+    // Étape 1 : point de départ (débutant, test de niveau ou choix de l'unité)
+    await page.click('.starter [data-v=start]'); await page.waitForTimeout(400);
+    const picks = await page.$$eval('[data-act=startpick]', els => els.map(e => e.dataset.s));
+    check(picks.includes('zero') && (picks.includes('test') || picks.includes('units')), 'point de départ : « Je débute » et « J\'ai déjà des bases »');
+    if (picks.includes('units')) { await page.click('[data-act=startpick][data-s=units]'); await page.waitForTimeout(400); check((await page.evaluate(() => location.hash)) === '#path', '« J\'ai déjà des bases » sans test : ouvre le parcours'); }
+    else { await page.click('[data-act=startpick][data-s=later]'); await page.waitForTimeout(400); }
 
     await go('path');
     const first = await page.$('[data-act=open]');
