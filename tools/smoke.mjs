@@ -1,67 +1,144 @@
-// Test de bout en bout : node tools/smoke.mjs http://127.0.0.1:8765 /tmp/shots (Playwright + Chrome)
-import { chromium } from 'playwright';
-const base = process.argv[2], shots = process.argv[3];
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-const errs = [];
-page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-const shot = n => page.screenshot({ path: `${shots}/${n}.png`, fullPage: false });
-const click = async sel => { await page.click(sel); await page.waitForTimeout(120); };
-await page.goto(base + '/index.html'); await page.waitForTimeout(800);
-await shot('01-auth');
-await click('[data-act=guest]');
-await shot('01-welcome');
-await page.fill('#wname', 'Lina');
-await click('[data-act=wcourse][data-c=id]'); await click('[data-act=wgo]'); await page.waitForTimeout(400);
-await shot('02-home-id');
-await click('[data-act=tab][data-v=path]'); await shot('03-path-id');
-await click('[data-act=open][data-id="1.1"]');
-for (let s = 0; s < 8; s++) {
-  for (let guard = 0; guard < 80; guard++) {
-    const sg = await page.$('#sheetgo'); if (sg) { if (guard === 3 && s === 1) await shot('04a-sheet'); await sg.click(); await page.waitForTimeout(60); continue; }
-    const b = await page.$('.qflow:not(.done) .opt:not([disabled])'); if (!b) break; await b.click(); await page.waitForTimeout(40);
-  }
-  if (s === 6) {
-    for (let j = 0; j < 2; j++) { for (let k = 0; k < 12; k++) { const tk = await page.$(`[data-act=chtok][data-j="${j}"]:not([disabled])`); if (!tk) break; await tk.click(); } const c = await page.$(`[data-act=chcheck][data-j="${j}"]`); if (c) await c.click(); }
-    const inp = await page.$('.chin'); if (inp) { await inp.fill('selamat'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); }
-    await page.screenshot({ path: `${shots}/06a-challenge.png`, fullPage: true });
-  }
-  if (s === 3) { for (let k = 0; k < 5; k++) await click('[data-act=know]'); await shot('04-words'); }
-  if (s === 5) { for (let k = 0; k < 20; k++) { const c = await page.$('.chip:not([disabled])'); if (!c) break; await c.click(); } await click('[data-act=check]'); await shot('05-blanks'); }
-  if (s < 7) await click('#next');
+// Tests de bout en bout de Kita Belajar (Playwright + Chromium).
+// Usage : node tools/smoke.mjs [dossier-captures]
+// Lance son propre petit serveur sur le dépôt, puis, pour chaque langue (indonésien, français)
+// et chaque format d'écran (téléphone, PC) : choix de la langue d'interface, entrée sans compte,
+// choix du cours, première leçon jouée jusqu'au bout (bonnes réponses), puis Réviser, Mémo,
+// Carnet et Découvrir. Échoue sur toute erreur JavaScript ou tout écran qui ne s'affiche pas.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const SHOTS = process.argv[2] || '';
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const f = path.join(ROOT, u === '/' ? 'index.html' : u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = 'http://127.0.0.1:' + server.address().port;
+
+const VIEWPORTS = { telephone: { width: 390, height: 844 }, pc: { width: 1280, height: 900 } };
+const results = [];
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+
+async function scenario(course, device) {
+  const name = course + ' · ' + device, errs = [], steps = [];
+  const page = await browser.newPage({ viewport: VIEWPORTS[device] });
+  // Rien d'extérieur pendant les tests : photos, Supabase, polices…
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push('erreur JS : ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console : ' + m.text()); });
+  const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${course}-${device}-${n}.png`) }); };
+  const db = () => page.evaluate(() => JSON.parse(localStorage.getItem('kita-belajar-v1') || '{}'));
+  const text = () => page.innerText('body');
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const go = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(500); };
+  try {
+    await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+    await page.click('[data-act=uilang] >> nth=0'); await page.waitForTimeout(300);
+    await page.click('[data-act=guest]'); await page.waitForTimeout(300);
+    await page.fill('#wname', 'Test');
+    await page.click(`[data-act=wcourse][data-c=${course}]`); await page.waitForTimeout(300);
+    await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    check(await page.$('[data-act=tab][data-v=review]') !== null, 'accueil affiché après le choix du cours');
+    await shot('01-accueil');
+
+    await go('path');
+    const first = await page.$('[data-act=open]');
+    check(first !== null, 'parcours : au moins une leçon à ouvrir');
+    const id = await first.getAttribute('data-id');
+    await first.click(); await page.waitForTimeout(500);
+    check((await page.evaluate(() => location.hash)).includes(id), 'leçon ' + id + ' ouverte');
+    await shot('02-lecon');
+    // Joue la leçon : bonne réponse quand une question attend, sinon « Suivant ».
+    let guard = 0;
+    for (; guard < 600; guard++) {
+      if (!(await page.evaluate(() => location.hash)).includes(id)) break;
+      const hit = await page.evaluate(() => {
+        const L = window.LESSONS[decodeURIComponent(location.hash.split('/')[1])];
+        const bs = [...document.querySelectorAll('[data-act=ans]:not([disabled])')].filter(b => b.offsetParent);
+        for (const b of bs) { const q = L && L[b.dataset.sec] && L[b.dataset.sec][+b.dataset.i]; if (q && q[2] === +b.dataset.k) { b.click(); return 1; } }
+        return 0;
+      });
+      if (hit) { await page.waitForTimeout(40); continue; }
+      let clicked = false;
+      for (const sel of ['#next', '[data-act=qnext]', '[data-act=know]', '#sheetgo']) {
+        const e = await page.$(sel + ':not([disabled])');
+        if (e && await e.isVisible()) { await e.click(); await page.waitForTimeout(60); clicked = true; break; }
+      }
+      if (!clicked) break;
+    }
+    const st = await db(), prof = Object.values(st.profiles || {}).find(p => p.L && p.L[id]) || {};
+    check(!!(prof.L && prof.L[id] && prof.L[id].done), 'leçon ' + id + ' terminée et enregistrée');
+    check(Object.keys(prof.srs || {}).length > 0, 'mots de la leçon ajoutés aux révisions');
+    await shot('03-fin-lecon');
+
+    for (const [route, label, must] of [['review', 'Réviser', /Révision du vocabulaire/], ['memo', 'Mémo', /Mémo/], ['me', 'Carnet', /Mon carnet|MON CARNET/i], ['map', 'Découvrir', /Découvrir|DÉCOUVRIR/i]]) {
+      await go(route);
+      check(must.test(await text()), label + ' affiché');
+      await shot('04-' + route);
+    }
+    check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
+    results.push({ name, ok: true, steps });
+  } catch (e) {
+    if (!steps.length || !steps[steps.length - 1].startsWith('✗')) steps.push('✗ ' + e.message);
+    if (errs.length) steps.push('  erreurs : ' + errs.slice(0, 3).join(' | '));
+    await shot('echec');
+    results.push({ name, ok: false, steps });
+  } finally { await page.close(); }
 }
-await shot('06-end');
-await click('#next'); await page.waitForTimeout(200);
-await click('[data-act=tab][data-v=home]'); await shot('07-home-after');
-await click('[data-act=tab][data-v=review]'); await shot('08-review');
-const srs = await page.$('[data-act=srsgo]');
-if (srs) {
-  await srs.click(); await shot('09-srs-card');
-  for (let i = 0; i < 40; i++) { const o = await page.$('.opt:not([disabled])'); if (!o) break; await o.click(); await page.waitForTimeout(50); const n = await page.$('[data-act=srsnext]'); if (n) await n.click(); }
-  await shot('10-srs-done'); await click('[data-act=rshome]'); await click('[data-act=tab][data-v=review]');
+
+// Profil ancien (leçons disparues, mots et erreurs orphelins) et adresses inconnues : rien ne doit casser.
+async function legacy() {
+  const name = 'profil ancien et adresses orphelines', errs = [], steps = [];
+  const page = await browser.newPage({ viewport: VIEWPORTS.telephone });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push('erreur JS : ' + e.message));
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const go = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(500); };
+  const shown = () => page.evaluate(() => { const a = document.querySelector('#app'); return !!a && a.innerText.trim().length > 20; });
+  try {
+    await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+    await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
+    await page.fill('#wname', 'Ancien'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    // Migration : une leçon remplacée passe sa progression à la nouvelle, une seule fois.
+    const mig = await page.evaluate(() => {
+      const p = { L: { F5: { done: true, best: 9, passed: true } }, last: 'F5' };
+      const a = KB.migrateProfile(p, 'fr', { F5: 'FA2' }), b = KB.migrateProfile(p, 'fr', { F5: 'FA2' });
+      return { a, b, done: !!p.L.FA2.done, best: p.L.FA2.best, last: p.last, kept: !!p.L.F5 };
+    });
+    check(mig.a && !mig.b && mig.done && mig.best === 9 && mig.last === 'FA2' && mig.kept, 'migration ancienne → nouvelle leçon (progression reportée, ancienne gardée, une seule fois)');
+    // Profil avec traces de leçons qui n'existent plus
+    await page.evaluate(() => { const P = KB.P; P.L.F5 = { done: true, best: 9, passed: true }; P.srs['F5#1'] = { b: 2, d: '2020-01-01', n: 3, x: 0 }; P.mist.push('E|F5|bilan|0'); P.last = 'F5'; P.xp = 120; KB.save(); });
+    await page.reload(); await page.waitForTimeout(900);
+    check(await shown(), 'accueil affiché avec un profil contenant des leçons disparues');
+    for (const [h, label] of [['review', 'Réviser'], ['me', 'Carnet'], ['l/F5', 'adresse d\'une leçon disparue'], ['placement', 'test de niveau absent (français)'], ['nimportequoi', 'adresse inconnue']]) {
+      await go(h); check(await shown(), label + ' : un écran s\'affiche');
+    }
+    check((await page.evaluate(() => location.hash)) !== '#placement', 'test de niveau absent : renvoi vers le parcours');
+    check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
+    results.push({ name, ok: true, steps });
+  } catch (e) {
+    if (!steps.length || !steps[steps.length - 1].startsWith('✗')) steps.push('✗ ' + e.message);
+    if (errs.length) steps.push('  erreurs : ' + errs.slice(0, 3).join(' | '));
+    results.push({ name, ok: false, steps });
+  } finally { await page.close(); }
 }
-const mg = await page.$('[data-act=mistgo]');
-if (mg) { await mg.click(); await shot('11-mist'); const o = await page.$('.opt'); await o.click(); await shot('12-mist-ans'); await click('[data-act=rsend]'); }
-await page.goto(base + '/index.html#t/test-1'); await page.waitForTimeout(400);
-{ const n = (await page.$$('.q')).length; for (let i = 0; i < n; i++) { await page.locator('.q').nth(i).locator('.opt').first().click(); } }
-await click('[data-act=tsub]'); await shot('13-test-id');
-await page.goto(base + '/index.html#t/kilat-1'); await page.waitForTimeout(300); await shot('13b-kilat');
-await click('[data-act=tab][data-v=stats]'); await shot('14-stats'); await page.screenshot({ path: `${shots}/14b-stats-full.png`, fullPage: true });
-await click('[data-act=tab][data-v=me]'); await shot('15-me');
-await click('[data-act=newprof]'); await page.fill('#wname', 'Sari'); await click('[data-act=wcourse][data-c=fr]'); await click('[data-act=wgo]'); await page.waitForTimeout(500);
-await shot('16-home-fr');
-await click('[data-act=tab][data-v=path]'); await shot('17-path-fr'); await page.screenshot({ path: `${shots}/17b-path-fr-full.png`, fullPage: true });
-await click('[data-act=open][data-id="1.2r"]'); await shot('18-recap');
-await click('#next'); await click('#next'); await click('#next');
-await click('[data-act=tab][data-v=path]');
-await click('[data-act=open][data-id="1.4t"]'); await shot('19-exam');
-for (let s = 0; s < 3; s++) { const n = (await page.$$('.q')).length; for (let i = 0; i < n; i++) { await page.locator('.q').nth(i).locator('.opt').first().click(); } await click('#next'); }
-await click('[data-act=esubmit]'); await shot('20-exam-res');
-await page.goto(base + '/index.html#l/1.1'); await page.waitForTimeout(300); await click('[data-act=go][data-i="1"]'); await shot('21-fr-lesson'); await click('#prev'); await page.goto(base + '/index.html#home'); await page.waitForTimeout(300);
-await page.emulateMedia({ colorScheme: 'dark' }); await click('[data-act=tab][data-v=home]'); await shot('22-dark-fr');
-await click('[data-act=tab][data-v=me]'); await click('[data-act=useprof]'); await page.waitForTimeout(400); await shot('23-dark-id');
-const st = await page.evaluate(() => ({ profiles: Object.values(KB.DB.profiles).map(p => ({ n: p.name, c: p.course, xp: p.xp, srs: Object.keys(p.srs).length, mist: p.mist.length, badges: Object.keys(p.badges), days: p.days })) }));
-console.log(JSON.stringify(st));
-console.log('ERRORS:', errs.length ? errs.join('\n') : 'none');
-await browser.close();
+
+for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device);
+await legacy();
+await browser.close(); server.close();
+
+for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
+const ko = results.filter(r => !r.ok).length;
+console.log(ko ? `\n${ko} scénario(s) en échec sur ${results.length}.` : `\n${results.length} scénarios réussis.`);
+process.exit(ko ? 1 : 0);

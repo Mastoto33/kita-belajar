@@ -1,0 +1,33 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: tests-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Contrôle des contenus
+        run: node scripts/check-content.mjs
+      - name: Nouvelle version du service worker si l'appli change
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-sw-version.mjs origin/${{ github.base_ref }}
+      - name: Installer Playwright et Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Tests de bout en bout (téléphone et PC, indonésien et français)
+        run: node tools/smoke.mjs shots
+      - name: Captures en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: captures, path: shots, retention-days: 7 }

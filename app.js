@@ -265,6 +265,20 @@ const I18N_FRFR={hiSub:"Bon courage 🥐",noAudio:"Pas de voix française sur ce
 function locCourse(c){const en=UIL==="en";[].concat(c.levels||[],c.units||[]).forEach(x=>{if(!x.frDesc&&!x.frSub)return;
   if(!x._en)x._en={desc:x.desc,sub:x.sub};x.desc=!en&&x.frDesc||x._en.desc;x.sub=!en&&x.frSub||x._en.sub;});}
 function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR);return I18N[c.ui];}
+/* Leçons remplacées : ancien identifiant → nouveau, par cours. Quand une leçon est réécrite sous un autre
+   identifiant (ex. A2 de français, A1-A2 d'indonésien), on l'ajoute ici : la leçon faite, le meilleur score et
+   la validation passent sur la nouvelle. L'ancienne entrée reste dans le profil (rien n'est effacé).
+   Les mots à réviser et les erreurs d'une leçon disparue sont simplement ignorés (srsWord, qResolve). */
+const MIGR={id:{},fr:{}};
+function migrateProfile(p,code,map){
+  map=map||MIGR[code]||{};const ks=Object.keys(map);if(!p||!p.L||!ks.length)return false;
+  p.mig=p.mig||{};let ch=false;
+  for(const o of ks){if(p.mig[o])continue;const n=map[o],a=p.L[o];
+    if(a&&typeof a==="object"){const b=p.L[n]||(p.L[n]={});if(a.done)b.done=true;if(a.passed)b.passed=true;if(a.best!=null&&(b.best==null||a.best>b.best))b.best=a.best;ch=true;}
+    if(p.last===o){p.last=n;ch=true;}
+    p.mig[o]=n;}
+  return ch;
+}
 async function loadCourse(code){
   const c=COURSES[code];
   /* leçons Jalan en anglais quand l'interface est en anglais (courses/id/dist/en/, générées depuis courses/id/en/*.json) */
@@ -285,6 +299,7 @@ async function loadCourse(code){
   if(K_&&K_.ctx&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL,K_);
   {const tc=K_&&K_.uitc&&window.UITC&&window.UITC[UIL];UIDC=tc?{s:tc.s||{},re:tc.re||[]}:null;}
   C=c;LESSONS=c.L;TESTS=c.T;t=uiTexts(c);locCourse(c);
+  if(P&&P.course===code&&migrateProfile(P,code))save();
   if(c.lazy&&P)await warmUnits();
   document.documentElement.dataset.course=c.code;
   document.documentElement.lang=UIL;
@@ -623,12 +638,14 @@ function render0(){
   if(PLAT()){if(HIDDEN.includes(v)){ROUTE={v:"map"};try{history.replaceState(null,"","#map");}catch(e){}return jelajah();}if(v==="map")return jelajah();if(v==="carte")return jelajah();if(v==="prep")return prepView();if(v==="ville")return cityView();if(v==="provinces")return provinces();if(v==="facts")return facts();if(v==="prov"){provView();return listDetail();}if(v==="history")return history_();if(v==="figures")return figures();if(v==="culture")return newsView();if(v==="music")return musicView();if(v==="trends")return trendsView();if(v==="spots")return spotsView();if(v==="game")return gameWhere();if(v==="quiz")return gameOrder();if(v==="classes")return classes();if(v==="catalog")return catalog();if(v==="cat")return catView();if(v==="itins")return itins();if(v==="it")return itinView();if(v==="favs")return favsView();if(v==="been")return beenView();}
   else if(["map","carte","prep","spots","ville","provinces","facts","prov","history","figures","game","quiz","classes","catalog","cat"].includes(v)){ROUTE={v:"home"};return home();}
   if(v==="placement"&&C.code==="id"&&window.placementView)return placementView();
+  if(v==="placement"){ROUTE={v:"path"};try{history.replaceState(null,"","#path");}catch(e){}return path();} /* pas de test de niveau pour ce cours : on montre le parcours */
   if(v==="start")return startView();
   if(v==="bank")return bankView();
   if(v==="lesson"&&LESSONS[ROUTE.id].stub){const id=ROUTE.id;ensureLesson(id).then(()=>{if(ROUTE.v==="lesson"&&ROUTE.id===id)render();}).catch(()=>toast("Leçon indisponible hors connexion pour l'instant."));
     $("#app").innerHTML='<div class="card plain"><p class="muted">Chargement de la leçon…</p></div>';return;}
   if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():k==="gram"?gram():lesson();}
   if(v==="memo")return memoView();
+  ROUTE={v:"home"};try{history.replaceState(null,"","#home");}catch(e){}return home(); /* écran inconnu ou indisponible : retour à l'accueil plutôt qu'un écran figé */
 }
 
 /* =====================================================================
@@ -2916,6 +2933,6 @@ async function boot(){
   syncInit();
   if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-window.KB={get DB(){return DB;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero};
+window.KB={get DB(){return DB;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile};
 boot();
 })();
