@@ -51,3 +51,15 @@
 .kbp-stephead .xp{flex-shrink:0}
 .kbp-unit .trail{padding-left:0}
 .kbp-unit .trail::before,.kbp-unit .trail>.lesson::after{display:none}
+/* Leçons pilotes : repères de cours et pratique guidée, sans toucher aux notes ni au bilan. */
+.kbped-goal,.kbped-rule,.kbped-practice{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:12px 0;min-width:0}
+.kbped-goal{border-left:4px solid var(--accent);background:var(--accent-soft)}
+.kbped-goal h3,.kbped-rule h3,.kbped-practice h3,.kbped-goal p,.kbped-rule p,.kbped-practice p{margin:0}
+.kbped-examples{display:grid;gap:6px}
+.kbped-example{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.kbped-example>div{min-width:0}.kbped-example small{display:block;color:var(--muted);margin-top:4px}
+.kbped-example .btn,.kbped-example .say{flex-shrink:0}
+.kbped-tip{padding:10px 12px;border-radius:10px;background:var(--sand)}
+.kbped-reference{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.kbped-reference summary{cursor:pointer;font-weight:600;line-height:1.5}
+.kbped-practice .qflow{min-width:0}
