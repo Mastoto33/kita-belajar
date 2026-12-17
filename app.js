@@ -297,6 +297,7 @@ async function loadCourse(code){
     for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/").replace("courses/id/placement.js","courses/id/dist/en/placement.js"):f);
     c.L=window.LESSONS;c.T=window.TESTS||{};
     if(code==="fr"&&ll==="id")applyFrIdUnit(c.L);
+    installPreCourse(c);
     buildCourse(c);
   }
   // Certaines langues d'interface partagent la même source de cours : actualiser
@@ -331,9 +332,15 @@ function applyFrIdUnit(lessons){
   }
 }
 const UNITLOAD={};
+function installPreCourse(c){
+  const ids=window.KBPED.pre[c.code]||[],n=c.code==="fr"?2001:1001;
+  if(!ids.length||c.units.some(u=>u.n===n))return;
+  c.units.push({n,optional:true,name:"Pré-A1",label:"Pré-A1",title:["Préparer le voyage","Prepare for the journey","Persiapan perjalanan"]});
+  ids.forEach((id,i)=>{const p=window.KBPED.lessons[id];c.L[id]={id,kind:"pre",unit:n,num:i+1,level:"pre",title:p.title[0],emoji:"🌱",min:10,words:[],cando:[pLoc(p.goal)]};});
+}
 function applyPedagogy(lessons){
   for(const id of Object.keys(window.KBPED.lessons)){
-    const L=lessons[id];if(L&&!L.stub&&L.pactLocale!==UIL){L.pact=window.KBPED.questions(id,UIL);L.pactLocale=UIL;}
+    const L=lessons[id];if(L&&!L.stub&&L.pactLocale!==UIL){L.pact=window.KBPED.questions(id,UIL);L.pactLocale=UIL;if(L.kind==="pre")L.cando=[pLoc(window.KBPED.lessons[id].goal)];}
   }
 }
 function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();const course=C;
@@ -428,7 +435,8 @@ function explLang(c){return c==="fr"?(UIL==="id"?"Unit 1: penjelasan dalam bahas
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
-    if(u.n>100){
+    if(u.optional){Object.keys(c.L).filter(id=>c.L[id].kind==="pre"&&c.L[id].unit===u.n).sort((a,b)=>c.L[a].num-c.L[b].num).forEach(id=>u.items.push({type:"lesson",id}));}
+    else if(u.n>100){
       Object.keys(c.L).filter(id=>(c.L[id].kind==="jalan"||c.L[id].kind==="gram")&&c.L[id].unit===u.n).sort((a,b)=>c.L[a].num-c.L[b].num).forEach(id=>u.items.push({type:"lesson",id}));
     }else if(c.bank){
       Object.keys(c.L).filter(id=>!c.L[id].kind&&unitOf(id)===u.n).sort((a,b)=>+a.split(".")[1]-+b.split(".")[1]).forEach(id=>u.items.push({type:"lesson",id}));
@@ -681,7 +689,7 @@ function render0(){
   if(v==="bank")return bankView();
   if(v==="lesson"&&LESSONS[ROUTE.id].stub){const id=ROUTE.id;ensureLesson(id).then(()=>{if(ROUTE.v==="lesson"&&ROUTE.id===id)render();}).catch(()=>toast("Leçon indisponible hors connexion pour l'instant."));
     $("#app").innerHTML='<div class="card plain"><p class="muted">Chargement de la leçon…</p></div>';return;}
-  if(v==="lesson"){pathSelect(ROUTE.id);const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():k==="gram"?gram():k==="bilan"?bilanView():lesson();}
+  if(v==="lesson"){pathSelect(ROUTE.id);const k=LESSONS[ROUTE.id].kind;return k==="pre"?preLesson():k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():k==="gram"?gram():k==="bilan"?bilanView():lesson();}
   if(v==="memo")return memoView();
   ROUTE={v:"home"};try{history.replaceState(null,"","#home");}catch(e){}return home(); /* écran inconnu ou indisponible : retour à l'accueil plutôt qu'un écran figé */
 }
@@ -707,7 +715,7 @@ function seenCount(){return GEO.p.filter(p=>provSeen(p.k)).length;}
 function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)=>(m[p.k]=p.c,m),{});
   let s='<svg class="jmap'+(o.cls?" "+o.cls:"")+'" id="'+(o.id||"")+'" viewBox="'+vb.join(" ")+'" role="img" aria-label="Carte des provinces d\'Indonésie">';
   s+='<g class="sea" aria-hidden="true"><path d="M-200 '+(GEO.h*.2)+'q60-8 120 0t120 0" /></g><g class="pvs">';
-  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.hl&&o.hl.includes(p.k)?" hl":"")+(o.been&&o.been.includes(p.k)?" been":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
+  GEO.p.forEach((p,i)=>{const pr=PROV[p.k]||{},cl="pv"+(pr.lead?" full":"")+(o.seen!==false&&provSeen(p.k)?" seen":"")+(o.sel===p.k?" sel":"")+(o.hl&&o.hl.includes(p.k)?" hl":"")+(o.been&&o.been.includes(p.k)?" been":"")+(o.earned&&o.earned.includes(p.k)?" earned":"")+(o.good===p.k?" good":"")+(o.bad===p.k?" bad":"");
     s+='<path class="'+cl+'" d="'+p.d+'" pathLength="1" style="--i:'+i+'"'+(o.inert?"":' data-act="'+(o.act||"prov")+'" data-k="'+p.k+'" tabindex="0"')+'><title>'+esc(pr.n||p.k)+'</title></path>';});
   s+='</g>';
   if(o.path){const pts=o.pts;let d=o.path;
@@ -734,12 +742,14 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
 const ISLW={sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",sulawesi:"Tana Toraja Regency",nusa:"Pura Ulun Danu Bratan",maluku:"Banda Islands",papua:"Raja Ampat Islands"};
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?null:isl[2];
+  const earned=[...new Set(travelStages().filter(x=>x.done&&x.k).map(x=>x.k))];
   let h=hero(K().nRegs,"Découvrir","La carte","h1")+jelajahNav("carte")+
-   '<div class="mapstage" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],sel:MAPSEL,hl:keys,cls:"draw",been:beenProv()}).replace(/<\/svg>$/,'<g class="mlabels"></g><g class="mpins"></g></svg>')+
+   '<section class="kb-map-pass notr"><div><b>'+esc(pTxt("Ton voyage d’apprentissage","Your learning journey","Perjalanan belajarmu"))+'</b><p class="small muted">'+esc(pTxt("Les contours verts signalent les régions associées à des unités terminées. Toutes les régions restent à découvrir librement.","Green outlines mark regions linked to completed units. Explore all regions freely.","Garis hijau menandai wilayah terkait unit selesai. Semua wilayah bebas dijelajahi."))+'</p></div><button class="btn sm" data-act="tab" data-v="me">'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+' →</button></section>'+
+   '<div class="mapstage" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],sel:MAPSEL,hl:keys,cls:"draw",been:beenProv(),earned}).replace(/<\/svg>$/,'<g class="mlabels"></g><g class="mpins"></g></svg>')+
    '<div class="mtop"><div class="mchips" role="tablist" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
    '<div class="mctl" role="group" aria-label="Zoom"><button data-act="mzoom" data-d="1" aria-label="Zoomer">'+ik("plus")+'</button><button data-act="mzoom" data-d="-1" aria-label="Dézoomer">'+ik("minus")+'</button><button data-act="isl" data-z="all" aria-label="Voir tout l\'archipel">'+ik("fit")+'</button>'+
    (window.MYMAP?'<button class="'+(pinsOn()?"on":"")+'" data-act="pins" aria-pressed="'+pinsOn()+'" aria-label="Nos lieux" title="Nos lieux ('+MYMAP.pins.length+')">'+ik("pin")+'</button>':"")+'</div>'+
-   '<div class="mleg small">'+(pinsOn()?Object.entries(MYMAP.layers).map(([k,v])=>'<span><i class="lg mp-'+k+'"></i>'+esc(ENX()?v[1]:v[0])+'</span>').join(""):"")+(beenProv().length?'<span><i class="lg been"></i>Visitées</span>':"")+'</div>'+
+   '<div class="mleg small">'+(pinsOn()?Object.entries(MYMAP.layers).map(([k,v])=>'<span><i class="lg mp-'+k+'"></i>'+esc(ENX()?v[1]:v[0])+'</span>').join(""):"")+(beenProv().length?'<span><i class="lg been"></i>Visitées</span>':"")+(earned.length?'<span class="notr"><i class="lg earned"></i>'+esc(pTxt("Étapes validées","Completed stops","Persinggahan selesai"))+'</span>':"")+'</div>'+
    '<div class="mhint small" aria-hidden="true">'+(DEV()==="pc"?"Glisse pour te déplacer · molette pour zoomer":"Glisse pour te déplacer · pince pour zoomer")+'</div>'+
    '<div class="mpop" id="mpop" hidden></div></div>';
   h+='<div class="vbtarget" hidden data-z="'+MAPZ+'"></div>';
@@ -843,6 +853,8 @@ function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");if(P&&!P.seenProv){P.seenProv=1;save();}
   let h='<div class="pmap">'+mapSvg({vb:vbFor(isl[2],.08),sel:k,inert:true,seen:false,cls:"mini"})+'</div>'+
    '<header class="head"><div class="row between"><span class="eyebrow">'+esc(isl[1])+' · '+esc(p.cap)+'</span>'+(p.since?'<span class="tag">depuis '+p.since+'</span>':"")+'</div><h1>'+esc(p.n)+'</h1></header>'+favBar("p:"+k);
+  const stages=travelStages().filter(x=>x.k===k);
+  if(stages.length)h+='<section class="card plain notr kb-prov-steps"><h3>'+esc(pTxt("Étapes de ton parcours","Your course stops","Persinggahan belajarmu"))+'</h3>'+stages.map(x=>'<div class="kb-trip-row"><span class="kb-trip-dot'+(x.done?' current':'')+'">'+(x.done?'✓':'•')+'</span><div><b>'+esc(pathUnitTitle(x.u))+'</b><small>'+x.d+'/'+x.n+' · '+esc(x.done?pTxt("Tampon obtenu","Stamp earned","Cap diperoleh"):pTxt("En apprentissage","Learning stop","Tahap belajar"))+'</small></div><button class="btn sm" data-act="openunit" data-n="'+x.u.n+'">'+esc(pTxt("Voir les cours","View lessons","Lihat pelajaran"))+' →</button></div>').join("")+'</section>';
   if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+gateBlock(k)+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="carte">Retour à la carte</button></div>';
     const ev=HISTORY.filter(e=>e.p===k);if(ev.length)h+='<h2>Dans l\'histoire</h2>'+ev.map(evCard).join("");
     $("#app").innerHTML=h;return;}
@@ -1408,7 +1420,7 @@ async function switchCourse(code){
   try{history.replaceState(null,"","#home");}catch(e){}
   save();lswRender();
   await loadCourse(code);go("home");toast((UIL==="fr"?"Tu apprends maintenant le ":UIL==="id"?"Sekarang belajar bahasa ":"Now learning ")+(UIL==="fr"?LN(code)[0].toLowerCase():UIL==="id"?LN(code)[1]:LN(code)[0]));}
-function itemTitle(id){const L=LESSONS[id];if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
+function itemTitle(id){const L=LESSONS[id];if(L?.kind==="pre")return pLoc(window.KBPED.lessons[id].title);if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
 function itemDone(it){
@@ -1420,7 +1432,10 @@ function itemDone(it){
 function itemStarted(it){const st=P.L[it.id];return !!(st&&((st.seen||[]).length>1||Object.keys(st.ans||{}).length>0));}
 function nextItem(){
   if(P.last){const it=C.order.find(i=>i.id===P.last);if(it&&!itemDone(it))return it;}
-  return C.order.find(i=>!itemDone(i))||null;
+  if(LESSONS[P.last]?.kind==="pre"){
+    const u=unitOfItem(P.last),next=u?.items.find(i=>!itemDone(i));if(next)return next;
+  }
+  return C.order.find(i=>LESSONS[i.id]?.kind!=="pre"&&!itemDone(i))||null;
 }
 
 /* =====================================================================
@@ -1521,6 +1536,7 @@ function startView(){
   $("#app").innerHTML=hero(pl?"A1 → B2":C.jalan?"A1 → A2":"A1",C.code==="id"?"Selamat datang":"Bienvenue","Par où commencer ?","h1")+
   '<p class="muted">'+esc(P.name)+', choisis ton point de départ. Tu pourras changer d\'avis à tout moment depuis Belajar.</p>'+
   '<div class="stack">'+
+  '<button class="pickc notr" data-act="startpick" data-s="pre"><span class="flag">'+ik("seed")+'</span><span><b>'+esc(pTxt("Je pars de zéro · Pré-A1","Starting from scratch · Pre-A1","Mulai dari nol · Pra-A1"))+'</b><span class="muted small">'+esc(pTxt("5 leçons pour préparer le voyage : sons, alphabet, politesse, nombres.","5 lessons to prepare: sounds, alphabet, polite words, numbers.","5 pelajaran persiapan: bunyi, alfabet, kesopanan, angka."))+'</span></span></button>'+
   '<button class="pickc" data-act="startpick" data-s="zero"><span class="flag">'+ik("seed")+'</span><span><b>Je débute</b><span class="muted small">On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.</span></span></button>'+
   (pl?'<button class="pickc" data-act="startpick" data-s="test"><span class="flag">'+ik("target")+'</span><span><b>J\'ai déjà des bases</b><span class="muted small">Un test court (8 min, 8 à 32 questions) te place au bon endroit du parcours, de l\'A1 au B2.</span></span></button>'
    :'<button class="pickc" data-act="startpick" data-s="units"><span class="flag">'+ik("target")+'</span><span><b>J\'ai déjà des bases</b><span class="muted small">Choisis l\'unité qui te convient dans le parcours : tout est ouvert.</span></span></button>')+
@@ -1552,7 +1568,7 @@ function welcome(){
 /* « Pour bien démarrer » : guide sans rien imposer ; le test de niveau reste une proposition */
 function starterBox(){
   if(!PLAT()||P.onbDone)return "";
-  const st=[[C.code==="id"&&window.placementView?"Choisir ton point de départ : débutant ou test de niveau":"Choisir ton point de départ : débutant ou unité de ton choix",!!(P.onb||P.place&&P.place.res||lessonsDone()>0),'data-act="tab" data-v="start"'],["Créer ton compagnon de voyage (facultatif)",!!(P.hero||P.heroLater),'data-act="heroopen"'],["Ta première leçon : « "+itemTitle(C.lessonIds[0])+" »",lessonsDone()>0,'data-act="open" data-id="'+C.lessonIds[0]+'"']],n=st.filter(x=>x[1]).length;
+  const st=[[C.code==="id"&&window.placementView?"Choisir ton point de départ : débutant ou test de niveau":"Choisir ton point de départ : débutant ou unité de ton choix",!!(P.onb||P.place&&P.place.res||lessonsDone()>0),'data-act="tab" data-v="start"'],["Créer ton compagnon de voyage (facultatif)",!!(P.hero||P.heroLater),'data-act="heroopen"'],["Ta première leçon : « "+itemTitle(P.onb==="pre"?window.KBPED.pre[C.code][0]:C.lessonIds[0])+" »",lessonsDone()>0,'data-act="open" data-id="'+(P.onb==="pre"?window.KBPED.pre[C.code][0]:C.lessonIds[0])+'"']],n=st.filter(x=>x[1]).length;
   if(n===st.length){P.onbDone=1;save();return "";}
   let h='<section class="card plain starter"><div class="row between"><span class="eyebrow">Pour bien démarrer · '+n+' / '+st.length+'</span><button class="linkbtn small" data-act="onbhide">Masquer</button></div>'+
    st.map(x=>x[1]?'<div class="st-i done"><span class="ck">'+ik("check")+'</span><span>'+esc(x[0])+'</span></div>':'<button class="st-i" '+x[2]+'><span class="ck"></span><span>'+esc(x[0])+'</span><span class="go" aria-hidden="true">→</span></button>').join("")+'</section>';
@@ -1627,24 +1643,45 @@ function alsoLearn(){const n=C.lessonIds.length;
     row("classes","user","Cours avec un prof","Des cours en direct qui suivent ta progression","À venir")+'</section>';}
 /* ---------- Carnet : le personnage et tout ce que l'élève a accompli ---------- */
 const CEFR=["A1","A2","B1","B2"];
-function cefrStats(){return CEFR.map(l=>{const ids=C.lessonIds.filter(id=>LESSONS[id]&&LESSONS[id].level===l);return {l,n:ids.length,d:ids.filter(id=>P.L[id]&&P.L[id].done).length};});}
-function curCefr(){const st=cefrStats().filter(x=>x.n);const c=st.find(x=>x.d<x.n);return c?c.l:(st.length?st[st.length-1].l:"A1");}
+function cefrStats(){return ["pre",...CEFR].map(l=>{const ids=C.lessonIds.filter(id=>LESSONS[id]&&LESSONS[id].level===l);return {l,n:ids.length,d:ids.filter(id=>P.L[id]&&P.L[id].done).length};});}
+function curCefr(){const st=cefrStats().filter(x=>x.n&&x.l!=="pre");const c=st.find(x=>x.d<x.n);return c?c.l:(st.length?st[st.length-1].l:"A1");}
+/* Le passeport est dérivé des validations existantes, jamais stocké séparément.
+   Une unité terminée = une étape du voyage. La visite réelle et les favoris
+   restent des fonctions distinctes ; le contenu culturel est en libre accès. */
+function travelStages(){return villageData().filter(x=>x.n>0).map(x=>({...x,k:unitProv(x.u.n),done:x.d===x.n}));}
+function travelCard(){
+  const stages=travelStages(),nx=nextItem(),active=nx&&stages.find(x=>x.u.items.some(it=>it.id===nx.id)),current=active||stages.find(x=>!x.done);
+  const completed=stages.filter(x=>x.done),pre=cefrStats().find(x=>x.l==="pre");
+  const inPrep=nx&&LESSONS[nx.id]?.kind==="pre",first=current?.u.items.find(it=>!itemDone(it)),target=inPrep?nx:active?nx:first;
+  const idx=stages.indexOf(current);
+  const rows=(current?[current,...stages.slice(idx+1).filter(x=>!x.done).slice(0,2)]:[]).map((x,i)=>{
+    const region=x.k&&PROV[x.k];return '<div class="kb-trip-row"><span class="kb-trip-dot'+(!i?' current':'')+'">'+(stages.indexOf(x)+1)+'</span><div><b>'+esc(pathUnitTitle(x.u))+'</b><small>'+esc(region?region.n:x.u.name)+' · '+x.d+'/'+x.n+'</small></div>'+(region?'<button class="btn sm" data-act="openprov" data-k="'+esc(x.k)+'">'+esc(pTxt("Culture","Culture","Budaya"))+' →</button>':"")+'</div>';}).join("");
+  return '<section class="card plain kb-trip notr"><div class="row between"><h2>'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+'</h2><span class="tag">'+completed.length+' / '+stages.length+'</span></div>'+
+   '<p class="muted small">'+esc(pTxt("Chaque unité terminée ajoute un tampon à ton passeport et une maison à ton village. Les XP récompensent tes efforts ; les leçons terminées marquent ton avancée.","Each completed unit earns a passport stamp and a house in your village. XP rewards effort; completed lessons track progress.","Setiap unit selesai menambah cap paspor dan rumah di kampungmu. XP menghargai usaha; pelajaran selesai menandai kemajuan."))+'</p>'+
+   '<div class="meter" role="progressbar" aria-valuenow="'+completed.length+'" aria-valuemax="'+stages.length+'" aria-valuemin="0" aria-label="'+esc(pTxt("Étapes terminées","Completed stops","Persinggahan selesai"))+'"><i style="width:'+Math.round(100*completed.length/Math.max(1,stages.length))+'%"></i></div>'+
+   (pre?.n?'<div class="kb-trip-pre"><span>🌱 '+esc(pTxt("Pré-A1 · Préparation facultative","Pre-A1 · Optional preparation","Pra-A1 · Persiapan opsional"))+'</span><b>'+pre.d+'/'+pre.n+'</b><button class="linkbtn small" data-act="trippre">'+esc(pTxt("Voir","View","Lihat"))+' →</button></div>':"")+
+   (current?'<h3>'+esc(inPrep?pTxt("Point de départ","Starting point","Titik awal"):pTxt("Prochaine étape du voyage","Next travel stop","Persinggahan berikutnya"))+'</h3>'+
+    (inPrep?'<p>'+esc(pTxt("Tu prépares ton départ avant les premières étapes culturelles.","You are preparing for your first cultural stops.","Kamu sedang bersiap untuk persinggahan budaya pertama."))+'</p>':rows)+
+    '<div class="row"><button class="btn primary" data-act="open" data-id="'+esc(target.id)+'">'+esc(pTxt("Poursuivre les leçons","Continue lessons","Lanjutkan pelajaran"))+' →</button><button class="btn" data-act="tab" data-v="map">'+esc(pTxt("Explorer la carte","Explore the map","Jelajahi peta"))+'</button></div>':
+    '<p>'+esc(pTxt("Toutes les étapes disponibles sont terminées !","All available stops are complete!","Semua persinggahan yang tersedia telah selesai!"))+'</p><button class="btn" data-act="tab" data-v="map">'+esc(pTxt("Explorer la carte","Explore the map","Jelajahi peta"))+'</button>')+
+   '<p class="small muted">'+esc(pTxt("Tu peux explorer la culture et ouvrir les leçons dans l’ordre de ton choix, même sans tampon.","Culture and lessons remain open, even without a stamp.","Budaya dan pelajaran tetap terbuka, meski belum mendapat cap."))+'</p></section>';
+}
 function carnet(){
   const s=streakInfo(),h=P.hero,li=UIL!=="en"?0:1,cs=cefrStats(),cur=curCefr(),dev=DEV();
   const cando=[];C.lessonIds.forEach(id=>{if(P.L[id]&&P.L[id].done)(LESSONS[id].cando||[]).forEach(c=>cando.push(c));});
   const bs=badgesFor(),got=bs.filter(b=>P.badges[b[0]]),bl=got.concat(bs.filter(b=>!P.badges[b[0]])).slice(0,8);
-  const ud=C.units.filter(u=>{const ls=u.items.filter(i=>i.type==="lesson");return ls.length&&ls.every(itemDone);});
+  const ud=C.units.filter(u=>{if(u.optional)return false;const ls=u.items.filter(i=>i.type==="lesson");return ls.length&&ls.every(itemDone);});
   const SV=["star","flag","pin","book","sun","medal","map","seed"];
   let m='<header class="chead"><div class="chfig">'+heroFig(h||{s:1,c:"rgba(255,255,255,.5)"})+'</div><div class="cht"><span class="eyebrow">Mon carnet</span><h1>'+esc(h?h.n:P.name)+'</h1>'+
      '<p class="small">'+esc((h?"Voyage avec "+P.name+" · ":"")+"Niveau "+cur)+'</p><button class="chbtn" data-act="heroopen">'+(h?"Modifier mon personnage":"Créer mon personnage")+'</button></div>'+
      '<button class="chset" data-act="tab" data-v="settings" aria-label="Réglages" title="Réglages">'+ik("user")+'</button>'+
-     '<div class="chstats"><div><b>'+s.cur+'</b><span>jour'+(s.cur>1?"s":"")+' de suite</span></div><div><b>'+P.xp+'</b><span>XP</span></div><div><b>'+wordsLearned()+'</b><span>mots</span></div><div><b>'+lessonsDone()+'</b><span>leçons</span></div></div></header>'+sayaNav("me");
+     '<div class="chstats"><div><b>'+s.cur+'</b><span>jour'+(s.cur>1?"s":"")+' de suite</span></div><div><b>'+P.xp+'</b><span>XP</span></div><div><b>'+wordsLearned()+'</b><span>mots</span></div><div><b>'+lessonsDone()+'</b><span>leçons</span></div></div></header>'+sayaNav("me")+travelCard();
   m+='<section class="card plain"><h3>Ma progression</h3><div class="cefr">'+cs.map(x=>{const pc=x.n?Math.round(100*x.d/x.n):0;
-     return '<div class="cf'+(x.l===cur?" cur":"")+(x.n?"":" off")+'"><b>'+x.l+'</b><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div><span class="small muted">'+(x.n?x.d+" / "+x.n:"Bientôt")+'</span></div>';}).join("")+'</div></section>';
+     return '<div class="cf'+(x.l===cur?" cur":"")+(x.n?"":" off")+'"><b>'+esc(levelLabel(x.l))+'</b><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div><span class="small muted">'+(x.n?x.d+" / "+x.n:"Bientôt")+'</span></div>';}).join("")+'</div></section>';
   m+='<section class="card plain"><div class="row between"><h3>Je sais faire</h3><span class="tag">'+cando.length+'</span></div>'+(cando.length?'<ul class="cando">'+cando.slice(-5).reverse().map(c=>'<li>'+ik("check")+'<span>'+esc(c)+'</span></li>').join("")+'</ul>':'<p class="small muted">Chaque leçon terminée ajoute ici ce que tu sais faire.</p>')+'</section>';
   m+='<div class="row between"><h2>Badges · '+got.length+' / '+bs.length+'</h2><button class="linkbtn small" data-act="tab" data-v="stats">Tout voir →</button></div><div class="badges cbdg">'+bl.map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b></div>').join("")+'</div>';
   let a='<span class="eyebrow">Mon voyage</span>'+village();
-  a+='<section class="card plain"><h3>Souvenirs</h3>'+(ud.length?'<div class="souv">'+ud.map((u,i)=>'<div class="sv">'+ik(SV[i%SV.length])+'<b>'+esc(u.name||"")+'</b><span>'+esc(u.label||"")+'</span></div>').join("")+'</div>':'<p class="small muted">Termine une unité pour rapporter ton premier souvenir de '+esc(((C.units.find(u=>u.items.some(i=>i.type==="lesson"))||{}).name)||"voyage")+'.</p>')+'</section>';
+  a+='<section class="card plain notr"><h3>'+esc(pTxt("Mes tampons de voyage","My travel stamps","Cap perjalanan saya"))+'</h3>'+(ud.length?'<div class="souv">'+ud.map((u,i)=>{const k=unitProv(u.n),label=k&&PROV[k]?PROV[k].n:u.name,inner=ik(SV[i%SV.length])+'<b>'+esc(label)+'</b><span>'+esc(pathUnitTitle(u))+'</span>';return k?'<button class="sv kb-stamp" data-act="openprov" data-k="'+esc(k)+'">'+inner+'</button>':'<div class="sv">'+inner+'</div>';}).join("")+'</div>':'<p class="small muted">'+esc(pTxt("Termine une unité A1 pour recevoir ton premier tampon.","Finish an A1 unit to receive your first stamp.","Selesaikan satu unit A1 untuk mendapat cap pertama."))+'</p>')+'</section>';
   a+=favCard();
   $("#app").innerHTML='<div class="hgrid carnet"><div class="hmain">'+m+(dev==="tel"?a:"")+'</div>'+(dev!=="tel"?'<aside class="hside">'+a+'</aside>':"")+'</div>';
 }
@@ -1681,7 +1718,7 @@ function home(){
 const UPROV_FIX={102:"ID-JK",103:"ID-JK",105:"ID-YO",106:"ID-YO"};
 function unitProv(n){if(UPROV_FIX[n]&&PROV[UPROV_FIX[n]])return UPROV_FIX[n];for(const k in PROV)if((PROV[k].units||[]).includes(n))return k;return null;}
 function villageData(){
-  const us=C.units.filter(u=>u.n>=101).map(u=>{const ls=u.items.filter(i=>i.type==="lesson"),d=ls.filter(itemDone).length;return {u,n:ls.length,d};});
+  const us=C.units.filter(u=>u.n>=101&&!u.optional).map(u=>{const ls=u.items.filter(i=>i.type==="lesson"),d=ls.filter(itemDone).length;return {u,n:ls.length,d};});
   return us;}
 function village(){
   const us=villageData(),now=new Date(),hr=now.getHours()+now.getMinutes()/60,day=hr>=6&&hr<18,
@@ -1799,8 +1836,10 @@ function pathSelect(id){
   const u=unitOfItem(id);if(!u)return;
   const s=pathState();s.level=pUnitLevel(u);s.unit=u.n;
 }
-function pathUnitTitle(u){return pLoc(window.KBPATH.units[u.n])||u.name;}
+function levelLabel(l){return l==="pre"?pTxt("Pré-A1","Pre-A1","Pra-A1"):l;}
+function pathUnitTitle(u){return pLoc(u.title||window.KBPATH.units[u.n])||u.name;}
 function pathLessonInfo(L){
+  if(L.kind==="pre"){const p=window.KBPED.lessons[L.id];return [pLoc(p.title),pLoc(p.goal)];}
   const pts=((window.POINTS||{})[C.code]||[]).filter(p=>p.by.includes(L.id));
   const localPts=pts.slice(0,2).map(p=>pLoc(p.t)).join(" · ");
   if(C.code==="fr"){
@@ -1822,14 +1861,15 @@ function pathItem(it,k,nx){
 }
 function path(){
   CUR=nextItem();
-  const nx=CUR, nextL=nx&&LESSONS[nx.id],nextU=nx&&unitOfItem(nx.id),ps=pathState(),level=ps.level;
+  const ps=pathState(),level=ps.level,pre=level==="pre"&&C.units.find(u=>u.optional),nx=(pre&&pre.items.find(i=>!itemDone(i)))||CUR,nextL=nx&&LESSONS[nx.id],nextU=nx&&unitOfItem(nx.id);
   const levels=["pre","A1","A2","B1","B2"],stats=cefrStats(),us=C.units.filter(u=>pUnitLevel(u)===level);
   const n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0);
   let h=topbar()+hero("",PLAT()?"Apprendre":C.name,"Mon parcours","h1")+belajarNav("path")+'<div class="kbp notr">';
   h+='<div class="kbp-intro"><p class="muted">'+esc(pTxt("Avance à ton rythme, une unité à la fois. Tous les cours disponibles restent accessibles.","Learn at your pace, one unit at a time. All available lessons are open.","Belajar sesuai ritmemu, satu unit demi satu. Semua pelajaran yang tersedia dapat dibuka."))+'</p></div>';
+  if(level==="pre")h+='<div class="box outline"><p>'+esc(pTxt("Sas facultatif : 5 leçons courtes pour partir de zéro, sans retarder ton parcours A1. Les étapes culturelles commencent avec les unités A1.","Optional start: 5 short lessons for complete beginners without delaying your A1 course. Cultural stops begin with A1 units.","Persiapan opsional: 5 pelajaran singkat untuk pemula tanpa menunda A1. Persinggahan budaya dimulai dari unit A1."))+'</p></div>';
   if(nextL&&nextU){
     const info=pathLessonInfo(nextL);
-    h+='<section class="kbp-resume"><span class="eyebrow">'+esc(pTxt("Prochaine leçon conseillée","Recommended next lesson","Pelajaran berikutnya yang disarankan"))+' · '+esc(nextL.level)+' · '+esc(pathUnitTitle(nextU))+'</span><h2>'+esc(info[0])+'</h2>'+(info[1]?'<p class="muted">'+esc(info[1])+'</p>':"")+'<button class="btn primary" data-act="open" data-id="'+esc(nx.id)+'">'+esc(P.L[nx.id]?pTxt("Reprendre la leçon","Resume lesson","Lanjutkan pelajaran"):pTxt("Commencer la leçon","Start lesson","Mulai pelajaran"))+' →</button></section>';
+    h+='<section class="kbp-resume"><span class="eyebrow">'+esc(pTxt("Prochaine leçon conseillée","Recommended next lesson","Pelajaran berikutnya yang disarankan"))+' · '+esc(levelLabel(nextL.level))+' · '+esc(pathUnitTitle(nextU))+'</span><h2>'+esc(info[0])+'</h2>'+(info[1]?'<p class="muted">'+esc(info[1])+'</p>':"")+'<button class="btn primary" data-act="open" data-id="'+esc(nx.id)+'">'+esc(P.L[nx.id]?pTxt("Reprendre la leçon","Resume lesson","Lanjutkan pelajaran"):pTxt("Commencer la leçon","Start lesson","Mulai pelajaran"))+' →</button></section>';
   }
   h+='<div class="kbp-levels" role="group" aria-label="'+esc(pTxt("Choisir un niveau","Choose a level","Pilih tingkat"))+'">'+levels.map(l=>{
     const s=stats.find(x=>x.l===l),available=s&&s.n,lab=l==="pre"?pTxt("Pré-A1","Pre-A1","Pra-A1"):l;
@@ -1840,8 +1880,8 @@ function path(){
   if(n){
     h+='<div class="kbp-units">'+us.map((u,k)=>{
       const les=u.items.filter(i=>i.type==="lesson"),done=les.filter(itemDone).length,open=ps.unit===u.n;
-      return '<section class="unit kbp-unit'+(open?" open":"")+'" id="unit-'+u.n+'"><button class="uhead" data-act="pathunit" data-n="'+u.n+'" aria-expanded="'+open+'" aria-controls="kbp-list-'+u.n+'"><span class="ut"><span class="small muted">'+esc(pTxt("Unité","Unit","Unit"))+' '+(k+1)+' · '+esc(u.name)+'</span><b>'+esc(pathUnitTitle(u))+'</b></span><span class="ucount">'+done+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
-        '<div class="meter mini'+(done===les.length?" green":"")+'"><i style="width:'+Math.round(100*done/Math.max(1,les.length))+'%"></i></div><div class="stack trail" id="kbp-list-'+u.n+'"'+(open?"":' hidden')+'>'+(open?u.items.map((it,i)=>pathItem(it,i,nx)).join(""):"")+'</div></section>';
+      return '<section class="unit kbp-unit'+(open?" open":"")+'" id="unit-'+u.n+'"><button class="uhead" data-act="pathunit" data-n="'+u.n+'" aria-expanded="'+open+'" aria-controls="kbp-list-'+u.n+'"><span class="ut"><span class="small muted">'+esc(pTxt("Unité","Unit","Unit"))+' '+(k+1)+' · '+esc(u.optional?levelLabel("pre"):u.name)+'</span><b>'+esc(pathUnitTitle(u))+'</b>'+(!u.optional&&PLAT()&&typeof unitProv==="function"&&unitProv(u.n)&&PROV[unitProv(u.n)].n!==u.name?'<small class="muted">📍 '+esc(PROV[unitProv(u.n)].n)+'</small>':"")+'</span><span class="ucount">'+done+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
+        '<div class="meter mini'+(done===les.length?" green":"")+'"><i style="width:'+Math.round(100*done/Math.max(1,les.length))+'%"></i></div><div class="stack trail" id="kbp-list-'+u.n+'"'+(open?"":' hidden')+'>'+(open?u.items.map((it,i)=>pathItem(it,i,nx)).join("")+(!u.optional&&PLAT()&&typeof unitProv==="function"&&unitProv(u.n)?'<div class="kb-trip-link"><button class="btn sm" data-act="openprov" data-k="'+esc(unitProv(u.n))+'">'+esc(pTxt("Découvrir cette région","Discover this region","Jelajahi wilayah ini"))+' →</button><button class="linkbtn small" data-act="tab" data-v="me">'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+'</button></div>':""):"")+'</div></section>';
     }).join("")+'</div>';
   }else{
     const plan=(window.KBPATH.planned[C.code]||{})[level]||[];
@@ -1922,7 +1962,18 @@ function sheetHtml(){
 }
 function firstTry(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).filter((_,i)=>{const a=st.ans[sec+i];return a&&a.ok&&a.t.length===0;}).length;}
 function allDone(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).every((_,i)=>st.ans[sec+i]&&st.ans[sec+i].ok);}
-function nextAfter(id){const i=C.order.findIndex(x=>x.id===id);return i>-1?C.order[i+1]||null:null;}
+function nextAfter(id){const i=C.order.findIndex(x=>x.id===id),next=i>-1?C.order[i+1]:null;return next&&!(LESSONS[id]?.kind!=="pre"&&LESSONS[next.id]?.kind==="pre")?next:null;}
+function preSteps(){return [["🎯",pTxt("Objectif","Goal","Tujuan")],["📚",pTxt("Cours","Course","Materi")],["✍️",pTxt("Pratique","Practice","Latihan")],["🗣️",pTxt("Mission et bilan","Mission and summary","Misi dan evaluasi")]];}
+function preLesson(){
+  const id=ROUTE.id,L=LESSONS[id],p=window.KBPED.lessons[id],st=ls(id);
+  const ST=preSteps();if(st.step>=ST.length)st.step=0;if(!st.seen.includes(st.step))st.seen.push(st.step);
+  let b='<div class="notr">';
+  if(st.step===0)b+=hero("🌱",pTxt("Pré-A1 · Préparer le voyage","Pre-A1 · Prepare for the journey","Pra-A1 · Persiapan perjalanan"),esc(pLoc(p.title)))+pedGoal(p);
+  else if(st.step===1)b+=pedRule(p)+(p.audio?.length?'<section class="kbped-rule"><h3>'+esc(pTxt("Écoute et répète","Listen and repeat","Dengarkan dan ulangi"))+'</h3>'+p.audio.map(a=>'<div class="kbped-example"><b lang="'+C.code+'">'+esc(a)+'</b>'+sayBtn(a,pTxt("Écouter","Listen","Dengarkan"))+'</div>').join("")+'</section>':"");
+  else if(st.step===2)b+='<h2>'+esc(pTxt("Vérifie tes acquis","Check your skills","Periksa kemampuanmu"))+'</h2><p class="muted">'+esc(pTxt("Réponds aux trois exercices. Tu peux réessayer autant que nécessaire.","Answer all three exercises. You can try again as often as needed.","Jawab tiga latihan. Kamu dapat mencoba kembali sesering yang diperlukan."))+'</p>'+qFlow("pact");
+  else b+=pedMission(p.mission)+'<div class="box '+(allDone(id,"pact")?"green":"yellow")+'"><p>'+esc(allDone(id,"pact")?pTxt("Les trois exercices sont réussis. Tu peux valider cette étape !","All three exercises are correct. Finish this step!","Ketiga latihan benar. Selesaikan tahap ini!"):pTxt("Il reste des exercices à réussir avant de valider.","Complete the remaining exercises before finishing.","Selesaikan latihan tersisa sebelum menutup pelajaran."))+'</p></div>';
+  frame(ST,st,b+'</div>');
+}
 function pSteps(ST,L){
   const A=pTxt("Objectif","Goal","Tujuan"),D=pTxt("Dialogue","Dialogue","Dialog"),R=pTxt("Cours","Course","Materi"),P_=pTxt("Pratique","Practice","Latihan"),M=pTxt("Mission","Mission","Misi"),B=pTxt("Bilan","Summary","Evaluasi");
   if(L.kind==="jalan")return C.code==="fr"?[A,R,D,P_,M,B]:[D,R,P_,M,B];
@@ -1931,7 +1982,7 @@ function pSteps(ST,L){
 }
 function pillsHtml(ST,st){
   const L=LESSONS[ROUTE.id],labs=pSteps(ST,L),u=unitOfItem(ROUTE.id),info=pathLessonInfo(L);
-  return '<div class="lhead kbp-steps notr"><div class="kbp-stephead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'">✕</button><div class="kbp-context"><b>'+esc(info[0])+'</b>'+(u?'<div class="muted small">'+esc(L.level+" · "+pathUnitTitle(u))+'</div>':"")+'</div><span class="xp">⭐ '+P.xp+'</span></div><div class="segs" role="group" aria-label="'+esc(pTxt("Étapes de la leçon","Lesson steps","Tahap pelajaran"))+'">'+
+  return '<div class="lhead kbp-steps notr"><div class="kbp-stephead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'">✕</button><div class="kbp-context"><b>'+esc(info[0])+'</b>'+(u?'<div class="muted small">'+esc(levelLabel(L.level)+" · "+pathUnitTitle(u))+'</div>':"")+'</div><span class="xp">⭐ '+P.xp+'</span></div><div class="segs" role="group" aria-label="'+esc(pTxt("Étapes de la leçon","Lesson steps","Tahap pelajaran"))+'">'+
     ST.map((s,i)=>'<button class="sg'+(i===st.step?" on":st.seen.includes(i)?" seen":"")+'" data-act="go" data-i="'+i+'"'+(i===st.step?' aria-current="step"':"")+' aria-label="'+esc(labs[i]+" · "+s[1])+'" title="'+esc(s[1])+'"><span>'+(i+1)+'</span>'+esc(labs[i])+'</button>').join("")+
     '</div></div><div class="stepname"><span>'+s0(ST[st.step])+'</span><span class="muted small">'+esc(pTxt("Étape","Step","Tahap"))+' '+(st.step+1)+' / '+ST.length+'</span></div>';
 }
@@ -1944,6 +1995,7 @@ function pedRule(p){
 function pedPractice(L){
   return L.pact?'<section class="kbped-practice notr"><h3>'+esc(pTxt("À toi de pratiquer","Try it yourself","Ayo berlatih"))+'</h3><p class="small muted">'+esc(pTxt("Entraînement actif conseillé, distinct du bilan de validation.","Recommended active practice, separate from the graded assessment.","Latihan aktif yang dianjurkan, terpisah dari evaluasi kelulusan."))+'</p>'+qFlow("pact")+'</section>':"";
 }
+function pedMission(m){return '<section class="kbp-mission notr"><span class="eyebrow">'+esc(pTxt("Production libre · non notée","Free production · not graded","Produksi bebas · tidak dinilai"))+'</span><h3>'+esc(pTxt("À toi de parler et d’écrire","Your turn to speak and write","Giliranmu berbicara dan menulis"))+'</h3><p>'+esc(pLoc(m.task))+'</p><p class="small"><b>'+esc(pTxt("Vérifie :","Check:","Periksa:"))+'</b> '+esc(pLoc(m.check))+'</p><details><summary>'+esc(pTxt("Voir un exemple après avoir essayé","See an example after trying","Lihat contoh setelah mencoba"))+'</summary><p lang="'+C.code+'">'+esc(m.model)+'</p>'+sayBtn(m.model,pTxt("Écouter","Listen","Dengarkan"))+'</details></section>';}
 function pLessonExtra(L,st,b){
   const ped=window.KBPED.lessons[L.id],m=ped?ped.mission:window.KBPATH.missions[L.id];
   if(ped){
@@ -1956,7 +2008,7 @@ function pLessonExtra(L,st,b){
     b='<section class="kbp-mission notr"><h3>'+esc(pTxt("À la fin de cette leçon, tu pourras…","By the end of this lesson, you can…","Setelah pelajaran ini, kamu dapat…"))+'</h3><ul class="clean">'+L.cando.slice(0,3).map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul></section>'+b;
   }
   if(m&&((L.kind==="gram"&&L.story&&st.step===L.steps.length+1)||(L.kind==="jalan"&&C.code==="id"&&st.step===3))){
-    const box='<section class="kbp-mission notr"><span class="eyebrow">'+esc(pTxt("Production libre · non notée","Free production · not graded","Produksi bebas · tidak dinilai"))+'</span><h3>'+esc(pTxt("À toi de parler et d’écrire","Your turn to speak and write","Giliranmu berbicara dan menulis"))+'</h3><p>'+esc(pLoc(m.task))+'</p><p class="small"><b>'+esc(pTxt("Vérifie :","Check:","Periksa:"))+'</b> '+esc(pLoc(m.check))+'</p><details><summary>'+esc(pTxt("Voir un exemple après avoir essayé","See an example after trying","Lihat contoh setelah mencoba"))+'</summary><p lang="'+C.code+'">'+esc(m.model)+'</p>'+sayBtn(m.model,pTxt("Écouter","Listen","Dengarkan"))+'</details></section>';
+    const box=pedMission(m);
     b=L.kind==="jalan"?box+b:b+box;
   }
   return b;
@@ -1971,7 +2023,7 @@ function frame(ST,st,b){
   const segs=document.querySelector(".kbp-steps .segs"),active=segs&&segs.querySelector(".on");if(active){segs.scrollLeft=Math.max(0,active.offsetLeft-segs.offsetLeft-(segs.clientWidth-active.offsetWidth)/2);}
   chatSides();
   $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
-  $("#next").textContent=st.step===ST.length-1?(LESSONS[ROUTE.id]?.kind==="jalan"&&jalanPending(ROUTE.id)?jalanLabel("resume"):t.finish):t.next;
+  $("#next").textContent=st.step===ST.length-1?(LESSONS[ROUTE.id]?.kind==="pre"&&!allDone(ROUTE.id,"pact")?pTxt("Reprendre les exercices","Resume exercises","Lanjutkan latihan"):LESSONS[ROUTE.id]?.kind==="jalan"&&jalanPending(ROUTE.id)?jalanLabel("resume"):t.finish):t.next;
   $("#nav").classList.toggle("under",!!st.sheet);
   document.querySelectorAll(".chin").forEach(inp=>{const j=+inp.dataset.j;inp.addEventListener("input",()=>{const c=st.ch&&st.ch.w[j];if(c){c.v=inp.value;if(c.res===false)c.res=null;}});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();const b=inp.parentNode.querySelector("[data-act=chtype]");if(b)b.click();}});});
@@ -2052,8 +2104,11 @@ function lesson(){
   frame(t.steps,st,b);
 }
 function finishLesson(id){const st=ls(id);
+  if(LESSONS[id].kind==="pre"&&(!LESSONS[id].pact?.length||!allDone(id,"pact")))return false;
   if(LESSONS[id].kind==="jalan"&&jalanResume(id))return false;
-  if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);burst();
+  if(!st.done){st.done=true;gain(30);
+  const u=unitOfItem(id),items=u?.items.filter(i=>i.type==="lesson"),complete=items?.length&&items.every(itemDone);
+  toast(complete?(u.optional?pTxt("Pré-A1 terminé ! Tu peux partir vers l’A1.","Pre-A1 completed! You’re ready to start A1.","Pra-A1 selesai! Kamu siap memulai A1."):pTxt("Unité terminée ! Nouveau tampon dans ton Carnet.","Unit completed! New stamp in your notebook.","Unit selesai! Cap baru di buku catatanmu.")):t.lessonDoneToast);burst();
   const L=LESSONS[id];if(L.quiz&&L.quiz.length&&firstTry(id,"quiz")===L.quiz.length)P.stat.perfect=(P.stat.perfect||0)+1;}
   return true;}
 
@@ -2979,6 +3034,7 @@ document.addEventListener("click",async e=>{
     case "gwhere":gameNewWhere();window.scrollTo(0,0);break;
     case "gorder":gameNewOrder();window.scrollTo(0,0);break;
     case "openunit":{const u=C.units.find(x=>x.n===+el.dataset.n);if(!u)return;const ls_=u.items.filter(i=>i.type==="lesson"),f=ls_.find(i=>!itemDone(i))||ls_[0];if(f)openItem(f.id);return;}
+    case "trippre":{const p=pathState();p.level="pre";p.unit=C.units.find(u=>u.optional)?.n||null;go("path");return;}
     case "pathlevel":{const p=pathState();p.level=el.dataset.id;const units=C.units.filter(u=>pUnitLevel(u)===p.level),nx=nextItem(),u=nx&&unitOfItem(nx.id);p.unit=u&&pLevel(LESSONS[nx.id])===p.level?u.n:units[0]?.n||null;render();return;}
     case "pathunit":{const p=pathState(),n=+el.dataset.n;p.unit=p.unit===n?null:n;render();const b=document.querySelector('[data-act="pathunit"][data-n="'+n+'"]');if(b)b.focus({preventScroll:true});return;}
     case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}
@@ -2995,7 +3051,7 @@ document.addEventListener("click",async e=>{
     case "wgo":{W.name=(($("#wname")||{}).value||"").trim();if(!W.course)return;
       const fallback=SYNC.user&&SYNC.user.email?SYNC.user.email.split("@")[0]:"";const p=newProfile(W.name||fallback||(W.course==="id"?"Pelajar":"Élève"),W.course);p.ui=UIL;DB.profiles[p.id]=p;DB.cur=p.id;P=p;W={name:"",course:null};
       await loadCourse(P.course);save();go("home");return;}
-    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="units")go("path");else if(s==="zero"){const f=C.lessonIds[0];P.last=f;save();go({v:"lesson",id:f});}else go("home");return;}
+    case "startpick":{const s=el.dataset.s;P.onb=s;save();if(s==="test")go("placement");else if(s==="units")go("path");else if(s==="pre"){const f=window.KBPED.pre[C.code][0];P.last=f;save();openItem(f);}else if(s==="zero"){const f=C.lessonIds[0];P.last=f;save();go({v:"lesson",id:f});}else go("home");return;}
     /* leçon */
     case "go":hush();st.step=i;st.sheet=null;flipped=false;window.scrollTo(0,0);break;
     case "play":{hush();const lines=LESSONS[ROUTE.id].dialogues[+el.dataset.d].lines,d=+el.dataset.d;
@@ -3097,8 +3153,9 @@ document.addEventListener("click",async e=>{
   render();
 });
 $("#prev").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const st=ls(ROUTE.id);st.sheet=null;if(st.step>0){st.step--;flipped=false;window.scrollTo(0,0);render();}});
-$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?jSteps().length:L.kind==="gram"?gSteps(L).length:L.kind==="bilan"?2:t.steps.length;
+$("#next").addEventListener("click",()=>{if(ROUTE.v!=="lesson")return;hush();const id=ROUTE.id,L=LESSONS[id],st=ls(id),n=L.kind==="pre"?preSteps().length:L.kind==="recap"?RSTEPS.length:L.kind==="test"?TSTEPS.length:L.kind==="jalan"?jSteps().length:L.kind==="gram"?gSteps(L).length:L.kind==="bilan"?2:t.steps.length;
   st.sheet=null;if(st.step<n-1){st.step++;flipped=false;window.scrollTo(0,0);render();return;}
+  if(L.kind==="pre"&&(!L.pact?.length||!allDone(id,"pact"))){toast(pTxt("Termine les trois exercices pour valider.","Finish all three exercises to validate.","Selesaikan ketiga latihan."));st.step=2;render();return;}
   if(L.kind==="gram"){if(!allDone(id,"bilan")){toast("Termine le bilan pour valider la leçon.");return;}if(!gPass(id)){toast("Il faut "+gNeed(L)+" bonnes réponses : refais le bilan.");return;}}
   if(L.kind==="bilan"){if(!allDone(id,"qs")){toast(t.bilanFinish||"Réponds à toutes les questions pour terminer le bilan.");return;}if(!bPass(id)){toast(t.bilanRetry||"Il faut 70 % de bonnes réponses : refais le bilan.");return;}}
   if(L.kind==="test"){if(!st.submitted)return;}else if(!finishLesson(id))return;

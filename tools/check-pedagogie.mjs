@@ -6,8 +6,11 @@ const root=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,root
 const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
 const run=p=>vm.runInContext(read(p),sandbox,{filename:p});
 run('engine/exercices.js');run('engine/pedagogie.js');
-const {KBX,KBPED}=sandbox,ids=[...Array.from({length:6},(_,i)=>'FA'+(i+1)),...Array.from({length:7},(_,i)=>'J'+(i+1))];
+const {KBX,KBPED}=sandbox,pilots=[...Array.from({length:6},(_,i)=>'FA'+(i+1)),...Array.from({length:7},(_,i)=>'J'+(i+1))];
+const extended=[...Array.from({length:6},(_,i)=>"FA"+(i+7)),...Array.from({length:7},(_,i)=>"J"+(i+8))];
+const ids=[...pilots,...extended,...Object.values(KBPED.pre).flat()];
 assert.deepEqual(Object.keys(KBPED.lessons).sort(),ids.sort());
+assert.equal(KBPED.pre.fr.length,5);assert.equal(KBPED.pre.id.length,5);
 let count=0;
 for(const id of ids){
  const p=KBPED.lessons[id],langs=['fr','en','id'];
@@ -33,18 +36,18 @@ for(const id of ids){
 sandbox.LESSONS={};sandbox.TESTS={};run('courses/fr/dist/index.js');run('courses/fr/local-id-u201.js');
 const app=read('app.js'),fn=app.slice(app.indexOf('function applyFrIdUnit('),app.indexOf('const UNITLOAD=',app.indexOf('function applyFrIdUnit(')));
 vm.runInContext(fn,sandbox);sandbox.applyFrIdUnit(sandbox.LESSONS);
-for(const id of ids.filter(id=>id.startsWith('FA')))assert.ok(sandbox.LESSONS[id].kbId,id+' localized stub');
+for(const id of pilots.filter(id=>id.startsWith('FA')))assert.ok(sandbox.LESSONS[id].kbId,id+' localized stub');
 run('courses/fr/dist/u201.js');
 const before=JSON.parse(JSON.stringify(sandbox.LESSONS));
 sandbox.applyFrIdUnit(sandbox.LESSONS);
-for(const id of ids.filter(id=>id.startsWith('FA'))){
+for(const id of pilots.filter(id=>id.startsWith('FA'))){
  const L=sandbox.LESSONS[id],old=before[id];assert.ok(L.kbId,id+' localized complete');
  assert.equal(L.steps.length,old.steps.length);
  for(const sec of ['bilan','comp',...old.steps.map((_,i)=>'x'+i)])for(const [i,q] of old[sec].entries())assert.equal(L[sec][i][2],q[2],id+' '+sec+' '+i+' index');
  assert.deepEqual(JSON.parse(JSON.stringify(L.words.map(w=>w[1]))),old.words.map(w=>w[1]));
 }
 sandbox.LESSONS={};sandbox.TESTS={};run('courses/id/dist/index.js');run('courses/id/dist/u101.js');
-for(const id of ids.filter(id=>id.startsWith('J')))assert.ok(sandbox.LESSONS[id]&&!sandbox.LESSONS[id].stub&&sandbox.LESSONS[id].unit===101);
+for(const id of pilots.filter(id=>id.startsWith('J')))assert.ok(sandbox.LESSONS[id]&&!sandbox.LESSONS[id].stub&&sandbox.LESSONS[id].unit===101);
 const pedFn=app.slice(app.indexOf('function applyPedagogy('),app.indexOf('function loadUnit(',app.indexOf('function applyPedagogy(')));
 vm.runInContext('let UIL="fr";'+pedFn,sandbox);
 sandbox.applyPedagogy(sandbox.LESSONS);
