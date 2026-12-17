@@ -100,7 +100,7 @@ const I18N={
   iosInstall:"Sur iPhone : touche <b>Partager</b> puis <b>Sur l'écran d'accueil</b>.",
   /* parcours */
   pathTitle:"Ton parcours",pathIntro:"Tout est ouvert : commence où tu veux. Compte environ 30 minutes par leçon.",
-  lessonsDone:"leçons",doneLbl:"✓ Selesai",goLbl:"Mulai →",contLbl:"Lanjut →",soon:"bientôt",
+  lessonsDone:"leçons",doneLbl:"✓ Selesai",masterLbl:"★ Dikuasai",goLbl:"Mulai →",contLbl:"Lanjut →",soon:"bientôt",
   /* révision */
   revTitle:"Révision du vocabulaire",revIntro:"Les mots de tes leçons reviennent à intervalles de plus en plus longs : 1 jour, 2, 4, 8, 16, 32 jours… Un mot raté repart au début.",
   revStart:n=>"▶ Réviser "+n+" mot"+(n>1?"s":""),freeStart:"🎲 Entraînement libre (10 mots)",revEmpty:"Ouvre une leçon et passe par l'étape 🧺 Kosakata : ses mots arriveront ici.",
@@ -160,7 +160,7 @@ const I18N={
   install:"📲 Install the app on this phone",installSub:"It opens full screen and works offline.",
   iosInstall:"On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.",
   pathTitle:"Your path",pathIntro:"Everything is open, nothing is locked. One lesson takes 20 to 30 minutes.",
-  lessonsDone:"lessons",doneLbl:"✓ Done",goLbl:"Start →",contLbl:"Continue →",soon:"coming soon",
+  lessonsDone:"lessons",doneLbl:"✓ Done",masterLbl:"★ Mastered",goLbl:"Start →",contLbl:"Continue →",soon:"coming soon",
   revTitle:"Vocabulary review",revIntro:"Words from your lessons come back at longer and longer intervals: 1 day, 2, 4, 8, 16, 32 days… A missed word starts again.",
   revStart:n=>"▶ Review "+n+" word"+(n>1?"s":""),freeStart:"🎲 Free practice (10 words)",revEmpty:"Open a lesson: its words will arrive here as you go through it.",
   qMeaning:"What does this word mean?",qWord:"How do you say it in French?",qEar:"Listen. What does it mean?",
@@ -222,7 +222,7 @@ function mergeProfile(x,y){
   const nw=(y.updated||0)>(x.updated||0)?y:x,od=nw===x?y:x,m=JSON.parse(JSON.stringify(nw)),o=od;
   const mx=(p,q)=>p==null?q:q==null?p:Math.max(p,q);
   const prog=(A,B)=>{const r=A||{};Object.keys(B||{}).forEach(k=>{const b=B[k],c=r[k];if(!c){r[k]=b;return;}if(typeof c!=="object"||typeof b!=="object")return;
-    if(b.done)c.done=true;if(b.passed)c.passed=true;if(b.best!=null)c.best=mx(c.best,b.best);
+    if(b.done)c.done=true;if(b.passed)c.passed=true;if(b.best!=null)c.best=mx(c.best,b.best);if(b.pct!=null)c.pct=mx(c.pct,b.pct);if(Array.isArray(b.xq))c.xq=[...new Set([...(c.xq||[]),...b.xq])];
     if(Array.isArray(b.seen)){c.seen=[...new Set([...(c.seen||[]),...b.seen])];}});return r;};
   m.L=prog(m.L,o.L);m.T=prog(m.T,o.T);
   m.srs=m.srs||{};Object.keys(o.srs||{}).forEach(k=>{const b=o.srs[k],c=m.srs[k];if(!c||(b.n||0)>(c.n||0)||((b.n||0)===(c.n||0)&&String(b.d||"")>String(c.d||"")))m.srs[k]=b;});
@@ -260,7 +260,7 @@ const I18N_FRFR={hiSub:"Bon courage 🥐",noAudio:"Pas de voix française sur ce
   voiceKo:"Aucune voix française installée. Sur Android : Paramètres › Synthèse vocale › ajouter le français. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix.",
   about:"Kita Belajar · appli libre, sans publicité. Cours de français fait avec amour.",chHelp:"Plus exigeant : reconstruis la phrase en français, puis écris les mots de mémoire.",
   typeQ:"Écris en français :",typeIt:"Écris le mot en français",
-  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",hear:"Écouter",doneLbl:"✓ Faite",goLbl:"Commencer →",contLbl:"Continuer →",nextQ:"Suivant →",lessonDoneToast:"🎉 Leçon terminée ! +30 XP",quizGood:"👏 Très bien !",endEb:"🏁 Terminé · Bravo",
+  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",hear:"Écouter",doneLbl:"✓ Faite",masterLbl:"★ Maîtrisée",goLbl:"Commencer →",contLbl:"Continuer →",nextQ:"Suivant →",lessonDoneToast:"🎉 Leçon terminée ! +30 XP",quizGood:"👏 Très bien !",endEb:"🏁 Terminé · Bravo",
   revEmpty:"Ouvre une leçon : ses mots arriveront ici au fil de la leçon.",mistEmpty:"Aucune erreur en attente. Parfait ! 🏆",perfect:"✅ Parfait !",quizTop:"🏆 Parfait !",
   pathIntro:"Tout est ouvert : commence où tu veux. Compte 20 à 30 minutes par leçon."};
 /* niveaux et unités du cours de français : textes anglais (desc, sub) et français (frDesc, frSub), selon l'interface */
@@ -429,6 +429,8 @@ function speak(s,who,on,off){
    6. Suivi : XP, journées, série, niveau, temps
    ===================================================================== */
 function day(k){k=k||dkey();return P.days[k]||(P.days[k]={xp:0,sec:0,q:0,ok:0,goal:false});}
+/* XP d'une question ou d'un défi : une seule fois par leçon, même après « Refaire » (st.xq, gardé par redo/gretry). */
+function qGain(key,n){const st=ROUTE&&ROUTE.v==="lesson"&&P.L[ROUTE.id];if(!st){gain(n);return;}st.xq=st.xq||[];if(st.xq.includes(key))return;st.xq.push(key);gain(n);}
 function gain(n){
   if(!P||!n)return;P.xp+=n;const d=day();d.xp+=n;
   if(ROUTE&&ROUTE.v==="lesson"&&LESSONS[ROUTE.id]){const st=P.L[ROUTE.id];if(st)st.xpg=(st.xpg||0)+n;}
@@ -1607,7 +1609,8 @@ function carnet(){
      '<p class="small">'+esc((h?"Voyage avec "+P.name+" · ":"")+"Niveau "+cur)+'</p><button class="chbtn" data-act="heroopen">'+(h?"Modifier mon personnage":"Créer mon personnage")+'</button></div>'+
      '<button class="chset" data-act="tab" data-v="settings" aria-label="Réglages" title="Réglages">'+ik("user")+'</button>'+
      '<div class="chstats"><div><b>'+s.cur+'</b><span>jour'+(s.cur>1?"s":"")+' de suite</span></div><div><b>'+P.xp+'</b><span>XP</span></div><div><b>'+wordsLearned()+'</b><span>mots</span></div><div><b>'+lessonsDone()+'</b><span>leçons</span></div></div></header>'+sayaNav("me");
-  m+='<section class="card plain"><h3>Ma progression</h3><div class="cefr">'+cs.map(x=>{const pc=x.n?Math.round(100*x.d/x.n):0;
+  const sv=C.lessonIds.filter(id=>lessonState(id)==="seen").length,sd=lessonsDone(),sm=lessonsMastered();
+  m+='<section class="card plain"><h3>Ma progression</h3><div class="lstates"><span><b>'+sv+'</b> en cours</span><span><b>'+sd+'</b> terminée'+(sd>1?"s":"")+'</span><span><b>'+sm+'</b> maîtrisée'+(sm>1?"s":"")+'</span></div><p class="small muted">Maîtrisée : au moins '+MASTER+' % de bonnes réponses du premier coup aux questions qui valident la leçon.</p><div class="cefr">'+cs.map(x=>{const pc=x.n?Math.round(100*x.d/x.n):0;
      return '<div class="cf'+(x.l===cur?" cur":"")+(x.n?"":" off")+'"><b>'+x.l+'</b><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div><span class="small muted">'+(x.n?x.d+" / "+x.n:"Bientôt")+'</span></div>';}).join("")+'</div></section>';
   m+='<section class="card plain"><div class="row between"><h3>Je sais faire</h3><span class="tag">'+cando.length+'</span></div>'+(cando.length?'<ul class="cando">'+cando.slice(-5).reverse().map(c=>'<li>'+ik("check")+'<span>'+esc(c)+'</span></li>').join("")+'</ul>':'<p class="small muted">Chaque leçon terminée ajoute ici ce que tu sais faire.</p>')+'</section>';
   m+='<div class="row between"><h2>Badges · '+got.length+' / '+bs.length+'</h2><button class="linkbtn small" data-act="tab" data-v="stats">Tout voir →</button></div><div class="badges cbdg">'+bl.map(b=>'<div class="bdg'+(P.badges[b[0]]?"":" off")+'" title="'+esc(b[3][li])+'"><span class="e">'+ik(b[1])+'</span><b>'+esc(b[2][li])+'</b></div>').join("")+'</div>';
@@ -1741,7 +1744,7 @@ function itemBtn0(it){
   if(it.type==="soon")return '<div class="lesson soon"><span class="num">'+it.id+'</span><span class="t">'+esc(it.title)+'</span><span class="state">'+t.soon+'</span></div>';
   const done=itemDone(it);
   if(it.type==="lesson"){const L=LESSONS[it.id];
-    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(L.num||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+(L.sub?'<br><span class="muted small sub2">'+esc(L.sub)+'</span>':"")+'</span><span class="state">'+(done?t.doneLbl:itemStarted(it)?t.contLbl:t.goLbl)+'</span></button>';}
+    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(L.num||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+(L.sub?'<br><span class="muted small sub2">'+esc(L.sub)+'</span>':"")+'</span><span class="state">'+(()=>{const s=lessonState(it.id);return s==="master"?(t.masterLbl||"★ Maîtrisée"):s==="done"?t.doneLbl:s==="seen"?t.contLbl:t.goLbl;})()+'</span></button>';}
   if(it.type==="recap"){const L=LESSONS[it.id];
     return '<button class="lesson recap'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">🔁</span><span class="t">'+esc(L.short)+'<br><span class="muted small sub2">Quick review before you go on</span></span><span class="state">'+(done?t.doneLbl:"Réviser →")+'</span></button>';}
   if(it.type==="exam"){const L=LESSONS[it.id],st=P.L[it.id],best=st&&st.best!=null?st.best:null;
@@ -1943,9 +1946,19 @@ function lesson(){
 }
 function finishLesson(id){const st=ls(id);
   if(LESSONS[id].kind==="jalan"&&jalanResume(id))return false;
+  const sc=lessonScore(id);if(sc&&sc.n){const pc=Math.round(100*sc.ft/sc.n);st.pct=Math.max(st.pct||0,pc);}
+  srsAddLesson(id);
   if(!st.done){st.done=true;gain(30);toast(t.lessonDoneToast);burst();
-  const L=LESSONS[id];if(L.quiz&&L.quiz.length&&firstTry(id,"quiz")===L.quiz.length)P.stat.perfect=(P.stat.perfect||0)+1;}
+  if(sc&&sc.n&&sc.ft===sc.n)P.stat.perfect=(P.stat.perfect||0)+1;}
   return true;}
+/* Trois états d'une leçon : vue (ouverte, étapes parcourues), terminée (validée), maîtrisée
+   (meilleur score du premier coup ≥ 80 % sur les questions qui valident la leçon). */
+const MASTER=80;
+function lessonScore(id){const L=LESSONS[id];if(!L)return null;const sec=L.kind==="gram"?"bilan":L.kind==="bilan"?"qs":"quiz";const n=(L[sec]||[]).length;return n?{sec,n,ft:firstTry(id,sec)}:null;}
+function lessonPct(id){const st=P.L[id];if(!st||!st.done)return null;if(st.pct!=null)return st.pct;const sc=LESSONS[id]&&!LESSONS[id].stub?lessonScore(id):null;
+  if(sc&&sc.n&&(LESSONS[id][sc.sec]||[]).every((_,i)=>st.ans&&st.ans[sc.sec+i]))return st.pct=Math.round(100*sc.ft/sc.n);return null;}
+function lessonState(id){const st=P.L[id];if(st&&st.done){const p=lessonPct(id);return p!=null&&p>=MASTER?"master":"done";}return itemStarted({id})?"seen":"new";}
+function lessonsMastered(){return C.lessonIds.filter(id=>lessonState(id)==="master").length;}
 
 /* =====================================================================
    14. Récap (parcours français)
@@ -2019,7 +2032,7 @@ function gram(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),ST=gSteps(L),ns=L.steps.length,u=unitOfItem(id);
   if(!st.seen.includes(st.step))st.seen.push(st.step);
   let b="";
-  if(st.step===0){srsAddLesson(id);
+  if(st.step===0){
     b='<span class="eyebrow">'+esc(GTY[L.type]||"")+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(L.num+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
       '<div class="gobj"><span class="eyebrow">Objectif · Goal</span><p>'+hf(L.goal)+'</p></div>'+
       '<h3>Dans cette leçon</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b><span class="muted small"> · '+hf(s.en)+'</span></li>').join("")+(L.story?'<li><b>L\'histoire</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>Bilan</b><span class="muted small"> · '+(L.bilan||[]).length+' questions, '+gNeed(L)+' pour valider</span></li></ol>'+
@@ -2123,7 +2136,6 @@ function jalan(){
   /* Français : ordre d'un manuel. 0 objectifs + mots, 1 règle, 2 dialogue, 3 exercices, 4 défi, 5 bilan. */
   const S=F?[-1,1,0,2,3,4][st.step]:st.step,hd=hero(L.review?"🔁":String(L.num),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji);
   if(S===-1){
-    srsAddLesson(id);
     b=unitVig(L.unit,"lhero")+hd+(L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
       (L.cando&&L.cando.length?'<div class="box blue"><h3>🎯 '+(L.review?'In this review':'In this lesson, you will learn to')+'</h3><ul class="clean">'+L.cando.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul></div>':"")+
       '<h2>🧺 '+(L.review?'Words to remember':'The words you need')+'</h2><p class="muted small">Tap a word to hear it. Say it out loud. They also go into your reviews.</p><div class="grid">'+
@@ -2141,7 +2153,6 @@ function jalan(){
       (F&&L.culture?'<div class="box green"><h3>'+t.cultIco+' '+esc(L.culture.title)+'</h3><p>'+esc(L.culture.text)+'</p></div>':"")+
       '<p class="small muted">'+T2("Méthode : écoute le dialogue deux fois, lis-le avec la traduction, puis répète chaque phrase à voix haute.","Method: listen to the dialogue twice, read it with the translation, then repeat each sentence out loud.")+'</p>';
   }else if(S===1){
-    srsAddLesson(id);
     b='<span class="eyebrow">'+T2("📝 Catatan · Notes","🧠 The rule")+'</span><h2>'+(L.review?T2("Ce qu'il faut retenir","What to remember"):T2("Comprendre le dialogue","Learn it before the dialogue"))+'</h2>'+(F&&!L.review?'<p class="muted small">Read each point, say the examples out loud. You will meet all of them in the dialogue.</p>':"")+
       (L.notes||[]).map((n,k)=>'<div class="box note'+(n.c?" yellow":"")+'"><h3><span class="nn">'+(k+1)+'</span>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+
       (L.more&&L.more.length?'<details class="more"><summary>'+T2("Pour aller plus loin · ","Going further · ")+L.more.length+' note'+(L.more.length>1?"s":"")+'</summary>'+L.more.map(n=>'<div class="box note"><h3>'+esc(n.t)+'</h3><div class="rich">'+n.h+'</div></div>').join("")+'</details>':"")+
@@ -2887,7 +2898,7 @@ document.addEventListener("click",async e=>{
     case "reveal":st.reveal[el.dataset.k]=!st.reveal[el.dataset.k];break;
     case "ans":{const sec=el.dataset.sec,k=+el.dataset.k,id=sec+i,q=LESSONS[ROUTE.id][sec][i];
       const r=st.ans[id]||(st.ans[id]={t:[],ok:false});if(r.ok)return;
-      if(k===q[2]){r.ok=true;gain(r.t.length?5:10);rec(true);fx(true);if(!el.closest(".qflow.done"))st.sheet={sec,i};}
+      if(k===q[2]){r.ok=true;qGain(id,r.t.length?5:10);rec(true);fx(true);if(!el.closest(".qflow.done"))st.sheet={sec,i};}
       else if(!r.t.includes(k)){if(!r.t.length){rec(false);addMist("L|"+ROUTE.id+"|"+sec+"|"+i);}r.t.push(k);fx(false);}
       break;}
     case "kbx":{const key=el.dataset.key||"",op=el.dataset.op,k=el.dataset.p!=null?+el.dataset.p:+el.dataset.k;
@@ -2897,17 +2908,17 @@ document.addEventListener("click",async e=>{
         if(ok){RS.ok++;P.mist=P.mist.filter(r=>r!==ref);P.stat.fixed=(P.stat.fixed||0)+1;gain(5);}break;}
       const [sec,qi]=key.split("|"),ix=+qi,q=LESSONS[ROUTE.id][sec][ix],kid=sec+ix,r=st.ans[kid]||(st.ans[kid]={t:[],ok:false});
       const before=r.t.length,res=KBX.act(q,r,op,k,typed);
-      if(res==="ok"){gain(r.t.length?5:10);rec(true);fx(true);if(!el.closest(".qflow.done"))st.sheet={sec,i:ix};}
+      if(res==="ok"){qGain(kid,r.t.length?5:10);rec(true);fx(true);if(!el.closest(".qflow.done"))st.sheet={sec,i:ix};}
       else if(res==="ko"){if(!before){rec(false);addMist("L|"+ROUTE.id+"|"+sec+"|"+ix);}fx(false);}
       break;}
     case "chtok":{const c=chState(st,ROUTE.id).b[+el.dataset.j];if(c.res===true)return;c.sel.push(+el.dataset.k);c.res=null;break;}
     case "chun":{const c=chState(st,ROUTE.id).b[+el.dataset.j];if(c.res===true)return;c.sel.splice(+el.dataset.p,1);c.res=null;break;}
     case "chclear":{const c=chState(st,ROUTE.id).b[+el.dataset.j];c.sel=[];c.res=null;break;}
     case "chcheck":{const j=+el.dataset.j,b=chData(ROUTE.id).build[j],c=chState(st,ROUTE.id).b[j];
-      const ok=norm(c.sel.map(k=>b.toks[k]).join(" "))===norm(b.ans.join(" "));const first=c.res==null&&!c.tried;c.tried=true;c.res=ok;rec(ok);fx(ok);if(ok){gain(first?15:5);speak(b.txt);}break;}
+      const ok=norm(c.sel.map(k=>b.toks[k]).join(" "))===norm(b.ans.join(" "));const first=c.res==null&&!c.tried;c.tried=true;c.res=ok;rec(ok);fx(ok);if(ok){qGain("cb"+j,first?15:5);speak(b.txt);}break;}
     case "chtype":{e.preventDefault();const j=+el.dataset.j,w=chData(ROUTE.id).words[j],c=chState(st,ROUTE.id).w[j],inp=document.querySelector('.chin[data-j="'+j+'"]');
       c.v=(inp?inp.value:c.v).trim();if(!c.v)return;const m=wordMatch(c.v,w[1]);const first=!c.tried;c.tried=true;c.res=m.ok;rec(m.ok);fx(m.ok);
-      if(m.ok){gain(first?10:3);speak(w[1]);}break;}
+      if(m.ok){qGain("cw"+j,first?10:3);speak(w[1]);}break;}
     case "qnext":{const sh=st.sheet;st.sheet=null;if(sh){st.qi=st.qi||{};st.qi[sh.sec]=sh.i+1;}render();
       const el2=sh&&document.getElementById("qf-"+sh.sec);if(el2&&el2.scrollIntoView)try{el2.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}return;}
     case "flip":flipped=!flipped;break;
@@ -2920,7 +2931,7 @@ document.addEventListener("click",async e=>{
     case "check":st.checked=true;if(st.blanks.every((v,k)=>v===k)&&!st.bdone){st.bdone=true;gain(20);}break;
     case "regap":st.blanks=st.blanks.map(()=>null);st.checked=false;break;
     case "cando":st.cando=st.cando.includes(i)?st.cando.filter(x=>x!==i):st.cando.concat(i);break;
-    case "redo":{const keep=P.L[ROUTE.id]||{};P.L[ROUTE.id]=Object.assign(fresh(ROUTE.id),{done:!!keep.done,sec:keep.sec||0},keep.best!=null?{best:keep.best,passed:keep.passed}:{});flipped=false;window.scrollTo(0,0);break;}
+    case "redo":{const keep=P.L[ROUTE.id]||{};P.L[ROUTE.id]=Object.assign(fresh(ROUTE.id),{done:!!keep.done,sec:keep.sec||0,xq:keep.xq||[],pct:keep.pct},keep.best!=null?{best:keep.best,passed:keep.passed}:{});flipped=false;window.scrollTo(0,0);break;}
     case "finishto":if(finishLesson(ROUTE.id))openItem(el.dataset.id);return;
     /* mini-test FR */
     case "eans":if(st.submitted)return;st.ans[el.dataset.sec+i]=+el.dataset.k;break;
@@ -3011,6 +3022,6 @@ async function boot(){
   syncInit();
   if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
-window.KB={get DB(){return DB;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile};
+window.KB={get DB(){return DB;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile,lessonState,switchCourse};
 boot();
 })();
