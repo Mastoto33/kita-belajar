@@ -20,6 +20,7 @@ export const SOURCES = {
 
 export function loadLessons(lang) {
   const ctx = { LESSONS: {}, TESTS: {}, RECAPS: {} }; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(rd('engine/exercices.js'), ctx, { filename: 'engine/exercices.js' });
   for (const f of SOURCES[lang]()) vm.runInContext(rd(f), ctx, { filename: f });
   return ctx.LESSONS;
 }
