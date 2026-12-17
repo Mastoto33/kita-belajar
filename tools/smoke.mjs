@@ -368,7 +368,7 @@ async function progression() {
     await P(() => document.getElementById('next').click()); await page.waitForTimeout(200);
     check(await P(() => !KB.P.L.FA1.done && KB.lessonState('FA1') === 'seen'), 'écran de bilan atteint sans y répondre : leçon non terminée');
     // Bilan réussi à 7/9 environ (≥ 80 % requis par la leçon) : terminée, maîtrisée selon le score
-    await P(() => { const L = window.LESSONS.FA1, st = KB.P.L.FA1, n = L.bilan.length; L.bilan.forEach((q, i) => { st.ans['bilan' + i] = { t: i < 1 ? [9] : [], ok: true }; }); st.qi = st.qi || {}; st.qi.bilan = n; KB.render(); });
+    await P(() => { const L = window.LESSONS.FA1, st = KB.P.L.FA1, n = L.bilan.length; (L.pact || []).forEach((_, i) => { st.ans['pact' + i] = { t: [], ok: true }; }); L.bilan.forEach((q, i) => { st.ans['bilan' + i] = { t: i < 1 ? [9] : [], ok: true }; }); st.qi = st.qi || {}; st.qi.bilan = n; st.step = 5; st.sheet = null; KB.render(); });
     await page.waitForTimeout(150); await P(() => document.getElementById('next').click()); await page.waitForTimeout(400);
     const r = await P(() => { const st = KB.P.L.FA1, n = window.LESSONS.FA1.bilan.length; return { done: !!st.done, pct: st.pct, exp: Math.round(100 * (n - 1) / n), state: KB.lessonState('FA1'), srs: Object.keys(KB.P.srs).filter(k => k.startsWith('FA1#')).length, words: window.LESSONS.FA1.words.length }; });
     check(r.done && r.pct === r.exp, 'bilan réussi : leçon terminée, score du premier coup enregistré (' + r.pct + ' %)');
