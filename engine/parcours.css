@@ -1,0 +1,53 @@
+/* The path uses the existing theme tokens and does not change the rest of the app. */
+.kbp{display:grid;gap:18px;min-width:0}
+.kbp h2,.kbp h3,.kbp p{margin:0}
+.kbp-intro{display:grid;gap:6px}
+.kbp-resume{display:grid;gap:12px;padding:20px;border-radius:20px;background:var(--accent-soft);border:1px solid var(--accent)}
+.kbp-resume h2{font-size:clamp(20px,4vw,27px);line-height:1.25}
+.kbp-resume .btn{justify-self:start}
+.kbp-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.kbp-level{min-height:64px;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:8px 3px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;cursor:pointer}
+.kbp-level b{font-size:16px}.kbp-level small{font-size:11px;color:var(--muted);text-align:center;line-height:1.2}
+.kbp-level.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.kbp-level.on small{color:var(--ink)}
+.kbp-overview{display:grid;gap:8px}
+.kbp-overview h2{font-size:20px}
+.kbp-units{display:grid;gap:10px}
+.kbp-unit{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;gap:10px}
+.kbp-unit.open{border-color:var(--accent)}
+.kbp-unit .uhead{margin:0;padding:0;gap:10px}
+.kbp-unit .ut{min-width:0;gap:3px}
+.kbp-unit .ut b{font-size:16px}
+.kbp-unit .ucount{white-space:nowrap;flex-shrink:0}
+.kbp-unit .trail{gap:7px}
+.kbp-item{gap:10px;min-height:67px;padding:10px;box-shadow:none}
+.kbp-item .t{min-width:0;line-height:1.35;flex:1}
+.kbp-item .t b{display:block;font-size:14px}
+.kbp-item .t small{display:block;margin-top:3px}
+.kbp-item .state{max-width:90px;white-space:normal;text-align:right;font-size:11px}
+.kbp-item .num{flex-shrink:0}
+.kbp-item.cur{background:var(--accent-soft)}
+.kbp-plan{padding:16px;border:1px dashed var(--line);border-radius:16px;background:var(--card);display:grid;gap:10px}
+.kbp-plan ol{padding-left:22px;margin:0;display:grid;gap:8px}
+.kbp-link{justify-self:start;text-align:left}
+.kbp-steps{display:grid;gap:6px;min-width:0}
+.kbp-stephead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.kbp-stephead .kbp-context{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.in-lesson .kbp-steps.lhead{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.kbp-steps .segs{display:flex;overflow-x:auto;gap:6px;padding:2px 2px 5px;scrollbar-width:thin}
+.kbp-steps .segs .sg{height:auto;min-height:42px;flex:0 0 auto;max-width:132px;padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);background-clip:border-box;color:var(--muted);font:600 11px var(--body);line-height:1.22;text-align:left;white-space:normal;display:flex;align-items:center;gap:5px}
+.kbp-steps .segs .sg.seen{background:var(--sand);color:var(--ink)}
+.kbp-steps .segs .sg.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.kbp-steps .sg span{opacity:.9;font-size:10px}
+.kbp-mission{display:grid;gap:8px;padding:16px;background:var(--accent-soft);border:1px solid var(--line);border-radius:16px}
+.kbp-mission h3,.kbp-mission p{margin:0}.kbp-mission summary{cursor:pointer;font-weight:600}
+@media(min-width:850px){.kbp{gap:20px}.kbp-level{min-height:72px}.kbp-unit{padding:15px}.kbp-resume{padding:24px}}
+@media(max-width:390px){.kbp-levels{gap:4px}.kbp-level b{font-size:14px}.kbp-level small{font-size:10px}.kbp-unit .uhead .ut b{font-size:14px}.kbp-item .state{max-width:74px}.kbp-item{gap:7px}.kbp-item .num{width:26px;height:26px}}
+.kbp-unit .trail[hidden]{display:none}
+.kbp-item .t small{font-weight:400}
+.kbp-item .state{color:var(--muted)}
+.kbp-item.done .state{color:var(--green)}
+.kbp-item.cur .state{color:var(--accent)}
+.kbp-stephead .xp{flex-shrink:0}
+.kbp-unit .trail{padding-left:0}
+.kbp-unit .trail::before,.kbp-unit .trail>.lesson::after{display:none}

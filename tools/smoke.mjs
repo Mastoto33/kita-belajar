@@ -64,12 +64,42 @@ async function scenario(course, device) {
     else { await page.click('[data-act=startpick][data-s=later]'); await page.waitForTimeout(400); }
 
     await go('path');
+    // La navigation par niveau ne modifie pas les données d'apprentissage et n'affiche
+    // que les unités du niveau choisi, même lorsque celui-ci n'a pas encore de cours.
+    await page.waitForSelector('.kbp-level[data-id=A1]');
+    const beforeNav = await page.evaluate(() => JSON.stringify([KB.P.L, KB.P.srs, KB.P.xp]));
+    check(await page.locator('.kbp-level').count() === 5, 'parcours : cinq niveaux de pré-A1 à B2');
+    check(await page.locator('.kbp-unit').count() === (course === 'fr' ? 4 : 5), 'A1 : seules les unités A1 sont affichées');
+    await page.click('[data-act=pathlevel][data-id=A2]');
+    check(await page.locator('.kbp-unit').count() === 5, 'A2 : cinq unités affichées sans les autres niveaux');
+    if (course === 'fr') check(await page.locator('.kbp-item[data-id=F36]').innerText().then(x=>x.includes('passé composé')), 'A2 français : objectif pédagogique visible avant le contexte');
+    await page.click('[data-act=pathlevel][data-id=B1]');
+    check(await page.locator('.kbp-unit').count() === (course === 'fr' ? 0 : 6), 'B1 : programme annoncé ou cours réellement disponibles');
+    if (course === 'fr') check(await page.locator('.kbp-plan').innerText().then(x=>x.includes('pas encore disponibles')), 'B1 français : niveau en préparation, pas de faux cours');
+    await page.click('[data-act=pathlevel][data-id=A1]');
+    const secondUnit = page.locator('.kbp-unit .uhead').nth(1);
+    await secondUnit.click();
+    check(await page.locator('.kbp-unit.open').count() === 1 && await secondUnit.getAttribute('aria-expanded') === 'true', 'une seule unité dépliée');
+    check(await page.evaluate(() => JSON.stringify([KB.P.L, KB.P.srs, KB.P.xp])) === beforeNav, 'explorer le parcours ne modifie ni les progrès ni les révisions');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'parcours sans débordement horizontal');
+    await page.click('[data-act=pathlevel][data-id=A1]');
+    await shot('01-parcours');
     const first = await page.$('[data-act=open]');
     check(first !== null, 'parcours : au moins une leçon à ouvrir');
     const id = await first.getAttribute('data-id');
     await first.click(); await page.waitForTimeout(500);
     check((await page.evaluate(() => location.hash)).includes(id), 'leçon ' + id + ' ouverte');
     await shot('02-lecon');
+    check(await page.locator('.kbp-steps .sg[aria-current=step]').count() === 1 && await page.locator('.kbp-steps .sg').first().innerText().then(x=>x.trim().length>2), 'leçon : étapes nommées et étape active');
+    // Les deux missions pilotes sont libres, pas un nouveau mécanisme de validation.
+    if (id === 'FA1' || id === 'J1') {
+      const ms = await page.evaluate(id=>id==='FA1'?window.LESSONS[id].steps.length+1:3,id);
+      await page.locator('.segs [data-act=go]').nth(ms).click();
+      check(await page.locator('.kbp-mission summary').count() === 1, 'mission de production : exemple masqué');
+      await page.locator('.kbp-mission summary').click();
+      check(await page.locator('.kbp-mission details[open]').count() === 1, 'mission : modèle consultable après essai');
+      await page.locator('.segs [data-act=go]').first().click();
+    }
     // Un élève peut parcourir librement les étapes, mais ne doit pas obtenir la
     // validation (ni le bonus de 30 XP) en sautant les questions obligatoires.
     if (course === 'id') {
