@@ -8,6 +8,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import "./check-pedagogie.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -91,7 +92,33 @@ async function scenario(course, device) {
     check((await page.evaluate(() => location.hash)).includes(id), 'leçon ' + id + ' ouverte');
     await shot('02-lecon');
     check(await page.locator('.kbp-steps .sg[aria-current=step]').count() === 1 && await page.locator('.kbp-steps .sg').first().innerText().then(x=>x.trim().length>2), 'leçon : étapes nommées et étape active');
-    // Les deux missions pilotes sont libres, pas un nouveau mécanisme de validation.
+    if (device === 'pc' && (id === 'FA1' || id === 'J1')) {
+      check(await page.locator('.kbped-goal').count() === 1, 'objectif concret affiché');
+      await page.locator('.segs [data-act=go]').nth(id === 'J1' ? 1 : 0).click();
+      check(await page.locator('.kbped-rule .kbped-example').count() === 2, 'règle synthétique et deux exemples sonores');
+      const ps = await page.evaluate(id=>id==='FA1'?window.LESSONS[id].steps.length:2,id);
+      await page.locator('.segs [data-act=go]').nth(ps).click();
+      await page.locator('#qf-pact .kbxin').fill('xyz123');
+      await page.locator('#qf-pact [data-op=type]').click();
+      check(await page.locator('#qf-pact .fb.ko').count() === 1, 'pratique : réponse erronée signalée');
+      const qs = await page.evaluate(id=>window.LESSONS[id].pact,id);
+      await page.locator('#qf-pact .kbxin').fill(qs[0][4].a[0]);
+      await page.locator('#qf-pact [data-op=type]').click();
+      await page.locator('#sheetgo').click();
+      for (const token of qs[1][1][0].split(/\s+/)) {
+        await page.locator('#qf-pact .chips [data-op=tok]:not([disabled])').filter({hasText: new RegExp('^'+token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')}).first().click();
+      }
+      await page.locator('#qf-pact [data-op=build]').click();
+      await page.locator('#sheetgo').click();
+      check(await page.locator('#qf-pact [data-act=say]').count() === 1, 'pratique : écoute réelle proposée');
+      await page.locator('#qf-pact [data-op=pick][data-k="'+qs[2][2]+'"]').click();
+      await page.locator('#sheetgo').click();
+      check(await page.locator('#qf-pact.done').count() === 1, 'pratique : trois exercices réalisés');
+      const state = await page.evaluate(id=>KB.P.L[id],id);
+      check(!state.done && state.ans.pact0.ok && state.ans.pact1.ok && state.ans.pact2.ok && !Object.keys(state.ans).some(k=>!k.startsWith('pact')), 'pratique : historique séparé, pas de validation anticipée');
+      await page.locator('.segs [data-act=go]').first().click();
+    }
+    // Les missions pilotes sont libres, pas un nouveau mécanisme de validation.
     if (id === 'FA1' || id === 'J1') {
       const ms = await page.evaluate(id=>id==='FA1'?window.LESSONS[id].steps.length+1:3,id);
       await page.locator('.segs [data-act=go]').nth(ms).click();
@@ -310,9 +337,41 @@ async function exercices() {
   } finally { await page.close(); }
 }
 
+async function frenchIndonesian() {
+  const name='français · interface indonésienne · unité 1',steps=[],errs=[];
+  const page=await browser.newPage({viewport:VIEWPORTS.telephone});
+  page.on('pageerror',e=>errs.push(e.message));
+  await page.route(u=>!u.href.startsWith(BASE),r=>r.abort());
+  const check=(ok,what)=>{steps.push((ok?'✓ ':'✗ ')+what);if(!ok)throw new Error(what);};
+  try{
+    await page.goto(BASE+'/index.html');
+    await page.click('[data-act=uilang][data-l=id]');
+    await page.click('[data-act=guest]');
+    await page.fill('#wname','Test');
+    await page.click('[data-act=wcourse][data-c=fr]');
+    await page.click('[data-act=wgo]');
+    await page.waitForSelector('.starter');
+    for(const id of ['FA1','FA2','FA3','FA4','FA5','FA6']){
+      await page.evaluate(id=>{location.hash='l/'+id;},id);
+      await page.waitForFunction(id=>window.KB?.ROUTE.id===id&&!window.LESSONS[id]?.stub&&document.querySelector('.kbped-goal'),id);
+      check(await page.locator('.kbped-goal').innerText().then(x=>x.includes('Tujuan belajar')),id+' : objectifs en indonésien');
+      check(await page.evaluate(id=>!!window.LESSONS[id].kbId,id),id+' : contenu historique traduit et protégé');
+      await page.locator('.segs [data-act=go]').nth(1).click();
+      check(await page.locator('.grule').count()>0,id+' : règle de grammaire accessible');
+      const ms=await page.evaluate(id=>window.LESSONS[id].steps.length+1,id);
+      await page.locator('.segs [data-act=go]').nth(ms).click();
+      check(await page.locator('.kbp-mission summary').count()===1,id+' : mission avec modèle masqué');
+    }
+    check(!errs.length,'aucune erreur JS : '+errs.join('; '));
+    results.push({name,ok:true,steps});
+  }catch(e){steps.push('✗ '+e.message);results.push({name,ok:false,steps});}
+  finally{await page.close();}
+}
+
 // ONLY=exercices : ne lance que ce scénario (mise au point)
 if (process.env.ONLY !== 'exercices') { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
 await exercices();
+if (process.env.ONLY !== "exercices") await frenchIndonesian();
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
