@@ -65,25 +65,17 @@ async function scenario(course, device) {
     else { await page.click('[data-act=startpick][data-s=later]'); await page.waitForTimeout(400); }
 
     await go('path');
-    // La navigation par niveau ne modifie pas les données d'apprentissage et n'affiche
-    // que les unités du niveau choisi, même lorsque celui-ci n'a pas encore de cours.
-    await page.waitForSelector('.kbp-level[data-id=A1]');
+    // Écran « Mon parcours » d'avant la PR 47 : niveaux empilés, unités dépliables, Pré-A1 en tête.
+    await page.waitForSelector('.lvl-head');
     const beforeNav = await page.evaluate(() => JSON.stringify([KB.P.L, KB.P.srs, KB.P.xp]));
-    check(await page.locator('.kbp-level').count() === 5, 'parcours : cinq niveaux de pré-A1 à B2');
-    check(await page.locator('.kbp-unit').count() === (course === 'fr' ? 4 : 5), 'A1 : seules les unités A1 sont affichées');
-    await page.click('[data-act=pathlevel][data-id=A2]');
-    check(await page.locator('.kbp-unit').count() === 5, 'A2 : cinq unités affichées sans les autres niveaux');
-    if (course === 'fr') check(await page.locator('.kbp-item[data-id=F36]').innerText().then(x=>x.includes('passé composé')), 'A2 français : objectif pédagogique visible avant le contexte');
-    await page.click('[data-act=pathlevel][data-id=B1]');
-    check(await page.locator('.kbp-unit').count() === (course === 'fr' ? 0 : 6), 'B1 : programme annoncé ou cours réellement disponibles');
-    if (course === 'fr') check(await page.locator('.kbp-plan').innerText().then(x=>x.includes('pas encore disponibles')), 'B1 français : niveau en préparation, pas de faux cours');
-    await page.click('[data-act=pathlevel][data-id=A1]');
-    const secondUnit = page.locator('.kbp-unit .uhead').nth(1);
-    await secondUnit.click();
-    check(await page.locator('.kbp-unit.open').count() === 1 && await secondUnit.getAttribute('aria-expanded') === 'true', 'une seule unité dépliée');
+    check(await page.locator('.lvl-head').count() >= 3 && await page.locator('.lvl-head h2').nth(2).innerText().then(x=>/A2/.test(x)), 'parcours : Pré-A1 puis les niveaux, sur une seule page');
+    check(await page.locator('.unit#unit-' + (course === 'fr' ? 2001 : 1001)).count() === 1, 'parcours : sas Pré-A1 affiché en tête');
+    const ul = page.locator('.unit .uhead').nth(2);
+    const wasOpen = await ul.getAttribute('aria-expanded');
+    await ul.click(); await page.waitForTimeout(200);
+    check(await page.locator('.unit .uhead').nth(2).getAttribute('aria-expanded') !== wasOpen, 'une unité se déplie et se replie');
     check(await page.evaluate(() => JSON.stringify([KB.P.L, KB.P.srs, KB.P.xp])) === beforeNav, 'explorer le parcours ne modifie ni les progrès ni les révisions');
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'parcours sans débordement horizontal');
-    await page.click('[data-act=pathlevel][data-id=A1]');
     await shot('01-parcours');
     const first = await page.$('[data-act=open]');
     check(first !== null, 'parcours : au moins une leçon à ouvrir');
@@ -138,6 +130,9 @@ async function scenario(course, device) {
       check(await page.evaluate(() => !KB.P.L[KB.ROUTE.id].done && KB.P.L[KB.ROUTE.id].step === 0), 'bilan incomplet : revient à la compréhension sans valider');
       check(await page.evaluate(() => KB.P.xp) === xp, 'bilan incomplet : aucun XP de fin accordé');
     }
+    // Les 3 exercices actifs (saisie, ordre, écoute) sont joués pour de vrai sur PC et dans le Pré-A1 ;
+    // ici on les marque réussis pour se concentrer sur le parcours complet de la leçon.
+    await page.evaluate(() => { const id = KB.ROUTE.id, L = window.LESSONS[id], st = KB.P.L[id]; (L.pact || []).forEach((_, k) => { if (!(st.ans['pact' + k] && st.ans['pact' + k].ok)) st.ans['pact' + k] = { ok: true, t: [] }; }); });
     // Joue la leçon : bonne réponse quand une question attend, sinon « Suivant ».
     let guard = 0;
     for (; guard < 600; guard++) {
@@ -386,6 +381,17 @@ async function progression() {
     const idp = await P(() => ({ course: KB.P.course, fa1: !!KB.P.L.FA1, xp: KB.P.xp, n: Object.keys(KB.DB.profiles).length }));
     check(idp.course === 'id' && !idp.fa1 && idp.xp === 0 && idp.n === 2, 'changement de langue : profil indonésien séparé, sans la progression du français');
     await P(() => { KB.P.L.J1 = { done: true, pct: 90 }; KB.save(); });
+    // Révision de fin d'unité (J7) = bilan : sous 70 % du premier coup, l'unité n'est pas validée (pas de tampon)
+    await go('l/J7'); await page.waitForFunction(() => window.LESSONS.J7 && !window.LESSONS.J7.stub);
+    const fill = ok1 => page.evaluate(ok1 => { const L = window.LESSONS.J7, st = KB.P.L.J7; ['comp', 'quiz', 'pact'].forEach(s => (L[s] || []).forEach((_, i) => { st.ans[s + i] = { ok: true, t: s === 'quiz' && i >= ok1 ? [9] : [] }; })); st.step = 4; st.sheet = null; KB.render(); }, ok1);
+    const nq = await P(() => window.LESSONS.J7.quiz.length);
+    await fill(Math.ceil(0.7 * nq) - 1); await page.waitForTimeout(200);
+    const xpr = await P(() => KB.P.xp);
+    await P(() => document.getElementById('next').click()); await page.waitForTimeout(300);
+    check(await page.evaluate(xpr => !KB.P.L.J7.done && KB.P.xp === xpr && Object.keys(KB.P.L.J7.ans).filter(k => k.startsWith('quiz')).length === 0, xpr), 'révision d\'unité sous 70 % : non validée, exercices à refaire, pas d\'XP');
+    await fill(nq); await page.waitForTimeout(200);
+    await P(() => document.getElementById('next').click()); await page.waitForTimeout(300);
+    check(await P(() => !!KB.P.L.J7.done), 'révision d\'unité à 70 % ou plus : validée');
     await switchTo('fr');
     const frp = await P(() => ({ course: KB.P.course, fa1: !!(KB.P.L.FA1 && KB.P.L.FA1.done), j1: !!KB.P.L.J1, xp: KB.P.xp }));
     check(frp.course === 'fr' && frp.fa1 && !frp.j1 && frp.xp > 0, 'retour au français : progression et XP retrouvés, rien de l\'indonésien');
@@ -448,10 +454,11 @@ async function prePassport(course) {
     await page.click('[data-act=wgo]');
     await page.waitForSelector('.starter');
     await go('path');
-    check(await page.locator('.kbp-item[data-id='+first+']').count()===1,'ancien parcours A1 reste le point de départ');
-    await page.click('[data-act=pathlevel][data-id=pre]');
-    check(await page.locator('.kbp-unit').count()===1&&await page.locator('.kbp-item').count()===5,'Pré-A1 : cinq leçons disponibles');
-    await page.click('.kbp-item[data-id='+id+']');
+    check(await page.locator('.lesson[data-id='+first+']').count()===1,'ancien parcours A1 reste le point de départ');
+    const preN=course==='fr'?2001:1001;
+    await page.click('[data-act=unit][data-n="'+preN+'"]');
+    check(await page.locator('#unit-'+preN+' .lesson').count()===5,'Pré-A1 : cinq leçons disponibles');
+    await page.click('#unit-'+preN+' .lesson[data-id='+id+']');
     await page.waitForSelector('.kbped-goal');
     check(await page.locator('.segs .sg').count()===4,'Pré-A1 : quatre étapes');
     await page.locator('.segs .sg').last().click();
@@ -478,15 +485,17 @@ async function prePassport(course) {
     await page.click('#next');
     check(await page.locator('.kbp-mission summary').count()===1,'mission libre avec solution masquée');
     await page.click('#next');
-    await page.waitForSelector('.kbp-unit');
+    await page.waitForTimeout(400);
     check(await page.evaluate(id=>KB.P.L[id].done,id),'validation enregistrée');
-    check(await page.locator('.kbp-item[data-id='+id+']').getAttribute('class').then(x=>x.includes('done')),'progression Pré-A1 affichée');
-    check(await page.locator('.kbp-item.cur').first().getAttribute('data-id').then(x=>x===id.slice(0,-1)+'2'),'prochaine leçon Pré-A1 recommandée');
+    await go('path');await page.waitForSelector('#unit-'+preN+'.open');
+    check(await page.locator('#unit-'+preN+' .lesson[data-id='+id+']').getAttribute('class').then(x=>x.includes('done')),'progression Pré-A1 affichée');
+    check(await page.locator('#unit-'+preN+' .lesson.cur').first().getAttribute('data-id').then(x=>x===id.slice(0,-1)+'2'),'prochaine leçon Pré-A1 recommandée');
     await go('me');
     check(await page.locator('.kb-trip-pre').innerText().then(x=>x.includes('1/5')),'Carnet : préparation séparée du passeport');
     check(await page.locator('.kb-trip [role=progressbar]').getAttribute('aria-valuenow')==='0','Pré-A1 ne crée pas de ville fictive');
     await page.click('[data-act=trippre]');
-    check(await page.locator('.kbp-level[data-id=pre]').getAttribute('aria-pressed')==='true','lien Carnet → Pré-A1');
+    await page.waitForTimeout(200);
+    check(await page.locator('#unit-'+preN+'.open').count()===1,'lien Carnet → Pré-A1');
     // Simule une unité déjà accomplie par un ancien profil : pas de nouvelle donnée de progression.
     await page.evaluate(first=>{const u=window.LESSONS[first].unit;for(const L of Object.values(window.LESSONS))if(L.unit===u)KB.P.L[L.id]={done:true};},first);
     await go('me');

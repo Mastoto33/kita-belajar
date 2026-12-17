@@ -49,7 +49,8 @@ const COURSES={
     /* V2 : ce que l'élève va apprendre, affiché en tête de « Mon parcours » (niveau A1 au format « par point de langue ») */
     goals:{A1:{t:"A1 · Les bases du français",goals:[["Saluer, me présenter et présenter quelqu'un (tu ou vous)","Greet people, introduce myself and others (tu or vous)"],["Parler de ma famille, de mon logement et de mes goûts","Talk about my family, my home and what I like"],["Compter, donner l'heure et la date","Count, tell the time and the date"],["Acheter à manger et demander mon chemin","Buy food and ask for directions"],["Raconter ma journée et proposer une sortie","Describe my day and suggest an outing"],["Comprendre un message simple et remplir une fiche","Understand a simple message and fill in a form"]]}},
     levels:[
-      {key:"fa",name:"En route · A1 → A2",sub:"Débutant → Élémentaire · Beginner → Elementary",units:[201,202,203,204,206,207,208,209,210],jalan:true,desc:"A1 is taught one language point at a time, like a school textbook: the rule, a table, corrected exercises, a story, then a final check. A2 (Lyon to Bordeaux) will be rewritten in the same format.",frDesc:"Un seul parcours, dix semaines, une leçon courte par jour, comme dans un manuel : d'abord les objectifs et les mots, puis la règle, puis un dialogue qui l'utilise, puis les exercices. Ayu, une jeune femme de Yogyakarta, arrive à Paris puis travaille à Lyon : du premier « Bonjour » au DELF A2."}],
+      {key:"fa",name:"En route · A1",sub:"Débutant · Beginner",units:[201,202,203,204],jalan:true,desc:"One language point per lesson, like a school textbook: the goal, the rule with a table and examples, guided exercises, a short story, a mission, then a check. From your first « Bonjour » to organising a weekend.",frDesc:"Un point de langue par leçon, comme dans un manuel : l'objectif, la règle avec un tableau et des exemples, des exercices guidés, une petite histoire, une mission, puis un bilan. Du premier « Bonjour » à l'organisation d'un week-end."},
+      {key:"fa2",name:"En route · A2",sub:"Élémentaire · Elementary",units:[206,207,208,209,210],jalan:true,desc:"Talk about the past, compare, give your opinion and handle everyday situations, from Lyon to Bordeaux. Each lesson: the rule first, then a dialogue that uses it, exercises and a challenge.",frDesc:"Raconter au passé, comparer, donner son avis et se débrouiller au quotidien, de Lyon à Bordeaux. Chaque leçon : d'abord la règle, puis un dialogue qui l'utilise, des exercices et un défi."}],
     units:[
       {n:201,label:"A1 · Unité 1",name:"Paris, l'arrivée",sub:"Greetings, subject pronouns and être, nouns and articles, avoir and negation, numbers",frSub:"Saluer, pronoms et être, noms et articles, avoir et négation, nombres",color:"#2B4A9B"},
       {n:202,label:"A1 · Unité 2",name:"Paris, la colocation",sub:"-er verbs, adjectives, c'est / il est, questions, family and home",frSub:"Verbes en -er, adjectifs, c'est / il est, questions, famille et maison",color:"#1F6E5A"},
@@ -631,8 +632,8 @@ const HIDDEN=["culture","music","trends","spots","prep","itins","it"];
 function tabRoutes(){return PLAT()?["home","review","map","me"]:["home","path","review","stats","me"];}
 function tabOf(v){if(PLAT()){if(["path","lesson","bank","placement","start","classes","memo"].includes(v))return "home";if(["provinces","facts","prov","game","catalog","cat","carte","ville","history","figures","quiz","favs"].includes(v))return "map";if(["stats","been","settings"].includes(v))return "me";return v;}if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
 /* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
-const SUBS={home:[["home","Aujourd'hui"],["path","Mon parcours"],["memo","Bibliothèque de cours"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["stats","Statistiques"],["been","Lieux visités"],["settings","Réglages"]]};
-function homeSubs(){const a=SUBS.home.map(x=>x[0]==="memo"?["memo",pTxt("Bibliothèque de cours","Course library","Perpustakaan materi")]:x);if(C&&C.code==="id"&&window.placementView)a.splice(3,0,["placement","Test de niveau"]);return a;}
+const SUBS={home:[["home","Aujourd'hui"],["path","Mon parcours"],["memo","Mémo"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["stats","Statistiques"],["been","Lieux visités"],["settings","Réglages"]]};
+function homeSubs(){const a=SUBS.home.slice();if(C&&C.code==="id"&&window.placementView)a.splice(3,0,["placement","Test de niveau"]);return a;}
 /* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
 function subOf(v){return ({carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",figures:"history",quiz:"history",lesson:"path",bank:"path",start:"home"})[v]||v;}
 const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Apprendre",path:"Mon parcours",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",memo:"Mémo",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Carnet",search:"Recherche"};
@@ -1640,7 +1641,7 @@ function alsoLearn(){const n=C.lessonIds.length;
   const row=(v,ic,b,sub,tag)=>'<button class="hrow'+(tag?" soon":"")+'" data-act="tab" data-v="'+v+'"><span class="ico">'+ik(ic)+'</span><span class="t"><b>'+esc(b)+'</b><span class="small muted">'+esc(sub)+'</span></span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'<span class="go">›</span>')+'</button>';
   return '<section class="halso"><span class="eyebrow">Aussi dans Apprendre</span>'+
     row("path","map","Mon parcours",n+" leçons, unité par unité")+
-    row("memo","book","Bibliothèque de cours (Mémo)",C.code==="id"?"Grammaire, affixes, vocabulaire":"Grammaire, conjugaison, vocabulaire")+
+    row("memo","book",C.code==="id"?"Mémo : grammaire, affixes, vocabulaire":"Mémo : grammaire, conjugaison, vocabulaire","Les règles et les mots à garder en tête")+
     (C.code==="id"&&window.placementView?row("placement","target","Test de niveau","8 minutes pour te placer au bon endroit"):"")+
     row("classes","user","Cours avec un prof","Des cours en direct qui suivent ta progression","À venir")+'</section>';}
 /* ---------- Carnet : le personnage et tout ce que l'élève a accompli ---------- */
@@ -1809,11 +1810,19 @@ function itemBtn(it){
   return itemBtn0(it).replace('<span class="t">',here+'<span class="t">').replace(/^<(button|div) class="/,m=>m+(here?"cur ":""));
 }
 let CUR=null;
+/* Sous-titre d'une leçon dans le parcours : la notion travaillée (référentiel des points de langue),
+   pour que le sommaire montre la théorie et pas seulement le décor. */
+function lessonSub(L){
+  if(L.sub)return L.sub;
+  if(L.review)return pTxt("Révision de l'unité · 70 % pour le tampon","Unit review · 70% for the stamp","Ulangan unit · 70% untuk cap");
+  const pts=((window.POINTS||{})[C.code]||[]).filter(p=>p.by[0]===L.id);
+  return pts.slice(0,2).map(p=>pLoc(p.t)).join(" · ");
+}
 function itemBtn0(it){
   if(it.type==="soon")return '<div class="lesson soon"><span class="num">'+it.id+'</span><span class="t">'+esc(it.title)+'</span><span class="state">'+t.soon+'</span></div>';
   const done=itemDone(it);
   if(it.type==="lesson"){const L=LESSONS[it.id];
-    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(L.num||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+(L.sub?'<br><span class="muted small sub2">'+esc(L.sub)+'</span>':"")+'</span><span class="state">'+(()=>{const s=lessonState(it.id);return s==="master"?(t.masterLbl||"★ Maîtrisée"):s==="done"?t.doneLbl:s==="seen"?t.contLbl:t.goLbl;})()+'</span></button>';}
+    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(L.num||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+((sb=>sb?'<br><span class="muted small sub2">'+esc(sb)+'</span>':"")(lessonSub(L)))+'</span><span class="state">'+(()=>{const s=lessonState(it.id);return s==="master"?(t.masterLbl||"★ Maîtrisée"):s==="done"?t.doneLbl:s==="seen"?t.contLbl:t.goLbl;})()+'</span></button>';}
   if(it.type==="recap"){const L=LESSONS[it.id];
     return '<button class="lesson recap'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">🔁</span><span class="t">'+esc(L.short)+'<br><span class="muted small sub2">Quick review before you go on</span></span><span class="state">'+(done?t.doneLbl:"Réviser →")+'</span></button>';}
   if(it.type==="exam"){const L=LESSONS[it.id],st=P.L[it.id],best=st&&st.best!=null?st.best:null;
@@ -1862,36 +1871,35 @@ function pathItem(it,k,nx){
   const status=done?pTxt("✓ Terminée","✓ Completed","✓ Selesai"):started?pTxt("En cours","In progress","Sedang dipelajari"):pTxt("À faire","To do","Belum dimulai");
   return '<button class="lesson kbp-item'+(done?" done":"")+(here?" cur":"")+'" data-act="open" data-id="'+esc(it.id)+'"><span class="num">'+(done?"✓":k+1)+'</span><span class="t"><b>'+esc(info[0])+'</b>'+(info[1]&&info[1]!==info[0]?'<small class="muted">'+esc(info[1])+'</small>':"")+'</span><span class="state">'+esc(here&&!done?pTxt("Conseillée","Up next","Disarankan"):status)+'</span></button>';
 }
+/* Écran « Mon parcours » : présentation d'avant la PR 47 (niveaux, unités dépliables), plus le sas Pré-A1. */
+function pathUnit(u){
+  const n=u.n,les=u.items.filter(i=>i.type==="lesson"||i.type==="soon"),dn=les.filter(i=>i.type==="lesson"&&itemDone(i)).length;
+  const open=P.open&&P.open[n]!=null?P.open[n]:!!(CUR&&u.items.some(i=>i.id===CUR.id));
+  const name=u.optional?pLoc(u.title):u.name,sub=u.optional?pTxt("5 leçons courtes pour partir de zéro","5 short lessons to start from scratch","5 pelajaran singkat untuk mulai dari nol"):pLoc(window.KBPATH.units[n])||u.sub||"";
+  const stamp=!u.optional&&les.length&&dn===les.length?'<span class="ustamp" title="'+esc(pTxt("Tampon obtenu","Stamp earned","Cap didapat"))+'">🛂</span>':"";
+  return '<div class="unit'+(open?" open":"")+'" id="unit-'+n+'"><button class="uhead" data-act="unit" data-n="'+n+'" aria-expanded="'+open+'">'+(unitVig(n,"uv")||'<span class="ucol" style="background:'+(u.color||"var(--accent)")+'"></span>')+'<span class="ut"><b>'+esc(u.label||"Unit "+n)+' · '+esc(name)+'</b><span class="muted small">'+esc(sub)+'</span></span>'+stamp+'<span class="ucount">'+dn+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
+    '<div class="meter mini'+(dn===les.length?" green":"")+'"><i style="width:'+Math.round(100*dn/Math.max(1,les.length))+'%"></i></div>'+
+    (open?'<div class="stack trail">'+u.items.map(itemBtn).join("")+'</div>':"")+'</div>';
+}
 function path(){
   CUR=nextItem();
-  const ps=pathState(),level=ps.level,pre=level==="pre"&&C.units.find(u=>u.optional),nx=(pre&&pre.items.find(i=>!itemDone(i)))||CUR,nextL=nx&&LESSONS[nx.id],nextU=nx&&unitOfItem(nx.id);
-  const levels=["pre","A1","A2","B1","B2"],stats=cefrStats(),us=C.units.filter(u=>pUnitLevel(u)===level);
-  const n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0);
-  let h=topbar()+hero("",PLAT()?"Apprendre":C.name,"Mon parcours","h1")+belajarNav("path")+'<div class="kbp notr">';
-  h+='<div class="kbp-intro"><p class="muted">'+esc(pTxt("Avance à ton rythme, une unité à la fois. Tous les cours disponibles restent accessibles.","Learn at your pace, one unit at a time. All available lessons are open.","Belajar sesuai ritmemu, satu unit demi satu. Semua pelajaran yang tersedia dapat dibuka."))+'</p></div>';
-  if(level==="pre")h+='<div class="box outline"><p>'+esc(pTxt("Sas facultatif : 5 leçons courtes pour partir de zéro, sans retarder ton parcours A1. Les étapes culturelles commencent avec les unités A1.","Optional start: 5 short lessons for complete beginners without delaying your A1 course. Cultural stops begin with A1 units.","Persiapan opsional: 5 pelajaran singkat untuk pemula tanpa menunda A1. Persinggahan budaya dimulai dari unit A1."))+'</p></div>';
-  if(nextL&&nextU){
-    const info=pathLessonInfo(nextL);
-    h+='<section class="kbp-resume"><span class="eyebrow">'+esc(pTxt("Prochaine leçon conseillée","Recommended next lesson","Pelajaran berikutnya yang disarankan"))+' · '+esc(levelLabel(nextL.level))+' · '+esc(pathUnitTitle(nextU))+'</span><h2>'+esc(info[0])+'</h2>'+(info[1]?'<p class="muted">'+esc(info[1])+'</p>':"")+'<button class="btn primary" data-act="open" data-id="'+esc(nx.id)+'">'+esc(P.L[nx.id]?pTxt("Reprendre la leçon","Resume lesson","Lanjutkan pelajaran"):pTxt("Commencer la leçon","Start lesson","Mulai pelajaran"))+' →</button></section>';
-  }
-  h+='<div class="kbp-levels" role="group" aria-label="'+esc(pTxt("Choisir un niveau","Choose a level","Pilih tingkat"))+'">'+levels.map(l=>{
-    const s=stats.find(x=>x.l===l),available=s&&s.n,lab=l==="pre"?pTxt("Pré-A1","Pre-A1","Pra-A1"):l;
-    return '<button class="kbp-level'+(l===level?" on":"")+'" data-act="pathlevel" data-id="'+l+'" aria-pressed="'+(l===level)+'"><b>'+lab+'</b><small>'+esc(available?s.d+" / "+s.n:pTxt("Prévu","Planned","Direncanakan"))+'</small></button>';
-  }).join("")+'</div>';
-  h+='<section class="kbp-overview"><div class="row between"><h2>'+esc(pLoc(window.KBPATH.levels[level]))+'</h2>'+(n?'<span class="small muted">'+d+' / '+n+' '+esc(pTxt("terminées","completed","selesai"))+'</span>':"")+'</div>'+
-    (n?'<div class="meter" role="progressbar" aria-valuenow="'+d+'" aria-valuemax="'+n+'" aria-valuemin="0" aria-label="'+esc(pTxt("Leçons terminées","Completed lessons","Pelajaran selesai"))+'"><i style="width:'+Math.round(100*d/n)+'%"></i></div>':"")+'</section>';
-  if(n){
-    h+='<div class="kbp-units">'+us.map((u,k)=>{
-      const les=u.items.filter(i=>i.type==="lesson"),done=les.filter(itemDone).length,open=ps.unit===u.n;
-      return '<section class="unit kbp-unit'+(open?" open":"")+'" id="unit-'+u.n+'"><button class="uhead" data-act="pathunit" data-n="'+u.n+'" aria-expanded="'+open+'" aria-controls="kbp-list-'+u.n+'"><span class="ut"><span class="small muted">'+esc(pTxt("Unité","Unit","Unit"))+' '+(k+1)+' · '+esc(u.optional?levelLabel("pre"):u.name)+'</span><b>'+esc(pathUnitTitle(u))+'</b>'+(!u.optional&&PLAT()&&typeof unitProv==="function"&&unitProv(u.n)&&PROV[unitProv(u.n)].n!==u.name?'<small class="muted">📍 '+esc(PROV[unitProv(u.n)].n)+'</small>':"")+'</span><span class="ucount">'+done+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
-        '<div class="meter mini'+(done===les.length?" green":"")+'"><i style="width:'+Math.round(100*done/Math.max(1,les.length))+'%"></i></div><div class="stack trail" id="kbp-list-'+u.n+'"'+(open?"":' hidden')+'>'+(open?u.items.map((it,i)=>pathItem(it,i,nx)).join("")+(!u.optional&&PLAT()&&typeof unitProv==="function"&&unitProv(u.n)?'<div class="kb-trip-link"><button class="btn sm" data-act="openprov" data-k="'+esc(unitProv(u.n))+'">'+esc(pTxt("Découvrir cette région","Discover this region","Jelajahi wilayah ini"))+' →</button><button class="linkbtn small" data-act="tab" data-v="me">'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+'</button></div>':""):"")+'</div></section>';
-    }).join("")+'</div>';
-  }else{
-    const plan=(window.KBPATH.planned[C.code]||{})[level]||[];
-    h+='<section class="kbp-plan"><h3>'+esc(pTxt("Programme en préparation","Syllabus in preparation","Silabus sedang disiapkan"))+'</h3><p class="small muted">'+esc(pTxt("Voici les thèmes prévus. Les leçons ne sont pas encore disponibles ; tu peux suivre les niveaux déjà ouverts.","These are planned topics. Lessons are not available yet; you can study the existing levels.","Berikut topik yang direncanakan. Pelajarannya belum tersedia; tingkat yang sudah terbuka tetap bisa dipelajari."))+'</p><ol>'+plan.map(x=>'<li>'+esc(pLoc(x))+'</li>').join("")+'</ol><button class="btn sm kbp-link" data-act="pathlevel" data-id="'+(nextL&&nextL.level||"A1")+'">'+esc(pTxt("Revenir aux cours disponibles","Back to available lessons","Kembali ke pelajaran yang tersedia"))+'</button></section>';
-  }
-  h+='<div class="row"><button class="btn sm" data-act="tab" data-v="memo">'+esc(pTxt("Bibliothèque de cours (Mémo)","Course library (Memo)","Perpustakaan materi (Memo)"))+' →</button>'+(C.code==="id"&&window.placementView?'<button class="btn sm" data-act="tab" data-v="placement">'+esc(pTxt("Test de niveau","Placement test","Tes penempatan"))+'</button>':"")+'</div></div>';
+  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,PLAT()?"Mon parcours":esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
+  if(C.code==="fr"&&C.goals)h+=learnBox();
+  else if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b>, comme dans un manuel : les objectifs et les mots, la règle, un dialogue qui l\'utilise, des exercices, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
+  else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>, like a textbook: the goals and the words, the rule, a dialogue that uses it, exercises, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
+  else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
+  else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
+  if(C.code==="fr"&&C.units.some(u=>u.n===1)){const ol=[].concat(...[1,2].map(n=>(C.units.find(u=>u.n===n)||{items:[]}).items.filter(i=>i.type==="lesson"))),od=ol.filter(itemDone).length;
+    h+='<div class="card plain row between"><span><b>Atelier · Premiers pas</b><br><span class="small muted">Les premières leçons de l\'appli</span> <span class="small muted">· '+od+' / '+ol.length+'</span></span><button class="btn sm" data-act="atelier">Ouvrir ↓</button></div>';}
+  const pre=C.units.find(u=>u.optional);
+  if(pre&&pre.items.length){h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(pTxt("Facultatif","Optional","Opsional"))+'</span></div><h2>'+esc(pTxt("Pré-A1 · Préparer le voyage","Pre-A1 · Prepare for the journey","Pra-A1 · Persiapan perjalanan"))+'</h2><p class="small muted">'+esc(pTxt("Les sons, l'alphabet et les premiers mots. À la fin, tu reçois ton passeport.","Sounds, the alphabet and first words. At the end you get your passport.","Bunyi, alfabet, dan kata pertama. Di akhir, kamu mendapat paspor."))+'</p></section>'+pathUnit(pre);}
+  C.levels.forEach(lv=>{
+    const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
+    h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
+    lv.units.forEach(n=>{h+=pathUnit(C.units.find(x=>x.n===n));});
+  });
   $("#app").innerHTML=h;
+  const cur=document.querySelector(".lesson.cur");if(cur&&!path.scrolled){path.scrolled=true;try{cur.scrollIntoView({block:"center"});}catch(e){}}
 }
 /* =====================================================================
    13. Leçon (8 étapes, commune aux deux parcours)
@@ -1984,10 +1992,10 @@ function pSteps(ST,L){
   return ST.map(s=>s[1]);
 }
 function pillsHtml(ST,st){
-  const L=LESSONS[ROUTE.id],labs=pSteps(ST,L),u=unitOfItem(ROUTE.id),info=pathLessonInfo(L);
+  const L=LESSONS[ROUTE.id],labs=pSteps(ST,L),u=unitOfItem(ROUTE.id),info=[L.kind==="pre"?pathLessonInfo(L)[0]:itemTitle(L.id)];
   return '<div class="lhead kbp-steps notr"><div class="kbp-stephead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'">✕</button><div class="kbp-context"><b>'+esc(info[0])+'</b>'+(u?'<div class="muted small">'+esc(levelLabel(L.level)+" · "+pathUnitTitle(u))+'</div>':"")+'</div><span class="xp">⭐ '+P.xp+'</span></div><div class="segs" role="group" aria-label="'+esc(pTxt("Étapes de la leçon","Lesson steps","Tahap pelajaran"))+'">'+
     ST.map((s,i)=>'<button class="sg'+(i===st.step?" on":st.seen.includes(i)?" seen":"")+'" data-act="go" data-i="'+i+'"'+(i===st.step?' aria-current="step"':"")+' aria-label="'+esc(labs[i]+" · "+s[1])+'" title="'+esc(s[1])+'"><span>'+(i+1)+'</span>'+esc(labs[i])+'</button>').join("")+
-    '</div></div><div class="stepname"><span>'+s0(ST[st.step])+'</span><span class="muted small">'+esc(pTxt("Étape","Step","Tahap"))+' '+(st.step+1)+' / '+ST.length+'</span></div>';
+    '</div></div><div class="stepname"><span>'+s0([ST[st.step][0],labs[st.step]])+'</span><span class="muted small">'+esc(pTxt("Étape","Step","Tahap"))+' '+(st.step+1)+' / '+ST.length+'</span></div>';
 }
 function pedGoal(p){
   return '<section class="kbped-goal notr"><h3>'+esc(pTxt("Objectif concret","Learning goal","Tujuan belajar"))+'</h3><p>'+esc(pLoc(p.goal))+'</p></section>';
@@ -2002,7 +2010,7 @@ function pedMission(m){return '<section class="kbp-mission notr"><span class="ey
 function pLessonExtra(L,st,b){
   const ped=window.KBPED.lessons[L.id],m=ped?ped.mission:window.KBPATH.missions[L.id];
   if(ped){
-    if(st.step===0&&L.kind==="jalan")b=pedGoal(ped)+b;
+    if(st.step===0&&L.kind==="jalan")b=b.replace('<!--goal-->',pedGoal(ped));
     if(st.step===1&&L.kind==="jalan")b=pedRule(ped)+b;
     if(st.step===2&&L.kind==="jalan")b=pedPractice(L)+b;
     if(st.step===L.steps?.length&&L.kind==="gram")b+=pedPractice(L);
@@ -2012,7 +2020,7 @@ function pLessonExtra(L,st,b){
   }
   if(m&&((L.kind==="gram"&&L.story&&st.step===L.steps.length+1)||(L.kind==="jalan"&&C.code==="id"&&st.step===3))){
     const box=pedMission(m);
-    b=L.kind==="jalan"?box+b:b+box;
+    b=L.kind==="jalan"?box+'<details class="more"><summary>'+esc(pTxt("Défi bonus (facultatif)","Bonus challenge (optional)","Tantangan bonus (opsional)"))+'</summary>'+b+'</details>':b+box;
   }
   return b;
 }
@@ -2113,7 +2121,7 @@ function finishLesson(id){const st=ls(id);
   srsAddLesson(id);
   if(!st.done){st.done=true;gain(30);
   const u=unitOfItem(id),items=u?.items.filter(i=>i.type==="lesson"),complete=items?.length&&items.every(itemDone);
-  toast(complete?(u.optional?pTxt("Pré-A1 terminé ! Tu peux partir vers l’A1.","Pre-A1 completed! You’re ready to start A1.","Pra-A1 selesai! Kamu siap memulai A1."):pTxt("Unité terminée ! Nouveau tampon dans ton Carnet.","Unit completed! New stamp in your notebook.","Unit selesai! Cap baru di buku catatanmu.")):t.lessonDoneToast);burst();
+  toast(complete?(u.optional?pTxt("Pré-A1 terminé ! Ton passeport est prêt : départ pour l’A1.","Pre-A1 completed! Your passport is ready: off to A1.","Pra-A1 selesai! Paspormu siap: berangkat ke A1."):pTxt("Unité terminée ! Nouveau tampon dans ton Carnet.","Unit completed! New stamp in your notebook.","Unit selesai! Cap baru di buku catatanmu.")):t.lessonDoneToast);burst();
   if(sc&&sc.n&&sc.ft===sc.n)P.stat.perfect=(P.stat.perfect||0)+1;}
   return true;}
 /* Trois états d'une leçon : vue (ouverte, étapes parcourues), terminée (validée), maîtrisée
@@ -2279,20 +2287,26 @@ function jSteps(){return C&&C.code==="fr"?JSTEPSF:JSTEPS;}
    une validation déjà enregistrée, notamment lors d'une révision de la leçon. */
 function jalanPending(id){
   if(ls(id).done)return null;
-  return ["comp","quiz"].find(sec=>!allDone(id,sec))||null;
+  const L=LESSONS[id],sec=["comp",...(L.pact&&L.pact.length?["pact"]:[]),"quiz"].find(sec=>!allDone(id,sec));
+  if(sec)return sec;
+  /* Révision de fin d'unité = bilan : 70 % du premier coup pour valider l'unité (et obtenir le tampon). */
+  if(L.review&&(L.quiz||[]).length&&firstTry(id,"quiz")<Math.ceil(0.7*L.quiz.length))return "retry";
+  return null;
 }
 function jalanLabel(key){
   const words={
     resume:["Reprendre les exercices","Continue the exercises","Lanjutkan latihan"],
     pending:["Bilan à compléter","Review to complete","Evaluasi belum selesai"],
     ready:["Bilan de la leçon","Lesson summary","Ringkasan pelajaran"],
+    retry:["Il faut 70 % de bonnes réponses du premier coup à cette révision pour valider l'unité. Refais les exercices.","This unit review needs 70% right on the first try to complete the unit. Try the exercises again.","Revisi unit ini perlu 70% jawaban benar pada percobaan pertama. Ulangi latihannya."],
     help:["Réponds aux questions de compréhension et d'entraînement pour terminer la leçon. Le défi reste facultatif.","Answer the comprehension and practice questions to finish the lesson. The challenge is optional.","Jawab pertanyaan pemahaman dan latihan untuk menyelesaikan pelajaran. Tantangan bersifat opsional."]
   };
   return words[key][UIL==="en"?1:UIL==="id"?2:0];
 }
 function jalanResume(id){
-  const sec=jalanPending(id);if(!sec)return false;
+  let sec=jalanPending(id);if(!sec)return false;
   const st=ls(id),L=LESSONS[id],fr=C.code==="fr";
+  if(sec==="retry"){toast(jalanLabel("retry"));(L.quiz||[]).forEach((_,k)=>{delete st.ans["quiz"+k];});sec="quiz";}
   st.qi=st.qi||{};st.qi[sec]=L[sec].findIndex((_,i)=>!(st.ans[sec+i]&&st.ans[sec+i].ok));
   st.step=sec==="comp"?(fr?2:0):(fr?3:2);st.sheet=null;
   save();render();const flow=document.getElementById("qf-"+sec);
@@ -2306,7 +2320,7 @@ function jalan(){
   /* Français : ordre d'un manuel. 0 objectifs + mots, 1 règle, 2 dialogue, 3 exercices, 4 défi, 5 bilan. */
   const S=F?[-1,1,0,2,3,4][st.step]:st.step,hd=hero(L.review?"🔁":String(L.num),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji);
   if(S===-1){
-    b=unitVig(L.unit,"lhero")+hd+(L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
+    b=unitVig(L.unit,"lhero")+hd+(L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+'<!--goal-->'+
       (L.cando&&L.cando.length?'<div class="box blue"><h3>🎯 '+(L.review?'In this review':'In this lesson, you will learn to')+'</h3><ul class="clean">'+L.cando.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul></div>':"")+
       '<h2>🧺 '+(L.review?'Words to remember':'The words you need')+'</h2><p class="muted small">Tap a word to hear it. Say it out loud. They also go into your reviews.</p><div class="grid">'+
       (L.words||[]).map(w=>'<button class="cell" data-act="say" data-t="'+esc(w[1])+'"><b>'+esc(w[1])+'</b><span>'+esc(w[2])+'</span>'+(w[3]?'<span class="small muted">'+esc(w[3])+'</span>':"")+'</button>').join("")+'</div>'+
@@ -2314,7 +2328,7 @@ function jalan(){
   }else if(S===0){
     const hideFr=st.reveal.hideFr,noteAt={};(L.notes||[]).forEach((n,k)=>{if(n.l!=null)(noteAt[n.l]=noteAt[n.l]||[]).push(k+1);});
     b=(F?'<span class="eyebrow">💬 Dialogue</span><p class="muted small">Now listen to the rule in action. The small numbers point to the rules you just read.</p>':unitVig(L.unit,"lhero")+hd)+
-      (!F&&L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+
+      (!F&&L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+(F?"":'<!--goal-->')+
       '<div class="row"><button class="btn sm primary" data-act="play" data-d="0">'+esc(t.play)+'</button><button class="btn sm '+(P.slow?"on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm '+(hideFr?"on":"")+'" data-act="reveal" data-k="hideFr">'+(hideFr?T2("👀 Afficher le français","👀 Show the English"):T2("🙈 Cacher le français","🙈 Hide the English"))+'</button></div>'+
       L.dialogues.map((d,di)=>'<div class="dlg" data-dlg="'+di+'">'+(d.title?'<h3>'+d.ico+' '+esc(d.title)+'</h3>':"")+(d.sit?'<p class="muted small">'+esc(d.sit)+'</p>':"")+
         d.lines.map((l,li)=>'<div class="line"><div><span class="who '+esc(l[1])+'">'+esc(l[0])+'</span><div class="tl">'+esc(l[2])+(di===0&&noteAt[li]?' <sup class="muted">'+noteAt[li].join(",")+'</sup>':"")+'</div><div class="tr'+(hideFr?" blur":"")+'">'+esc(l[3])+'</div></div><button class="say" data-act="say" data-t="'+esc(l[2])+'" data-w="'+esc(l[1])+'" aria-label="'+esc(t.hear)+'">🔊</button></div>').join("")+'</div>').join("")+
@@ -2347,7 +2361,7 @@ function jalan(){
     const sc=firstTry(id,"quiz"),n=(L.quiz||[]).length,nx=nextAfter(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
     const pending=jalanPending(id),done=st.done,status=done?(L.review?T2("Ulangan selesai!","Révision terminée !"):T2("Pelajaran "+L.num+" selesai!","Leçon "+L.num+" terminée !")):jalanLabel(pending?"pending":"ready");
     b='<span class="eyebrow">'+esc(done?t.endEb:jalanLabel("ready"))+'</span><div class="badge"><span class="medal">'+(done?(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉"):"○")+'</span><div><h2>'+esc(status)+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
-      (pending?'<div class="box yellow"><p>'+esc(jalanLabel("help"))+'</p></div>':"")+
+      (pending?'<div class="box yellow"><p>'+esc(jalanLabel(pending==="retry"?"retry":"help"))+'</p></div>':"")+
       '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
       (L.cando?'<h3>'+esc(t.cando)+'</h3><div class="stack">'+L.cando.map((c,i)=>'<button class="check'+(st.cando.includes(i)?" on":"")+'" data-act="cando" data-i="'+i+'"><span class="tick">'+(st.cando.includes(i)?"✓":"")+'</span>'+esc(c)+'</button>').join("")+'</div>':"")+
       (PLAT()?(k_=>k_?'<h3>'+T2("Découvre la région de cette leçon","Discover this lesson's region")+'</h3>'+provCard(k_):"")(Object.keys(PROV).find(k=>(PROV[k].units||[]).includes(L.unit))):"")+
@@ -3045,7 +3059,7 @@ document.addEventListener("click",async e=>{
     case "gwhere":gameNewWhere();window.scrollTo(0,0);break;
     case "gorder":gameNewOrder();window.scrollTo(0,0);break;
     case "openunit":{const u=C.units.find(x=>x.n===+el.dataset.n);if(!u)return;const ls_=u.items.filter(i=>i.type==="lesson"),f=ls_.find(i=>!itemDone(i))||ls_[0];if(f)openItem(f.id);return;}
-    case "trippre":{const p=pathState();p.level="pre";p.unit=C.units.find(u=>u.optional)?.n||null;go("path");return;}
+    case "trippre":{const n=C.units.find(u=>u.optional)?.n;if(n){P.open=P.open||{};P.open[n]=true;save();}path.scrolled=true;go("path");setTimeout(()=>{const u=document.getElementById("unit-"+n);if(u)try{u.scrollIntoView({block:"start"});}catch(e){}},50);return;}
     case "pathlevel":{const p=pathState();p.level=el.dataset.id;const units=C.units.filter(u=>pUnitLevel(u)===p.level),nx=nextItem(),u=nx&&unitOfItem(nx.id);p.unit=u&&pLevel(LESSONS[nx.id])===p.level?u.n:units[0]?.n||null;render();return;}
     case "pathunit":{const p=pathState(),n=+el.dataset.n;p.unit=p.unit===n?null:n;render();const b=document.querySelector('[data-act="pathunit"][data-n="'+n+'"]');if(b)b.focus({preventScroll:true});return;}
     case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}

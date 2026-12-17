@@ -6,7 +6,6 @@ import vm from 'node:vm';
 import { loadCourses } from '../scripts/lib/content.mjs';
 const src = fs.readFileSync(new URL('../app.js',import.meta.url), 'utf8');
 const read = f => fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const code = src.slice(src.indexOf('const PATHSTATE='),src.indexOf('/* =====================================================================\n   13. Leçon'));
 const C = loadCourses();
 let count = 0, unitCount = 0;
 for (const lang of ['fr','id']) {
@@ -19,26 +18,8 @@ for (const lang of ['fr','id']) {
   count+=ui.C.lessonIds.length;unitCount+=ui.C.units.length;
   assert.equal(new Set(ui.C.lessonIds).size,ui.C.lessonIds.length);
   assert.equal(ui.window.KBPATH.frA2.length,35);
-  vm.runInContext(code,ui);
-  const old=JSON.stringify(ui.P);
-  for(const locale of ['fr','en','id']){
-    ui.UIL=locale;
-    for(const level of ['pre','A1','A2','B1','B2']){
-      ui.level=level; vm.runInContext('pathState().level=level;pathState().unit=C.units.find(u=>pUnitLevel(u)===level)?.n;path()',ui);
-      const html=ui.app.innerHTML;
-      const units=ui.C.units.filter(u=>ui.LESSONS[u.items[0]?.id]?.level===level);
-      assert.equal((html.match(/class="unit kbp-unit/g)||[]).length,units.length,lang+' '+locale+' '+level);
-      assert.equal((html.match(/class="unit kbp-unit open"/g)||[]).length,units.length?1:0);
-      assert.equal(html.includes('class="kbp-plan"'),!units.length);
-      assert.equal((html.match(/data-act="pathlevel"/g)||[]).length,units.length?5:6);
-      if(units.length)for(const it of units[0].items)assert.ok(html.includes('data-id="'+it.id+'"'));
-    }
-  }
-  assert.equal(JSON.stringify(ui.P),old,'Navigation sans modification du profil');
-  ui.P.L[ui.C.lessonIds[0]]={done:true};
-  vm.runInContext('pathSelect(C.lessonIds[0]);path()',ui);
-  assert.match(ui.app.innerHTML,/1 \/ (24|35)/,'progression A1 visible');
-  assert.match(ui.app.innerHTML,/data-act="open" data-id="/,'leçons toujours accessibles');
+  vm.runInContext('function pLoc(a){return a&&a[UIL==="en"?1:UIL==="id"?2:0]||"";}',ui);
+  // Le rendu de « Mon parcours » (écran d'avant la PR 47) est vérifié dans un vrai navigateur par smoke.mjs.
   // Le sas Pré-A1 est injecté au chargement ; il ne modifie aucun ID A1-B2.
   for(const file of ['engine/exercices.js','engine/pedagogie.js'])vm.runInContext(read(file),ui,{filename:file});
   ui.C.L=ui.LESSONS;ui.C.T={};ui.P.T={};ui.P.L={};ui.P.last=null;ui.unitOf=id=>+String(id).split('.')[0];
@@ -60,12 +41,7 @@ for (const lang of ['fr','id']) {
   assert.equal(ui.nextItem().id,oldIds[0],'fin du sas : retour au parcours principal');
   ui.P.L={};ui.P.last=null;
   ui.cefrStats=()=>['pre','A1','A2','B1','B2'].map(l=>({l,n:ui.C.lessonIds.filter(id=>ui.LESSONS[id].level===l).length,d:0}));
-  for(const locale of ['fr','en','id']){
-    ui.UIL=locale;vm.runInContext('pathState().level="pre";pathState().unit=C.units.find(u=>u.optional).n;path()',ui);
-    assert.equal((ui.app.innerHTML.match(/class="lesson kbp-item/g)||[]).length,5);
-    assert.ok(!ui.app.innerHTML.includes('kbp-plan'));
-  }
 }
 assert.equal(count,213);
 assert.equal(unitCount,31);
-console.log('Navigation : 213 leçons, 31 unités, 2 cours, 3 interfaces, 5 niveaux. Données et rendu cohérents.');
+console.log('Parcours : 213 leçons, 31 unités, 2 cours, sas Pré-A1 cohérent (rendu vérifié par smoke.mjs).');
