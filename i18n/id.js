@@ -236,6 +236,9 @@ const s = {
 "Comprendre à l'écrit": "Membaca",
 "Écrire": "Menulis",
 "Vocabulaire et grammaire": "Kosakata dan tata bahasa",
+"en cours": "sedang dipelajari",
+"Maîtrisée : au moins 80 % de bonnes réponses du premier coup aux questions qui valident la leçon.": "Dikuasai: minimal 80% jawaban benar pada percobaan pertama untuk soal yang menentukan kelulusan pelajaran.",
+"★ Maîtrisée": "★ Dikuasai",
 "Quel pays veux-tu découvrir ?": "Negara mana yang ingin kamu kenal?",
 "Touche une langue pour voir le parcours. Tu pourras en changer à tout moment.": "Sentuh sebuah bahasa untuk melihat jalurnya. Kamu bisa menggantinya kapan saja.",
 "Touche une langue pour voir ce qui t'attend.": "Sentuh sebuah bahasa untuk melihat yang menantimu.",
@@ -753,6 +756,8 @@ const s = {
 "🏁 Well done": "🏁 Bagus sekali", "💪 Challenge": "💪 Tantangan", "🎉 Lesson complete! +30 XP": "🎉 Pelajaran selesai! +30 XP", "Level A1": "Level A1", "Beginner": "Pemula", "Assessment": "Evaluasi", "🏅 Result": "🏅 Hasil", "Not passed yet": "Belum lulus", "🗣️ Speaking challenge": "🗣️ Tantangan berbicara", "They are also in your mistake notebook (🔁 Review).": "Semuanya juga ada di buku kesalahanmu (🔁 Ulang)."
 };
 const re = [
+[/^terminées?$/, "selesai"],
+[/^maîtrisées?$/, "dikuasai"],
 [/^Termine ta première leçon : (.+) pose la première maison du village\.$/, "Selesaikan pelajaran pertamamu: $1 membangun rumah pertama di desa."],
 [/^(\d+) questions, sans aide\. Il faut (\d+) bonnes réponses du premier coup \(70 %\)\.$/, "$1 soal, tanpa bantuan. Kamu perlu $2 jawaban benar pada percobaan pertama (70%)."],
 [/^Ta première leçon : « (.+) »$/,"Pelajaran pertamamu: « $1 »"],

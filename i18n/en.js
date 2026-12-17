@@ -250,6 +250,9 @@ const s = {
 "Comprendre à l'écrit": "Reading",
 "Écrire": "Writing",
 "Vocabulaire et grammaire": "Vocabulary & grammar",
+"en cours": "in progress",
+"Maîtrisée : au moins 80 % de bonnes réponses du premier coup aux questions qui valident la leçon.": "Mastered: at least 80% right first time on the questions that validate the lesson.",
+"★ Maîtrisée": "★ Mastered",
 "Quel pays veux-tu découvrir ?": "Which country do you want to discover?",
 "Touche une langue pour voir le parcours. Tu pourras en changer à tout moment.": "Tap a language to see the course. You can switch at any time.",
 "Touche une langue pour voir ce qui t'attend.": "Tap a language to see what awaits you.",
@@ -851,6 +854,8 @@ const s = {
 };
 const P0 = { "À goûter": "To taste", "Patrimoine": "Heritage", "Nature": "Nature", "Ville": "City", "Arts": "Arts", "À voir": "To see" };
 const re = [
+[/^terminées?$/, "done"],
+[/^maîtrisées?$/, "mastered"],
 [/^Termine ta première leçon : (.+) pose la première maison du village\.$/, "Finish your first lesson: $1 builds the first house in the village."],
 [/^(\d+) questions, sans aide\. Il faut (\d+) bonnes réponses du premier coup \(70 %\)\.$/, "$1 questions, no help. You need $2 right first time (70%)."],
 [/^Ta première leçon : « (.+) »$/,"Your first lesson: “$1”"],
