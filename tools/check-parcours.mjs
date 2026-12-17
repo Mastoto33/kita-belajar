@@ -39,6 +39,32 @@ for (const lang of ['fr','id']) {
   vm.runInContext('pathSelect(C.lessonIds[0]);path()',ui);
   assert.match(ui.app.innerHTML,/1 \/ (24|35)/,'progression A1 visible');
   assert.match(ui.app.innerHTML,/data-act="open" data-id="/,'leçons toujours accessibles');
+  // Le sas Pré-A1 est injecté au chargement ; il ne modifie aucun ID A1-B2.
+  for(const file of ['engine/exercices.js','engine/pedagogie.js'])vm.runInContext(read(file),ui,{filename:file});
+  ui.C.L=ui.LESSONS;ui.C.T={};ui.P.T={};ui.P.L={};ui.P.last=null;ui.unitOf=id=>+String(id).split('.')[0];
+  const oldIds=Array.from(ui.C.lessonIds),oldUnits=ui.C.units.length;
+  vm.runInContext(src.slice(src.indexOf('function installPreCourse('), src.indexOf('function loadUnit(')),ui);
+  vm.runInContext(src.slice(src.indexOf('function buildCourse('), src.indexOf('function hush(')),ui);
+  vm.runInContext(src.slice(src.indexOf('function nextItem('), src.indexOf('/* =====================================================================',src.indexOf('function nextItem('))),ui);
+  vm.runInContext('installPreCourse(C);installPreCourse(C);buildCourse(C);applyPedagogy(C.L);',ui);
+  const optional=ui.C.units.find(u=>u.optional);
+  assert.equal(ui.C.units.length,oldUnits+1);
+  assert.equal(optional.items.length,5);
+  assert.deepEqual(Array.from(ui.C.lessonIds).slice(0,oldIds.length),oldIds);
+  assert.equal(ui.nextItem().id,oldIds[0],'ancien défaut A1');
+  ui.P.last=optional.items[0].id;
+  assert.equal(ui.nextItem().id,optional.items[0].id,'reprise Pré-A1 explicite');
+  ui.P.L[ui.P.last]={done:true};
+  assert.equal(ui.nextItem().id,optional.items[1].id,'suite du sas');
+  optional.items.forEach(it=>ui.P.L[it.id]={done:true});
+  assert.equal(ui.nextItem().id,oldIds[0],'fin du sas : retour au parcours principal');
+  ui.P.L={};ui.P.last=null;
+  ui.cefrStats=()=>['pre','A1','A2','B1','B2'].map(l=>({l,n:ui.C.lessonIds.filter(id=>ui.LESSONS[id].level===l).length,d:0}));
+  for(const locale of ['fr','en','id']){
+    ui.UIL=locale;vm.runInContext('pathState().level="pre";pathState().unit=C.units.find(u=>u.optional).n;path()',ui);
+    assert.equal((ui.app.innerHTML.match(/class="lesson kbp-item/g)||[]).length,5);
+    assert.ok(!ui.app.innerHTML.includes('kbp-plan'));
+  }
 }
 assert.equal(count,213);
 assert.equal(unitCount,31);

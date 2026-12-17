@@ -431,12 +431,88 @@ async function frenchIndonesian() {
   finally{await page.close();}
 }
 
-// ONLY=exercices, ONLY=progression ou ONLY=fr-id : ne lance que ce scénario (mise au point)
+async function prePassport(course) {
+  const name=course+' · Pré-A1, passeport et carte',steps=[],errs=[];
+  const page=await browser.newPage({viewport:VIEWPORTS.telephone});
+  page.on('pageerror',e=>errs.push(e.message));
+  await page.route(u=>!u.href.startsWith(BASE),r=>r.abort());
+  const check=(ok,what)=>{steps.push((ok?'✓ ':'✗ ')+what);if(!ok)throw new Error(what);};
+  const go=async h=>{await page.evaluate(h=>location.hash=h,h);await page.waitForTimeout(300);};
+  const id=course==='fr'?'PF1':'PI1',first=course==='fr'?'FA1':'J1';
+  try {
+    await page.goto(BASE+'/index.html');
+    await page.click('[data-act=uilang][data-l=fr]');
+    await page.click('[data-act=guest]');
+    await page.fill('#wname','Test voyage');
+    await page.click('[data-act=wcourse][data-c='+course+']');
+    await page.click('[data-act=wgo]');
+    await page.waitForSelector('.starter');
+    await go('path');
+    check(await page.locator('.kbp-item[data-id='+first+']').count()===1,'ancien parcours A1 reste le point de départ');
+    await page.click('[data-act=pathlevel][data-id=pre]');
+    check(await page.locator('.kbp-unit').count()===1&&await page.locator('.kbp-item').count()===5,'Pré-A1 : cinq leçons disponibles');
+    await page.click('.kbp-item[data-id='+id+']');
+    await page.waitForSelector('.kbped-goal');
+    check(await page.locator('.segs .sg').count()===4,'Pré-A1 : quatre étapes');
+    await page.locator('.segs .sg').last().click();
+    const xp=await page.evaluate(()=>KB.P.xp);
+    await page.click('#next');
+    check(await page.locator('#qf-pact').count()===1&&await page.evaluate(id=>!KB.P.L[id].done&&KB.P.L[id].step===2,id),'impossible de valider sans les exercices');
+    check(await page.evaluate(()=>KB.P.xp)===xp,'pas de bonus sans validation');
+    await page.locator('.segs .sg').nth(1).click();
+    check(await page.locator('.kbped-rule [data-act=say]').count()>=5,'audio de cours et alphabet accessible');
+    await page.locator('.segs .sg').nth(2).click();
+    const qs=await page.evaluate(id=>window.LESSONS[id].pact,id);
+    await page.locator('#qf-pact .kbxin').fill(qs[0][4].a[0]);
+    await page.locator('#qf-pact [data-op=type]').click();
+    await page.click('#sheetgo');
+    for(const token of qs[1][1][0].split(/\s+/)){
+      const candidates=page.locator('#qf-pact .chips [data-op=tok]:not([disabled])');
+      const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      await candidates.filter({hasText:new RegExp('^'+escaped+'$')}).first().click();
+    }
+    await page.locator('#qf-pact [data-op=build]').click();
+    await page.click('#sheetgo');
+    await page.locator('#qf-pact [data-op=pick][data-k="'+qs[2][2]+'"]').click();
+    await page.click('#sheetgo');
+    await page.click('#next');
+    check(await page.locator('.kbp-mission summary').count()===1,'mission libre avec solution masquée');
+    await page.click('#next');
+    await page.waitForSelector('.kbp-unit');
+    check(await page.evaluate(id=>KB.P.L[id].done,id),'validation enregistrée');
+    check(await page.locator('.kbp-item[data-id='+id+']').getAttribute('class').then(x=>x.includes('done')),'progression Pré-A1 affichée');
+    check(await page.locator('.kbp-item.cur').first().getAttribute('data-id').then(x=>x===id.slice(0,-1)+'2'),'prochaine leçon Pré-A1 recommandée');
+    await go('me');
+    check(await page.locator('.kb-trip-pre').innerText().then(x=>x.includes('1/5')),'Carnet : préparation séparée du passeport');
+    check(await page.locator('.kb-trip [role=progressbar]').getAttribute('aria-valuenow')==='0','Pré-A1 ne crée pas de ville fictive');
+    await page.click('[data-act=trippre]');
+    check(await page.locator('.kbp-level[data-id=pre]').getAttribute('aria-pressed')==='true','lien Carnet → Pré-A1');
+    // Simule une unité déjà accomplie par un ancien profil : pas de nouvelle donnée de progression.
+    await page.evaluate(first=>{const u=window.LESSONS[first].unit;for(const L of Object.values(window.LESSONS))if(L.unit===u)KB.P.L[L.id]={done:true};},first);
+    await go('me');
+    check(await page.locator('.kb-trip [role=progressbar]').getAttribute('aria-valuenow')==='1','ancien profil : tampon dérivé des validations');
+    check(await page.locator('.kb-stamp').count()===1,'tampon lié à une région');
+    await page.locator('.kb-stamp').click();
+    await page.waitForSelector('.kb-prov-steps');
+    check(await page.locator('.kb-prov-steps').innerText().then(x=>x.includes('Tampon obtenu')),'tampon → région → unité');
+    await go('map');
+    check(await page.locator('.jmap .pv.earned').count()>=1,'carte : région validée mise en évidence');
+    check(await page.locator('.jmap .pv.been').count()===0,'aucune visite réelle déclarée automatiquement');
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'carte sans débordement');
+    if(SHOTS)await page.screenshot({path:path.join(SHOTS,course+'-passeport-carte.png')});
+    check(!errs.length,'aucune erreur JS : '+errs.join('; '));
+    results.push({name,ok:true,steps});
+  }catch(e){steps.push('✗ '+e.message);if(errs.length)steps.push(errs.join('; '));results.push({name,ok:false,steps});}
+  finally{await page.close();}
+}
+
+// ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
 const ONLY = process.env.ONLY || '';
 if (!ONLY) { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
 if (!ONLY || ONLY === 'exercices') await exercices();
 if (!ONLY || ONLY === 'progression') await progression();
 if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();
+if (!ONLY || ONLY === 'pre') for (const course of ['id', 'fr']) await prePassport(course);
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }

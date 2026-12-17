@@ -63,3 +63,25 @@
 .kbped-reference{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0}
 .kbped-reference summary{cursor:pointer;font-weight:600;line-height:1.5}
 .kbped-practice .qflow{min-width:0}
+
+/* Passport: learning milestones are distinct from personal visits. */
+.kb-trip{display:grid;gap:12px}
+.kb-trip .meter{margin:0}
+.kb-trip h2,.kb-trip h3,.kb-trip p,.kb-map-pass p{margin:0}
+.kb-trip-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kb-trip-row:last-of-type{border-bottom:0}
+.kb-trip-row>div{flex:1;min-width:0}
+.kb-trip-row b,.kb-trip-row small{display:block;overflow-wrap:anywhere}
+.kb-trip-row small{color:var(--muted);font-size:.8rem;margin-top:3px}
+.kb-trip-dot{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;font-weight:700;color:var(--muted)}
+.kb-trip-dot.current{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
+.kb-trip-pre{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:.85rem}
+.kb-trip-pre span{flex:1}
+.kb-stamp{border:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}
+.kb-stamp:hover,.kb-stamp:focus-visible{border-color:var(--accent)}
+.kb-map-pass{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:12px 0;padding:12px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px}
+.kb-map-pass .btn{flex:none}
+.jmap .pv.earned.earned{stroke:#17834c;stroke-width:1.9;vector-effect:non-scaling-stroke}
+.lg.earned{background:transparent;border:2px solid #17834c;border-radius:3px}
+@media(max-width:600px){.kb-map-pass{align-items:flex-start;flex-direction:column}.kb-trip-row .btn{padding-inline:8px}.kb-trip .row{flex-wrap:wrap}}
+.kb-trip-link{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px}
