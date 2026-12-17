@@ -280,9 +280,74 @@ async function exercices() {
   } finally { await page.close(); }
 }
 
-// ONLY=exercices : ne lance que ce scénario (mise au point)
-if (process.env.ONLY !== 'exercices') { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
-await exercices();
+// Progression (sprint bêta, lot A) : vue / terminée / maîtrisée, mots en révision à l'achèvement,
+// XP une seule fois par question, sauvegarde séparée par langue apprise.
+async function progression() {
+  const name = 'progression : états, XP, révisions, une sauvegarde par langue', errs = [], steps = [];
+  const page = await browser.newPage({ viewport: VIEWPORTS.telephone });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push('erreur JS : ' + e.message));
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const go = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(500); };
+  const P = f => page.evaluate(f);
+  // changer de langue apprise peut recharger la page (un seul pays en mémoire)
+  const switchTo = async c => { await page.evaluate(c => { setTimeout(() => KB.switchCourse(c), 0); }, c); await page.waitForTimeout(2500); await page.waitForFunction(c => window.KB && KB.P && KB.P.course === c && KB.C && KB.C.code === c, c); };
+  try {
+    await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+    await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
+    await page.fill('#wname', 'Prog'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    await go('l/FA1'); await page.waitForFunction(() => window.LESSONS.FA1 && !window.LESSONS.FA1.stub);
+    check(await P(() => KB.lessonState('FA1')) === 'new', 'leçon jamais ouverte : état « nouvelle »');
+    check(await P(() => !Object.keys(KB.P.srs).some(k => k.startsWith('FA1#'))), 'ouvrir une leçon n\'ajoute aucun mot à Réviser');
+    await page.click('#next'); await page.waitForTimeout(300);
+    const xp0 = await P(() => KB.P.xp);
+    await P(() => { const q = window.LESSONS.FA1.x0[0]; document.querySelector('[data-act=ans][data-sec=x0][data-i="0"][data-k="' + q[2] + '"]').click(); });
+    await page.waitForTimeout(150);
+    const xp1 = await P(() => KB.P.xp);
+    check(xp1 === xp0 + 10, 'bonne réponse du premier coup : +10 XP');
+    check(await P(() => KB.lessonState('FA1')) === 'seen', 'leçon parcourue : état « en cours »');
+    await P(() => { const st = KB.P.L.FA1; delete st.ans.x00; st.qi.x0 = 0; st.sheet = null; KB.render(); });
+    await page.waitForTimeout(150);
+    await P(() => { const q = window.LESSONS.FA1.x0[0]; document.querySelector('[data-act=ans][data-sec=x0][data-i="0"][data-k="' + q[2] + '"]').click(); });
+    await page.waitForTimeout(150);
+    check(await P(() => KB.P.xp) === xp1, 'même question rejouée : aucun XP en plus');
+    // Bilan vu mais pas fait : pas d'achèvement
+    await P(() => { KB.P.L.FA1.sheet = null; KB.P.L.FA1.step = 5; KB.render(); }); await page.waitForTimeout(200);
+    await P(() => document.getElementById('next').click()); await page.waitForTimeout(200);
+    check(await P(() => !KB.P.L.FA1.done && KB.lessonState('FA1') === 'seen'), 'écran de bilan atteint sans y répondre : leçon non terminée');
+    // Bilan réussi à 7/9 environ (≥ 80 % requis par la leçon) : terminée, maîtrisée selon le score
+    await P(() => { const L = window.LESSONS.FA1, st = KB.P.L.FA1, n = L.bilan.length; L.bilan.forEach((q, i) => { st.ans['bilan' + i] = { t: i < 1 ? [9] : [], ok: true }; }); st.qi = st.qi || {}; st.qi.bilan = n; KB.render(); });
+    await page.waitForTimeout(150); await P(() => document.getElementById('next').click()); await page.waitForTimeout(400);
+    const r = await P(() => { const st = KB.P.L.FA1, n = window.LESSONS.FA1.bilan.length; return { done: !!st.done, pct: st.pct, exp: Math.round(100 * (n - 1) / n), state: KB.lessonState('FA1'), srs: Object.keys(KB.P.srs).filter(k => k.startsWith('FA1#')).length, words: window.LESSONS.FA1.words.length }; });
+    check(r.done && r.pct === r.exp, 'bilan réussi : leçon terminée, score du premier coup enregistré (' + r.pct + ' %)');
+    check(r.state === (r.pct >= 80 ? 'master' : 'done'), 'état « maîtrisée » seulement à partir de 80 %');
+    check(r.srs === r.words, 'mots ajoutés à Réviser à l\'achèvement (' + r.srs + ')');
+    await go('me');
+    check(/maîtrisée/.test(await page.innerText('#app')), 'Carnet : en cours, terminées et maîtrisées affichées');
+    // Une sauvegarde par langue : l'indonésien démarre vierge, le français garde sa progression
+    await switchTo('id');
+    const idp = await P(() => ({ course: KB.P.course, fa1: !!KB.P.L.FA1, xp: KB.P.xp, n: Object.keys(KB.DB.profiles).length }));
+    check(idp.course === 'id' && !idp.fa1 && idp.xp === 0 && idp.n === 2, 'changement de langue : profil indonésien séparé, sans la progression du français');
+    await P(() => { KB.P.L.J1 = { done: true, pct: 90 }; KB.save(); });
+    await switchTo('fr');
+    const frp = await P(() => ({ course: KB.P.course, fa1: !!(KB.P.L.FA1 && KB.P.L.FA1.done), j1: !!KB.P.L.J1, xp: KB.P.xp }));
+    check(frp.course === 'fr' && frp.fa1 && !frp.j1 && frp.xp > 0, 'retour au français : progression et XP retrouvés, rien de l\'indonésien');
+    await page.reload(); await page.waitForTimeout(900);
+    check(await P(() => KB.P.course === 'fr' && !!KB.P.L.FA1.done && Object.values(KB.DB.profiles).some(p => p.course === 'id' && p.L.J1 && p.L.J1.done)), 'après rechargement : les deux sauvegardes sont intactes');
+    check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
+    results.push({ name, ok: true, steps });
+  } catch (e) {
+    if (!steps.length || !steps[steps.length - 1].startsWith('✗')) steps.push('✗ ' + e.message);
+    if (errs.length) steps.push('  erreurs : ' + errs.slice(0, 3).join(' | '));
+    results.push({ name, ok: false, steps });
+  } finally { await page.close(); }
+}
+
+// ONLY=exercices ou ONLY=progression : ne lance que ce scénario (mise au point)
+const ONLY = process.env.ONLY || '';
+if (!ONLY) { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
+if (!ONLY || ONLY === 'exercices') await exercices();
+if (!ONLY || ONLY === 'progression') await progression();
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
