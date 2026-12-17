@@ -91,6 +91,242 @@ J7:d(l("Réutiliser les acquis de la semaine dans une conversation simple, sans 
  [r(order,"Nama saya Lucas.",l("Le possesseur suit nama.","The possessor follows nama.","Pemilik mengikuti nama.")),t(l("Complète : Saya ___ suka kopi.","Complete: Saya ___ suka kopi.","Lengkapi: Saya ___ suka kopi."),"tidak",l("Tidak nie suka.","Tidak negates suka.","Tidak menegasikan suka.")),e(l("Écoute puis choisis le prix.","Listen and choose the price.","Dengarkan dan pilih harga."),"Delapan ribu rupiah.","Rp8.000",["Rp6.000","Rp9.000"],l("Delapan = huit.","Delapan = eight.","Delapan = 8."))],
  l("Sans relire, imagine ta première journée : présente-toi, décris ta chambre, demande un prix et corrige une nationalité erronée.","Without rereading, imagine day one: introduce yourself, describe your room, ask a price and correct a mistaken nationality.","Tanpa membaca ulang, bayangkan hari pertama: perkenalkan diri, jelaskan kamar, tanyakan harga, dan koreksi kebangsaan yang salah."),l("Quatre mini-échanges, avec ini/itu, tidak ou bukan, et berapa.","Four short exchanges including ini/itu, tidak or bukan, and berapa.","Empat percakapan pendek dengan ini/itu, tidak atau bukan, dan berapa."),"Selamat pagi. Nama saya Lucas. Saya dari Prancis. Kamar ini kecil. Berapa harganya? Saya bukan orang Belanda.")
 };
+/* Activités originales. Chaque leçon : deux exemples audio, trois activités
+   contextualisées, une mission libre. Les identifiants sont stables. */
+const tr=s=>s.split("¦");
+const PRE={fr:[],id:[]};
+function add(id, title,goal,rule,a,b,trap,stem,answer,other,why,task,check,model){
+ const [p,pt]=a,[q,qt]=b;
+ P[id]=d(tr(goal),tr(rule),[[p,tr(pt)],[q,tr(qt)]],tr(trap),
+  [t(tr(stem),answer,tr(why)),r(order,q,tr(qt)),e(hear,p,p,[q,other],tr(pt))],
+  tr(task),tr(check),model);
+ P[id].title=tr(title);
+ if(id.startsWith("PF"))PRE.fr.push(id);
+ if(id.startsWith("PI"))PRE.id.push(id);
+}
+add("PF1","Lire et épeler¦Read and spell¦Membaca dan mengeja",
+"Reconnaître les lettres et épeler son prénom.¦Recognise letters and spell your name.¦Mengenali huruf dan mengeja nama.",
+"L’alphabet compte 26 lettres. Écoute les noms des lettres : A B C D E F G H I J K L M N O P Q R S T U V W X Y Z. Les lettres ont un nom qui peut différer de leur son dans un mot. Pour épeler : L-I-N-A.¦The alphabet has 26 letters. Listen to the letter names: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z. Letter names differ from sounds in words. To spell: L-I-N-A.¦Alfabet memiliki 26 huruf. Dengarkan nama huruf: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z. Nama huruf berbeda dari bunyinya dalam kata. Untuk mengeja: L-I-N-A.",
+["L-I-N-A","Prénom Lina, épelé.¦Name Lina, spelled out.¦Nama Lina, dieja."],["Je m'appelle Lina.","Dire son prénom.¦Give your name.¦Menyebut nama."],
+"Le J français n’est pas le nom de la lettre anglaise J.¦French J is not pronounced like the English letter name J.¦Nama huruf J dalam bahasa Prancis berbeda dari bahasa Inggris.",
+"Épelle LINA avec des tirets.¦Spell LINA with hyphens.¦Eja LINA dengan tanda hubung.","L-I-N-A","L-A-N-A",
+"Dans Lina, I vient après L.¦In Lina, I follows L.¦Pada Lina, I setelah L.",
+"Écoute, répète l’alphabet par groupes, puis épelle ton prénom.¦Listen, repeat the alphabet in groups, then spell your name.¦Dengarkan, ulangi alfabet per kelompok, lalu eja namamu.",
+"Dis chaque lettre séparément.¦Say each letter individually.¦Sebut setiap huruf secara terpisah.","Je m'appelle Lina. L-I-N-A.");
+add("PF2","Les sons essentiels¦Key sounds¦Bunyi dasar",
+"Distinguer u/ou et quelques voyelles nasales.¦Distinguish u/ou and some nasal vowels.¦Membedakan u/ou dan beberapa vokal nasal.",
+"Dans tu, la langue est en avant et les lèvres arrondies. Dans tout, la langue est plus en arrière. Dans bon, on entend une voyelle nasale ; dans bonne, le n se prononce. Écoute également le r de rue, sans forcer.¦In tu, the tongue is forward and lips rounded. In tout, the tongue is farther back. Bon has a nasal vowel; in bonne the n is pronounced. Listen to the r in rue without forcing it.¦Pada tu, lidah di depan dan bibir membulat. Pada tout, lidah lebih ke belakang. Bon memiliki vokal nasal; pada bonne bunyi n terdengar. Dengarkan r dalam rue tanpa memaksa.",
+["Tu vas bien ?","Question familière.¦Informal question.¦Pertanyaan akrab."],["Tout va bien.","Tout est OK.¦Everything is fine.¦Semua baik."],
+"Tu et tout ne se prononcent pas pareil ; ne les confonds pas.¦Tu and tout sound different; do not confuse them.¦Bunyi tu dan tout berbeda; jangan tertukar.",
+"Complète avec u ou ou : t___ vas bien ?¦Complete with u or ou: t___ vas bien?¦Lengkapi dengan u atau ou: t___ vas bien?","u","Tout va mal.",
+"Le pronom tu s’écrit avec u.¦The pronoun tu is written with u.¦Pronomina tu ditulis dengan u.",
+"Répète tu, tout, bon, bonne et rue, puis les deux phrases audio.¦Repeat tu, tout, bon, bonne and rue, then the audio phrases.¦Ulangi tu, tout, bon, bonne dan rue, lalu kedua kalimat audio.",
+"Écoute les contrastes ; le but est de les distinguer, pas d’avoir un accent parfait.¦Listen for contrasts; aim for distinction, not a perfect accent.¦Dengarkan perbedaannya; tidak perlu aksen sempurna.","Tu vas bien ? Tout va bien.");
+add("PF3","Accents et lettres muettes¦Accents and silent letters¦Aksen dan huruf senyap",
+"Reconnaître é, è, ê et quelques lettres finales muettes.¦Recognise é, è, ê and a few silent final letters.¦Mengenali é, è, ê dan beberapa huruf akhir yang tidak dibunyikan.",
+"É (été) et è (père) indiquent souvent des sons différents ; ê (fête) ressemble souvent à è. Certaines finales ne s'entendent pas : petit, grand. Devant une voyelle, certaines liaisons sont nécessaires : les amis, vous avez.¦É (été) and è (père) often mark different sounds; ê (fête) often resembles è. Some finals are silent: petit, grand. Before a vowel, some liaisons are required: les amis, vous avez.¦É (été) dan è (père) sering menandai bunyi berbeda; ê (fête) sering mirip è. Beberapa huruf akhir senyap: petit, grand. Di depan vokal, liaison tertentu wajib: les amis, vous avez.",
+["Les amis.","Les se lie à amis par un son z.¦Les links to amis with a z sound.¦Les tersambung ke amis dengan bunyi z."],["Un petit café.","Le t final de petit est muet ici.¦The final t in petit is silent here.¦Huruf t akhir petit tidak dibunyikan di sini."],
+"Ne prononce pas automatiquement toutes les consonnes finales ; les règles varient selon le mot.¦Do not pronounce every final consonant; rules depend on the word.¦Jangan selalu membunyikan konsonan akhir; aturannya bergantung pada kata.",
+"Écris café avec son accent.¦Write café with its accent.¦Tulis café dengan aksennya.","café","Les livres.",
+"Le e final de café porte un accent aigu.¦The final e in café has an acute accent.¦E akhir café memakai aksen aigu.",
+"Écoute été, père, fête, puis répète les amis et un petit café.¦Listen to été, père, fête, then repeat les amis and un petit café.¦Dengarkan été, père, fête, lalu ulangi les amis dan un petit café.",
+"Repère le z de liaison et le t muet.¦Notice the linked z and silent t.¦Perhatikan bunyi liaison z dan t senyap.","Les amis. Un petit café.");
+add("PF4","Les premiers mots polis¦First polite words¦Ungkapan sopan pertama",
+"Saluer, remercier, s'excuser et quitter une conversation.¦Greet, thank, apologise and say goodbye.¦Menyapa, berterima kasih, meminta maaf, dan berpamitan.",
+"Bonjour et bonsoir sont des salutations. Merci sert à remercier, s'il vous plaît à demander poliment, pardon à s'excuser et au revoir à partir. Avec une personne inconnue, commence par vous.¦Bonjour and bonsoir greet people. Merci thanks, s'il vous plaît asks politely, pardon apologises, and au revoir says goodbye. Use vous with strangers.¦Bonjour dan bonsoir untuk menyapa. Merci untuk berterima kasih, s'il vous plaît untuk meminta dengan sopan, pardon untuk meminta maaf, au revoir untuk berpamitan. Gunakan vous dengan orang asing.",
+["Bonjour, madame.","Salutation polie.¦Polite greeting.¦Salam sopan."],["Merci, au revoir !","Remercier et partir.¦Thank and say goodbye.¦Berterima kasih dan pamit."],
+"Salut est familier ; préfère bonjour dans une boutique.¦Salut is informal; prefer bonjour in a shop.¦Salut bersifat akrab; gunakan bonjour di toko.",
+"Tu veux remercier : écris le mot.¦Write the word used to thank someone.¦Tulis kata untuk berterima kasih.","merci","Bonsoir, madame.",
+"Merci = remerciement.¦Merci means thank you.¦Merci berarti terima kasih.",
+"Imagine que tu entres dans une boutique, demandes de l’aide, puis pars.¦Imagine entering a shop, asking for help, then leaving.¦Bayangkan masuk toko, meminta bantuan, lalu pergi.",
+"Emploie bonjour, s'il vous plaît, merci et au revoir.¦Use bonjour, s'il vous plaît, merci and au revoir.¦Gunakan bonjour, s'il vous plaît, merci dan au revoir.","Bonjour, madame. Pardon, s'il vous plaît. Merci, au revoir !");
+add("PF5","Compter et suivre les consignes¦Numbers and instructions¦Angka dan instruksi",
+"Comprendre 0–20 et demander une répétition.¦Understand 0–20 and ask for repetition.¦Memahami 0–20 dan meminta pengulangan.",
+"0 zéro ; 1 un ; 2 deux ; 3 trois ; 4 quatre ; 5 cinq ; 6 six ; 7 sept ; 8 huit ; 9 neuf ; 10 dix ; 11 onze ; 12 douze ; 13 treize ; 14 quatorze ; 15 quinze ; 16 seize ; 17 dix-sept ; 18 dix-huit ; 19 dix-neuf ; 20 vingt. Écoutez, lisez, répétez : des consignes utiles.¦Numbers 0–20: zéro, un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze, treize, quatorze, quinze, seize, dix-sept, dix-huit, dix-neuf, vingt. Écoutez, lisez, répétez mean listen, read, repeat.¦Angka 0–20: zéro, un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze, treize, quatorze, quinze, seize, dix-sept, dix-huit, dix-neuf, vingt. Écoutez, lisez, répétez berarti dengarkan, baca, ulangi.",
+["Dix-sept.","17¦17¦17"],["Répétez, s'il vous plaît.","Demander de redire.¦Ask someone to repeat.¦Meminta pengulangan."],
+"Onze à seize ont des formes propres ; dix-sept commence les nombres composés.¦Onze to seize have individual forms; dix-sept starts the compound numbers.¦Onze sampai seize memiliki bentuk khusus; dix-sept mengawali angka gabungan.",
+"Écris 12 en lettres.¦Write 12 in French.¦Tulis angka 12 dalam bahasa Prancis.","douze","Dix-huit.",
+"Douze = 12.¦Douze = 12.¦Douze = 12.",
+"Compte de 0 à 20, puis demande poliment de répéter un nombre que tu n’as pas compris.¦Count 0 to 20, then politely ask for a number to be repeated.¦Hitung 0 sampai 20, lalu minta angka diulang dengan sopan.",
+"Retrouve les nombres et emploie répétez.¦Recall the numbers and use répétez.¦Ingat angka dan gunakan répétez.","Pardon, répétez, s'il vous plaît. Douze ? Merci !");
+add("PI1","L’alphabet et son prénom¦Alphabet and name¦Alfabet dan nama",
+"Reconnaître les lettres de l’alphabet et épeler son nom.¦Recognise the alphabet and spell your name.¦Mengenali alfabet dan mengeja nama.",
+"Le bahasa Indonesia utilise les 26 lettres latines : A B C D E F G H I J K L M N O P Q R S T U V W X Y Z. Leur nom diffère parfois du français ; c dans un mot sonne comme tch, j comme dj.¦Indonesian uses 26 Latin letters: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z. Their names may differ from English; c in words sounds like ch, j like English j.¦Bahasa Indonesia memakai 26 huruf Latin. Dengarkan nama huruf; c dan j memiliki bunyi berbeda.",
+["A-N-T-O-I-N-E","Prénom Antoine, épelé.¦Name Antoine, spelled.¦Nama Antoine, dieja."],["Nama saya Antoine.","Je m'appelle Antoine.¦My name is Antoine.¦Memperkenalkan nama."],
+"Ne lis pas c comme le k français dans cari.¦Do not read c as k in cari.¦Jangan membaca c sebagai k dalam cari.",
+"Épelle ANI avec des tirets.¦Spell ANI with hyphens.¦Eja ANI dengan tanda hubung.","A-N-I","A-N-A",
+"A, N, I dans cet ordre.¦A, N, I in this order.¦A, N, I secara berurutan.",
+"Écoute les lettres et épelle ton prénom après Nama saya.¦Listen to the letters and spell your name after Nama saya.¦Dengarkan huruf dan eja nama setelah Nama saya.",
+"Sépare les lettres et garde le même ordre.¦Separate the letters and keep the order.¦Pisahkan huruf dan pertahankan urutannya.","Nama saya Antoine. A-N-T-O-I-N-E.");
+add("PI2","Les voyelles¦Vowels¦Vokal",
+"Reconnaître a, i, u, e et o à l’oral.¦Recognise a, i, u, e and o in speech.¦Mengenali a, i, u, e, dan o dalam tuturan.",
+"Les voyelles a, i, u et o restent assez stables. Le u ressemble au français ou. La lettre e peut être ouverte/fermée comme dans enak ou plus centrale (schwa) comme le premier e de besar. Écoute les mots plutôt que d'imposer une seule prononciation au e.¦The vowels a, i, u and o are fairly consistent; u sounds like oo. The letter e can have an e-like vowel as in enak or a central schwa as in the first e of besar. Listen to words rather than imposing one sound on e.¦Vokal a, i, u, dan o relatif tetap. Huruf e dapat berbunyi seperti pada enak atau pepet seperti e pertama besar. Dengarkan bunyi tiap kata.",
+["Air itu enak.","Cette eau est bonne.¦That water tastes good.¦Air itu terasa enak."],["Kamar itu besar.","Cette chambre est grande.¦That room is big.¦Kamar itu berukuran besar."],
+"Le u indonésien n’est pas le u français.¦Indonesian u does not sound like French u.¦Bunyi u berbeda dari u bahasa Prancis.",
+"Complète : bes___r (grand).¦Complete: bes___r (big).¦Lengkapi: bes___r.","a","Air itu dingin.",
+"Besar contient le e central et le a.¦Besar contains central e and a.¦Besar mengandung e pepet dan a.",
+"Répète air, enak, besar, buku et kopi ; compare leurs voyelles.¦Repeat air, enak, besar, buku and kopi; compare their vowels.¦Ulangi air, enak, besar, buku dan kopi; bandingkan vokalnya.",
+"Écoute les deux e et le u dans buku.¦Listen to the two e sounds and the u in buku.¦Dengarkan kedua bunyi e dan u dalam buku.","Air itu enak. Kamar itu besar.");
+add("PI3","Les sons ng, ny et r¦The sounds ng, ny and r¦Bunyi ng, ny dan r",
+"Reconnaître ng et ny dans des mots courants.¦Recognise ng and ny in common words.¦Mengenali ng dan ny dalam kata umum.",
+"Ng représente un seul son nasal comme dans camping ; ny ressemble au gn de montagne. Écoute bunga (fleur), banyak (beaucoup), nyanyi (chanter), orang (personne). Le r est souvent battu ou roulé.¦Ng represents one nasal sound, as in sing; ny resembles the ny in canyon. Listen to bunga (flower), banyak (many), nyanyi (sing), orang (person). R is often tapped or trilled.¦Ng melambangkan satu bunyi sengau seperti pada bunga; ny seperti pada banyak dan nyanyi. R biasanya bergetar.",
+["Bunga itu indah.","Cette fleur est belle.¦That flower is beautiful.¦Bunga itu cantik."],["Ada banyak orang.","Il y a beaucoup de monde.¦There are many people.¦Ada banyak orang."],
+"Ne sépare pas n et g dans orang ; ny n’est pas deux syllabes.¦Do not separate n and g in orang; ny is not two syllables.¦Jangan pisahkan n dan g pada orang; ny bukan dua suku kata.",
+"Complète : bu___a (fleur).¦Complete: bu___a (flower).¦Lengkapi: bu___a (bunga).","ng","Bunga itu merah.",
+"Bunga s’écrit avec ng.¦Bunga is written with ng.¦Bunga ditulis dengan ng.",
+"Écoute puis répète bunga, banyak, nyanyi et orang.¦Listen and repeat bunga, banyak, nyanyi and orang.¦Dengarkan lalu ulangi bunga, banyak, nyanyi dan orang.",
+"Garde ng et ny comme un seul son chacun.¦Keep ng and ny as single sounds.¦Bunyikan ng dan ny masing-masing sebagai satu bunyi.","Bunga itu indah. Ada banyak orang.");
+add("PI4","Saluer avec respect¦Polite greetings¦Salam dan kesopanan",
+"Saluer selon le moment, remercier et s’adresser poliment à quelqu’un.¦Greet by time of day, thank and address people politely.¦Memberi salam sesuai waktu, berterima kasih dan menyapa dengan sopan.",
+"Selamat pagi le matin, selamat siang en journée, selamat sore en fin d’après-midi, selamat malam le soir. Terima kasih = merci ; permisi = excusez-moi pour attirer l’attention. Pak/Bu sont des titres respectueux pour des adultes.¦Selamat pagi in the morning, siang around midday, sore in late afternoon, malam at night. Terima kasih means thank you; permisi politely gets attention. Pak/Bu are respectful forms of address for adults.¦Selamat pagi, siang, sore, dan malam sesuai waktu. Terima kasih untuk berterima kasih; permisi untuk menarik perhatian dengan sopan. Pak/Bu merupakan sapaan hormat.",
+["Selamat pagi, Bu.","Bonjour madame (matin).¦Good morning, ma'am.¦Salam pagi yang sopan."],["Terima kasih, Pak.","Merci monsieur.¦Thank you, sir.¦Ucapan terima kasih."],
+"Évite de présumer qu’un inconnu préfère kamu ; les titres sont souvent plus respectueux.¦Do not assume a stranger prefers kamu; titles are often more respectful.¦Jangan menganggap orang asing nyaman disapa kamu; sapaan hormat sering lebih tepat.",
+"Complète : Selamat ___ (matin).¦Complete: Selamat ___ (morning).¦Lengkapi: Selamat ___ (awal hari).","pagi","Selamat malam, Bu.",
+"Pagi signifie matin.¦Pagi means morning.¦Pagi adalah waktu awal hari.",
+"Le matin, salue une vendeuse, demande son attention et remercie.¦In the morning, greet a shopkeeper, get her attention and thank her.¦Pada pagi hari, sapa penjual perempuan, minta perhatian, lalu ucapkan terima kasih.",
+"Utilise selamat pagi, permisi et terima kasih.¦Use selamat pagi, permisi and terima kasih.¦Gunakan selamat pagi, permisi dan terima kasih.","Selamat pagi, Bu. Permisi. Terima kasih, Bu.");
+add("PI5","Compter et demander de répéter¦Numbers and repetition¦Angka dan pengulangan",
+"Compter de 0 à 20 et signaler que l’on n’a pas compris.¦Count from 0 to 20 and signal lack of understanding.¦Menghitung 0 sampai 20 dan menyatakan belum paham.",
+"0 nol ; 1 satu ; 2 dua ; 3 tiga ; 4 empat ; 5 lima ; 6 enam ; 7 tujuh ; 8 delapan ; 9 sembilan ; 10 sepuluh ; 11 sebelas ; 12–19 : dua belas, tiga belas, etc. ; 20 dua puluh. Tolong ulangi = répétez s'il vous plaît.¦0 nol; 1 satu; 2 dua; 3 tiga; 4 empat; 5 lima; 6 enam; 7 tujuh; 8 delapan; 9 sembilan; 10 sepuluh; 11 sebelas; 12–19: dua belas, tiga belas, etc.; 20 dua puluh. Tolong ulangi means please repeat.¦0 nol; 1 satu; 2 dua; 3 tiga; 4 empat; 5 lima; 6 enam; 7 tujuh; 8 delapan; 9 sembilan; 10 sepuluh; 11 sebelas; 12–19: dua belas, tiga belas, dst.; 20 dua puluh. Tolong ulangi digunakan untuk meminta pengulangan.",
+["Tujuh belas.","17¦17¦17"],["Tolong ulangi.","Répétez, s'il vous plaît.¦Please repeat.¦Permintaan untuk mengulang."],
+"11 est sebelas et non satu belas.¦11 is sebelas, not satu belas.¦11 adalah sebelas, bukan satu belas.",
+"Écris 12 en lettres.¦Write 12 in Indonesian.¦Tulis angka 12 dalam huruf.","dua belas","Delapan belas.",
+"Dua belas signifie douze.¦Dua belas means twelve.¦Dua belas adalah 12.",
+"Compte de 0 à 20 ; si quelqu'un parle trop vite, demande de répéter.¦Count to 20; if someone speaks too fast, ask them to repeat.¦Hitung sampai 20; jika seseorang berbicara terlalu cepat, minta diulang.",
+"Utilise belum mengerti (pas encore compris) et tolong ulangi.¦Use belum mengerti (not yet understood) and tolong ulangi.¦Gunakan belum mengerti dan tolong ulangi.","Maaf, saya belum mengerti. Tolong ulangi.");
+
+/* Deuxième unité A1 : approfondissement appliqué aux leçons existantes. */
+add("FA7","Parler de ses goûts et activités¦Talk about likes and activities¦Menceritakan kesukaan dan kegiatan",
+"Conjuguer les verbes réguliers en -er au présent.¦Conjugate regular -er verbs in the present.¦Mengonjugasikan verba reguler -er dalam kala kini.",
+"Pour parler : je parle, tu parles, il/elle parle, nous parlons, vous parlez, ils/elles parlent. Aimer suit ce modèle : j'aime (élision). Beaucoup de terminaisons écrites sont muettes.¦For parler: je parle, tu parles, il/elle parle, nous parlons, vous parlez, ils/elles parlent. Aimer follows this pattern: j'aime (elision). Many written endings are silent.¦Parler: je parle, tu parles, il/elle parle, nous parlons, vous parlez, ils/elles parlent. Aimer mengikuti pola ini: j'aime (elisi). Banyak akhiran tertulis tidak dibunyikan.",
+["J'aime la musique.","Je suis amateur de musique.¦I like music.¦Saya suka musik."],["Nous parlons français.","Nous utilisons le français.¦We speak French.¦Kami berbicara bahasa Prancis."],
+"Ne dis pas « je aime » ni « nous parle ».¦Do not say je aime or nous parle.¦Jangan gunakan je aime atau nous parle.",
+"Complète : Nous ___ français. (parler)¦Complete: Nous ___ français. (parler)¦Lengkapi: Nous ___ français. (parler)","parlons","J'aime le sport.",
+"Nous → -ons.¦Nous → -ons.¦Nous → -ons.",
+"Dis deux activités que tu aimes et une que tu n’aimes pas.¦Give two activities you like and one you dislike.¦Sebut dua kegiatan yang disukai dan satu yang tidak.",
+"Je/j', présent et ne… pas.¦Je/j', present tense, ne… pas.¦Je/j', kala kini, ne… pas.","J'aime chanter et danser. Je n'aime pas courir.");
+add("FA8","Décrire avec les adjectifs¦Describe with adjectives¦Mendeskripsikan dengan adjektiva",
+"Accorder les adjectifs simples en genre et en nombre.¦Make simple adjectives agree in gender and number.¦Menyesuaikan adjektiva dengan gender dan jumlah.",
+"Un adjectif s'accorde souvent avec le nom : petit/petite, petits/petites. Certains ont la même forme au masculin et au féminin (calme). Les adjectifs courts fréquents précèdent souvent le nom : une petite chambre.¦Adjectives often agree with nouns: petit/petite, petits/petites. Some have the same masculine and feminine form (calme). Common short adjectives often precede the noun: une petite chambre.¦Adjektiva sering menyesuaikan nomina: petit/petite, petits/petites. Beberapa sama untuk maskulin dan feminin (calme). Adjektiva pendek yang umum sering mendahului nomina: une petite chambre.",
+["Une petite chambre.","Chambre : féminin.¦A small bedroom.¦Kamar kecil."],["Les rues sont calmes.","Rues : féminin pluriel.¦The streets are quiet.¦Jalan-jalannya tenang."],
+"Ne laisse pas petit au masculin devant chambre.¦Do not leave petit masculine with chambre.¦Jangan gunakan bentuk maskulin petit untuk chambre.",
+"Complète : une ___ maison. (grand)¦Complete: une ___ maison. (grand)¦Lengkapi: une ___ maison. (grand)","grande","Une grande chambre.",
+"Maison est féminin : grande.¦Maison is feminine: grande.¦Maison feminin: grande.",
+"Décris ton logement avec trois adjectifs, dont un au pluriel.¦Describe your home using three adjectives, one plural.¦Deskripsikan rumah dengan tiga adjektiva, salah satunya jamak.",
+"Vérifie genre, nombre et place.¦Check gender, number and position.¦Periksa gender, jumlah, dan posisi.","C'est une petite maison. Les chambres sont grandes et calmes.");
+add("FA9","Présenter ou décrire une personne¦Introduce or describe a person¦Memperkenalkan atau mendeskripsikan orang",
+"Choisir entre c'est et il/elle est.¦Choose between c'est and il/elle est.¦Memilih c'est atau il/elle est.",
+"C'est + nom/prénom ou groupe nominal : c'est Marie, c'est une étudiante. Il/elle est + adjectif ou métier sans article : elle est française, elle est étudiante.¦C'est introduces a name or noun phrase: c'est Marie, c'est une étudiante. Il/elle est takes an adjective or profession without article: elle est française, elle est étudiante.¦C'est memperkenalkan nama atau frasa nomina: c'est Marie, c'est une étudiante. Il/elle est diikuti adjektiva atau profesi tanpa artikel: elle est française, elle est étudiante.",
+["C'est mon frère.","Présenter un proche.¦This is my brother.¦Ini saudara laki-laki saya."],["Il est médecin.","Dire son métier.¦He is a doctor.¦Dia dokter."],
+"Dans ce contexte, pas « il est un médecin » pour dire simplement son métier.¦In this context, use il est médecin to state the profession.¦Untuk menyatakan profesi, gunakan il est médecin.",
+"Complète : ___ ma sœur.¦Complete: ___ ma sœur.¦Lengkapi: ___ ma sœur.","C'est","C'est mon père.",
+"Le groupe nominal ma sœur appelle c'est.¦The noun phrase ma sœur uses c'est.¦Frasa nominal ma sœur menggunakan c'est.",
+"Présente deux personnes et précise un métier ou une qualité.¦Introduce two people and give a profession or quality.¦Perkenalkan dua orang dan sebut profesi atau sifat.",
+"C'est + nom, il/elle est + description.¦C'est + noun, il/elle est + description.¦C'est + nomina, il/elle est + deskripsi.","C'est ma sœur. Elle est étudiante. C'est Paul. Il est gentil.");
+add("FA10","Poser des questions¦Ask questions¦Mengajukan pertanyaan",
+"Poser une question fermée ou demander une information.¦Ask a yes/no question or request information.¦Mengajukan pertanyaan ya/tidak atau meminta informasi.",
+"Tu habites ici ? (oral), Est-ce que tu habites ici ? (courant), Habites-tu ici ? (plus formel). Où = lieu, quand = moment, comment = manière, pourquoi = raison, combien = quantité.¦Tu habites ici? (spoken), Est-ce que tu habites ici? (common), Habites-tu ici? (more formal). Où asks place, quand time, comment manner, pourquoi reason, combien quantity.¦Tu habites ici? (lisan), Est-ce que tu habites ici? (umum), Habites-tu ici? (lebih formal). Où = tempat, quand = waktu, comment = cara, pourquoi = alasan, combien = jumlah.",
+["Où habitez-vous ?","Question sur le lieu.¦Where do you live?¦Anda tinggal di mana?"],["Est-ce que tu travailles ici ?","Question oui/non.¦Do you work here?¦Apakah kamu bekerja di sini?"],
+"Ne combine pas est-ce que et l'inversion dans une même question.¦Do not combine est-ce que and inversion in one question.¦Jangan gabungkan est-ce que dan inversi dalam satu pertanyaan.",
+"Complète : ___ coûte ce livre ? (prix)¦Complete: ___ coûte ce livre? (price)¦Lengkapi: ___ coûte ce livre? (harga)","Combien","Quand arrivez-vous ?",
+"Combien demande une quantité ou un prix.¦Combien asks quantity or price.¦Combien menanyakan jumlah atau harga.",
+"Pose trois questions à un nouveau voisin : lieu, activité, question oui/non.¦Ask a new neighbour three questions: place, activity, yes/no.¦Tanyakan tiga hal pada tetangga baru: tempat, kegiatan, ya/tidak.",
+"Utilise au moins deux formes interrogatives.¦Use at least two question forms.¦Gunakan minimal dua bentuk tanya.","Où habitez-vous ? Vous travaillez où ? Est-ce que vous aimez ce quartier ?");
+add("FA11","La famille et la maison¦Family and home¦Keluarga dan rumah",
+"Parler de sa famille et décrire ce qu'il y a chez soi.¦Talk about family and describe what is at home.¦Menceritakan keluarga dan isi rumah.",
+"Ma mère, mon père, mes parents, mon frère, ma sœur. Dans une maison : la cuisine, la chambre, le salon. Il y a + un/une/des ; à la négation il n'y a pas de + nom.¦Ma mère, mon père, mes parents, mon frère, ma sœur. Rooms: cuisine, chambre, salon. Use il y a + un/une/des; negative il n'y a pas de + noun.¦Ma mère, mon père, mes parents, mon frère, ma sœur. Ruang: cuisine, chambre, salon. Gunakan il y a + un/une/des, negatifnya il n'y a pas de + nomina.",
+["Il y a une cuisine.","Présence d'une pièce.¦There is a kitchen.¦Ada dapur."],["Il n'y a pas de jardin.","Absence de jardin.¦There is no garden.¦Tidak ada kebun."],
+"Dans cette négation, on dit pas de jardin, pas « pas un jardin ».¦In this negative pattern, use pas de jardin.¦Dalam bentuk negatif ini gunakan pas de jardin.",
+"Complète : Il n'y a pas ___ balcon.¦Complete: Il n'y a pas ___ balcon.¦Lengkapi: Il n'y a pas ___ balcon.","de","Il y a deux chambres.",
+"Après pas, le nom indéfini prend de.¦After pas, an indefinite noun takes de.¦Setelah pas, nomina tak tentu memakai de.",
+"Présente deux membres de ta famille et deux pièces de ton logement ; indique ce qui manque.¦Introduce two relatives and two rooms, and say what is missing.¦Perkenalkan dua anggota keluarga dan dua ruang, lalu sebut yang tidak ada.",
+"Possessifs, il y a, il n'y a pas de.¦Possessives, il y a, il n'y a pas de.¦Posesif, il y a, il n'y a pas de.","Voici ma mère et mon frère. Il y a une cuisine et un salon. Il n'y a pas de jardin.");
+add("FA12","Mission : présenter sa famille¦Mission: introduce your family¦Misi: memperkenalkan keluarga",
+"Réutiliser les acquis de l'unité dans une visioconversation.¦Reuse the unit's skills in a video call.¦Menggunakan kembali materi unit dalam panggilan video.",
+"Pour présenter : c'est + nom. Pour décrire : il/elle est + adjectif ou métier. Pour les goûts : aimer + nom/infinitif. Pour les pièces : il y a. Pour questionner : où, combien, est-ce que.¦Introduce with c'est + noun. Describe with il/elle est + adjective or job. Likes: aimer + noun/infinitive. Rooms: il y a. Ask: où, combien, est-ce que.¦Perkenalan: c'est + nomina. Deskripsi: il/elle est + adjektiva atau profesi. Kesukaan: aimer + nomina/infinitif. Ruangan: il y a. Tanya: où, combien, est-ce que.",
+["C'est ma sœur, elle est sportive.","Présentation et description.¦This is my sister; she's sporty.¦Ini saudara perempuan saya; dia sportif."],["Où habite ton frère ?","Question à un interlocuteur.¦Where does your brother live?¦Saudara laki-lakimu tinggal di mana?"],
+"Vérifie les accords et les terminaisons plutôt que de traduire mot à mot.¦Check agreement and endings instead of translating word for word.¦Periksa kesesuaian dan akhiran, jangan menerjemahkan kata per kata.",
+"Complète : Mes sœurs sont ___ (sportif).¦Complete: Mes sœurs sont ___ (sportif).¦Lengkapi: Mes sœurs sont ___ (sportif).","sportives","C'est mon frère, il est sportif.",
+"Sœurs : féminin pluriel.¦Sœurs is feminine plural.¦Sœurs feminin jamak.",
+"Enregistre ou dis à voix haute une présentation d'environ une minute : famille, logement, goûts, puis une question.¦Record or say a one-minute introduction: family, home, likes, then a question.¦Rekam atau ucapkan perkenalan sekitar satu menit: keluarga, rumah, kesukaan, lalu pertanyaan.",
+"Deux personnes, une description, une activité, une pièce et une question.¦Two people, a description, an activity, a room and a question.¦Dua orang, deskripsi, kegiatan, ruangan, dan pertanyaan.","C'est ma sœur. Elle est sportive. Voici mon frère, il est étudiant. J'aime lire. Il y a deux chambres. Et toi, où habites-tu ?");
+add("J8","Les pronoms : kami et kita¦Pronouns: kami and kita¦Pronomina: kami dan kita",
+"Choisir entre nous inclusif et exclusif, et proposer une sortie.¦Choose inclusive or exclusive we, and suggest an outing.¦Memilih kami atau kita dan mengajak pergi.",
+"Saya/aku = je ; Anda/kamu = vous/tu ; dia = il/elle ; kalian = vous pluriel ; mereka = ils/elles. Kami exclut celui à qui l'on parle, kita l'inclut. Mau ikut? = tu veux venir ?¦Saya/aku = I; Anda/kamu = you; dia = he/she; kalian = plural you; mereka = they. Kami excludes the listener, kita includes them. Mau ikut? = Want to join?¦Saya/aku, Anda/kamu, dia, kalian, mereka adalah pronomina. Kami tidak mencakup lawan bicara, kita mencakupnya. Mau ikut? untuk mengajak.",
+["Kita pergi ke pasar.","Nous allons au marché, toi inclus.¦We go to the market, you included.¦Mengajak lawan bicara ke pasar."],["Kami tinggal di Jakarta.","Nous habitons Jakarta, sans toi.¦We live in Jakarta, not including you.¦Pembicara dan kelompoknya tinggal di Jakarta."],
+"N'utilise pas kami si tu proposes une sortie à ton interlocuteur.¦Do not use kami when including your listener in an outing.¦Jangan gunakan kami jika mengajak lawan bicara.",
+"Complète : ___ makan bersama? (toi et moi)¦Complete: ___ makan bersama? (you and I)¦Lengkapi: ___ makan bersama? (kamu dan saya)","Kita","Kami pergi ke pasar.",
+"Kita inclut la personne à qui on parle.¦Kita includes the listener.¦Kita mencakup lawan bicara.",
+"Invite un ami au marché et précise ce que ton groupe fait sans lui.¦Invite a friend to the market and say what your group does without them.¦Ajak teman ke pasar, lalu sebut kegiatan kelompokmu tanpa dia.",
+"Une phrase avec kita, une avec kami.¦One sentence with kita, one with kami.¦Satu kalimat dengan kita, satu dengan kami.","Kita pergi ke pasar? Kami tinggal dekat pasar.");
+add("J9","La famille et les possessifs¦Family and possessives¦Keluarga dan kepemilikan",
+"Présenter sa famille et utiliser les suffixes possessifs.¦Introduce family and use possessive suffixes.¦Memperkenalkan keluarga dan memakai sufiks kepemilikan.",
+"Nom + possesseur : ibu saya. -ku, -mu, -nya s'attachent au nom : ibuku, ibumu, ibunya. Kakak = frère/sœur aîné(e), adik = cadet(te).¦Noun + possessor: ibu saya. Attach -ku, -mu, -nya to the noun: ibuku, ibumu, ibunya. Kakak is an older sibling, adik a younger sibling.¦Nomina + pemilik: ibu saya. -ku, -mu, -nya melekat pada nomina: ibuku, ibumu, ibunya. Kakak lebih tua, adik lebih muda.",
+["Ini ibuku.","Voici ma mère.¦This is my mother.¦Memperkenalkan ibu sendiri."],["Adiknya tinggal di Bandung.","Son cadet habite Bandung.¦Their younger sibling lives in Bandung.¦Adik orang itu tinggal di Bandung."],
+"Ne mets pas le possessif avant le nom : saya ibu signifie je suis mère.¦Do not place the possessor before the noun: saya ibu means I am a mother.¦Jangan mendahulukan pemilik: saya ibu berarti saya seorang ibu.",
+"Complète : kakak___ (mon aîné).¦Complete: kakak___ (my older sibling).¦Lengkapi: kakak___ (kakak saya).","ku","Ini ibumu.",
+"-ku signifie mon/ma ici.¦-ku means my here.¦-ku menyatakan kepemilikan saya.",
+"Présente trois personnes de ta famille et demande qui est le frère/la sœur de ton ami.¦Introduce three relatives and ask about your friend's sibling.¦Perkenalkan tiga anggota keluarga dan tanyakan saudara teman.",
+"Utilise nom + saya et au moins un suffixe.¦Use noun + saya and at least one suffix.¦Gunakan nomina + saya dan minimal satu sufiks.","Ini ibu saya, ini ayahku, dan ini adikku. Siapa kakakmu?");
+add("J10","Dire son métier et ses déplacements¦Jobs and transport¦Pekerjaan dan transportasi",
+"Dire où et en tant que quoi on travaille, et comment on se déplace.¦Say where and as what you work, and how you travel.¦Menyebut tempat kerja, profesi, dan cara bepergian.",
+"Bekerja di + lieu ; bekerja sebagai + profession. Naik + moyen de transport. Kalau peut introduire une condition ou un sujet : kalau kamu, kerja di mana?¦Bekerja di + place; bekerja sebagai + profession. Naik + transport. Kalau may introduce a condition or topic: kalau kamu, kerja di mana?¦Bekerja di + tempat; bekerja sebagai + profesi. Naik + kendaraan. Kalau dapat memperkenalkan syarat atau topik: kalau kamu, kerja di mana?",
+["Saya bekerja sebagai guru.","Je travaille comme professeur.¦I work as a teacher.¦Menyebut profesi guru."],["Saya naik kereta ke kantor.","Je vais au bureau en train.¦I take the train to the office.¦Pergi ke kantor naik kereta."],
+"Di pour un lieu, sebagai pour une fonction.¦Di for a place, sebagai for a role.¦Di untuk tempat, sebagai untuk peran.",
+"Complète : Saya bekerja ___ guru.¦Complete: Saya bekerja ___ guru.¦Lengkapi: Saya bekerja ___ guru.","sebagai","Saya naik bus ke kantor.",
+"Sebagai introduit la fonction.¦Sebagai introduces a role.¦Sebagai memperkenalkan fungsi.",
+"Explique ton métier, ton lieu de travail et ton transport ; retourne la question.¦Explain your job, workplace and transport; ask the other person.¦Jelaskan pekerjaan, tempat kerja, transportasi; tanyakan kembali.",
+"Sebagai, di et naik.¦Sebagai, di and naik.¦Sebagai, di, dan naik.","Saya bekerja sebagai guru di sekolah. Saya naik bus. Kalau kamu, kerja di mana?");
+add("J11","Âges et grands nombres¦Age and large numbers¦Usia dan angka besar",
+"Comprendre des prix jusqu'au million et demander l'âge.¦Understand prices up to a million and ask someone's age.¦Memahami harga hingga sejuta dan menanyakan usia.",
+"100 seratus, 1 000 seribu, 10 000 sepuluh ribu, 100 000 seratus ribu, 1 000 000 satu juta. 1 700 000 = satu juta tujuh ratus ribu. Umur berapa? = quel âge ?¦100 seratus, 1,000 seribu, 10,000 sepuluh ribu, 100,000 seratus ribu, 1,000,000 satu juta. 1,700,000 = satu juta tujuh ratus ribu. Umur berapa? asks age.¦100 seratus, 1.000 seribu, 10.000 sepuluh ribu, 100.000 seratus ribu, 1.000.000 satu juta. 1.700.000 = satu juta tujuh ratus ribu. Umur berapa? menanyakan usia.",
+["Satu juta tujuh ratus ribu rupiah.","1 700 000 Rp¦Rp 1,700,000¦Rp1.700.000"],["Umur kamu berapa tahun ?","Tu as quel âge ?¦How old are you?¦Pertanyaan usia."],
+"Ribu = mille ; juta = million. Ne confonds pas les deux.¦Ribu = thousand; juta = million. Do not mix them up.¦Ribu dan juta berbeda.",
+"Écris 1000 en lettres.¦Write 1000 in Indonesian.¦Tulis angka 1000 dalam huruf.","seribu","Satu juta tujuh puluh ribu rupiah.",
+"Seribu signifie mille.¦Seribu means one thousand.¦Seribu = 1.000.",
+"Imagine le prix d'une chambre à 1 700 000 Rp ; demande s'il inclut le petit-déjeuner et donne ton âge.¦Imagine a room costs Rp1,700,000; ask if breakfast is included and state your age.¦Bayangkan harga kamar Rp1.700.000; tanyakan apakah termasuk sarapan dan sebut usiamu.",
+"Montant, sudah termasuk, tahun.¦Amount, sudah termasuk, tahun.¦Jumlah, sudah termasuk, tahun.","Satu juta tujuh ratus ribu rupiah. Sudah termasuk sarapan? Umur saya tiga puluh tahun.");
+add("J12","Possession et permissions¦Possession and permission¦Kepemilikan dan izin",
+"Distinguer ada et punya, bisa, boleh, harus, mau.¦Distinguish ada and punya, bisa, boleh, harus, mau.¦Membedakan ada dan punya, bisa, boleh, harus, mau.",
+"Ada indique existence/présence ; punya possession. Bisa = capacité, boleh = permission, harus = obligation, mau = volonté. Ces mots précèdent généralement le verbe.¦Ada indicates existence/presence; punya possession. Bisa = ability, boleh = permission, harus = obligation, mau = desire. They generally precede verbs.¦Ada menyatakan keberadaan; punya kepemilikan. Bisa = kemampuan, boleh = izin, harus = kewajiban, mau = keinginan. Kata ini biasanya mendahului verba.",
+["Saya punya kartu SIM.","J'ai une carte SIM.¦I have a SIM card.¦Menyatakan kepemilikan kartu SIM."],["Boleh saya duduk di sini ?","Puis-je m'asseoir ici ?¦May I sit here?¦Meminta izin duduk."],
+"Pour demander une permission, boleh est plus précis que bisa.¦For permission, boleh is more precise than bisa.¦Untuk meminta izin, boleh lebih tepat daripada bisa.",
+"Complète : ___ saya masuk? (permission)¦Complete: ___ saya masuk? (permission)¦Lengkapi: ___ saya masuk? (izin)","Boleh","Saya tidak punya kartu SIM.",
+"Boleh demande l'autorisation.¦Boleh asks permission.¦Boleh meminta izin.",
+"Dans une boutique, demande s'il y a des cartes SIM, dis que tu veux en acheter et demande si tu dois montrer ton passeport.¦In a shop, ask whether SIM cards are available, say you want one and ask if you must show a passport.¦Di toko, tanyakan apakah ada kartu SIM, sebut ingin membeli, dan tanyakan apakah harus menunjukkan paspor.",
+"Ada, mau, harus.¦Ada, mau, harus.¦Ada, mau, harus.","Ada kartu SIM? Saya mau beli satu. Apakah saya harus menunjukkan paspor?");
+add("J13","Commander poliment¦Order politely¦Memesan dengan sopan",
+"Commander une boisson et comprendre -nya dans le contexte.¦Order a drink and understand contextual -nya.¦Memesan minuman dan memahami -nya dalam konteks.",
+"Pak/Bu pour appeler respectueusement ; Mas/Mbak s'utilisent souvent pour des adultes plus jeunes selon le contexte local. -nya peut marquer un possesseur ou une chose identifiée : kopinya enak = le café (dont on parle) est bon.¦Pak/Bu are respectful; Mas/Mbak are often used for younger adults depending on local context. -nya may mark a possessor or something identified: kopinya enak = the coffee in question is good.¦Pak/Bu adalah sapaan hormat; Mas/Mbak sering dipakai untuk orang dewasa yang lebih muda sesuai konteks lokal. -nya dapat menandai pemilik atau sesuatu yang sudah diketahui: kopinya enak.",
+["Mbak, kopi satu, ya.","Un café, s'il vous plaît.¦One coffee, please.¦Memesan satu kopi."],["Kopinya enak sekali.","Le café est très bon.¦The coffee is very good.¦Memuji kopi yang dimaksud."],
+"Ne suppose pas que -nya signifie toujours son/sa. Le contexte est important.¦Do not assume -nya always means his/her; context matters.¦Jangan menganggap -nya selalu menyatakan milik seseorang; konteks penting.",
+"Complète : kopi___ enak. (le café dont on parle)¦Complete: kopi___ enak. (the coffee in question)¦Lengkapi: kopi___ enak. (kopi yang dimaksud)","nya","Mbak, teh satu, ya.",
+"Kopinya désigne ici le café identifié.¦Kopinya refers to the coffee in question.¦Kopinya merujuk kopi yang dimaksud.",
+"Commande une boisson puis remercie et donne ton avis.¦Order a drink, then thank and give your opinion.¦Pesan minuman, lalu berterima kasih dan beri pendapat.",
+"Une demande polie, -nya, remerciement.¦A polite request, -nya, thanks.¦Permintaan sopan, -nya, terima kasih.","Bu, es teh satu, ya. Tehnya enak sekali. Terima kasih, Bu.");
+add("J14","Mission : une journée ensemble¦Mission: a day together¦Misi: sehari bersama",
+"Réutiliser pronoms, possession, nombres et verbes modaux sans nouvelle règle.¦Reuse pronouns, possession, numbers and modal verbs without a new rule.¦Mengulang pronomina, kepemilikan, angka, dan verba modal tanpa aturan baru.",
+"Kita inclut l'autre ; kami l'exclut. Bukuku = buku saya ; ada indique existence, punya possession. Bisa, boleh, harus, mau expriment des nuances différentes. Ribu = mille, juta = million.¦Kita includes the listener; kami excludes them. Bukuku = buku saya; ada is existence, punya possession. Bisa, boleh, harus, mau express distinct meanings. Ribu = thousand, juta = million.¦Kita mencakup lawan bicara; kami tidak. Bukuku = buku saya; ada menyatakan keberadaan, punya kepemilikan. Bisa, boleh, harus, mau berbeda makna. Ribu dan juta berbeda.",
+["Kita mau naik kereta.","Nous voulons prendre le train ensemble.¦We want to take the train together.¦Kita ingin naik kereta bersama."],["Saya harus membeli tiket.","Je dois acheter un billet.¦I must buy a ticket.¦Menyatakan kewajiban membeli tiket."],
+"N'utilise pas un seul modal pour toutes les situations.¦Do not use the same modal for every situation.¦Jangan gunakan satu modal untuk semua situasi.",
+"Complète : Saya ___ buku ini. (posséder)¦Complete: Saya ___ buku ini. (own)¦Lengkapi: Saya ___ buku ini. (kepemilikan)","punya","Saya mau membeli tiket.",
+"Punya indique la possession.¦Punya indicates possession.¦Punya menyatakan kepemilikan.",
+"Propose une sortie à un ami : transport, membre de la famille, prix et permission.¦Suggest an outing to a friend: transport, relative, price and permission.¦Ajak teman jalan-jalan: transportasi, keluarga, harga dan izin.",
+"Kita, un possessif, un nombre et boleh/harus/mau.¦Kita, a possessive, a number and boleh/harus/mau.¦Kita, posesif, angka, dan boleh/harus/mau.","Kita mau naik kereta? Ini adikku. Tiketnya lima puluh ribu rupiah. Boleh saya duduk di sini?");
+
+// Échantillons d'écoute complémentaires : beaucoup de sons n'ont pas besoin
+// d'être notés, mais l'apprenant doit pouvoir les entendre et les répéter.
+P.PF1.audio=["A, B, C, D, E, F, G","H, I, J, K, L, M, N","O, P, Q, R, S, T, U","V, W, X, Y, Z"];
+P.PF2.audio=["tu, tout","rue, roue","bon, bonne","un, on, an"];
+P.PF3.audio=["été, père, fête","petit, grand","les amis, vous avez"];
+P.PF4.audio=["Bonjour, bonsoir","Merci, pardon","S'il vous plaît, au revoir"];
+P.PF5.audio=["zéro, un, deux, trois, quatre, cinq","six, sept, huit, neuf, dix","onze, douze, treize, quatorze, quinze, seize","dix-sept, dix-huit, dix-neuf, vingt"];
+P.PI1.audio=P.PF1.audio.slice();
+P.PI2.audio=["air, enak, besar","buku, kopi","satu, dua, tiga"];
+P.PI3.audio=["bunga, orang","banyak, nyanyi","rumah, baru"];
+P.PI4.audio=["Selamat pagi, selamat siang","Selamat sore, selamat malam","Permisi, terima kasih"];
+P.PI5.audio=["nol, satu, dua, tiga, empat, lima","enam, tujuh, delapan, sembilan, sepuluh","sebelas, dua belas, tiga belas, empat belas, lima belas","enam belas, tujuh belas, delapan belas, sembilan belas, dua puluh"];
+
 // Convertir avec un germe stable, puis localiser l'énoncé et l'explication.
 function questions(id,lang){
  const n={fr:0,en:1,id:2}[lang]??0;
@@ -100,5 +336,5 @@ function questions(id,lang){
   q[0]=v.stem[n];return q;
  });
 }
-g.KBPED={lessons:P,questions};
+g.KBPED={lessons:P,questions,pre:PRE};
 })(window);
