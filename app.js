@@ -297,9 +297,11 @@ async function loadCourse(code){
     for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/").replace("courses/id/placement.js","courses/id/dist/en/placement.js"):f);
     c.L=window.LESSONS;c.T=window.TESTS||{};
     if(code==="fr"&&ll==="id")applyFrIdUnit(c.L);
-    applyPedagogy(c.L);
     buildCourse(c);
   }
+  // Certaines langues d'interface partagent la même source de cours : actualiser
+  // aussi la pratique pilotée sans recharger ni toucher aux réponses du profil.
+  applyPedagogy(c.L);
   const K_=CTRY[code];
   /* une seule plateforme pays en mémoire : changer de pays recharge la page (les données pays sont des variables globales) */
   if(K_&&window.CTRYL&&window.CTRYL!==code){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}location.reload();return new Promise(()=>{});}
@@ -331,7 +333,7 @@ function applyFrIdUnit(lessons){
 const UNITLOAD={};
 function applyPedagogy(lessons){
   for(const id of Object.keys(window.KBPED.lessons)){
-    const L=lessons[id];if(L&&!L.stub&&!L.pact)L.pact=window.KBPED.questions(id,UIL);
+    const L=lessons[id];if(L&&!L.stub&&L.pactLocale!==UIL){L.pact=window.KBPED.questions(id,UIL);L.pactLocale=UIL;}
   }
 }
 function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();const course=C;

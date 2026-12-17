@@ -45,6 +45,17 @@ for(const id of ids.filter(id=>id.startsWith('FA'))){
 }
 sandbox.LESSONS={};sandbox.TESTS={};run('courses/id/dist/index.js');run('courses/id/dist/u101.js');
 for(const id of ids.filter(id=>id.startsWith('J')))assert.ok(sandbox.LESSONS[id]&&!sandbox.LESSONS[id].stub&&sandbox.LESSONS[id].unit===101);
+const pedFn=app.slice(app.indexOf('function applyPedagogy('),app.indexOf('function loadUnit(',app.indexOf('function applyPedagogy(')));
+vm.runInContext('let UIL="fr";'+pedFn,sandbox);
+sandbox.applyPedagogy(sandbox.LESSONS);
+const pactFr=sandbox.LESSONS.J1.pact;
+assert.equal(sandbox.LESSONS.J1.pactLocale,'fr');
+vm.runInContext('UIL="en";',sandbox);
+sandbox.applyPedagogy(sandbox.LESSONS);
+const pactEn=sandbox.LESSONS.J1.pact;
+assert.equal(sandbox.LESSONS.J1.pactLocale,'en');
+assert.notEqual(pactEn[0][0],pactFr[0][0]);
+assert.equal(JSON.stringify(pactFr.map(q=>[q[1],q[2],q[4]])),JSON.stringify(pactEn.map(q=>[q[1],q[2],q[4]])));
 assert.match(app,/qFlow\("pact"\)/);
 assert.match(read('sw.js'),/engine\/pedagogie\.js/);
 console.log('Pédagogie :',ids.length,'leçons,',count,'exercices interactifs, 3 interfaces, données de validation préservées.');
