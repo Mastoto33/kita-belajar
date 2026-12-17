@@ -558,7 +558,7 @@ function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confi
   if(r.v==="lesson"||r.v==="bank"){P.last=r.id;}
   try{const h=routeHash(r);if(location.hash!==h){history.pushState(null,"",h);NAVD++;}}catch(e){}
   window.scrollTo(0,0);render();}
-function openItem(id){if(LESSONS[id])go({v:"lesson",id});else go({v:"bank",id});}
+function openItem(id){if(LESSONS[id]){pathSelect(id);go({v:"lesson",id});}else go({v:"bank",id});}
 addEventListener("popstate",()=>{hush();NAVD=Math.max(0,NAVD-1);ROUTE=parseHash();RS=null;flipped=false;render();});
 
 const ICONS={
@@ -589,8 +589,8 @@ const HIDDEN=["culture","music","trends","spots","prep","itins","it"];
 function tabRoutes(){return PLAT()?["home","review","map","me"]:["home","path","review","stats","me"];}
 function tabOf(v){if(PLAT()){if(["path","lesson","bank","placement","start","classes","memo"].includes(v))return "home";if(["provinces","facts","prov","game","catalog","cat","carte","ville","history","figures","quiz","favs"].includes(v))return "map";if(["stats","been","settings"].includes(v))return "me";return v;}if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
 /* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
-const SUBS={home:[["home","Aujourd'hui"],["path","Mon parcours"],["memo","Mémo"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["stats","Statistiques"],["been","Lieux visités"],["settings","Réglages"]]};
-function homeSubs(){const a=SUBS.home.slice();if(C&&C.code==="id"&&window.placementView)a.splice(3,0,["placement","Test de niveau"]);return a;}
+const SUBS={home:[["home","Aujourd'hui"],["path","Mon parcours"],["memo","Bibliothèque de cours"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["stats","Statistiques"],["been","Lieux visités"],["settings","Réglages"]]};
+function homeSubs(){const a=SUBS.home.map(x=>x[0]==="memo"?["memo",pTxt("Bibliothèque de cours","Course library","Perpustakaan materi")]:x);if(C&&C.code==="id"&&window.placementView)a.splice(3,0,["placement","Test de niveau"]);return a;}
 /* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
 function subOf(v){return ({carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",figures:"history",quiz:"history",lesson:"path",bank:"path",start:"home"})[v]||v;}
 const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Apprendre",path:"Mon parcours",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",memo:"Mémo",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Carnet",search:"Recherche"};
@@ -649,7 +649,7 @@ function render0(){
   if(v==="bank")return bankView();
   if(v==="lesson"&&LESSONS[ROUTE.id].stub){const id=ROUTE.id;ensureLesson(id).then(()=>{if(ROUTE.v==="lesson"&&ROUTE.id===id)render();}).catch(()=>toast("Leçon indisponible hors connexion pour l'instant."));
     $("#app").innerHTML='<div class="card plain"><p class="muted">Chargement de la leçon…</p></div>';return;}
-  if(v==="lesson"){const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():k==="gram"?gram():k==="bilan"?bilanView():lesson();}
+  if(v==="lesson"){pathSelect(ROUTE.id);const k=LESSONS[ROUTE.id].kind;return k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():k==="gram"?gram():k==="bilan"?bilanView():lesson();}
   if(v==="memo")return memoView();
   ROUTE={v:"home"};try{history.replaceState(null,"","#home");}catch(e){}return home(); /* écran inconnu ou indisponible : retour à l'accueil plutôt qu'un écran figé */
 }
@@ -1076,7 +1076,7 @@ function searchIndex(){if(SIDX)return SIDX;const I=[];
     (window.ITINS||[]).forEach(x=>I.push({g:"Itinéraires",t:x.t,s:x.d,a:'data-act="openit" data-id="'+x.id+'"',x:norm(x.t+" "+x.h+" "+x.s.map(z=>z[0]+" "+z[3]).join(" "))}));
     HISTORY.forEach(e=>I.push({g:"Histoire",t:e.t,s:e.y,a:'data-act="tab" data-v="history"',x:norm(e.t+" "+e.y+" "+e.h)}));
     FIGURES.forEach(f=>I.push({g:"Figures",t:f.n,s:f.d+" · "+f.r,a:'data-act="tab" data-v="figures"',x:norm(f.n+" "+f.r+" "+f.h)}));}
-  C.lessonIds.forEach(id=>{const L=LESSONS[id];if(!L)return;I.push({g:"Leçons",t:itemTitle(id),s:L.sub||"",a:'data-act="open" data-id="'+id+'"',x:norm(itemTitle(id)+" "+(L.sub||"")+" "+(L.words||[]).map(w=>w&&w[1]+" "+w[2]).join(" "))});});
+  C.lessonIds.forEach(id=>{const L=LESSONS[id];if(!L)return;const info=pathLessonInfo(L),pts=((window.POINTS||{})[C.code]||[]).filter(p=>p.by.includes(id)).flatMap(p=>p.t);I.push({g:"Leçons",t:info[0],s:[L.level,info[1],L.sub].filter(Boolean).join(" · "),a:'data-act="open" data-id="'+id+'"',x:norm([itemTitle(id),...info,...pts,...(L.cando||[]),L.sub,...(L.words||[]).map(w=>w&&w[1]+" "+w[2])].filter(Boolean).join(" "))});});
   return SIDX=I;}
 function searchRun(q){const box=$("#sres");if(!box)return;q=norm(q.trim());
   if(q.length<2){box.innerHTML='<p class="small muted">Provinces, plats, lieux, dates, figures, leçons et mots : tape au moins deux lettres.</p>'+searchHints();return;}
@@ -1571,14 +1571,14 @@ function homePlat(){
   {const rv0=due+mist;if(rv0>=10)m+='<button class="hrev" data-act="tab" data-v="review"><span class="eyebrow">À faire d\'abord</span><b>Réviser '+rv0+' cartes</b><span class="small muted">Tes mots et tes erreurs t\'attendent : 10 minutes avant la leçon du jour.</span></button>';}
   if(nx){const started=itemStarted(nx),L=LESSONS[nx.id],u=unitOfItem(nx.id),ls=u?u.items.filter(i=>i.type==="lesson"):[],dn=ls.filter(itemDone).length;
     const stn=P.L[nx.id],nst=L&&L.kind==="jalan"?jSteps().length:0,sd=stn&&nst?Math.min(nst,(stn.seen||[]).length):0;
-    m+='<section class="hcont"><span class="eyebrow">'+esc((started?"Continuer":"Commencer")+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span><h2>'+esc(itemTitle(nx.id))+'</h2>'+(L&&L.sub?'<p>'+esc(L.sub)+'</p>':"")+
-      (dev==="tel"?'<div class="hvil">'+village()+'</div>':"")+
+    m+='<section class="hcont"><span class="eyebrow">'+esc((started?"Continuer":"Commencer")+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span><h2>'+esc(L?pathLessonInfo(L)[0]:itemTitle(nx.id))+'</h2>'+(L&&L.sub?'<p>'+esc(L.sub)+'</p>':"")+
       (started&&nst?'<div class="hsteps" aria-label="'+sd+' / '+nst+'">'+[...Array(nst)].map((_,i)=>'<i class="'+(i<sd?"d":"")+'"></i>').join("")+'</div>':"")+
       '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ '+((L&&L.min)||(C.code==="fr"?25:30))+' min · touche Entrée</span>':"")+
       (ls.length?'<div class="hunit"><span class="hu-h" style="color:var(--bg)">'+heroFig(P.hero)+'</span><span class="hu-t"><b>'+esc(heroName())+'</b> · '+esc(u.name||"")+'</span><span class="hdots">'+ls.map(i=>'<i class="'+(itemDone(i)?"d":i.id===nx.id?"c":"")+'"></i>').join("")+'</span><span class="hu-n">'+dn+'/'+ls.length+'</span></div>':"")+'</section>';}
   const rv=due+mist;
   m+='<div class="htiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">Réviser</span><b>'+(rv?rv+" à revoir":"Tout est à jour")+'</b><span class="small muted">'+(rv?(due?due+" mot"+(due>1?"s":""):"")+(due&&mist?" · ":"")+(mist?mist+" erreur"+(mist>1?"s":""):""):"Reviens demain")+'</span></button>'+
     '<div class="htile"><span class="eyebrow">Aujourd\'hui</span><div class="row"><div class="ring sm" style="--p:'+pct+'" role="img" aria-label="'+pct+'%"><div>'+pct+'%</div></div><span><b>'+d.xp+' / '+g+' XP</b><span class="small muted">'+ik("flame")+' '+s.cur+' jour'+(s.cur>1?"s":"")+'</span></span></div></div></div>';
+  if(dev==="tel")m+='<div class="hvil">'+village()+'</div>';
   m+=alsoLearn();
   if(dev!=="tel")m+=homeDiscover3();
   m+=installBox();
@@ -1590,7 +1590,7 @@ function alsoLearn(){const n=C.lessonIds.length;
   const row=(v,ic,b,sub,tag)=>'<button class="hrow'+(tag?" soon":"")+'" data-act="tab" data-v="'+v+'"><span class="ico">'+ik(ic)+'</span><span class="t"><b>'+esc(b)+'</b><span class="small muted">'+esc(sub)+'</span></span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'<span class="go">›</span>')+'</button>';
   return '<section class="halso"><span class="eyebrow">Aussi dans Apprendre</span>'+
     row("path","map","Mon parcours",n+" leçons, unité par unité")+
-    row("memo","book",C.code==="id"?"Mémo : grammaire, affixes, vocabulaire":"Mémo : grammaire, conjugaison, vocabulaire","Les règles et les mots à garder en tête")+
+    row("memo","book","Bibliothèque de cours (Mémo)",C.code==="id"?"Grammaire, affixes, vocabulaire":"Grammaire, conjugaison, vocabulaire")+
     (C.code==="id"&&window.placementView?row("placement","target","Test de niveau","8 minutes pour te placer au bon endroit"):"")+
     row("classes","user","Cours avec un prof","Des cours en direct qui suivent ta progression","À venir")+'</section>';}
 /* ---------- Carnet : le personnage et tout ce que l'élève a accompli ---------- */
@@ -1751,29 +1751,73 @@ function itemBtn0(it){
   const st=tt&&tt.best!=null?(tt.passed?"✓ "+tt.best+"/"+n:"🏅 "+tt.best+"/"+n):key.startsWith("kilat")?"Mulai →":"À passer →";
   return '<button class="lesson '+cls+(tt&&tt.passed?" pass":"")+'" data-act="open" data-id="'+key+'"><span class="em">'+ico+'</span><span class="t">'+esc(title)+'<br><span class="muted small sub2">'+esc(sub)+'</span></span><span class="state">'+st+'</span></button>';
 }
+/* Display-only curriculum navigation. Existing course order/IDs and all validators remain unchanged. */
+const PATHSTATE=new Map();
+function pTxt(a,b,c){return UIL==="en"?b:UIL==="id"?c:a;}
+function pLoc(a){return a&&a[UIL==="en"?1:UIL==="id"?2:0]||"";}
+function pLevel(L){return L&&L.level||"";}
+function pUnitLevel(u){return pLevel(LESSONS[(u.items.find(i=>LESSONS[i.id])||{}).id]);}
+function pathState(){
+  const key=P.id+"|"+C.code;
+  if(!PATHSTATE.has(key)){const nx=nextItem(),u=nx&&unitOfItem(nx.id);
+    PATHSTATE.set(key,{level:u?pUnitLevel(u):curCefr(),unit:u?u.n:null});}
+  return PATHSTATE.get(key);
+}
+function pathSelect(id){
+  const u=unitOfItem(id);if(!u)return;
+  const s=pathState();s.level=pUnitLevel(u);s.unit=u.n;
+}
+function pathUnitTitle(u){return pLoc(window.KBPATH.units[u.n])||u.name;}
+function pathLessonInfo(L){
+  const pts=((window.POINTS||{})[C.code]||[]).filter(p=>p.by.includes(L.id));
+  const localPts=pts.slice(0,2).map(p=>pLoc(p.t)).join(" · ");
+  if(C.code==="fr"){
+    const a=L.level==="A1"?window.KBPATH.frA1[L.num-1]:window.KBPATH.frA2[L.num-36];
+    if(a)return [pLoc(a),L.title];
+    if(UIL!=="fr"&&localPts&&L.type==="g")return [localPts,L.title];
+    return [L.title,UIL==="en"?L.en||"":UIL==="id"?localPts:""];
+  }
+  if([35,70,112,154].includes(L.num))return [pTxt("Bilan du niveau","Level review","Evaluasi tingkat")+" "+L.level,L.title];
+  if(L.review||/^Ulangan/i.test(L.title))return [pTxt("Révision de l’unité","Unit review","Ulangan unit"),L.title];
+  if(UIL!=="id"&&L.cando&&L.cando.length)return [L.cando[0],L.title];
+  return [localPts||L.title,localPts?L.title:""];
+}
+function pathItem(it,k,nx){
+  const L=LESSONS[it.id];if(!L||it.type!=="lesson")return itemBtn(it);
+  const done=itemDone(it),started=!!P.L[it.id],here=nx&&nx.id===it.id,info=pathLessonInfo(L);
+  const status=done?pTxt("✓ Terminée","✓ Completed","✓ Selesai"):started?pTxt("En cours","In progress","Sedang dipelajari"):pTxt("À faire","To do","Belum dimulai");
+  return '<button class="lesson kbp-item'+(done?" done":"")+(here?" cur":"")+'" data-act="open" data-id="'+esc(it.id)+'"><span class="num">'+(done?"✓":k+1)+'</span><span class="t"><b>'+esc(info[0])+'</b>'+(info[1]&&info[1]!==info[0]?'<small class="muted">'+esc(info[1])+'</small>':"")+'</span><span class="state">'+esc(here&&!done?pTxt("Conseillée","Up next","Disarankan"):status)+'</span></button>';
+}
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Apprendre":C.name,PLAT()?"Mon parcours":esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
-  if(C.code==="fr"&&C.goals)h+=learnBox();
-  else if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b>, comme dans un manuel : les objectifs et les mots, la règle, un dialogue qui l\'utilise, des exercices, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
-  else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>, like a textbook: the goals and the words, the rule, a dialogue that uses it, exercises, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
-  else if(C.bank)h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b> : un dialogue, quelques questions, de petites notes, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> (Ulangan) pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>Un examen blanc</b> à la fin du niveau B1.</li></ul></div></details>';
-  else h+='<div class="box blue deco"><h3>How it works</h3><ul class="clean"><li>Tap 🔊 to hear French. Tap 🐢 for slow audio.</li><li>🔁 A <b>récap</b> after every two lessons, 🏅 a <b>mini-test</b> at the end of each unit (12 / 20 to pass).</li><li class="small">Units 3 to 6 are being written: they open as soon as they are ready.</li></ul></div>';
-  if(C.code==="fr"&&C.units.some(u=>u.n===1)){const ol=[].concat(...[1,2].map(n=>(C.units.find(u=>u.n===n)||{items:[]}).items.filter(i=>i.type==="lesson"))),od=ol.filter(itemDone).length;
-    h+='<div class="card plain row between"><span><b>Atelier · Premiers pas</b><br><span class="small muted">Les premières leçons de l\'appli</span> <span class="small muted">· '+od+' / '+ol.length+'</span></span><button class="btn sm" data-act="atelier">Ouvrir ↓</button></div>';}
-  C.levels.forEach(lv=>{
-    const ids=[].concat(...lv.units.map(n=>C.units.find(u=>u.n===n).items.filter(i=>i.type==="lesson"||i.type==="soon"))),d=ids.filter(i=>i.type==="lesson"&&itemDone(i)).length;
-    h+='<section class="lvl-head"><div class="row between"><span class="eyebrow">'+esc(lv.sub)+'</span><span class="small muted">'+d+' / '+ids.length+' '+esc(t.lessonsDone)+'</span></div><h2>'+esc(lv.name)+'</h2><p class="small muted">'+esc(lv.desc)+'</p><div class="meter"><i style="width:'+Math.round(100*d/Math.max(1,ids.length))+'%"></i></div></section>';
-    lv.units.forEach(n=>{const u=C.units.find(x=>x.n===n),les=u.items.filter(i=>i.type==="lesson"||i.type==="soon"),dn=les.filter(i=>i.type==="lesson"&&itemDone(i)).length;
-      const open=P.open&&P.open[n]!=null?P.open[n]:!!(CUR&&u.items.some(i=>i.id===CUR.id));
-      h+='<div class="unit'+(open?" open":"")+'" id="unit-'+n+'"><button class="uhead" data-act="unit" data-n="'+n+'" aria-expanded="'+open+'">'+(unitVig(n,"uv")||'<span class="ucol" style="background:'+u.color+'"></span>')+'<span class="ut"><b>'+esc(u.label||"Unit "+n)+' · '+esc(u.name)+'</b><span class="muted small">'+esc(u.sub)+'</span></span><span class="ucount">'+dn+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
-        '<div class="meter mini'+(dn===les.length?" green":"")+'"><i style="width:'+Math.round(100*dn/Math.max(1,les.length))+'%"></i></div>'+
-        (open?'<div class="stack trail">'+u.items.map(itemBtn).join("")+'</div>':"")+'</div>';});
-  });
+  const nx=CUR, nextL=nx&&LESSONS[nx.id],nextU=nx&&unitOfItem(nx.id),ps=pathState(),level=ps.level;
+  const levels=["pre","A1","A2","B1","B2"],stats=cefrStats(),us=C.units.filter(u=>pUnitLevel(u)===level);
+  const n=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson").length,0),d=us.reduce((a,u)=>a+u.items.filter(i=>i.type==="lesson"&&itemDone(i)).length,0);
+  let h=topbar()+hero("",PLAT()?"Apprendre":C.name,"Mon parcours","h1")+belajarNav("path")+'<div class="kbp notr">';
+  h+='<div class="kbp-intro"><p class="muted">'+esc(pTxt("Avance à ton rythme, une unité à la fois. Tous les cours disponibles restent accessibles.","Learn at your pace, one unit at a time. All available lessons are open.","Belajar sesuai ritmemu, satu unit demi satu. Semua pelajaran yang tersedia dapat dibuka."))+'</p></div>';
+  if(nextL&&nextU){
+    const info=pathLessonInfo(nextL);
+    h+='<section class="kbp-resume"><span class="eyebrow">'+esc(pTxt("Prochaine leçon conseillée","Recommended next lesson","Pelajaran berikutnya yang disarankan"))+' · '+esc(nextL.level)+' · '+esc(pathUnitTitle(nextU))+'</span><h2>'+esc(info[0])+'</h2>'+(info[1]?'<p class="muted">'+esc(info[1])+'</p>':"")+'<button class="btn primary" data-act="open" data-id="'+esc(nx.id)+'">'+esc(P.L[nx.id]?pTxt("Reprendre la leçon","Resume lesson","Lanjutkan pelajaran"):pTxt("Commencer la leçon","Start lesson","Mulai pelajaran"))+' →</button></section>';
+  }
+  h+='<div class="kbp-levels" role="group" aria-label="'+esc(pTxt("Choisir un niveau","Choose a level","Pilih tingkat"))+'">'+levels.map(l=>{
+    const s=stats.find(x=>x.l===l),available=s&&s.n,lab=l==="pre"?pTxt("Pré-A1","Pre-A1","Pra-A1"):l;
+    return '<button class="kbp-level'+(l===level?" on":"")+'" data-act="pathlevel" data-id="'+l+'" aria-pressed="'+(l===level)+'"><b>'+lab+'</b><small>'+esc(available?s.d+" / "+s.n:pTxt("Prévu","Planned","Direncanakan"))+'</small></button>';
+  }).join("")+'</div>';
+  h+='<section class="kbp-overview"><div class="row between"><h2>'+esc(pLoc(window.KBPATH.levels[level]))+'</h2>'+(n?'<span class="small muted">'+d+' / '+n+' '+esc(pTxt("terminées","completed","selesai"))+'</span>':"")+'</div>'+
+    (n?'<div class="meter" role="progressbar" aria-valuenow="'+d+'" aria-valuemax="'+n+'" aria-valuemin="0" aria-label="'+esc(pTxt("Leçons terminées","Completed lessons","Pelajaran selesai"))+'"><i style="width:'+Math.round(100*d/n)+'%"></i></div>':"")+'</section>';
+  if(n){
+    h+='<div class="kbp-units">'+us.map((u,k)=>{
+      const les=u.items.filter(i=>i.type==="lesson"),done=les.filter(itemDone).length,open=ps.unit===u.n;
+      return '<section class="unit kbp-unit'+(open?" open":"")+'" id="unit-'+u.n+'"><button class="uhead" data-act="pathunit" data-n="'+u.n+'" aria-expanded="'+open+'" aria-controls="kbp-list-'+u.n+'"><span class="ut"><span class="small muted">'+esc(pTxt("Unité","Unit","Unit"))+' '+(k+1)+' · '+esc(u.name)+'</span><b>'+esc(pathUnitTitle(u))+'</b></span><span class="ucount">'+done+'/'+les.length+'</span><span class="chev" aria-hidden="true">›</span></button>'+
+        '<div class="meter mini'+(done===les.length?" green":"")+'"><i style="width:'+Math.round(100*done/Math.max(1,les.length))+'%"></i></div><div class="stack trail" id="kbp-list-'+u.n+'"'+(open?"":' hidden')+'>'+(open?u.items.map((it,i)=>pathItem(it,i,nx)).join(""):"")+'</div></section>';
+    }).join("")+'</div>';
+  }else{
+    const plan=(window.KBPATH.planned[C.code]||{})[level]||[];
+    h+='<section class="kbp-plan"><h3>'+esc(pTxt("Programme en préparation","Syllabus in preparation","Silabus sedang disiapkan"))+'</h3><p class="small muted">'+esc(pTxt("Voici les thèmes prévus. Les leçons ne sont pas encore disponibles ; tu peux suivre les niveaux déjà ouverts.","These are planned topics. Lessons are not available yet; you can study the existing levels.","Berikut topik yang direncanakan. Pelajarannya belum tersedia; tingkat yang sudah terbuka tetap bisa dipelajari."))+'</p><ol>'+plan.map(x=>'<li>'+esc(pLoc(x))+'</li>').join("")+'</ol><button class="btn sm kbp-link" data-act="pathlevel" data-id="'+(nextL&&nextL.level||"A1")+'">'+esc(pTxt("Revenir aux cours disponibles","Back to available lessons","Kembali ke pelajaran yang tersedia"))+'</button></section>';
+  }
+  h+='<div class="row"><button class="btn sm" data-act="tab" data-v="memo">'+esc(pTxt("Bibliothèque de cours (Mémo)","Course library (Memo)","Perpustakaan materi (Memo)"))+' →</button>'+(C.code==="id"&&window.placementView?'<button class="btn sm" data-act="tab" data-v="placement">'+esc(pTxt("Test de niveau","Placement test","Tes penempatan"))+'</button>':"")+'</div></div>';
   $("#app").innerHTML=h;
-  const cur=document.querySelector(".lesson.cur");if(cur&&!path.scrolled){path.scrolled=true;try{cur.scrollIntoView({block:"center"});}catch(e){}}
 }
-
 /* =====================================================================
    13. Leçon (8 étapes, commune aux deux parcours)
    ===================================================================== */
@@ -1847,18 +1891,37 @@ function sheetHtml(){
 function firstTry(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).filter((_,i)=>{const a=st.ans[sec+i];return a&&a.ok&&a.t.length===0;}).length;}
 function allDone(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).every((_,i)=>st.ans[sec+i]&&st.ans[sec+i].ok);}
 function nextAfter(id){const i=C.order.findIndex(x=>x.id===id);return i>-1?C.order[i+1]||null:null;}
+function pSteps(ST,L){
+  const A=pTxt("Objectif","Goal","Tujuan"),D=pTxt("Dialogue","Dialogue","Dialog"),R=pTxt("Cours","Course","Materi"),P_=pTxt("Pratique","Practice","Latihan"),M=pTxt("Mission","Mission","Misi"),B=pTxt("Bilan","Summary","Evaluasi");
+  if(L.kind==="jalan")return C.code==="fr"?[A,R,D,P_,M,B]:[D,R,P_,M,B];
+  if(L.kind==="gram")return [A,...L.steps.map((_,i)=>R+" "+(i+1)),...(L.story?[D]:[]),B];
+  return ST.map(s=>s[1]);
+}
 function pillsHtml(ST,st){
-  return '<div class="lhead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(t.backPath)+'">✕</button><div class="segs">'+
-    ST.map((s,i)=>'<button class="sg'+(i===st.step?" on":i<st.step||st.seen.includes(i)?" seen":"")+'" data-act="go" data-i="'+i+'" aria-label="'+esc(t.step+" "+(i+1)+" · "+s[1])+'" title="'+esc(s[1])+'"></button>').join("")+
-    '</div><span class="xp">⭐ '+P.xp+'</span></div>'+
-    '<div class="stepname"><span>'+s0(ST[st.step])+'</span><span class="muted small">'+esc(t.step)+' '+(st.step+1)+' / '+ST.length+'</span></div>';}
+  const L=LESSONS[ROUTE.id],labs=pSteps(ST,L),u=unitOfItem(ROUTE.id),info=pathLessonInfo(L);
+  return '<div class="lhead kbp-steps notr"><div class="kbp-stephead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'">✕</button><div class="kbp-context"><b>'+esc(info[0])+'</b>'+(u?'<div class="muted small">'+esc(L.level+" · "+pathUnitTitle(u))+'</div>':"")+'</div><span class="xp">⭐ '+P.xp+'</span></div><div class="segs" role="group" aria-label="'+esc(pTxt("Étapes de la leçon","Lesson steps","Tahap pelajaran"))+'">'+
+    ST.map((s,i)=>'<button class="sg'+(i===st.step?" on":st.seen.includes(i)?" seen":"")+'" data-act="go" data-i="'+i+'"'+(i===st.step?' aria-current="step"':"")+' aria-label="'+esc(labs[i]+" · "+s[1])+'" title="'+esc(s[1])+'"><span>'+(i+1)+'</span>'+esc(labs[i])+'</button>').join("")+
+    '</div></div><div class="stepname"><span>'+s0(ST[st.step])+'</span><span class="muted small">'+esc(pTxt("Étape","Step","Tahap"))+' '+(st.step+1)+' / '+ST.length+'</span></div>';
+}
+function pLessonExtra(L,st,b){
+  const m=window.KBPATH.missions[L.id];
+  if(L.kind==="jalan"&&C.code==="id"&&st.step===0&&L.cando&&L.cando.length&&UIL!=="id"){
+    b='<section class="kbp-mission notr"><h3>'+esc(pTxt("À la fin de cette leçon, tu pourras…","By the end of this lesson, you can…","Setelah pelajaran ini, kamu dapat…"))+'</h3><ul class="clean">'+L.cando.slice(0,3).map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul></section>'+b;
+  }
+  if(m&&((L.kind==="gram"&&L.story&&st.step===L.steps.length+1)||(L.kind==="jalan"&&C.code==="id"&&st.step===3))){
+    const box='<section class="kbp-mission notr"><span class="eyebrow">'+esc(pTxt("Production libre · non notée","Free production · not graded","Produksi bebas · tidak dinilai"))+'</span><h3>'+esc(pTxt("À toi de parler et d’écrire","Your turn to speak and write","Giliranmu berbicara dan menulis"))+'</h3><p>'+esc(pLoc(m.task))+'</p><p class="small"><b>'+esc(pTxt("Vérifie :","Check:","Periksa:"))+'</b> '+esc(pLoc(m.check))+'</p><details><summary>'+esc(pTxt("Voir un exemple après avoir essayé","See an example after trying","Lihat contoh setelah mencoba"))+'</summary><p lang="'+C.code+'">'+esc(m.model)+'</p>'+sayBtn(m.model,pTxt("Écouter","Listen","Dengarkan"))+'</details></section>';
+    b=L.kind==="jalan"?box+b:b+box;
+  }
+  return b;
+}
 function s0(s){return '<span class="emo">'+s[0]+'</span> '+esc(s[1]);}
 /* dialogues en bulles : le premier qui parle à gauche, l'autre à droite */
 function chatSides(){document.querySelectorAll(".dlg").forEach(d=>{const who=[];d.querySelectorAll(".line").forEach(l=>{const w=(l.querySelector(".who")||{}).textContent||"";if(!who.includes(w))who.push(w);l.classList.add(who.indexOf(w)%2?"r":"l");});});}
 /* cours de français (interface anglaise ou indonésienne) : le contenu des leçons est déjà en anglais + français, on ne le passe pas au dictionnaire (sinon « ou » devient « or ») */
 function NT(){return C&&C.code==="fr"&&UIL!=="fr"?" notr":"";}
 function frame(ST,st,b){
-  $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card'+NT()+'">'+b+'</div>'+sheetHtml();
+  $("#app").innerHTML=pillsHtml(ST,st)+'<div class="card'+NT()+'">'+pLessonExtra(LESSONS[ROUTE.id],st,b)+'</div>'+sheetHtml();
+  const segs=document.querySelector(".kbp-steps .segs"),active=segs&&segs.querySelector(".on");if(active){segs.scrollLeft=Math.max(0,active.offsetLeft-segs.offsetLeft-(segs.clientWidth-active.offsetWidth)/2);}
   chatSides();
   $("#prev").textContent=t.prev;$("#prev").style.visibility=st.step===0?"hidden":"visible";
   $("#next").textContent=st.step===ST.length-1?(LESSONS[ROUTE.id]?.kind==="jalan"&&jalanPending(ROUTE.id)?jalanLabel("resume"):t.finish):t.next;
@@ -2047,7 +2110,7 @@ function learnBox(){const lv="A1",G=C.goals&&C.goals[lv];if(!G)return "";
     '<p class="small"><b>À la fin du niveau, je saurai :</b></p><ul class="cando">'+G.goals.map(g=>'<li>'+ik("check")+'<span>'+esc(g[UIL==="fr"?0:1])+'</span></li>').join("")+'</ul>'+
     '<p class="small muted">Chaque leçon : la règle expliquée simplement, un tableau, des exercices corrigés, une histoire, puis un bilan. Les fiches restent dans le Mémo.</p></section>';}
 /* ---------- Mémo : la théorie à garder en tête (grammaire, conjugaison ou affixes, vocabulaire) ---------- */
-let MEMO="g",MEMOLOAD=null;
+let MEMO="g";const MEMOLEVEL=new Map(),MEMOLOAD=new Map();
 const CONJ=[["être","to be",["suis","es","est","sommes","êtes","sont"]],["avoir","to have",["ai","as","a","avons","avez","ont"]],["aller","to go",["vais","vas","va","allons","allez","vont"]],["faire","to do, to make",["fais","fais","fait","faisons","faites","font"]],
  ["parler","to speak (-er)",["parle","parles","parle","parlons","parlez","parlent"]],["finir","to finish (-ir)",["finis","finis","finit","finissons","finissez","finissent"]],["attendre","to wait (-re)",["attends","attends","attend","attendons","attendez","attendent"]],["prendre","to take",["prends","prends","prend","prenons","prenez","prennent"]],
  ["venir","to come",["viens","viens","vient","venons","venez","viennent"]],["pouvoir","can",["peux","peux","peut","pouvons","pouvez","peuvent"]],["vouloir","to want",["veux","veux","veut","voulons","voulez","veulent"]],["devoir","must",["dois","dois","doit","devons","devez","doivent"]],
@@ -2066,23 +2129,25 @@ const AFFIX=[["ber-","Verbe intransitif : état, activité, avoir quelque chose.
  ["-nya","« Son, sa », « le / la » déjà connu, ou adverbe.","rumahnya (sa maison), harganya (le prix), biasanya (d'habitude)"],
  ["redoublement","Pluriel, variété, ou action faite sans but précis.","anak-anak (les enfants), buah-buahan (des fruits), jalan-jalan (se promener)"]];
 const PRONS=["je","tu","il / elle / on","nous","vous","ils / elles"];
-function memoUnits(){return C.units.filter(u=>u.items.some(i=>i.type==="lesson"));}
+function memoLevel(){const l=MEMOLEVEL.get(C.code);return l&&levelExists(l)?l:curCefr();}
+function memoUnits(){return C.units.filter(u=>pUnitLevel(u)===memoLevel());}
 function memoView(){
   const F=C.code==="fr",tabs=[["g","Grammaire"],[F?"c":"a",F?"Conjugaison":"Affixes"],["v","Vocabulaire"]];if(F&&MEMO==="a")MEMO="c";if(!F&&MEMO==="c")MEMO="a";
-  let h=hero("","Apprendre","Mémo","h1")+belajarNav("memo")+'<p class="muted">Les règles, les verbes et les mots à garder en tête. Tout se remplit au fil des leçons.</p>'+
+  let h=hero("","Apprendre","Mémo","h1")+belajarNav("memo")+'<p class="muted">Les règles, les verbes et les mots à consulter librement, même avant d’avoir terminé une leçon.</p>'+
     '<div class="ctabs memotabs" role="tablist">'+tabs.map(x=>'<button class="'+(MEMO===x[0]?"on":"")+'" data-act="memo" data-m="'+x[0]+'" role="tab" aria-selected="'+(MEMO===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
-  if(MEMO==="g"){const us=memoUnits();
-    if(!MEMOLOAD){MEMOLOAD=Promise.all(us.map(u=>loadUnit(u.n).catch(()=>{}))).then(()=>{if(ROUTE.v==="memo")render();});}
-    if(us.some(u=>u.items.some(i=>i.type==="lesson"&&LESSONS[i.id].stub))){h+='<p class="muted">Chargement des fiches…</p>';$("#app").innerHTML=h;return;}
+  if(MEMO==="g"||MEMO==="v"){h+='<div class="row notr" role="group" aria-label="'+esc(pTxt("Filtrer par niveau","Filter by level","Saring menurut tingkat"))+'">'+CEFR.filter(levelExists).map(l=>'<button class="btn sm'+(l===memoLevel()?" on":"")+'" data-act="memolevel" data-id="'+l+'" aria-pressed="'+(l===memoLevel())+'">'+l+'</button>').join("")+'</div>';}
+  if(MEMO==="g"){const us=memoUnits(),key=C.code+"|"+memoLevel(),pending=us.some(u=>u.items.some(i=>i.type==="lesson"&&LESSONS[i.id].stub));
+    if(pending&&!MEMOLOAD.has(key)){MEMOLOAD.set(key,Promise.allSettled(us.map(u=>loadUnit(u.n))).then(res=>{MEMOLOAD.set(key,res.every(r=>r.status==="fulfilled")?"ok":"failed");if(ROUTE.v==="memo")render();}));}
+    if(pending){h+=MEMOLOAD.get(key)==="failed"?'<p class="muted">Fiches indisponibles pour le moment.</p><button class="btn sm" data-act="memoretry">Réessayer</button>':'<p class="muted">Chargement des fiches…</p>';$("#app").innerHTML=h;return;}
     h+=us.map(u=>{const ls_=u.items.filter(i=>i.type==="lesson").map(i=>LESSONS[i.id]).filter(L=>L.kind==="gram"?L.type==="g":(L.notes||[]).length);if(!ls_.length)return "";
-      return '<h2 class="memou">'+esc((u.label||"")+" · "+(u.name||""))+'</h2><div class="stack">'+ls_.map(L=>{const done=P.L[L.id]&&P.L[L.id].done;
+      return '<h2 class="memou">'+esc(pathUnitTitle(u))+'</h2><div class="stack">'+ls_.map(L=>{const done=P.L[L.id]&&P.L[L.id].done;
         const body=L.kind==="gram"?L.steps.map(s=>'<h4>'+hf(s.t)+'</h4>'+(s.rule?'<div class="grule">'+hf(s.rule)+'</div>':"")+gTable(s.table)+(s.note?(Array.isArray(s.note[0])?s.note:[s.note]).map(gNote).join(""):"")).join("")
           :(L.notes||[]).concat((L.more||[]).filter(n=>n.t)).map(n=>'<h4>'+esc(n.t)+'</h4><div class="grule">'+n.h+'</div>').join("");
-        return '<details class="memo'+(done?" done":"")+'"><summary><span class="mnum">'+L.num+'</span><span><b>'+esc(L.title)+'</b>'+(L.en?'<span class="small muted"> · '+esc(L.en)+'</span>':"")+'</span>'+(done?ik("check"):"")+'</summary><div class="memob">'+body+'</div></details>';}).join("")+'</div>';}).join("");}
+        return '<details class="memo'+(done?" done":"")+'"><summary><span class="mnum">'+L.num+'</span><span><b>'+esc(pathLessonInfo(L)[0])+'</b>'+(pathLessonInfo(L)[1]?'<span class="small muted"> · '+esc(pathLessonInfo(L)[1])+'</span>':"")+'</span>'+(done?ik("check"):"")+'</summary><div class="memob">'+body+'</div></details>';}).join("")+'</div>';}).join("");}
   else if(MEMO==="c")h+='<p class="small muted">Le présent des verbes du niveau A1. Touche un verbe pour l\'écouter.</p><div class="conjg">'+CONJ.map(v=>'<div class="cj"><button class="cjh" data-act="say" data-t="'+esc(v[0])+'"><b>'+esc(v[0])+'</b><span class="small muted">'+esc(v[1])+'</span></button><table>'+v[2].map((f,i)=>{const pr=PRONS[i].split(" / ")[0],el=/^[aeéèiouh]/i.test(f)&&i===0,full=(v[0].startsWith("s")&&v[0].includes(" ")||v[0].startsWith("s'")?(i===0?"je ":i===1?"tu ":i===2?"il ":i===3?"nous ":i===4?"vous ":"ils ")+f:(el?"j'":pr+" ")+f);return '<tr><td class="muted">'+esc(PRONS[i])+'</td><td><b>'+esc(f)+'</b></td><td><button class="say" data-act="say" data-t="'+esc(full)+'" aria-label="Écouter">'+ik("spk")+'</button></td></tr>';}).join("")+'</table></div>').join("")+'</div>';
   else if(MEMO==="a")h+='<p class="small muted">En indonésien, le verbe ne se conjugue pas : le sens change avec les affixes ajoutés à la racine.</p><div class="stack">'+AFFIX.map(a=>'<div class="card plain afx"><b class="afx-h">'+esc(a[0])+'</b><p>'+esc(a[1])+'</p><p class="small muted">'+esc(a[2])+'</p></div>').join("")+'</div>';
   else{h+=memoUnits().map(u=>{const ws=[].concat(...u.items.filter(i=>i.type==="lesson").map(i=>(LESSONS[i.id].words||[])));if(!ws.length)return "";
-      return '<details class="memo"><summary><span><b>'+esc((u.label||"")+" · "+(u.name||""))+'</b><span class="small muted"> · '+ws.length+' mots</span></span></summary><div class="memob">'+gTable([[F?"Français":"Indonésien",F?"English":"Français",""]].concat(ws.map(w=>[esc(w[1]),esc(w[2]),esc(w[3]||"")])))+'</div></details>';}).join("");}
+      return '<details class="memo"><summary><span><b>'+esc(pathUnitTitle(u))+'</b><span class="small muted"> · '+ws.length+' mots</span></span></summary><div class="memob">'+gTable([[F?"Français":"Indonésien",F?"English":"Français",""]].concat(ws.map(w=>[esc(w[1]),esc(w[2]),esc(w[3]||"")])))+'</div></details>';}).join("");}
   $("#app").innerHTML=h;}
 
 /* =====================================================================
@@ -2811,6 +2876,8 @@ document.addEventListener("click",async e=>{
     case "car":{const c=el.parentNode.querySelector(".carou");if(c)c.scrollBy({left:(+el.dataset.d)*c.clientWidth*.85,behavior:"smooth"});return;}
     case "heroopen":heroOpen();return;
     case "memo":MEMO=el.dataset.m;render();return;
+    case "memolevel":MEMOLEVEL.set(C.code,el.dataset.id);render();return;
+    case "memoretry":MEMOLOAD.delete(C.code+"|"+memoLevel());render();return;
     case "bretry":{const L=LESSONS[ROUTE.id];(L.qs||[]).forEach((_,k)=>{delete st.ans["qs"+k];});if(st.qi)st.qi.qs=0;break;}
     case "gretry":{const L=LESSONS[ROUTE.id];(L.bilan||[]).forEach((_,k)=>{delete st.ans["bilan"+k];});if(st.qi)st.qi.bilan=0;break;}
     case "herox":HED=null;heroRender();return;
@@ -2862,6 +2929,8 @@ document.addEventListener("click",async e=>{
     case "gwhere":gameNewWhere();window.scrollTo(0,0);break;
     case "gorder":gameNewOrder();window.scrollTo(0,0);break;
     case "openunit":{const u=C.units.find(x=>x.n===+el.dataset.n);if(!u)return;const ls_=u.items.filter(i=>i.type==="lesson"),f=ls_.find(i=>!itemDone(i))||ls_[0];if(f)openItem(f.id);return;}
+    case "pathlevel":{const p=pathState();p.level=el.dataset.id;const units=C.units.filter(u=>pUnitLevel(u)===p.level),nx=nextItem(),u=nx&&unitOfItem(nx.id);p.unit=u&&pLevel(LESSONS[nx.id])===p.level?u.n:units[0]?.n||null;render();return;}
+    case "pathunit":{const p=pathState(),n=+el.dataset.n;p.unit=p.unit===n?null:n;render();const b=document.querySelector('[data-act="pathunit"][data-n="'+n+'"]');if(b)b.focus({preventScroll:true});return;}
     case "unit":{const n=+el.dataset.n,u=document.getElementById("unit-"+n);P.open=P.open||{};P.open[n]=!(u&&u.classList.contains("open"));path.scrolled=true;break;}
     case "atelier":{P.open=P.open||{};P.open[1]=true;P.open[2]=true;path.scrolled=true;save();render();const u=document.getElementById("unit-1");if(u)try{u.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}return;}
     case "open":openItem(el.dataset.id);return;
