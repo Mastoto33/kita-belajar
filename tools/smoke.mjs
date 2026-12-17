@@ -410,7 +410,7 @@ async function prePassport(course) {
     }
     await page.locator('#qf-pact [data-op=build]').click();
     await page.click('#sheetgo');
-    await page.locator('#qf-pact [data-op=pick][data-k='+qs[2][2]+']').click();
+    await page.locator('#qf-pact [data-op=pick][data-k="'+qs[2][2]+'"]').click();
     await page.click('#sheetgo');
     await page.click('#next');
     check(await page.locator('.kbp-mission summary').count()===1,'mission libre avec solution masquée');
@@ -418,7 +418,7 @@ async function prePassport(course) {
     await page.waitForSelector('.kbp-unit');
     check(await page.evaluate(id=>KB.P.L[id].done,id),'validation enregistrée');
     check(await page.locator('.kbp-item[data-id='+id+']').getAttribute('class').then(x=>x.includes('done')),'progression Pré-A1 affichée');
-    check(await page.locator('.kbp-next [data-act=open],.kbp-item.cur').first().getAttribute('data-id').then(x=>x===id.slice(0,-1)+'2'),'prochaine leçon Pré-A1 recommandée');
+    check(await page.locator('.kbp-item.cur').first().getAttribute('data-id').then(x=>x===id.slice(0,-1)+'2'),'prochaine leçon Pré-A1 recommandée');
     await go('me');
     check(await page.locator('.kb-trip-pre').innerText().then(x=>x.includes('1/5')),'Carnet : préparation séparée du passeport');
     check(await page.locator('.kb-trip [role=progressbar]').getAttribute('aria-valuenow')==='0','Pré-A1 ne crée pas de ville fictive');
