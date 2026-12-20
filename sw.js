@@ -1,5 +1,5 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
-const V = 'kb-v94';
+const V = 'kb-v95';
 const IMG = 'kbimg-1';
 const CORE = ['./', 'index.html', 'app.js', 'engine/exercices.js', 'engine/parcours.js', 'engine/pedagogie.js', 'engine/aventure.js', 'engine/aventure.css', 'aventures/id/ch1.js', 'aventures/fr/ch1.js', 'aventures/id/ch2.js', 'aventures/fr/ch2.js', 'aventures/id/seq.js', 'aventures/fr/seq.js', 'aventures/id/route.js', 'aventures/fr/route.js', 'courses/fr/local-id-u201.js', 'engine/parcours.css', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
   'courses/id/dist/index.js', 'courses/id/placement.js', 'courses/id/points.js', 'courses/fr/points.js',

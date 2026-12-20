@@ -55,8 +55,11 @@ P("fr.y-en","A2","gram",["Les pronoms y et en","The pronouns y and en","Kata gan
 P("fr.futur-simple","A2","conj",["Le futur simple","The futur simple","Futur simple"],["F50","F56"]);
 P("fr.superlatif","A2","gram",["Le superlatif","The superlative","Superlatif"],["F51","F56"]);
 P("fr.relatifs","A2","gram",["Les relatifs qui, que, où","Relative pronouns qui, que, où","Kata ganti relatif qui, que, où"],["F52","F54","F56"]);
-P("fr.negations","A2","gram",["Ne… plus, jamais, rien, personne, que","Ne… plus, jamais, rien, personne, que","Negasi ne… plus, jamais, rien, personne, que"],["F36","F54","F55","F56"]);
+P("fr.negations","A2","gram",["Ne… plus, jamais, rien, personne, que","Ne… plus, jamais, rien, personne, que","Negasi ne… plus, jamais, rien, personne, que"],["F36","F55","F56"]);
 P("fr.opinion","A2","com",["Donner son opinion","Giving your opinion","Menyampaikan pendapat"],["F53"]);
+P("fr.cause-consequence","A2","gram",["Cause et conséquence : parce que, comme, donc","Cause and consequence: parce que, comme, donc","Sebab dan akibat: parce que, comme, donc"],["F53","F56"]);
+P("fr.mise-en-relief","A2","gram",["C'est… qui, c'est… que","Highlighting: c'est… qui, c'est… que","Penegasan: c'est… qui, c'est… que"],["F52"]);
+P("fr.verbes-prepositions","A2","gram",["Verbes + à / de + infinitif","Verbs + à / de + infinitive","Verba + à / de + infinitif"],["F54","F56"]);
 P("fr.reclamer-ecrire","A2","com",["Écrire un message formel, faire une réclamation","Formal writing and complaints","Menulis pesan resmi dan menyampaikan keluhan"],["F62","F55","F63"]);
 P("fr.temps-duree","A2","gram",["Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans (penanda waktu)"],["F57","F52","F63"]);
 P("fr.pronoms-demonstratifs-possessifs","A2","gram",["Celui, celle et le mien","Celui, celle and le mien","Celui, celle, dan le mien"],["F58","F41"]);
