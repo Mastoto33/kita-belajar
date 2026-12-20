@@ -24,11 +24,11 @@ const COURSES={
       {n:103,label:"Minggu 3",name:"Pasar dan warung",sub:"Leçons 15 à 21 · compter, commander, marchander",color:"#9A3A12"},
       {n:104,label:"Minggu 4",name:"Bandung",sub:"Leçons 22 à 28 · l'heure, les dates, le train",color:"#1F3A5F"},
       {n:105,label:"Minggu 5",name:"Yogyakarta",sub:"Leçons 29 à 35 · chemin, consignes, maison",color:"#7B4FA6"},
-      {n:106,label:"Minggu 6",name:"Kembali ke Jogja",sub:"Leçons 36 à 42 · le préfixe meN-, la fréquence",color:"#8C5A2B"},
-      {n:107,label:"Minggu 7",name:"Bromo dan Ijen",sub:"Leçons 43 à 49 · meN- (suite), comparer, redoubler",color:"#4A5A6A"},
-      {n:108,label:"Minggu 8",name:"Surabaya dan Madura",sub:"Leçons 50 à 56 · santé, ke-an, e-mail formel",color:"#1E6E6E"},
-      {n:109,label:"Minggu 9",name:"Ubud",sub:"Leçons 57 à 63 · consignes, -kan et -i, ressentis",color:"#5E7D2F"},
-      {n:110,label:"Minggu 10",name:"Pantai dan upacara",sub:"Leçons 64 à 70 · passif, ter-, vœux, récit",color:"#B5651D"},
+      {n:106,label:"Minggu 6",name:"Kembali ke Jogja",sub:"Leçons 25 à 31 · le préfixe meN-, la fréquence",color:"#8C5A2B"},
+      {n:107,label:"Minggu 7",name:"Bromo dan Ijen",sub:"Leçons 32 à 38 · meN- (suite), comparer, redoubler",color:"#4A5A6A"},
+      {n:108,label:"Minggu 8",name:"Surabaya dan Madura",sub:"Leçons 39 à 45 · santé, ke-an, e-mail formel",color:"#1E6E6E"},
+      {n:109,label:"Minggu 9",name:"Ubud",sub:"Leçons 46 à 52 · consignes, -kan et -i, ressentis",color:"#5E7D2F"},
+      {n:110,label:"Minggu 10",name:"Pantai dan upacara",sub:"Leçons 53 à 59 · passif, ter-, vœux, récit",color:"#B5651D"},
       {n:111,label:"Minggu 11",name:"Lombok dan Flores",sub:"Leçons 71 à 77 · imprévus, memper-, -kan et -i",color:"#0E7C86"},
       {n:112,label:"Minggu 12",name:"Sulawesi Selatan",sub:"Leçons 78 à 84 · traditions, relatives, agar, meskipun",color:"#7A4E2D"},
       {n:113,label:"Minggu 13",name:"Jakarta, bahasa gaul",sub:"Leçons 85 à 91 · langue des jeunes, particules, registres",color:"#B8262B"},
@@ -56,11 +56,11 @@ const COURSES={
       {n:202,label:"A1 · Unité 2",name:"Paris, la colocation",sub:"-er verbs, adjectives, c'est / il est, questions, family and home",frSub:"Verbes en -er, adjectifs, c'est / il est, questions, famille et maison",idSub:"Kata kerja -er, kata sifat, c'est / il est, kalimat tanya, keluarga dan rumah",color:"#1F6E5A"},
       {n:203,label:"A1 · Unité 3",name:"Paris, le quartier",sub:"Aller and the near future, faire and partitives, places, possessives, the city and food",frSub:"Aller et futur proche, faire et partitifs, lieux, possessifs, la ville et la nourriture",idSub:"Aller dan futur proche, faire dan partitif, tempat, kata ganti milik dan penunjuk, kota dan makanan",color:"#B5651D"},
       {n:204,label:"A1 · Unité 4",name:"Normandie",sub:"-ir and -re verbs, pouvoir / vouloir / devoir, reflexive verbs, comparing, daily routine",frSub:"Verbes en -ir et -re, pouvoir, vouloir, devoir, pronominaux, comparer, la routine",idSub:"Kata kerja -ir dan -re, pouvoir / vouloir / devoir, kata kerja refleksif, perbandingan, rutinitas",color:"#3E6E8E"},
-      {n:206,label:"A2 · Semaine 6",name:"Lyon",sub:"Lessons 36 to 42 · passé composé, daily routine, être verbs, lui / leur, comparing",frSub:"Leçons 36 à 42 · passé composé, routine, verbes avec être, lui / leur, comparatif",idSub:"Pelajaran 36–42 · passé composé, rutinitas, kata kerja dengan être, lui / leur, perbandingan",color:"#9B2B3A"},
-      {n:207,label:"A2 · Semaine 7",name:"Les Alpes",sub:"Lessons 43 to 49 · imparfait, childhood, pharmacy, y and en",frSub:"Leçons 43 à 49 · imparfait, enfance, pharmacie, y et en",idSub:"Pelajaran 43–49 · imparfait, masa kecil, apotek, y dan en",color:"#2F6F8F"},
-      {n:208,label:"A2 · Semaine 8",name:"Marseille",sub:"Lessons 50 to 56 · future, superlative, qui / que / où, opinions, complaints",frSub:"Leçons 50 à 56 · futur, superlatif, qui / que / où, opinion, réclamation",idSub:"Pelajaran 50–56 · futur, superlatif, qui / que / où, pendapat, keluhan",color:"#1F7A8C"},
-      {n:209,label:"A2 · Semaine 9",name:"La Provence",sub:"Lessons 57 to 63 · time words, celui / le mien, telling a story, feelings, formal e-mail",frSub:"Leçons 57 à 63 · repères de temps, celui / le mien, récit, sentiments, e-mail formel",idSub:"Pelajaran 57–63 · keterangan waktu, celui / le mien, bercerita, perasaan, e-mail resmi",color:"#7A5AA6"},
-      {n:210,label:"A2 · Semaine 10",name:"Bordeaux",sub:"Lessons 64 to 70 · si + future, adverbs, conditional, job interview, reported speech, DELF A2",frSub:"Leçons 64 à 70 · si + futur, adverbes, conditionnel, entretien, discours rapporté, DELF A2",idSub:"Pelajaran 64–70 · si + futur, adverbia, kondisional, wawancara kerja, kalimat tidak langsung, DELF A2",color:"#7B2D45"}]}
+      {n:206,label:"A2 · Unité 5",name:"Lyon",sub:"Lessons 25 to 31 · passé composé, daily routine, être verbs, lui / leur, comparing",frSub:"Leçons 25 à 31 · passé composé, routine, verbes avec être, lui / leur, comparatif",idSub:"Pelajaran 25–31 · passé composé, rutinitas, kata kerja dengan être, lui / leur, perbandingan",color:"#9B2B3A"},
+      {n:207,label:"A2 · Unité 6",name:"Les Alpes",sub:"Lessons 32 to 38 · imparfait, childhood, pharmacy, y and en",frSub:"Leçons 32 à 38 · imparfait, enfance, pharmacie, y et en",idSub:"Pelajaran 32–38 · imparfait, masa kecil, apotek, y dan en",color:"#2F6F8F"},
+      {n:208,label:"A2 · Unité 7",name:"Marseille",sub:"Lessons 39 to 45 · future, superlative, qui / que / où, opinions, complaints",frSub:"Leçons 39 à 45 · futur, superlatif, qui / que / où, opinion, réclamation",idSub:"Pelajaran 39–45 · futur, superlatif, qui / que / où, pendapat, keluhan",color:"#1F7A8C"},
+      {n:209,label:"A2 · Unité 8",name:"La Provence",sub:"Lessons 46 to 52 · time words, celui / le mien, telling a story, feelings, formal e-mail",frSub:"Leçons 46 à 52 · repères de temps, celui / le mien, récit, sentiments, e-mail formel",idSub:"Pelajaran 46–52 · keterangan waktu, celui / le mien, bercerita, perasaan, e-mail resmi",color:"#7A5AA6"},
+      {n:210,label:"A2 · Unité 9",name:"Bordeaux",sub:"Lessons 53 to 59 · si + future, adverbs, conditional, job interview, reported speech, DELF A2",frSub:"Leçons 53 à 59 · si + futur, adverbes, conditionnel, entretien, discours rapporté, DELF A2",idSub:"Pelajaran 53–59 · si + futur, adverbia, kondisional, wawancara kerja, kalimat tidak langsung, DELF A2",color:"#7B2D45"}]}
 };
 
 /* =====================================================================
@@ -637,10 +637,10 @@ const HIDDEN=["culture","music","trends","spots","prep","itins","it"];
 function tabRoutes(){return PLAT()?["home","review","map","me"]:["home","path","review","stats","me"];}
 function tabOf(v){if(PLAT()){if(["path","lesson","bank","placement","start","classes","memo","adv"].includes(v))return "home";if(["provinces","facts","prov","game","catalog","cat","carte","ville","history","figures","quiz","favs"].includes(v))return "map";if(["stats","been","settings","friends","journal","dico"].includes(v))return "me";return v;}if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
 /* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
-const SUBS={home:[["home","Aventure"],["path","Programme"],["memo","Mémo"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["friends","Amis"],["journal","Journal"],["dico","Dictionnaire"],["stats","Statistiques"],["been","Lieux visités"],["settings","Réglages"]]};
+const SUBS={home:[["home","Aventure"],["path","Programme"],["memo","Mémo"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["journal","Mon histoire"],["stats","Statistiques"],["settings","Réglages"]]};
 function homeSubs(){const a=SUBS.home.slice();if(C&&C.code==="id"&&window.placementView)a.splice(3,0,["placement","Test de niveau"]);return a;}
 /* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
-function subOf(v){return ({adv:"home",carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",figures:"history",quiz:"history",lesson:"path",bank:"path",start:"home"})[v]||v;}
+function subOf(v){return ({friends:"journal",dico:"journal",been:"me",adv:"home",carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",figures:"history",quiz:"history",lesson:"path",bank:"path",start:"home"})[v]||v;}
 const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Aventure",adv:"Aventure",friends:"Amis",journal:"Journal de voyage",dico:"Dictionnaire",path:"Programme",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",memo:"Mémo",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Carnet",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),dev=DEV(),sv=subOf(ROUTE.v),base=t.tabsBase||t.tabs;
@@ -737,7 +737,9 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
 function subnav(items,cur){return '<nav class="subnav" aria-label="Sous-sections">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+(x[2]?'<span class="dotn">'+x[2]+'</span>':"")+'</button>').join("")+'</nav>';}
 function seg2(items,cur){return '<nav class="subnav sub2" aria-label="Rubriques">'+items.map(x=>'<button class="'+(x[0]===cur?"on":"")+'" data-act="tab" data-v="'+x[0]+'"'+(x[0]===cur?' aria-current="page"':"")+'>'+esc(x[1])+'</button>').join("")+'</nav>';}
 function belajarNav(cur){if(!PLAT()||cur==="review")return "";return subnav(homeSubs(),cur==="lesson"||cur==="bank"?"path":cur);}
-function sayaNav(cur){if(!PLAT())return "";return subnav(SUBS.me,cur).replace('class="subnav"','class="subnav keep"');}
+/* Carnet en 4 entrées : Mon carnet (dont Lieux visités), Mon histoire (journal, amis, dictionnaire de l'Aventure), Statistiques, Réglages */
+function sayaNav(cur){if(!PLAT())return "";const story=["journal","friends","dico"].includes(cur),g=story?"journal":cur==="been"?"me":cur;
+  return subnav(SUBS.me,g).replace('class="subnav"','class="subnav keep"')+(story?seg2([["journal","Journal"],["friends","Amis"],["dico","Dictionnaire"]],cur):"");}
 function jelajahNav(cur){const g=subOf(cur);let h=subnav(SUBS.map,g);
   if(["carte","map","provinces","facts","game"].includes(cur))h+=seg2([["map","Carte"],["provinces","Régions"],["facts","Chiffres"],["game","Jeu"]],cur==="carte"?"map":cur);
   else if(cur==="prep"||cur==="itins")h+=seg2([["prep","Avant de partir"],["itins","Itinéraires"]],cur);
@@ -755,7 +757,7 @@ const ISLW={sumatra:"Lake Toba",jawa:"Borobudur",kalimantan:"Bornean orangutan",
 function jelajah(){
   const isl=(ISLANDS.find(i=>i[0]===MAPZ)||[]),keys=MAPZ==="all"?null:isl[2];
   const earned=[...new Set(travelStages().filter(x=>x.done&&x.k).map(x=>x.k))];
-  let h=hero(K().nRegs,"Découvrir","La carte","h1")+jelajahNav("carte")+
+  let h=hero(K().nRegs,"Découvrir","Carte du pays","h1")+jelajahNav("carte")+
    '<section class="kb-map-pass notr"><div><b>'+esc(pTxt("Ton voyage d’apprentissage","Your learning journey","Perjalanan belajarmu"))+'</b><p class="small muted">'+esc(pTxt("Les contours verts signalent les régions associées à des unités terminées. Toutes les régions restent à découvrir librement.","Green outlines mark regions linked to completed units. Explore all regions freely.","Garis hijau menandai wilayah terkait unit selesai. Semua wilayah bebas dijelajahi."))+'</p></div><button class="btn sm" data-act="tab" data-v="me">'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+' →</button></section>'+
    '<div class="mapstage" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],sel:MAPSEL,hl:keys,cls:"draw",been:beenProv(),earned}).replace(/<\/svg>$/,'<g class="mlabels"></g><g class="mpins"></g></svg>')+
    '<div class="mtop"><div class="mchips" role="tablist" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'">'+esc(x[1])+'</button>').join("")+'</div></div>'+
@@ -1288,7 +1290,16 @@ function deEmoji(root){
     const html=esc(n.nodeValue).replace(EMO_RE,(m,e)=>{const k=EMAP[e];return k?ik(k,"i-"+k)+(/\s$/.test(m)?" ":""):"";});
     const sp=document.createElement("kb-i");sp.innerHTML=html;p.replaceChild(sp,n);});
 }
-const deObs=new MutationObserver(()=>{deObs.disconnect();deEmoji(document.getElementById("app"));deEmoji(document.getElementById("barR"));deEmoji(document.getElementById("nav"));obsOn();});
+/* typographie française : espace insécable avant ? ! ; : et dans les guillemets « », pour que la ponctuation
+   ne se retrouve jamais seule en début de ligne. Interface française, et contenus en français dans les autres interfaces. */
+const TYPO_RE=/ ([?!;:»])|(«) /g;
+function frTypo(root){
+  if(!root)return;const all=UIL==="fr",w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode,v=n.nodeValue;if(v.indexOf(" ")<0||!/ [?!;:»]|« /.test(v))continue;const pe=n.parentElement;if(!pe||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(pe.tagName))continue;
+    const lg=pe.closest("[lang]"),l=lg&&lg!==document.documentElement?lg.getAttribute("lang"):"";if(!(l?/^fr/i.test(l):all))continue;
+    const nv=v.replace(TYPO_RE,(m,p,q)=>p?(p===":"||p==="»"?"\u00a0":"\u202f")+p:q+"\u00a0");if(nv!==v)n.nodeValue=nv;}
+}
+const deObs=new MutationObserver(()=>{deObs.disconnect();frTypo(document.getElementById("app"));deEmoji(document.getElementById("app"));deEmoji(document.getElementById("barR"));deEmoji(document.getElementById("nav"));obsOn();});
 function obsOn(){["app","barR","nav"].forEach(id=>{const el=document.getElementById(id);if(el)deObs.observe(el,{childList:true,subtree:true,characterData:true});});}
 obsOn();
 
@@ -1432,7 +1443,9 @@ async function switchCourse(code){
   try{history.replaceState(null,"","#home");}catch(e){}
   save();lswRender();
   await loadCourse(code);go("home");toast((UIL==="fr"?"Tu apprends maintenant le ":UIL==="id"?"Sekarang belajar bahasa ":"Now learning ")+(UIL==="fr"?LN(code)[0].toLowerCase():UIL==="id"?LN(code)[1]:LN(code)[0]));}
-function itemTitle(id){const L=LESSONS[id];if(L?.kind==="pre")return pLoc(window.KBPED.lessons[id].title);if(L)return (L.kind==="jalan"?L.num+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
+/* numéro affiché : l'A2 de français suit l'A1 (leçons 25 à 59) ; les identifiants F36-F70 ne changent pas */
+function dnum(L){return L&&C&&C.code==="fr"&&L.kind==="jalan"&&L.num>=36?L.num-11:L&&L.num;}
+function itemTitle(id){const L=LESSONS[id];if(L?.kind==="pre")return pLoc(window.KBPED.lessons[id].title);if(L)return (L.kind==="jalan"?dnum(L)+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
 function itemDone(it){
@@ -1689,7 +1702,7 @@ function carnet(){
   let m='<header class="chead"><div class="chfig">'+heroFig(h||{s:1,c:"rgba(255,255,255,.5)"})+'</div><div class="cht"><span class="eyebrow">Mon carnet</span><h1 class="notr">'+esc(h?heroName():P.name)+'</h1>'+
      '<p class="small">'+esc((h?"Voyage avec "+P.name+" · ":"")+"Niveau "+cur)+'</p><button class="chbtn" data-act="heroopen">'+(h?"Modifier mon personnage":"Créer mon personnage")+'</button></div>'+
      '<button class="chset" data-act="tab" data-v="settings" aria-label="Réglages" title="Réglages">'+ik("user")+'</button>'+
-     '<div class="chstats"><div><b>'+s.cur+'</b><span>jour'+(s.cur>1?"s":"")+' de suite</span></div><div><b>'+P.xp+'</b><span>XP</span></div><div><b>'+wordsLearned()+'</b><span>mots</span></div><div><b>'+lessonsDone()+'</b><span>leçons</span></div></div></header>'+sayaNav("me")+(window.advCarnet?advCarnet():"")+travelCard();
+     '<div class="chstats"><div><b>'+s.cur+'</b><span>jour'+(s.cur>1?"s":"")+' de suite</span></div><div><b>'+P.xp+'</b><span>XP</span></div><div><b>'+wordsLearned()+'</b><span>mots</span></div><div><b>'+lessonsDone()+'</b><span>leçons</span></div></div></header>'+sayaNav("me")+(window.advCarnet?advCarnet():"")+travelCard()+'<button class="hrow" data-act="tab" data-v="been"><span class="ico">'+ik("pin")+'</span><span class="t"><b>Lieux visités</b><span class="small muted">Tes vrais voyages : lieux visités et plats goûtés</span></span><span class="go">›</span></button>';
   const sv=C.lessonIds.filter(id=>lessonState(id)==="seen").length,sd=lessonsDone(),sm=lessonsMastered();
   m+='<section class="card plain"><h3>Ma progression</h3><div class="lstates"><span><b>'+sv+'</b> en cours</span><span><b>'+sd+'</b> terminée'+(sd>1?"s":"")+'</span><span><b>'+sm+'</b> maîtrisée'+(sm>1?"s":"")+'</span></div><p class="small muted">Maîtrisée : au moins '+MASTER+' % de bonnes réponses du premier coup aux questions qui valident la leçon.</p><div class="cefr">'+cs.map(x=>{const pc=x.n?Math.round(100*x.d/x.n):0;
      return '<div class="cf'+(x.l===cur?" cur":"")+(x.n?"":" off")+'"><b>'+esc(levelLabel(x.l))+'</b><div class="meter'+(pc===100?" green":"")+'"><i style="width:'+pc+'%"></i></div><span class="small muted">'+(x.n?x.d+" / "+x.n:"Bientôt")+'</span></div>';}).join("")+'</div></section>';
@@ -1833,7 +1846,7 @@ function itemBtn0(it){
   if(it.type==="soon")return '<div class="lesson soon"><span class="num">'+it.id+'</span><span class="t">'+esc(it.title)+'</span><span class="state">'+t.soon+'</span></div>';
   const done=itemDone(it);
   if(it.type==="lesson"){const L=LESSONS[it.id];
-    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(L.num||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+((sb=>sb?'<br><span class="muted small sub2">'+esc(sb)+'</span>':"")(lessonSub(L)))+'</span><span class="state">'+(()=>{const s=lessonState(it.id);return s==="master"?(t.masterLbl||"★ Maîtrisée"):s==="done"?t.doneLbl:s==="seen"?t.contLbl:t.goLbl;})()+'</span></button>';}
+    return '<button class="lesson'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">'+(dnum(L)||it.id)+'</span><span class="em">'+L.emoji+'</span><span class="t">'+esc(L.title)+((sb=>sb?'<br><span class="muted small sub2">'+esc(sb)+'</span>':"")(lessonSub(L)))+'</span><span class="state">'+(()=>{const s=lessonState(it.id);return s==="master"?(t.masterLbl||"★ Maîtrisée"):s==="done"?t.doneLbl:s==="seen"?t.contLbl:t.goLbl;})()+'</span></button>';}
   if(it.type==="recap"){const L=LESSONS[it.id];
     return '<button class="lesson recap'+(done?" done":"")+'" data-act="open" data-id="'+it.id+'"><span class="num">🔁</span><span class="t">'+esc(L.short)+'<br><span class="muted small sub2">Quick review before you go on</span></span><span class="state">'+(done?t.doneLbl:"Réviser →")+'</span></button>';}
   if(it.type==="exam"){const L=LESSONS[it.id],st=P.L[it.id],best=st&&st.best!=null?st.best:null;
@@ -2218,7 +2231,7 @@ function gram(){
   const I=(fr,id)=>L.kbId?id:fr,ped=window.KBPED.lessons[L.id];
   let b="";
   if(st.step===0){
-    b='<span class="eyebrow">'+esc(I(GTY[L.type]||"",({g:"Tata bahasa",v:"Kosakata",m:"Misi"})[L.type]||""))+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(L.num+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
+    b='<span class="eyebrow">'+esc(I(GTY[L.type]||"",({g:"Tata bahasa",v:"Kosakata",m:"Misi"})[L.type]||""))+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(dnum(L)+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
       (ped?pedGoal(ped)+pedRule(ped):'<div class="gobj"><span class="eyebrow">'+I("Objectif · Goal","Tujuan belajar")+'</span><p>'+hf(L.goal)+'</p></div>')+
       (ped?'<details class="kbped-reference notr"><summary>'+esc(pTxt("Plan et vocabulaire de référence","Lesson plan and reference vocabulary","Rencana dan kosakata pelajaran"))+'</summary>':'')+'<h3>'+I("Dans cette leçon","Dalam pelajaran ini")+'</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b><span class="muted small"> · '+hf(s.en)+'</span></li>').join("")+(L.story?'<li><b>'+I("L'histoire","Dialog")+'</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>'+I("Bilan","Evaluasi")+'</b><span class="muted small"> · '+(L.bilan||[]).length+I(" questions, "," soal, ")+gNeed(L)+I(" pour valider"," benar untuk lulus")+'</span></li></ol>'+
       (L.words&&L.words.length?'<h3>'+I("Les mots de la leçon","Kosakata pelajaran")+'</h3>'+(L.kbId?'<p class="small muted">Dengarkan audio; panduan pelafalan hanya perkiraan.</p>':"")+gTable([L.kbId?["Bahasa Prancis","Bahasa Indonesia","Perkiraan pelafalan"]:["Français","English","On prononce"]].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"")+(ped?"</details>":"");}
@@ -2280,7 +2293,7 @@ function memoView(){
       return '<h2 class="memou">'+esc(pathUnitTitle(u))+'</h2><div class="stack">'+ls_.map(L=>{const done=P.L[L.id]&&P.L[L.id].done;
         const body=L.kind==="gram"?L.steps.map(s=>'<h4>'+hf(s.t)+'</h4>'+(s.rule?'<div class="grule">'+hf(s.rule)+'</div>':"")+gTable(s.table)+(s.note?(Array.isArray(s.note[0])?s.note:[s.note]).map(gNote).join(""):"")).join("")
           :(L.notes||[]).concat((L.more||[]).filter(n=>n.t)).map(n=>'<h4>'+esc(n.t)+'</h4><div class="grule">'+n.h+'</div>').join("");
-        return '<details class="memo'+(done?" done":"")+'"><summary><span class="mnum">'+L.num+'</span><span><b>'+esc(pathLessonInfo(L)[0])+'</b>'+(pathLessonInfo(L)[1]?'<span class="small muted"> · '+esc(pathLessonInfo(L)[1])+'</span>':"")+'</span>'+(done?ik("check"):"")+'</summary><div class="memob">'+body+'</div></details>';}).join("")+'</div>';}).join("");}
+        return '<details class="memo'+(done?" done":"")+'"><summary><span class="mnum">'+dnum(L)+'</span><span><b>'+esc(pathLessonInfo(L)[0])+'</b>'+(pathLessonInfo(L)[1]?'<span class="small muted"> · '+esc(pathLessonInfo(L)[1])+'</span>':"")+'</span>'+(done?ik("check"):"")+'</summary><div class="memob">'+body+'</div></details>';}).join("")+'</div>';}).join("");}
   else if(MEMO==="c")h+='<p class="small muted">Le présent des verbes du niveau A1. Touche un verbe pour l\'écouter.</p><div class="conjg">'+CONJ.map(v=>'<div class="cj"><button class="cjh" data-act="say" data-t="'+esc(v[0])+'"><b>'+esc(v[0])+'</b><span class="small muted">'+esc(v[1])+'</span></button><table>'+v[2].map((f,i)=>{const pr=PRONS[i].split(" / ")[0],el=/^[aeéèiouh]/i.test(f)&&i===0,full=(v[0].startsWith("s")&&v[0].includes(" ")||v[0].startsWith("s'")?(i===0?"je ":i===1?"tu ":i===2?"il ":i===3?"nous ":i===4?"vous ":"ils ")+f:(el?"j'":pr+" ")+f);return '<tr><td class="muted">'+esc(PRONS[i])+'</td><td><b>'+esc(f)+'</b></td><td><button class="say" data-act="say" data-t="'+esc(full)+'" aria-label="Écouter">'+ik("spk")+'</button></td></tr>';}).join("")+'</table></div>').join("")+'</div>';
   else if(MEMO==="a")h+='<p class="small muted">En indonésien, le verbe ne se conjugue pas : le sens change avec les affixes ajoutés à la racine.</p><div class="stack">'+AFFIX.map(a=>'<div class="card plain afx"><b class="afx-h">'+esc(a[0])+'</b><p>'+esc(a[1])+'</p><p class="small muted">'+esc(a[2])+'</p></div>').join("")+'</div>';
   else{h+=memoUnits().map(u=>{const ws=[].concat(...u.items.filter(i=>i.type==="lesson").map(i=>(LESSONS[i.id].words||[])));if(!ws.length)return "";
@@ -2329,7 +2342,7 @@ function jalan(){
   if(!st.seen.includes(st.step))st.seen.push(st.step);
   let b="";
   /* Français : ordre d'un manuel. 0 objectifs + mots, 1 règle, 2 dialogue, 3 exercices, 4 défi, 5 bilan. */
-  const S=F?[-1,1,0,2,3,4][st.step]:st.step,hd=hero(L.review?"🔁":String(L.num),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+L.num)+" · "+L.level,esc(L.title)+" "+L.emoji);
+  const S=F?[-1,1,0,2,3,4][st.step]:st.step,hd=hero(L.review?"🔁":String(dnum(L)),(L.review?T2("Ulangan · Révision","Révision · Review"):T2("Pelajaran ","Leçon ")+dnum(L))+" · "+L.level,esc(L.title)+" "+L.emoji);
   if(S===-1){
     b=unitVig(L.unit,"lhero")+hd+(L.goal?'<p class="muted">'+esc(L.goal)+'</p>':"")+'<!--goal-->'+
       (L.cando&&L.cando.length?'<div class="box blue"><h3>🎯 '+(L.review?'In this review':'In this lesson, you will learn to')+'</h3><ul class="clean">'+L.cando.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul></div>':"")+
@@ -2370,7 +2383,7 @@ function jalan(){
        !active&&!L.review?'<div class="box"><p class="small muted">'+(E?'🌊 From lesson '+JWAVE+', the second wave starts: each day you\'ll also go back over an earlier lesson, translating from English into '+(F?'French':'Indonesian')+'.':'🌊 À partir de la leçon '+JWAVE+', la deuxième vague commence : chaque jour, tu reprendras aussi une ancienne leçon en traduisant du français vers l\'indonésien.')+'</p></div>':"");
   }else{
     const sc=firstTry(id,"quiz"),n=(L.quiz||[]).length,nx=nextAfter(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
-    const pending=jalanPending(id),done=st.done,status=done?(L.review?T2("Ulangan selesai!","Révision terminée !"):T2("Pelajaran "+L.num+" selesai!","Leçon "+L.num+" terminée !")):jalanLabel(pending?"pending":"ready");
+    const pending=jalanPending(id),done=st.done,status=done?(L.review?T2("Ulangan selesai!","Révision terminée !"):T2("Pelajaran "+dnum(L)+" selesai!","Leçon "+dnum(L)+" terminée !")):jalanLabel(pending?"pending":"ready");
     b='<span class="eyebrow">'+esc(done?t.endEb:jalanLabel("ready"))+'</span><div class="badge"><span class="medal">'+(done?(n&&sc===n?"🥇":sc>=n-1?"🥈":"🥉"):"○")+'</span><div><h2>'+esc(status)+'</h2><p class="muted">'+sc+' / '+n+' '+esc(t.rightFirst)+'</p></div></div>'+
       (pending?'<div class="box yellow"><p>'+esc(jalanLabel(pending==="retry"?"retry":"help"))+'</p></div>':"")+
       '<div class="tiles sum"><div class="tile"><b>+'+(st.xpg||0)+'</b><span>'+esc(t.sumXp)+'</span></div><div class="tile"><b>'+Math.max(1,Math.round((st.sec||0)/60))+' '+t.min+'</b><span>'+esc(t.sumTime)+'</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(t.sumWords)+'</span></div></div>'+
@@ -2447,7 +2460,7 @@ function bankTitle(key){const m=key.split("-");
   if(m[0]==="test"){const u=C.units.find(x=>x.n===+m[1]);return ["🧪","Tes akhir unit "+m[1],u.name+" · "+(TESTS[m[1]]||[]).length+" questions · objectif 80 %"];}
   if(m[0]==="kilat")return ["⚡","Kuis kilat",+m[1]===1?"Révision express de l'unité 1 · 8 questions":"Révision express, unités 1 à "+m[1]+" · 8 questions"];
   const L=C.levels.find(l=>l.key===m[1]);return ["🎓","Ujian akhir "+m[1].toUpperCase(),"Examen final du niveau · "+L.sub+" · 20 questions"];}
-function lessonLabel(id){const L=LESSONS[id];return L?"Leçon "+(L.num||id)+" · "+L.title:"";}
+function lessonLabel(id){const L=LESSONS[id];return L?"Leçon "+(dnum(L)||id)+" · "+L.title:"";}
 function bankView(){
   const key=ROUTE.id,kind=key.split("-")[0],tt=tstate(key),qs=tt.pick.map(qref),n=qs.length,immediate=kind==="kilat";
   const answered=Object.keys(tt.ans).length,right=qs.filter((x,i)=>tt.ans[i]===x.q[2]).length,finished=immediate?answered===n:tt.sub;

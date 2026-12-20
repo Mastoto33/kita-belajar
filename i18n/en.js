@@ -491,6 +491,7 @@ const s = {
 "Carte": "Map",
 "Histoire": "History",
 "Mes favoris": "My favourites",
+"Mon histoire": "My story", "Carte du pays": "Country map", "Tes vrais voyages : lieux visités et plats goûtés": "Your real trips: places visited and dishes tasted",
 "Mon carnet": "My notebook",
 "Statistiques": "Statistics",
 "Lieux visités": "Places visited",

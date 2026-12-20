@@ -409,6 +409,7 @@ const s = {
 "Carte": "Peta",
 "Histoire": "Sejarah",
 "Mes favoris": "Favorit saya",
+"Mon histoire": "Ceritaku", "Carte du pays": "Peta negara", "Tes vrais voyages : lieux visités et plats goûtés": "Perjalanan nyatamu: tempat yang dikunjungi dan hidangan yang dicicipi",
 "Mon carnet": "Buku saya",
 "Statistiques": "Statistik",
 "Lieux visités": "Tempat dikunjungi",
