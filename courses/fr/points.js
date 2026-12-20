@@ -46,6 +46,8 @@ P("fr.on","A2","gram",["Le pronom on","The pronoun on","Pronomina on"],["F37","F
 P("fr.pronominaux-passe","A2","conj",["Les pronominaux au passé composé","Reflexive verbs in the passé composé","Verba refleksif dalam passé composé"],["F38","F42"]);
 P("fr.comparer-quantites","A2","gram",["Comparer : plus de, autant, meilleur, mieux","Comparing: plus de, autant, meilleur, mieux","Membandingkan: plus de, autant, meilleur, mieux"],["F41","F42"]);
 P("fr.pronoms-complements","A2","gram",["Les pronoms le, la, les, lui, leur","Object pronouns le, la, les, lui, leur","Kata ganti objek le, la, les, lui, leur"],["F39","F40","F42","F63"]);
+P("fr.exclamation","A2","gram",["L'exclamation : quel, que, comme","Exclamations: quel, que, comme","Kalimat seru: quel, que, comme"],["F43","F49"]);
+P("fr.tout","A2","gram",["Tout, toute, tous, toutes","Tout, toute, tous, toutes","Tout, toute, tous, toutes"],["F44","F49"]);
 P("fr.imparfait","A2","conj",["L'imparfait","The imparfait","Imparfait"],["F43","F44"]);
 P("fr.imparfait-passe-compose","A2","conj",["Imparfait ou passé composé","Imparfait or passé composé","Imparfait atau passé composé"],["F45","F49","F59"]);
 P("fr.conditionnel","A2","conj",["Le conditionnel : politesse, conseil, souhait","The conditional: politeness, advice, wishes","Kondisional: sopan santun, saran, harapan"],["F46","F66"]);
@@ -53,7 +55,7 @@ P("fr.y-en","A2","gram",["Les pronoms y et en","The pronouns y and en","Kata gan
 P("fr.futur-simple","A2","conj",["Le futur simple","The futur simple","Futur simple"],["F50","F56"]);
 P("fr.superlatif","A2","gram",["Le superlatif","The superlative","Superlatif"],["F51","F56"]);
 P("fr.relatifs","A2","gram",["Les relatifs qui, que, où","Relative pronouns qui, que, où","Kata ganti relatif qui, que, où"],["F52","F54","F56"]);
-P("fr.negations","A2","gram",["Ne… plus, jamais, rien, personne, que","Ne… plus, jamais, rien, personne, que","Negasi ne… plus, jamais, rien, personne, que"],["F36","F54","F43","F55","F56"]);
+P("fr.negations","A2","gram",["Ne… plus, jamais, rien, personne, que","Ne… plus, jamais, rien, personne, que","Negasi ne… plus, jamais, rien, personne, que"],["F36","F54","F55","F56"]);
 P("fr.opinion","A2","com",["Donner son opinion","Giving your opinion","Menyampaikan pendapat"],["F53"]);
 P("fr.reclamer-ecrire","A2","com",["Écrire un message formel, faire une réclamation","Formal writing and complaints","Menulis pesan resmi dan menyampaikan keluhan"],["F62","F55","F63"]);
 P("fr.temps-duree","A2","gram",["Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans (penanda waktu)"],["F57","F52","F63"]);
