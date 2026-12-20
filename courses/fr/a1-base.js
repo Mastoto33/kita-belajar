@@ -10,7 +10,7 @@
 /* lecture des questions : engine/exercices.js (types T:, R:, A:, E:, X: et « ~ » décrits dans docs/format-lecon.md §4) */
 function Q(s){return window.KBX.parse(s);}
 const TY={g:"Grammar",v:"Vocabulary",m:"Mission"};
-window.G=function(o){o.kind="gram";o.id="FA"+o.num;o.level=o.level||"A1";o.emoji="";
+window.G=function(o){o.kind="gram";o.id=o.id||"FA"+o.num;o.level=o.level||"A1";o.emoji="";
   o.sub=TY[o.type]+" · "+o.en+" · "+o.min+" min";
   o.words=(o.words||[]).map(w=>["",w[0],w[1],w[2]||""]);
   o.steps.forEach((s,i)=>{if(s.ex)o["x"+i]=s.ex[2].map(Q);});

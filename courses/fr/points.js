@@ -30,19 +30,22 @@ P("fr.possessifs-demonstratifs","A1","gram",["Possessifs et démonstratifs","Pos
 P("fr.ville-nourriture","A1","lex",["La ville, la nourriture et les quantités","Town, food and quantities","Kota, makanan, dan jumlah"],["FA17","FA18"]);
 P("fr.heure-date","A1","lex",["L'heure et la date","Time and date","Jam dan tanggal"],["FA17"]);
 // A1 · unité 204
-P("fr.verbes-ir-re","A1","conj",["Les verbes en -ir et en -re au présent","-ir and -re verbs in the present","Kata kerja berakhiran -ir dan -re (kala kini)"],["FA19","F37"]);
+P("fr.verbes-ir-re","A1","conj",["Les verbes en -ir et en -re au présent","-ir and -re verbs in the present","Kata kerja berakhiran -ir dan -re (kala kini)"],["FA19"]);
 P("fr.modaux","A1","conj",["Pouvoir, vouloir, devoir","Pouvoir, vouloir, devoir","Pouvoir, vouloir, devoir (bisa, mau, harus)"],["FA20"]);
 P("fr.pronominaux","A1","conj",["Les verbes pronominaux","Reflexive verbs","Kata kerja refleksif"],["FA21","F38"]);
 P("fr.toniques-comparaison","A1","gram",["Pronoms toniques et comparaison","Stressed pronouns and comparison","Kata ganti penekanan dan perbandingan"],["FA22","F41"]);
-P("fr.routine-loisirs-meteo","A1","lex",["La routine, les loisirs et la météo","Routine, hobbies and weather","Rutinitas, hobi, dan cuaca"],["FA23","F38"]);
+P("fr.routine-loisirs-meteo","A1","lex",["La routine, les loisirs et la météo","Routine, hobbies and weather","Rutinitas, hobi, dan cuaca"],["FA23"]);
 P("fr.proposer","A1","com",["Proposer, accepter, refuser","Suggesting, accepting, declining","Mengajak, menerima, menolak"],["FA24"]);
 // A1 · unité 205
-P("fr.passe-compose","A1","conj",["Le passé composé avec avoir","Passé composé with avoir","Passé composé dengan avoir"],["FA25","F36","F42"]);
-P("fr.passe-compose-etre","A1","conj",["Le passé composé avec être","Passé composé with être","Passé composé dengan être"],["FA26","F39","F42","F59"]);
+P("fr.passe-compose","A1","conj",["Le passé composé avec avoir","Passé composé with avoir","Passé composé dengan avoir"],["FA25","F42"]);
+P("fr.passe-compose-etre","A1","conj",["Le passé composé avec être","Passé composé with être","Passé composé dengan être"],["FA26","F38","F42","F59"]);
 P("fr.venir-de-en-train-de","A1","conj",["Venir de, être en train de","Recent past and actions in progress","Venir de (baru saja) dan être en train de (sedang)"],["FA27"]);
 P("fr.raconter","A1","com",["Raconter dans l'ordre : d'abord, ensuite, enfin","Telling events in order: d'abord, ensuite, enfin","Bercerita berurutan: d'abord, ensuite, enfin"],["FA28"]);
 // A2 · unités 206 à 210
-P("fr.pronoms-complements","A2","gram",["Les pronoms le, la, les, lui, leur","Object pronouns le, la, les, lui, leur","Kata ganti objek le, la, les, lui, leur"],["F40","F42","F63"]);
+P("fr.on","A2","gram",["Le pronom on","The pronoun on","Pronomina on"],["F37","F42"]);
+P("fr.pronominaux-passe","A2","conj",["Les pronominaux au passé composé","Reflexive verbs in the passé composé","Verba refleksif dalam passé composé"],["F38","F42"]);
+P("fr.comparer-quantites","A2","gram",["Comparer : plus de, autant, meilleur, mieux","Comparing: plus de, autant, meilleur, mieux","Membandingkan: plus de, autant, meilleur, mieux"],["F41","F42"]);
+P("fr.pronoms-complements","A2","gram",["Les pronoms le, la, les, lui, leur","Object pronouns le, la, les, lui, leur","Kata ganti objek le, la, les, lui, leur"],["F39","F40","F42","F63"]);
 P("fr.imparfait","A2","conj",["L'imparfait","The imparfait","Imparfait"],["F43","F44"]);
 P("fr.imparfait-passe-compose","A2","conj",["Imparfait ou passé composé","Imparfait or passé composé","Imparfait atau passé composé"],["F45","F49","F59"]);
 P("fr.conditionnel","A2","conj",["Le conditionnel : politesse, conseil, souhait","The conditional: politeness, advice, wishes","Kondisional: sopan santun, saran, harapan"],["F46","F66"]);
@@ -50,7 +53,7 @@ P("fr.y-en","A2","gram",["Les pronoms y et en","The pronouns y and en","Kata gan
 P("fr.futur-simple","A2","conj",["Le futur simple","The futur simple","Futur simple"],["F50","F56"]);
 P("fr.superlatif","A2","gram",["Le superlatif","The superlative","Superlatif"],["F51","F56"]);
 P("fr.relatifs","A2","gram",["Les relatifs qui, que, où","Relative pronouns qui, que, où","Kata ganti relatif qui, que, où"],["F52","F54","F56"]);
-P("fr.negations","A2","gram",["Ne… jamais, rien, personne, que","Ne… jamais, rien, personne, que","Negasi ne… jamais, rien, personne, que"],["F54","F43","F55","F56"]);
+P("fr.negations","A2","gram",["Ne… plus, jamais, rien, personne, que","Ne… plus, jamais, rien, personne, que","Negasi ne… plus, jamais, rien, personne, que"],["F36","F54","F43","F55","F56"]);
 P("fr.opinion","A2","com",["Donner son opinion","Giving your opinion","Menyampaikan pendapat"],["F53"]);
 P("fr.reclamer-ecrire","A2","com",["Écrire un message formel, faire une réclamation","Formal writing and complaints","Menulis pesan resmi dan menyampaikan keluhan"],["F62","F55","F63"]);
 P("fr.temps-duree","A2","gram",["Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans (penanda waktu)"],["F57","F52","F63"]);

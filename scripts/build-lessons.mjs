@@ -44,7 +44,7 @@ console.log('leçons', Object.keys(L).length, 'unités', Object.keys(byUnit).len
 // Parcours de français « En route » (courses/fr/route-wNN.js) : même découpage, contenu déjà en anglais + français.
 {
   const D2 = 'courses/fr', OUT2 = D2 + '/dist';
-  const f2 = fs.existsSync(D2) ? fs.readdirSync(D2).filter(f => /^a1-base\.js$/.test(f)).concat(fs.readdirSync(D2).filter(f => /^a1-u\d+\.js$/.test(f)).sort(), fs.readdirSync(D2).filter(f => /^route-w\d+\.js$/.test(f)).sort()).concat(['route-extra.js'].filter(f => fs.existsSync(D2 + '/' + f))) : [];
+  const f2 = fs.existsSync(D2) ? fs.readdirSync(D2).filter(f => /^a1-base\.js$/.test(f)).concat(fs.readdirSync(D2).filter(f => /^a[12]-u\d+\.js$/.test(f)).sort(), fs.readdirSync(D2).filter(f => /^route-w\d+\.js$/.test(f)).sort()).concat(['route-extra.js'].filter(f => fs.existsSync(D2 + '/' + f))) : [];
   if (f2.length) {
     const c2 = { LESSONS: {}, TESTS: {} }; c2.window = c2; vm.createContext(c2);
     vm.runInContext(fs.readFileSync('engine/exercices.js', 'utf8'), c2, { filename: 'engine/exercices.js' }); // lecture des questions (KBX.parse)
