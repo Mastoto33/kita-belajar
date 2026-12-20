@@ -322,9 +322,10 @@ async function loadCourse(code){
 /* ---------- leçons chargées au fil de l'avancée : un résumé de toutes au départ (courses/id/dist/index.js),
    le contenu complet d'une unité seulement quand on en a besoin (courses/id/dist/uNNN.js) ---------- */
 function applyFrIdUnit(lessons){
-  const patches=window.KB_FR_ID_U201||{};
+  /* unité 201 : local-id-u201.js (pilote) ; unités suivantes : local-id-uNNN.js (window.KB_FR_ID) */
+  const patches=Object.assign({},window.KB_FR_ID_U201||{},window.KB_FR_ID||{});
   for(const [id,entries] of Object.entries(patches)){
-    const L=lessons[id];if(!L||L.unit!==201||L.kbId)continue;
+    const L=lessons[id];if(!L||L.kbId)continue;
     const edits=[];let valid=true;
     for(const [path,source,target] of entries){
       const obj=path.slice(0,-1).reduce((x,k)=>x?.[k],L),key=path[path.length-1];
@@ -349,7 +350,7 @@ function applyPedagogy(lessons){
 }
 function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();const course=C;
   return UNITLOAD[u]||(UNITLOAD[u]=loadScript(course.lazy+u+".js").then(()=>{
-    if(course.code==="fr"&&course.LL==="id"&&u===201)applyFrIdUnit(course.L);
+    if(course.code==="fr"&&course.LL==="id")applyFrIdUnit(course.L);
     applyPedagogy(course.L);
   }).catch(e=>{delete UNITLOAD[u];throw e;}));
 }
@@ -435,7 +436,7 @@ const HUB={
   fr:{country:"France",lang:"Français",sub:"Le français · France",cta:"Commencer le français",figs:[["A1 → A2","niveaux"],["63","leçons"],["20 à 30 min","par leçon"]],
     offer:[["book","Une leçon = un point de grammaire : la règle, un tableau, des exercices corrigés"],["chat","Une histoire de la vie en France, avec ton propre personnage"],["review","Des révisions espacées pour retenir les mots"],["pin","En plus : la carte et la culture des 18 régions"]]}};
 /* langue des explications : celle de l'interface pour l'indonésien (français ou anglais), l'anglais pour le français */
-function explLang(c){return c==="fr"?(UIL==="id"?"Unit 1: penjelasan dalam bahasa Indonesia. Unit berikutnya: bahasa Inggris.":"Explications en anglais"):UIL==="en"?"Explications en anglais":"Explications en français";}
+function explLang(c){return c==="fr"?(UIL==="id"?"Unit 1–2: penjelasan dalam bahasa Indonesia. Unit berikutnya: bahasa Inggris.":"Explications en anglais"):UIL==="en"?"Explications en anglais":"Explications en français";}
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
