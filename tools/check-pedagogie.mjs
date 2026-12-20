@@ -46,6 +46,13 @@ for(const id of pilots.filter(id=>id.startsWith('FA'))){
  for(const sec of ['bilan','comp',...old.steps.map((_,i)=>'x'+i)])for(const [i,q] of old[sec].entries())assert.equal(L[sec][i][2],q[2],id+' '+sec+' '+i+' index');
  assert.deepEqual(JSON.parse(JSON.stringify(L.words.map(w=>w[1]))),old.words.map(w=>w[1]));
 }
+// Explications indonésiennes des unités suivantes (local-id-uNNN.js) : chaque leçon traduite doit s'appliquer en entier.
+for(const f of fs.readdirSync('courses/fr').filter(f=>/^local-id-u2\d\d\.js$/.test(f)&&f!=='local-id-u201.js')){
+ const u=f.match(/u(\d+)/)[1];sandbox.LESSONS={};sandbox.TESTS={};sandbox.KB_FR_ID={};sandbox.KB_FR_ID_U201={};
+ run('courses/fr/dist/index.js');run('courses/fr/dist/u'+u+'.js');run('courses/fr/'+f);
+ sandbox.applyFrIdUnit(sandbox.LESSONS);
+ for(const id of Object.keys(sandbox.KB_FR_ID))assert.ok(sandbox.LESSONS[id].kbId,f+' : '+id+' ne s\'applique pas (texte source modifié ?)');
+}
 sandbox.LESSONS={};sandbox.TESTS={};run('courses/id/dist/index.js');run('courses/id/dist/u101.js');
 for(const id of pilots.filter(id=>id.startsWith('J')))assert.ok(sandbox.LESSONS[id]&&!sandbox.LESSONS[id].stub&&sandbox.LESSONS[id].unit===101);
 const pedFn=app.slice(app.indexOf('function applyPedagogy('),app.indexOf('function loadUnit(',app.indexOf('function applyPedagogy(')));
