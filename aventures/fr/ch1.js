@@ -7,9 +7,10 @@
 KBADV.add({
 course: "fr", id: "fr-c1",
 title: ["Bienvenue à Paris", "Welcome to Paris", "Selamat datang di Paris"],
-after: ["Demain matin, café avec Léa et son ami Hugo : c'est la leçon 4, déjà ouverte dans le Programme. Le chapitre 2 est en cours d'écriture.",
-  "Tomorrow morning, coffee with Léa and her friend Hugo: that's lesson 4, already open in the Programme. Chapter 2 is being written.",
-  "Besok pagi, ngopi bersama Léa dan temannya, Hugo: itu pelajaran 4, sudah terbuka di Program. Bab 2 sedang ditulis."],
+city: { k: "paris", n: "Paris", lon: 2.35, lat: 48.86, prov: "FR-IDF" },
+after: ["Demain, premier vrai jour à Paris : un café, une librairie… et une rencontre.",
+  "Tomorrow, the first real day in Paris: a café, a bookshop… and a new friend.",
+  "Besok, hari pertama yang sebenarnya di Paris: kafe, toko buku… dan teman baru."],
 alias: { "Léa": "lea", "M. Petit": "petit", "L'agent": "agent" },
 npcs: {
   lea: { n: "Léa", voice: "lea", look: { s: 1, c: "#C8102E" },
@@ -30,6 +31,13 @@ npcs: {
     mem: [{ if: "petit_ok", t: ["Tu lui as dit que tu étais {indonésien|indonésienne}, de Yogyakarta.", "You told him you're Indonesian, from Yogyakarta.", "Kamu bilang kamu orang Indonesia, dari Yogyakarta."] }] },
   voyageuse: { n: ["Une voyageuse", "A traveller", "Seorang penumpang"], voice: "ayu", look: { s: 1, c: "#E07A2E" },
     role: ["Devant toi dans la file", "Ahead of you in the queue", "Di depanmu dalam antrean"], bio: ["", "", ""] },
+  thomas: { n: "Thomas", voice: "hugo", look: { s: 0, c: "#2F8F6B" },
+    role: ["Un Parisien rencontré à Roissy", "A Parisian met at Roissy", "Orang Paris yang ditemui di Roissy"],
+    bio: ["Il rentre d'un voyage en Asie et se souvient de son premier jour perdu à Jakarta. Alors il aide volontiers les voyageurs égarés.",
+      "He's back from a trip to Asia and remembers his own first lost day in Jakarta. So he gladly helps lost travellers.",
+      "Dia baru pulang dari Asia dan ingat hari pertamanya yang membingungkan di Jakarta. Jadi dia senang membantu pelancong yang tersesat."],
+    likes: [["les voyages", "travel", "jalan-jalan"], ["le café", "coffee", "kopi"]],
+    says: { s: "Bienvenue à Paris !", tr: ["", "Welcome to Paris!", "Selamat datang di Paris!"] } },
   agent: { n: ["L'agent", "The officer", "Petugas"], voice: "other", look: { s: 0, c: "#1F2A44" },
     role: ["Contrôle des passeports", "Passport control", "Pemeriksaan paspor"],
     bio: ["Il contrôle les passeports à Roissy. Pressé, mais aimable.", "He checks passports at Roissy. In a hurry, but friendly.", "Dia memeriksa paspor di Roissy. Terburu-buru, tetapi ramah."] }
@@ -115,6 +123,32 @@ scenes: [
         { s: "{Enchanté|Enchantée}, monsieur.", ok: 0, why: ["{Enchanté|Enchantée} se dit quand on fait connaissance. Ici, l'agent te dit au revoir : remercie-le.", "Enchanté(e) is for meeting someone. Here the officer is saying goodbye: thank him.", "Enchanté(e) diucapkan saat berkenalan. Di sini petugas berpamitan: ucapkan terima kasih."] }] }] },
     { k: "end", items: ["tampon"],
       journal: ["Premier « bonjour » en France ! L'agent m'a compris{|e} et m'a souhaité une bonne journée.", "My first “bonjour” in France! The officer understood me and wished me a nice day.", "« Bonjour » pertamaku di Prancis! Petugas mengerti dan mengucapkan semoga hariku menyenangkan."] }
+  ] },
+/* ---------- 2 bis. Trouver la sortie (séquence FR02 du cahier V2) ---------- */
+{ id: "fr1-sortie", vig: "roissy", npcs: ["thomas"], min: 12,
+  place: ["Aéroport Charles-de-Gaulle", "Charles de Gaulle airport", "Bandara Charles-de-Gaulle"], day: ["Jour 1, 8 h", "Day 1, 8 a.m.", "Hari 1, pukul 08.00"],
+  title: ["Trouver la sortie", "Finding the exit", "Mencari pintu keluar"],
+  teaser: ["Léa attend à la sortie. Mais Roissy est un labyrinthe : demande ton chemin.", "Léa is waiting at the exit. But Roissy is a maze: ask the way.", "Léa menunggu di pintu keluar. Tapi Roissy seperti labirin: tanyakan jalan."],
+  goal: ["Demander où se trouve un lieu et comprendre une indication simple.", "Ask where a place is and understand a simple direction.", "Menanyakan letak tempat dan memahami arah sederhana."],
+  key: { s: "Où est la sortie ?", tr: ["", "Where is the exit?", "Pintu keluar di mana?"] },
+  beats: [
+    { k: "intro", t: [["Passeport tamponné, valise récupérée. Léa a promis d'attendre à la sortie. Encore faut-il la trouver : des tapis roulants, des couloirs, des panneaux partout.", "Passport stamped, suitcase collected. Léa promised to wait at the exit. You still have to find it: moving walkways, corridors, signs everywhere.", "Paspor sudah dicap, koper sudah diambil. Léa berjanji menunggu di pintu keluar. Tapi di mana? Ada travelator, lorong, dan papan di mana-mana."]] },
+    { k: "check", ask: ["Observe les panneaux. Lequel mène à la sortie ?", "Look at the signs. Which one leads to the exit?", "Perhatikan papan-papan. Mana yang menuju pintu keluar?"],
+      opts: [["Sortie", "Sortie", "Sortie"], ["Correspondances", "Correspondances", "Correspondances"], ["Toilettes", "Toilettes", "Toilettes"]], ok: 0,
+      why: ["Sortie : la porte pour quitter l'aéroport.", "Sortie means exit.", "Sortie berarti pintu keluar."],
+      miss: ["Pas celui-là. Cherche le mot sortie.", "Not that one. Look for the word sortie (exit).", "Bukan itu. Cari kata sortie (pintu keluar)."] },
+    { k: "seq", id: "FR02" },
+    { k: "talk", t: ["Un voyageur te voit hésiter.", "A traveller sees you hesitating.", "Seorang pelancong melihatmu bingung."], nodes: [
+      { who: "thomas", s: "Bonjour ! Tu cherches quelque chose ?", tr: ["", "Hi! Are you looking for something?", "Halo! Kamu mencari sesuatu?"] },
+      { by: "thomas", ask: ["Demande où est la sortie.", "Ask where the exit is.", "Tanyakan letak pintu keluar."], opts: [
+        { s: "Où est la sortie ?", tr: ["", "Where is the exit?", "Pintu keluar di mana?"], ok: 1, why: ["La sortie est un seul lieu : est.", "La sortie is one place: est.", "La sortie adalah satu tempat, jadi est."], re: { who: "thomas", s: "À droite, près de la porte.", tr: ["", "On the right, near the door.", "Di sebelah kanan, dekat pintu."] } },
+        { s: "Ou est la sortie ?", ok: 0, why: ["Ou sans accent veut dire « or ». Pour un lieu : où.", "Ou without an accent means “or”. For a place: où.", "Ou tanpa aksen berarti “atau”. Untuk lokasi: où."] },
+        { s: "Où sont la sortie ?", ok: 0, why: ["La sortie est un seul lieu : est, pas sont.", "La sortie is one place: est, not sont.", "La sortie adalah satu tempat: est, bukan sont."] }] },
+      { me: "Merci !", tr: ["", "Thank you!", "Terima kasih!"] },
+      { who: "thomas", s: "Bienvenue à Paris !", tr: ["", "Welcome to Paris!", "Selamat datang di Paris!"] }] },
+    { k: "end", friends: ["thomas"], xp: 20,
+      t: ["À droite, près de la porte : Léa agite une pancarte. Thomas te glisse son numéro, « pour un café, un jour ».", "On the right, near the door: Léa is waving a sign. Thomas gives you his number, “for a coffee some day”.", "Di sebelah kanan, dekat pintu: Léa melambaikan papan nama. Thomas memberimu nomornya, “untuk ngopi kapan-kapan”."],
+      journal: ["J'ai demandé « Où est la sortie ? » avec l'accent sur le où. Un Parisien m'a répondu… et je l'ai compris !", "I asked “Où est la sortie ?” with the accent on où. A Parisian answered… and I understood him!", "Saya bertanya « Où est la sortie ? » dengan aksen pada où. Orang Paris menjawab… dan saya mengerti!"] }
   ] },
 /* ---------- 3. L'immeuble ---------- */
 { id: "fr1-immeuble", vig: "immeuble", lesson: "FA2", npcs: ["lea", "petit"], min: 15,

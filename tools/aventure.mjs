@@ -45,6 +45,15 @@ async function playStep(page, wrongFirst) {
       await page.click(`.adv-opts .opt[data-k="${pk.k}"]`);
     } else if (pk.t === 'kbxpick') await page.click(`.adv [data-op=pick][data-k="${pk.k}"]`);
     else if (pk.t === 'type') { await page.fill('.adv .kbxin', pk.v); await page.click('.adv [data-op=type]'); }
+    else if (pk.t === 'sqpick') {
+      if (wrongFirst) { await page.click(`.adv [data-act=av-sqpick][data-k="${pk.wrong}"]`); await page.waitForTimeout(40); return 'wrong'; }
+      await page.click(`.adv [data-act=av-sqpick][data-k="${pk.k}"]`);
+    } else if (pk.t === 'sqtype') { await page.fill('.adv .advin', pk.v); await page.click('#advgo'); }
+    else if (pk.t === 'sqbuild') { for (const k of pk.k) { await page.click(`.adv .chips [data-act=av-sqtok][data-op=tok][data-k="${k}"]`); await page.waitForTimeout(20); } }
+    else if (pk.t === 'mission') {
+      if (await page.$('.adv .advmin')) { await page.fill('.adv .advmin', pk.v); await page.click('.adv [data-act=av-msend]'); }
+      else await page.click(`.adv [data-act=av-meval][data-e="1"]`);
+    }
     else if (pk.t === 'build') {
       for (const w of pk.w) await page.locator('.adv .chips [data-op=tok]:not([disabled])').filter({ hasText: new RegExp('^' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }).first().click();
       await page.click('.adv [data-op=build]');
@@ -54,6 +63,37 @@ async function playStep(page, wrongFirst) {
   const go = await page.$('#advgo:not([disabled])');
   if (!go) return 'stuck';
   await go.click(); await page.waitForTimeout(60); return 'next';
+}
+
+// Recette du cahier des charges sur les séquences : T06 normalisation, accents, indice puis solution, règle sans perte.
+async function seqChecks(page, check, course, shot, seen) {
+  const info = await page.evaluate(() => { const s = KBADV.CH[KB.C.code].flatMap(c => c.scenes).find(x => x.id === KB.ROUTE.id), x = KB.P.adv.pos[s.id], b = s.beats[x.b]; return { id: b.id, n: x.n, j: b.j }; });
+  const step = ['sit', 'memo', 'B', 'C', 'D', 'bilan'][info.n], key = info.id + step;
+  if (seen[key]) return; seen[key] = 1;
+  if (!seen.seqshot) { seen.seqshot = 1; await shot('03-seq'); }
+  if (info.id === 'FR02' && step === 'B') {
+    await page.fill('.adv .advin', 'est'); await page.click('#advgo'); await page.waitForTimeout(60);
+    check(await page.locator('.adv .fb.ko').count() === 1 && await page.inputValue('.adv .advin') === 'est', 'T08 : « est » refusé, indice affiché, réponse gardée');
+    await page.click('.adv [data-act=av-sqmemo]'); await page.waitForTimeout(60);
+    check(await page.locator('.adv-fsheet .adv-rule').count() === 1, 'règle ouverte pendant l\'exercice');
+    await shot('04-regle');
+    await page.click('.adv-fsheet [data-act=av-sqmemox]'); await page.waitForTimeout(60);
+    check(await page.inputValue('.adv .advin') === 'est', 'règle refermée sans perdre la réponse');
+    await page.fill('.adv .advin', '  SONT '); await page.click('#advgo'); await page.waitForTimeout(60);
+    check(await page.locator('.adv .fb.ok').count() === 1 && await page.locator('.adv .adv-aid').count() === 0, 'T06 : majuscules et espaces normalisés, réussi après indice (sans voir la solution)');
+  }
+  if (info.id === 'FR02' && step === 'D') {
+    await page.fill('.adv .advin', 'Ou est la sortie'); await page.click('#advgo'); await page.waitForTimeout(60);
+    check(await page.locator('.adv .fb.ko').count() === 1 && (await page.evaluate(() => { const x = KB.P.adv.pos[KB.ROUTE.id]; return Object.values(x.q).some(q => q.acc) && !Object.values(x.q).some(q => q.k === 'D' && q.t > 0); })), 'accent oublié sur « où » : signalé sans pénalité');
+    await page.fill('.adv .advin', 'Où est la sortie'); await page.click('#advgo'); await page.waitForTimeout(60);
+    check(await page.locator('.adv .fb.ok').count() === 1, 'ponctuation finale facultative');
+  }
+  if (info.id === 'ID02' && step === 'D') {
+    await page.fill('.adv .advin', 'Pintu keluar ada di mana?'); await page.click('#advgo'); await page.waitForTimeout(60);
+    const ok = await page.locator('.adv .fb.ok').count(), cmp = await page.locator('.adv .adv-cmp').count();
+    check(ok + cmp === 1 && await page.locator('.adv .fb.ko').count() === 0, 'réponse libre inconnue : comparaison au modèle, sans verdict');
+    if (cmp) { await shot('04-comparer'); await page.click('.adv [data-act=av-sqaid]'); await page.waitForTimeout(60); }
+  }
 }
 
 async function scenario(course, device) {
@@ -74,15 +114,18 @@ async function scenario(course, device) {
     check(await page.locator('.adv-route li').count() >= 4, 'chapitre affiché comme un parcours de scènes');
     check(await page.locator('.adv-route li.lock').count() >= 3, 'scènes suivantes verrouillées (histoire), cours libres');
     await shot('01-aventure');
-    const total = await page.evaluate(() => KBADV.CH[KB.C.code][0].scenes.length);
+    const total = await page.evaluate(() => KBADV.CH[KB.C.code].reduce((n, c) => n + c.scenes.length, 0));
+    check(await page.locator('.adv-key').count() + await page.locator('.adv-stats .adv-stat').count() >= 2, 'accueil V2 : lieu illustré, mission, compteurs (dictionnaire, révisions)');
     await page.click('.adv-play'); await page.waitForTimeout(500);
     check(/^#a\//.test(await hash()), 'scène ouverte');
     await shot('02-scene');
     let guard = 0, wrongDone = {}, reloaded = false, ficheSeen = false, shotsTaken = {};
-    for (; guard < 1500; guard++) {
+    for (; guard < 4000; guard++) {
       const h = await hash();
       if (!/^#a\//.test(h)) break;
-      const sid = h.slice(3), b = await page.evaluate(() => { const s = KBADV.CH[KB.C.code][0].scenes.find(x => x.id === KB.ROUTE.id); return s.beats[KB.P.adv.pos[s.id].b].k; });
+      const sid = h.slice(3), b = await page.evaluate(() => { const s = KBADV.CH[KB.C.code].flatMap(c => c.scenes).find(x => x.id === KB.ROUTE.id); return s.beats[KB.P.adv.pos[s.id].b].k; });
+      if (b === 'seq') await seqChecks(page, check, course, shot, shotsTaken);
+      if (b === 'mission' && !shotsTaken.mission) { shotsTaken.mission = 1; await shot('03-mission'); }
       if (!shotsTaken[b] && ['meet', 'listen', 'learn', 'drill', 'talk', 'end'].includes(b)) { shotsTaken[b] = 1; await shot('03-' + b); }
       // une scène sur deux : rechargement en pleine scène, la reprise doit revenir au même endroit
       if (!reloaded && b === 'drill') {
@@ -100,17 +143,20 @@ async function scenario(course, device) {
         check(await page.evaluate(() => JSON.stringify(KB.P.adv.pos[KB.ROUTE.id])) === pos, 'fiche consultée sans perdre la progression');
         ficheSeen = true;
       }
-      const wantWrong = b === 'talk' && !wrongDone[sid];
+      const wantWrong = (b === 'talk' || b === 'seq') && !wrongDone[sid] && (await page.evaluate(() => (KBADV.peek() || {}).t)) !== 'sqtype';
       const r = await playStep(page, wantWrong);
       if (r === 'wrong') { wrongDone[sid] = 1; check(await page.locator('.adv .fb.ko').count() >= 1, 'erreur expliquée (' + sid + ')'); }
       if (r === 'stuck') { await shot('bloque'); throw new Error('écran bloqué : ' + sid + ' / ' + b); }
     }
-    const st = await page.evaluate(() => ({ adv: KB.P.adv, L: KB.P.L, mist: KB.P.mist, srs: Object.keys(KB.P.srs).length, ids: KBADV.CH[KB.C.code][0].scenes.map(s => s.lesson) }));
-    check(Object.keys(st.adv.done).length === total, 'chapitre 1 terminé : ' + total + ' scènes');
-    check(st.ids.every(id => st.L[id] && st.L[id].done), 'leçons des scènes validées (' + st.ids.join(', ') + ')');
+    const st = await page.evaluate(() => ({ adv: KB.P.adv, L: KB.P.L, mist: KB.P.mist, srs: Object.keys(KB.P.srs).length, ids: KBADV.CH[KB.C.code].flatMap(c => c.scenes).map(s => s.lesson) }));
+    check(Object.keys(st.adv.done).length === total, 'chapitres 1 et 2 terminés : ' + total + ' scènes (séquences, mission comprises)');
+    check(Object.keys(st.adv.sqx).length === 4 && Object.keys(st.adv.mis).length === 1, 'les 4 séquences et la mission café enregistrées');
+    check(Object.keys(st.adv.dict).length >= 8, 'dictionnaire alimenté (' + Object.keys(st.adv.dict).length + ' mots)');
+    check(st.mist.some(x => x.startsWith('S|')), 'erreur de séquence envoyée dans Réviser');
+    st.ids = st.ids.filter(Boolean); check(st.ids.every(id => st.L[id] && st.L[id].done), 'leçons des scènes validées (' + st.ids.join(', ') + ')');
     check(st.srs > 0, 'mots des scènes ajoutés à Réviser');
     check(st.mist.some(x => x.startsWith('A|')), 'erreurs de l\'aventure envoyées dans Réviser');
-    check(Object.keys(st.adv.friends).length >= 2 && Object.keys(st.adv.items).length >= 3 && Object.keys(st.adv.stamps).length === 1, 'amis, souvenirs et tampon d\'aventure enregistrés');
+    check(Object.keys(st.adv.friends).length >= 2 && Object.keys(st.adv.items).length >= 3 && Object.keys(st.adv.stamps).length >= 1, 'amis, souvenirs et tampon d\'aventure enregistrés');
     check(st.adv.msgs.length >= 1, 'un personnage envoie un message');
     check((await hash()) === '#home' && await page.locator('.adv-resume.done').count() === 1, 'retour à l\'écran Aventure, chapitre terminé, action suivante proposée');
     await shot('05-fin-chapitre');
@@ -125,15 +171,19 @@ async function scenario(course, device) {
     await page.click('.adv-msheet [data-act=av-msgx]');
     // Carnet
     await page.evaluate(() => { location.hash = 'me'; }); await page.waitForTimeout(500);
-    check(await page.locator('.adv-cc').count() === 2, 'Carnet : Mes amis et Journal de voyage');
+    check(await page.locator('.adv-cc').count() >= 3 && await page.locator('.adv-map').count() === 1, 'Carnet : carte du voyage, dictionnaire, amis, journal');
+    check(await page.locator('.adv-stops li.done').count() === 1 && await page.locator('.adv-stops li.soon').count() >= 3, 'carte : ville terminée, villes à débloquer');
     await shot('07-carnet');
     await page.evaluate(() => { location.hash = 'friends'; }); await page.waitForTimeout(500);
     check(await page.locator('.adv-fcard').count() >= 2 && await page.locator('.adv-mem li').count() >= 2, 'Amis : portraits, présentation, souvenirs communs');
     await shot('08-amis');
     await page.evaluate(() => { location.hash = 'journal'; }); await page.waitForTimeout(500);
-    check(await page.locator('.adv-journal li').count() === total && await page.locator('.adv-stamp').count() === 1, 'Journal : une page par scène, tampon d\'aventure');
+    check(await page.locator('.adv-journal li').count() === total && await page.locator('.adv-stamp').count() >= 1, 'Journal : une page par scène, tampon d\'aventure');
     check(/fictive|story visits|kunjungan cerita/.test(await page.innerText('body')), 'visites fictives distinguées des lieux réellement visités');
     await shot('09-journal');
+    await page.evaluate(() => { location.hash = 'dico'; }); await page.waitForTimeout(400);
+    check(await page.locator('.adv-dh').count() >= 2 && await page.locator('.adv-words .adv-w').count() >= 8, 'Dictionnaire : mots rangés par lieu');
+    await shot('10-dico');
     // Réviser et Programme
     await page.evaluate(() => { location.hash = 'review'; }); await page.waitForTimeout(500);
     check(/erreur|mistake|kesalahan/i.test(await page.innerText('body')), 'Réviser affiché avec les erreurs');

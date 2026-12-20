@@ -74,3 +74,30 @@ expliqué, `2` juste mais avec un autre ton ; `re` = réaction, `set` = drapeau)
 3. Faire relire les répliques par un locuteur natif.
 4. `node tools/aventure.mjs` doit jouer tout le chapitre (il utilise `KBADV.peek` pour connaître la réponse
    attendue) ; `node tools/smoke.mjs` reste vert.
+
+## Séquences (cahier des charges V2)
+
+`KBADV.seq({ id, course, lesson, skill, goal, scene, memo, ex, hint, words, A, B, C, D, E })` dans `aventures/<code>/seq.js`. Une scène l'appelle avec le temps `{ k: "seq", id: "ID02" }`. Six étapes : situation (A, choix mélangés, bonne réponse gardée par son numéro), à retenir (règle, exemples à la demande, mots ajoutés au dictionnaire), B saisie courte (`pre`/`post` autour du champ), C blocs à remettre en ordre, D production guidée, bilan « Ce que je sais faire ».
+
+- 1re erreur : indice (`hint`). 2e erreur : solution et explication (`why`), marquée « Avec aide ». « Voir une réponse possible » donne la solution à tout moment, marquée aussi.
+- Normalisation par `KBX.match` (NFC, casse, espaces, apostrophes, ponctuation finale). Un accent oublié est signalé sans pénalité (le modèle s'affiche, on corrige). `a/à` et `ou/où` ne sont jamais confondus.
+- D : une réponse inconnue n'est pas déclarée fausse : « Ta phrase peut être correcte. Compare-la au modèle. »
+- Les aides sont en français pour le cours d'indonésien, en indonésien pour le cours de français.
+- Une erreur ou une aide envoie `S|<id>` dans Réviser : c'est la variante E (jamais vue) qui revient, en saisie.
+- `P.adv.sqx[id] = { done, free, aided }`.
+
+## Missions
+
+`KBADV.mission({ id, course, title, intro, lines: [{ who, s, ask, model, tip, seq }], variant })`, temps `{ k: "mission", id }`. Une réplique à la fois ; le modèle s'affiche après la tentative ; l'élève s'autoévalue (« J'ai exprimé cette idée » / « Je veux la retravailler », qui envoie la séquence liée dans Réviser). Le texte tapé n'est jamais enregistré. Après une révision, l'accueil propose la variante (`av-variant`). `P.adv.mis[id] = { done, rev, vdone }`.
+
+## Phrase-clé, dictionnaire, carte
+
+- `key: { s, tr }` sur une scène : la phrase que la scène fait acquérir, affichée sur l'accueil et à l'ouverture.
+- `P.adv.dict[mot] = { tr, sq, sc, t }` : mots collectés, rangés par lieu (route `#dico`).
+- `KBADV.route({ course, stops: [{ k, n, lon, lat, prov, ch: [ids de chapitres], t }] })` dans `aventures/<code>/route.js` : villes de l'histoire sur la carte du Carnet (visitée, en cours, à débloquer, bientôt). Ce sont des étapes fictives, distinctes des lieux réellement visités.
+
+## Fil de l'histoire
+
+- Lucas (indonésien) : Jakarta (arrivée, kos, premier jour) → Bandung (famille de Dewi) → Yogyakarta (chez Ayu) → Karimunjawa (îles) → Bromo (volcan) → Bali, où il guide à son tour des amis français. Il passe d'accueilli à guide.
+- Ayu (français) : Paris (arrivée, colocation, premier jour) → Lyon (parents de Léa) → Marseille → Saint-Malo → Strasbourg (marché de Noël, bilan de son année). Elle passe d'accueillie à organisatrice de son propre voyage.
+- Les personnages se croisent : Ayu est la voisine de Lucas à Jakarta, Lucas le voisin d'Ayu à Paris. Seuls les chapitres 1 et 2 de chaque langue sont écrits.

@@ -478,6 +478,7 @@ const s = {
 "Programme": "Programme",
 "Amis": "Friends",
 "Journal": "Journal",
+"Dictionnaire": "Dictionary",
 "Journal de voyage": "Travel journal",
 "Apprendre": "Learn",
 "Réviser": "Review",

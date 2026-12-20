@@ -396,6 +396,7 @@ const s = {
 "Programme": "Program",
 "Amis": "Teman",
 "Journal": "Jurnal",
+"Dictionnaire": "Kamus",
 "Journal de voyage": "Jurnal perjalanan",
 "Apprendre": "Belajar",
 "Réviser": "Ulang",

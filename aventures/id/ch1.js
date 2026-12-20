@@ -7,9 +7,10 @@
 KBADV.add({
 course: "id", id: "id-c1",
 title: ["Arriver à Jakarta", "Arriving in Jakarta", "Tiba di Jakarta"],
-after: ["Demain matin, Lucas fera son premier achat au warung du coin : c'est la leçon 5, déjà ouverte dans le Programme. Le chapitre 2 est en cours d'écriture.",
-  "Tomorrow morning, Lucas makes his first purchase at the corner warung: that's lesson 5, already open in the Programme. Chapter 2 is being written.",
-  "Besok pagi, Lucas berbelanja pertama kali di warung dekat kos: itu pelajaran 5, sudah terbuka di Program. Bab 2 sedang ditulis."],
+city: { k: "jakarta", n: "Jakarta", lon: 106.85, lat: -6.2, prov: "ID-JK" },
+after: ["Demain matin, premier petit-déjeuner au warung du coin… et une voisine à rencontrer.",
+  "Tomorrow morning, first breakfast at the corner warung… and a neighbour to meet.",
+  "Besok pagi, sarapan pertama di warung dekat kos… dan tetangga yang akan dikenal."],
 alias: { "Petugas": "petugas", "Dewi": "dewi", "Rina": "rina", "Sopir": "sopir", "Bu Sari": "sari", "Lucas": "me" },
 npcs: {
   dewi: { n: "Dewi", voice: "dewi", look: { s: 1, c: "#2F8F6B" },
@@ -33,6 +34,9 @@ npcs: {
   petugas: { n: ["L'agente d'immigration", "The immigration officer", "Petugas imigrasi"], voice: "other", look: { s: 2, c: "#1F2A44" },
     role: ["Aéroport Soekarno-Hatta", "Soekarno-Hatta airport", "Bandara Soekarno-Hatta"],
     bio: ["Polie et efficace. Elle voit passer des centaines de voyageurs chaque matin.", "Polite and efficient. She sees hundreds of travellers every morning.", "Sopan dan cekatan. Setiap pagi dia melayani ratusan pelancong."] },
+  satpam: { n: ["Le vigile", "The security guard", "Pak Satpam"], voice: "made", look: { s: 0, c: "#1F2A44" },
+    role: ["Hall de l'aéroport", "Airport hall", "Aula bandara"],
+    bio: ["Il répond cent fois par jour à la même question, toujours avec le sourire.", "He answers the same question a hundred times a day, always with a smile.", "Seratus kali sehari dia menjawab pertanyaan yang sama, selalu sambil tersenyum."] },
   sopir: { n: ["Le chauffeur", "The driver", "Pak Sopir"], voice: "made", look: { s: 0, c: "#2B4A9B" },
     role: ["Chauffeur de Dewi pour la journée", "Dewi's driver for the day", "Sopir Dewi hari ini"],
     bio: ["Il connaît chaque embouteillage de Jakarta par cœur.", "He knows every Jakarta traffic jam by heart.", "Dia hafal semua kemacetan di Jakarta."] },
@@ -133,6 +137,31 @@ scenes: [
         { s: "Selamat datang, Bu!", ok: 0, why: ["C'est elle qui t'accueille : toi, tu remercies.", "She's the one welcoming you: you say thank you.", "Dia yang menyambutmu: kamu berterima kasih."] }] }] },
     { k: "end", items: ["cap"],
       journal: ["Premier tampon dans mon passeport ! J'ai dit selamat pagi, mon nom et mon pays : l'agente m'a compris.", "First stamp in my passport! I said selamat pagi, my name and my country: the officer understood me.", "Cap pertama di paspor saya! Saya mengucapkan selamat pagi, nama, dan negara saya: petugas mengerti."] }
+  ] },
+/* ---------- 2 bis. Trouver la sortie (séquence ID02 du cahier V2) ---------- */
+{ id: "id1-keluar", vig: "bandara", npcs: ["satpam"], min: 12,
+  place: ["Aéroport Soekarno-Hatta", "Soekarno-Hatta airport", "Bandara Soekarno-Hatta"], day: ["Jour 1, 7 h", "Day 1, 7 a.m.", "Hari 1, pukul 07.00"],
+  title: ["Trouver la sortie", "Finding the exit", "Mencari pintu keluar"],
+  teaser: ["Dewi t'attend dehors. Mais le terminal est immense : demande ton chemin.", "Dewi is waiting outside. But the terminal is huge: ask the way.", "Dewi menunggu di luar. Tapi terminalnya besar sekali: tanyakan jalan."],
+  goal: ["Demander où se trouve un lieu et comprendre une indication simple.", "Ask where a place is and understand a simple direction.", "Menanyakan letak tempat dan memahami arah sederhana."],
+  key: { s: "Di mana pintu keluar?", tr: ["Où est la sortie ?", "Where is the exit?"] },
+  beats: [
+    { k: "intro", t: [["Passeport tamponné, valise récupérée. Dewi a promis d'attendre à la sortie. Encore faut-il la trouver : des couloirs partout, des panneaux en indonésien et en anglais.", "Passport stamped, suitcase collected. Dewi promised to wait at the exit. You still have to find it: corridors everywhere, signs in Indonesian and English.", "Paspor sudah dicap, koper sudah diambil. Dewi berjanji menunggu di pintu keluar. Tapi di mana? Ada lorong di mana-mana, papan dalam bahasa Indonesia dan Inggris."]] },
+    { k: "check", ask: ["Observe les panneaux. Lequel mène à la sortie ?", "Look at the signs. Which one leads to the exit?", "Perhatikan papan-papan. Mana yang menuju pintu keluar?"],
+      opts: [["KELUAR", "KELUAR", "KELUAR"], ["MASUK", "MASUK", "MASUK"], ["TOILET", "TOILET", "TOILET"]], ok: 0,
+      why: ["Keluar, c'est sortir : pintu keluar, la porte de sortie.", "Keluar means to go out: pintu keluar, the exit door.", "Keluar artinya ke luar: pintu keluar."],
+      miss: ["Pas celui-là. Masuk veut dire entrer ; cherche keluar, sortir.", "Not that one. Masuk means to go in; look for keluar, to go out.", "Bukan itu. Masuk artinya ke dalam; cari keluar."] },
+    { k: "seq", id: "ID02" },
+    { k: "talk", t: ["Les panneaux se contredisent. Demande au vigile.", "The signs disagree. Ask the security guard.", "Papan-papannya membingungkan. Tanyakan kepada satpam."], nodes: [
+      { by: "satpam", ask: ["Demande poliment où est la sortie.", "Politely ask where the exit is.", "Tanyakan dengan sopan di mana pintu keluar."], opts: [
+        { s: "Permisi, Pak. Di mana pintu keluar?", tr: ["Excusez-moi, monsieur. Où est la sortie ?", "Excuse me, sir. Where is the exit?"], ok: 1, why: ["Di mana demande une position ; permisi et Pak rendent la question polie.", "Di mana asks for a position; permisi and Pak make it polite.", "Di mana menanyakan posisi; permisi dan Pak membuatnya sopan."], re: { who: "satpam", s: "Di sebelah kanan.", tr: ["Sur la droite.", "On the right."] } },
+        { s: "Permisi, Pak. Ke mana pintu keluar?", ok: 0, why: ["Ke introduit une destination. Pour une position, di mana.", "Ke introduces a destination. For a position, di mana.", "Ke untuk tujuan. Untuk posisi: di mana."] },
+        { s: "Permisi, Pak. Di mana kiri?", ok: 0, why: ["Kiri veut dire gauche. Tu cherches la sortie : pintu keluar.", "Kiri means left. You're looking for the exit: pintu keluar.", "Kiri artinya kiri. Kamu mencari pintu keluar."] }] },
+      { me: "Terima kasih, Pak.", tr: ["Merci, monsieur.", "Thank you, sir."] },
+      { who: "satpam", s: "Sama-sama.", tr: ["Je vous en prie.", "You're welcome."] }] },
+    { k: "end", xp: 20,
+      t: ["Sur la droite, derrière les portes vitrées : la chaleur, le bruit… et une pancarte avec ton nom.", "On the right, behind the glass doors: the heat, the noise… and a sign with your name.", "Di sebelah kanan, di balik pintu kaca: panas, ramai… dan papan bertuliskan namamu."],
+      journal: ["J'ai demandé mon chemin en indonésien, et j'ai compris la réponse : di sebelah kanan !", "I asked the way in Indonesian, and I understood the answer: di sebelah kanan!", "Saya bertanya jalan dalam bahasa Indonesia, dan saya mengerti jawabannya: di sebelah kanan!"] }
   ] },
 /* ---------- 3. Dewi et Rina ---------- */
 { id: "id1-kedatangan", vig: "bandara", lesson: "J2", npcs: ["dewi", "rina"], min: 15,
