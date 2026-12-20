@@ -355,3 +355,4 @@
 @media (max-width:420px){.adv-phases li{font-size:11px;gap:4px}.adv-phases li span{width:18px;height:18px}}
 .adv-phases em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){.adv-phases{display:flex;justify-content:space-between}.adv-phases li:not(.c) em{display:none}.adv-phases li.c{flex:1;justify-content:center}}
+.adv-page>.notr{display:flex;flex-direction:column;gap:14px}

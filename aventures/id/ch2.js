@@ -12,11 +12,11 @@ after: ["Lucas sait se présenter, commander et payer. Le week-end prochain, Dew
 alias: { "Lucas": "me" },
 npcs: {
   ayu: { n: "Ayu", voice: "sari", look: { s: 1, c: "#C8102E" },
-    role: ["Ta voisine de chambre au kos", "Your neighbour at the kos", "Tetangga kamarmu di kos"],
-    bio: ["Étudiante de Yogyakarta, en stage à Jakarta pour six mois. Elle loue la chambre voisine chez Bu Sari et connaît tous les warungs du quartier.",
-      "A student from Yogyakarta, interning in Jakarta for six months. She rents the room next door at Bu Sari's and knows every warung in the area.",
-      "Mahasiswi dari Yogyakarta yang magang di Jakarta selama enam bulan. Dia menyewa kamar sebelah di kos Bu Sari dan kenal semua warung di sekitar."],
-    likes: [["le thé sans sucre", "unsweetened tea", "teh tanpa gula"], ["Yogyakarta, sa ville", "Yogyakarta, her hometown", "Yogyakarta, kota asalnya"]],
+    role: ["La fille de Bu Sari", "Bu Sari's daughter", "Anak Bu Sari"],
+    bio: ["La plus jeune fille de Bu Sari, étudiante à Jakarta. Elle aide sa mère au kos et connaît tous les warungs du quartier.",
+      "Bu Sari's youngest daughter, a student in Jakarta. She helps her mother at the kos and knows every warung in the area.",
+      "Anak bungsu Bu Sari, mahasiswi di Jakarta. Dia membantu ibunya di kos dan kenal semua warung di sekitar."],
+    likes: [["le thé sans sucre", "unsweetened tea", "teh tanpa gula"], ["Tebet, son quartier", "Tebet, her neighbourhood", "Tebet, lingkungannya"]],
     says: { s: "Halo, nama saya Ayu.", tr: ["Bonjour, je m'appelle Ayu.", "Hi, my name is Ayu."] } },
   ibu: { n: "Bu Tini", voice: "other", look: { s: 2, c: "#E07A2E" },
     role: ["Elle tient le warung du coin", "She runs the corner warung", "Pemilik warung di ujung jalan"],
@@ -32,10 +32,10 @@ items: {
 },
 msgs: {},
 scenes: [
-/* ---------- 1. La voisine (ID01) ---------- */
+/* ---------- 1. Ayu, la fille de Bu Sari (ID01) ; même personnage que dans les leçons (Minggu 2) ---------- */
 { id: "id2-ayu", vig: "kos", npcs: ["ayu"], min: 12,
   place: ["Le kos de Bu Sari, Tebet", "Bu Sari's kos, Tebet", "Kos Bu Sari, Tebet"], day: ["Jour 2, 7 h", "Day 2, 7 a.m.", "Hari 2, pukul 07.00"],
-  title: ["Une voisine au kos", "A neighbour at the kos", "Tetangga di kos"],
+  title: ["La fille de Bu Sari", "Bu Sari's daughter", "Anak Bu Sari"],
   teaser: ["Premier matin. Dans le couloir, une jeune femme te salue.", "First morning. In the corridor, a young woman greets you.", "Pagi pertama. Di lorong, seorang perempuan muda menyapamu."],
   goal: ["Donner ton prénom et demander celui de quelqu'un.", "Give your name and ask someone else's.", "Menyebutkan nama dan menanyakan nama orang lain."],
   key: { s: "Siapa nama kamu?", tr: ["Comment t'appelles-tu ?", "What's your name?"] },
@@ -51,7 +51,7 @@ scenes: [
         { s: "Siapa nama kamu?", ok: 0, why: ["C'est la question d'Ayu. Toi, donne ton prénom.", "That's Ayu's question. You give your name.", "Itu pertanyaan Ayu. Kamu sebutkan namamu."] }] }] },
     { k: "end", friends: ["ayu"], xp: 20,
       t: ["Ayu connaît un warung juste au coin de la rue. Elle propose d'y prendre le petit-déjeuner.", "Ayu knows a warung just round the corner. She suggests having breakfast there.", "Ayu tahu warung di ujung jalan. Dia mengajak sarapan di sana."],
-      journal: ["Ma voisine s'appelle Ayu. Elle vient de Yogyakarta. Nama saya Lucas : elle a compris du premier coup !", "My neighbour is called Ayu. She's from Yogyakarta. Nama saya Lucas: she understood straight away!", "Tetangga saya bernama Ayu. Dia dari Yogyakarta. Nama saya Lucas: dia langsung mengerti!"] }
+      journal: ["La fille de Bu Sari s'appelle Ayu. Nama saya Lucas : elle a compris du premier coup !", "Bu Sari's daughter is called Ayu. Nama saya Lucas: she understood straight away!", "Anak Bu Sari bernama Ayu. Nama saya Lucas: dia langsung mengerti!"] }
   ] },
 /* ---------- 2. Le warung (ID03) ---------- */
 { id: "id2-warung", vig: "kos", npcs: ["ayu", "ibu"], min: 12,
@@ -106,7 +106,7 @@ scenes: [
   beats: [
     { k: "mission", id: "IDM1" },
     { k: "end", stamp: ["Hari pertama", "Hari pertama", "Hari pertama"], xp: 30,
-      t: ["Fin de la première journée. Le soir, sur le toit du kos, Ayu parle de Yogyakarta. Lucas se promet d'y aller.", "End of the first day. In the evening, on the kos roof, Ayu talks about Yogyakarta. Lucas promises himself he'll go.", "Hari pertama selesai. Malamnya, di atap kos, Ayu bercerita tentang Yogyakarta. Lucas berjanji akan ke sana."],
+      t: ["Fin de la première journée. Le soir, sur le toit du kos, Bu Sari et Ayu montrent à Lucas les lumières de Jakarta.", "End of the first day. In the evening, on the kos roof, Bu Sari and Ayu show Lucas the lights of Jakarta.", "Hari pertama selesai. Malamnya, di atap kos, Bu Sari dan Ayu menunjukkan lampu-lampu Jakarta kepada Lucas."],
       journal: ["Deuxième jour, et je me débrouille déjà seul au café. Demain, j'apprends à compter plus loin que lima puluh.", "Day two, and I already manage on my own at the café. Tomorrow I'll learn to count beyond lima puluh.", "Hari kedua, dan saya sudah bisa sendiri di kafe. Besok saya belajar menghitung lebih dari lima puluh."] }
   ] }
 ]

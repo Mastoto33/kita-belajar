@@ -98,6 +98,7 @@ expliqué, `2` juste mais avec un autre ton ; `re` = réaction, `set` = drapeau)
 
 ## Fil de l'histoire
 
-- Lucas (indonésien) : Jakarta (arrivée, kos, premier jour) → Bandung (famille de Dewi) → Yogyakarta (chez Ayu) → Karimunjawa (îles) → Bromo (volcan) → Bali, où il guide à son tour des amis français. Il passe d'accueilli à guide.
-- Ayu (français) : Paris (arrivée, colocation, premier jour) → Lyon (parents de Léa) → Marseille → Saint-Malo → Strasbourg (marché de Noël, bilan de son année). Elle passe d'accueillie à organisatrice de son propre voyage.
-- Les personnages se croisent : Ayu est la voisine de Lucas à Jakarta, Lucas le voisin d'Ayu à Paris. Seuls les chapitres 1 et 2 de chaque langue sont écrits.
+- La carte suit le Programme (même ordre des villes que les leçons), pour que l'histoire et les cours avancent ensemble.
+- Lucas (indonésien) : Jakarta (arrivée, kos de Bu Sari, sa fille Ayu) → Bandung (famille de Dewi) → Yogyakarta → Bromo et Ijen → Surabaya → Bali. Accueilli au départ, il finit par guider (agence Teman Jalan en B1).
+- Ayu (français) : Paris (arrivée, colocation avec Léa) → Normandie → Lyon (stage à l'agence) → Alpes → Marseille → Provence → Bordeaux (entretien, DELF A2).
+- Seuls les chapitres 1 et 2 de chaque langue sont écrits.
