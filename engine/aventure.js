@@ -104,7 +104,9 @@ function drillQs(s, b) {
 }
 function words(s, b) {
   const L = K.LESSONS[b.lesson || s.lesson], out = [];
-  (b.words || []).forEach(w => out.push({ s: w[0], tr: trl(w[1]), p: w[2] || "" }));
+  /* prononciation des scènes : notée à la française pour l'indonésien, à l'anglaise pour le français */
+  const pOk = K.C.code === "id" ? K.UIL === "fr" : K.UIL === "en";
+  (b.words || []).forEach(w => out.push({ s: w[0], tr: trl(w[1]), p: pOk ? w[2] || "" : "" }));
   ((L && L.words) || []).slice(0, b.max || 12).forEach(w => out.push({ s: w[1], tr: w[2], p: w[3] || "" }));
   return out;
 }
@@ -833,12 +835,12 @@ function dictPlace(e) { const sc = sceneById(e.sc); return sc ? nar(sc.place) : 
 g.advDico = function () {
   decor();
   const rows = dictRows();
-  let h = '<div class="adv-page notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Mon dictionnaire", "My dictionary", "Kamusku")) + '</h1>' + sayaNav("dico") +
+  let h = '<div class="adv-page"><div class="notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Mon dictionnaire", "My dictionary", "Kamusku")) + '</h1></div>' + sayaNav("dico") + '<div class="notr">' +
     '<p class="small muted">' + esc(rows.length + " " + X("mots collectés dans l'aventure, rangés par lieu.", "words collected in the story, sorted by place.", "kata dari petualangan, dikelompokkan per tempat.")) + '</p>';
   if (!rows.length) h += '<p class="muted">' + esc(X("Joue une scène : les mots appris arrivent ici.", "Play a scene: the words you learn will appear here.", "Mainkan adegan: kata-kata yang dipelajari akan muncul di sini.")) + '</p>';
   const by = {}; rows.forEach(e => { const p = dictPlace(e) || "—"; (by[p] = by[p] || []).push(e); });
   Object.keys(by).forEach(p => { h += '<h2 class="adv-dh">' + ik("pin") + ' ' + esc(p) + '</h2><div class="adv-words">' + by[p].map(e => '<button class="adv-w" data-act="av-say" data-t="' + esc(e.w) + '" data-w="other"><b lang="' + esc(K.C.lang) + '">' + esc(e.w) + '</b><span>' + esc(help(e.tr)) + '</span></button>').join("") + '</div>'; });
-  $("#app").innerHTML = h + '</div>';
+  $("#app").innerHTML = h + '</div></div>';
 };
 
 /* ---------- Carnet : amis, journal, souvenirs ---------- */
@@ -859,7 +861,7 @@ g.advCarnet = function () {
 g.advFriends = function () {
   decor();
   const a = A(), fr = friendsList();
-  let h = '<div class="adv-page notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Mes amis", "My friends", "Teman-temanku")) + '</h1>' + sayaNav("friends");
+  let h = '<div class="adv-page"><div class="notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Mes amis", "My friends", "Teman-temanku")) + '</h1></div>' + sayaNav("friends") + '<div class="notr">';
   if (!fr.length) h += '<p class="muted">' + esc(X("Pas encore d'amis : joue la première scène de l'aventure.", "No friends yet: play the first scene of the adventure.", "Belum ada teman: mainkan adegan pertama.")) + '</p>';
   fr.forEach(k => {
     const N = npc(k), mem = (N.mem || []).filter(y => flag(y.if)), sc = sharedScenes(k), ms = a.msgs.filter(m => (MSG[K.C.code][m.id] || {}).from === k);
@@ -870,12 +872,12 @@ g.advFriends = function () {
       mem.map(y => '<li>' + ik("star") + ' ' + esc(nar(y.t)) + '</li>').join("") + '</ul>' +
       (ms.length ? '<p class="small">' + ms.map(m => '<button class="linkbtn" data-act="av-msg" data-id="' + esc(m.id) + '">' + ik("mail") + ' ' + esc(X("Relire son message", "Read the message again", "Baca lagi pesannya")) + '</button>').join(" ") + '</p>' : "") + '</article>';
   });
-  $("#app").innerHTML = h + '</div>' + msgSheet();
+  $("#app").innerHTML = h + '</div></div>' + msgSheet();
 };
 g.advJournal = function () {
   decor();
   const a = A(), its = Object.keys(a.items).filter(k => (ITEM[K.C.code] || {})[k]);
-  let h = '<div class="adv-page notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Journal de voyage", "Travel journal", "Jurnal perjalanan")) + '</h1>' + sayaNav("journal") +
+  let h = '<div class="adv-page"><div class="notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Journal de voyage", "Travel journal", "Jurnal perjalanan")) + '</h1></div>' + sayaNav("journal") + '<div class="notr">' +
     '<p class="small muted">' + esc(X("Ce journal raconte l'aventure (visites fictives). Tes vrais voyages se notent dans « Lieux visités ».", "This journal tells the story (story visits). Your real trips go in “Places visited”.", "Jurnal ini menceritakan petualangan (kunjungan cerita). Perjalanan nyatamu dicatat di « Tempat yang dikunjungi ».")) + '</p>';
   const st = chs().filter(c => a.stamps[c.id]);
   if (st.length) h += '<div class="adv-stamps">' + st.map(c => '<div class="adv-stamp"><span>' + esc(X("Tampon d'aventure", "Adventure stamp", "Cap petualangan")) + '</span><b>' + esc(nar((c.scenes[c.scenes.length - 1].beats.find(b => b.k === "end") || {}).stamp || c.title)) + '</b><i>' + esc(X("Chapitre", "Chapter", "Bab")) + ' ' + c.n + '</i></div>').join("") + '</div>';
@@ -883,7 +885,7 @@ g.advJournal = function () {
   h += done.length ? '<ol class="adv-journal">' + done.map(s => { const e = s.beats.find(b => b.k === "end") || {}; return '<li><span class="adv-jv">' + vig(s.vig, "") + '</span><div><span class="eyebrow">' + esc(nar(s.day) + " · " + nar(s.place)) + ' · <span class="tag">' + esc(X("aventure", "story", "cerita")) + '</span></span><h3>' + esc(nar(s.title)) + '</h3><p>« ' + esc(nar(e.journal)) + ' »</p><button class="linkbtn small" data-act="av-replay" data-id="' + esc(s.id) + '">' + esc(X("Rejouer la scène", "Replay the scene", "Main lagi")) + '</button></div></li>'; }).join("") + '</ol>'
     : '<p class="muted">' + esc(X("Le journal est vide : joue la première scène.", "The journal is empty: play the first scene.", "Jurnal masih kosong: mainkan adegan pertama.")) + '</p>';
   h += '<h2>' + esc(X("Souvenirs", "Keepsakes", "Kenang-kenangan")) + '</h2>' + (its.length ? its.map(itemCard).join("") : '<p class="small muted">' + esc(X("Les objets gagnés dans l'aventure se rangent ici.", "Items earned in the story are kept here.", "Barang dari cerita disimpan di sini.")) + '</p>');
-  $("#app").innerHTML = h + '</div>';
+  $("#app").innerHTML = h + '</div></div>';
 };
 /* pour les tests automatiques : la bonne réponse attendue à l'écran courant (jamais affichée) */
 g.KBADV.peek = function () {

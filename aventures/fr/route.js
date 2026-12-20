@@ -1,15 +1,19 @@
-/* Aventure française · l'itinéraire du personnage (Ayu par défaut), carte du Carnet.
-   L'histoire suit son autonomie croissante : accueillie par Léa, elle finit par organiser son propre voyage. */
+/* Aventure française · l'itinéraire du personnage (Ayu par défaut), carte du Carnet, calé sur le Programme En route :
+   A1 unités 1-3 Paris, 4 Normandie ; A2 Lyon, les Alpes, Marseille, la Provence, Bordeaux. */
 KBADV.route({ course: "fr",
   stops: [
     { k: "paris", n: "Paris", lon: 2.35, lat: 48.86, prov: "FR-IDF", ch: ["fr-c1", "fr-c2"],
       t: ["Arriver, s'installer, se présenter, commander, payer.", "Arrive, settle in, introduce yourself, order, pay.", "Tiba, menetap, memperkenalkan diri, memesan, membayar."] },
+    { k: "normandie", n: "Rouen", lon: 1.1, lat: 49.44, prov: "FR-NOR", ch: [],
+      t: ["Le week-end en Normandie : la routine, les loisirs, la météo.", "A weekend in Normandy: routine, hobbies, weather.", "Akhir pekan di Normandia: rutinitas, hobi, cuaca."] },
     { k: "lyon", n: "Lyon", lon: 4.84, lat: 45.76, prov: "FR-ARA", ch: [],
-      t: ["Le week-end chez les parents de Léa : la famille, les repas.", "A weekend at Léa's parents': family and meals.", "Akhir pekan di rumah orang tua Léa: keluarga dan makanan."] },
+      t: ["Le stage à l'agence : raconter au passé, chercher un logement.", "The internship at the agency: talking about the past, finding a flat.", "Magang di agen perjalanan: bercerita tentang masa lalu, mencari tempat tinggal."] },
+    { k: "alpes", n: "Annecy", lon: 6.13, lat: 45.9, prov: "FR-ARA", ch: [],
+      t: ["Les Alpes : souvenirs d'enfance, une chute à ski, la pharmacie.", "The Alps: childhood memories, a ski fall, the pharmacy.", "Pegunungan Alpen: kenangan masa kecil, jatuh saat bermain ski, apotek."] },
     { k: "marseille", n: "Marseille", lon: 5.37, lat: 43.3, prov: "FR-PAC", ch: [],
-      t: ["Le train, le Vieux-Port, demander des horaires.", "The train, the Old Port, asking for timetables.", "Kereta, Pelabuhan Tua, menanyakan jadwal."] },
-    { k: "saintmalo", n: "Saint-Malo", lon: -2.0, lat: 48.65, prov: "FR-BRE", ch: [],
-      t: ["La Bretagne et le Mont-Saint-Michel : la météo, les marées.", "Brittany and Mont-Saint-Michel: weather and tides.", "Bretagne dan Mont-Saint-Michel: cuaca dan pasang surut."] },
-    { k: "strasbourg", n: "Strasbourg", lon: 7.75, lat: 48.58, prov: "FR-GES", ch: [],
-      t: ["Le marché de Noël : faire des achats, raconter son année.", "The Christmas market: shopping and telling about your year.", "Pasar Natal: berbelanja dan bercerita tentang tahunmu."] }
+      t: ["Le Vieux-Port : faire des projets, donner son avis.", "The Old Port: making plans, giving your opinion.", "Pelabuhan Tua: membuat rencana, menyampaikan pendapat."] },
+    { k: "provence", n: "Avignon", lon: 4.81, lat: 43.95, prov: "FR-PAC", ch: [],
+      t: ["La Provence : raconter une histoire, écrire un e-mail formel.", "Provence: telling a story, writing a formal e-mail.", "Provence: bercerita, menulis e-mail resmi."] },
+    { k: "bordeaux", n: "Bordeaux", lon: -0.58, lat: 44.84, prov: "FR-NAQ", ch: [],
+      t: ["L'entretien d'embauche et le DELF A2 : le bilan de l'année.", "The job interview and the DELF A2: looking back on the year.", "Wawancara kerja dan DELF A2: menengok kembali tahun ini."] }
   ] });

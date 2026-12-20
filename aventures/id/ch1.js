@@ -8,9 +8,9 @@ KBADV.add({
 course: "id", id: "id-c1",
 title: ["Arriver à Jakarta", "Arriving in Jakarta", "Tiba di Jakarta"],
 city: { k: "jakarta", n: "Jakarta", lon: 106.85, lat: -6.2, prov: "ID-JK" },
-after: ["Demain matin, premier petit-déjeuner au warung du coin… et une voisine à rencontrer.",
-  "Tomorrow morning, first breakfast at the corner warung… and a neighbour to meet.",
-  "Besok pagi, sarapan pertama di warung dekat kos… dan tetangga yang akan dikenal."],
+after: ["Demain matin, premier petit-déjeuner au warung du coin… et la fille de Bu Sari à rencontrer.",
+  "Tomorrow morning, first breakfast at the corner warung… and Bu Sari's daughter to meet.",
+  "Besok pagi, sarapan pertama di warung dekat kos… dan berkenalan dengan anak Bu Sari."],
 alias: { "Petugas": "petugas", "Dewi": "dewi", "Rina": "rina", "Sopir": "sopir", "Bu Sari": "sari", "Lucas": "me" },
 npcs: {
   dewi: { n: "Dewi", voice: "dewi", look: { s: 1, c: "#2F8F6B" },
