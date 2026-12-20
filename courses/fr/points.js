@@ -36,9 +36,12 @@ P("fr.pronominaux","A1","conj",["Les verbes pronominaux","Reflexive verbs","Kata
 P("fr.toniques-comparaison","A1","gram",["Pronoms toniques et comparaison","Stressed pronouns and comparison","Kata ganti penekanan dan perbandingan"],["FA22","F41"]);
 P("fr.routine-loisirs-meteo","A1","lex",["La routine, les loisirs et la météo","Routine, hobbies and weather","Rutinitas, hobi, dan cuaca"],["FA23","F38"]);
 P("fr.proposer","A1","com",["Proposer, accepter, refuser","Suggesting, accepting, declining","Mengajak, menerima, menolak"],["FA24"]);
+// A1 · unité 205
+P("fr.passe-compose","A1","conj",["Le passé composé avec avoir","Passé composé with avoir","Passé composé dengan avoir"],["FA25","F36","F42"]);
+P("fr.passe-compose-etre","A1","conj",["Le passé composé avec être","Passé composé with être","Passé composé dengan être"],["FA26","F39","F42","F59"]);
+P("fr.venir-de-en-train-de","A1","conj",["Venir de, être en train de","Recent past and actions in progress","Venir de (baru saja) dan être en train de (sedang)"],["FA27"]);
+P("fr.raconter","A1","com",["Raconter dans l'ordre : d'abord, ensuite, enfin","Telling events in order: d'abord, ensuite, enfin","Bercerita berurutan: d'abord, ensuite, enfin"],["FA28"]);
 // A2 · unités 206 à 210
-P("fr.passe-compose","A2","conj",["Le passé composé avec avoir","Passé composé with avoir","Passé composé dengan avoir"],["F36","F42"]);
-P("fr.passe-compose-etre","A2","conj",["Le passé composé avec être","Passé composé with être","Passé composé dengan être"],["F39","F42","F59"]);
 P("fr.pronoms-complements","A2","gram",["Les pronoms le, la, les, lui, leur","Object pronouns le, la, les, lui, leur","Kata ganti objek le, la, les, lui, leur"],["F40","F42","F63"]);
 P("fr.imparfait","A2","conj",["L'imparfait","The imparfait","Imparfait"],["F43","F44"]);
 P("fr.imparfait-passe-compose","A2","conj",["Imparfait ou passé composé","Imparfait or passé composé","Imparfait atau passé composé"],["F45","F49","F59"]);

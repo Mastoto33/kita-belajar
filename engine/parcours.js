@@ -7,6 +7,7 @@ const units={
   202:["Décrire son entourage","Describing people and home","Mendeskripsikan keluarga dan rumah"],
   203:["Se déplacer et faire ses courses","Getting around and shopping","Bepergian dan berbelanja"],
   204:["Parler de sa routine et de ses projets","Talking about routines and plans","Menceritakan rutinitas dan rencana"],
+  205:["Raconter ce qu’on a fait","Talking about what you did","Menceritakan apa yang sudah dilakukan"],
   206:["Raconter ses expériences","Talking about experiences","Menceritakan pengalaman"],
   207:["Raconter au passé et demander de l’aide","Telling stories and asking for help","Bercerita tentang masa lalu dan meminta bantuan"],
   208:["Exprimer ses projets et ses opinions","Expressing plans and opinions","Mengungkapkan rencana dan pendapat"],
@@ -77,7 +78,11 @@ const frA1=[
 ["Verbes pronominaux au présent","Reflexive verbs in the present","Verba refleksif dalam kala kini"],
 ["Pronoms toniques et comparaison","Stressed pronouns and comparison","Pronomina tonik dan perbandingan"],
 ["Routine, loisirs et météo","Routine, leisure and weather","Rutinitas, hobi, dan cuaca"],
-["Mission et bilan A1","Mission and A1 review","Misi dan evaluasi A1"]
+["Mission : organiser un week-end","Mission: planning a weekend","Misi: merencanakan akhir pekan"],
+["Passé composé avec avoir","Passé composé with avoir","Passé composé dengan avoir"],
+["Passé composé avec être","Passé composé with être","Passé composé dengan être"],
+["Venir de, être en train de","Just done, doing right now","Baru saja dan sedang"],
+["Mission : raconter son week-end, et bilan A1","Mission: telling about your weekend + A1 review","Misi: menceritakan akhir pekan dan evaluasi A1"]
 ];
 /* French A2: primary label communicates the skill; scene title remains visible. */
 const frA2=[

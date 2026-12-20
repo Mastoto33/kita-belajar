@@ -1,11 +1,11 @@
 /* Aventure française · l'itinéraire du personnage (Ayu par défaut), carte du Carnet, calé sur le Programme En route :
-   A1 unités 1-3 Paris, 4 Normandie ; A2 Lyon, les Alpes, Marseille, la Provence, Bordeaux. */
+   A1 unités 1-3 Paris, 4 Normandie, 5 retour à Paris ; A2 Lyon, les Alpes, Marseille, la Provence, Bordeaux. */
 KBADV.route({ course: "fr",
   stops: [
     { k: "paris", n: "Paris", lon: 2.35, lat: 48.86, prov: "FR-IDF", ch: ["fr-c1", "fr-c2"],
       t: ["Arriver, s'installer, se présenter, commander, payer.", "Arrive, settle in, introduce yourself, order, pay.", "Tiba, menetap, memperkenalkan diri, memesan, membayar."] },
     { k: "normandie", n: "Rouen", lon: 1.1, lat: 49.44, prov: "FR-NOR", ch: [],
-      t: ["Le week-end en Normandie : la routine, les loisirs, la météo.", "A weekend in Normandy: routine, hobbies, weather.", "Akhir pekan di Normandia: rutinitas, hobi, cuaca."] },
+      t: ["Le week-end en Normandie, puis le retour à Paris pour le raconter au passé composé.", "A weekend in Normandy, then back in Paris to tell the story in the past.", "Akhir pekan di Normandia, lalu kembali ke Paris untuk menceritakannya dalam passé composé."] },
     { k: "lyon", n: "Lyon", lon: 4.84, lat: 45.76, prov: "FR-ARA", ch: [],
       t: ["Le stage à l'agence : raconter au passé, chercher un logement.", "The internship at the agency: talking about the past, finding a flat.", "Magang di agen perjalanan: bercerita tentang masa lalu, mencari tempat tinggal."] },
     { k: "alpes", n: "Annecy", lon: 6.13, lat: 45.9, prov: "FR-ARA", ch: [],

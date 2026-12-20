@@ -164,9 +164,9 @@ G({num:23,unit:204,type:"v",title:"La routine, les loisirs et la météo",en:"Ro
  bilan:["Je ne vais ___ au cinéma.|jamais|toujours","« Souvent » =|often|sometimes","Il joue ___ tennis.|au|du","Elle joue ___ piano.|du|au","On fait ___ randonnée.|de la|du","Il ___ froid.|fait|est","Il ___ (rain).|pleut|fait pluie","___ été, il fait chaud.|En|Au","___ printemps|Au|En","Il y a ___ soleil.|du|le"],
  culture:["La météo bretonne et normande","The French joke that in Brittany and Normandy « il fait beau plusieurs fois par jour »: the weather changes very fast, so it's also sunny several times a day!"]});
 
-G({num:24,unit:204,type:"m",title:"Mission : organiser un week-end, et bilan A1",en:"Mission: planning a weekend + A1 review",min:30,
- goal:"I can plan a weekend with a friend: suggest, accept or refuse, set a time and place. And I check my whole A1 level.",
- cando:["Suggest an activity and react","Agree on a day, a time and a meeting place","Use all of A1 in one conversation"],
+G({num:24,unit:204,type:"m",title:"Mission : organiser un week-end",en:"Mission: planning a weekend",min:30,
+ goal:"I can plan a weekend with a friend: suggest, accept or refuse, set a time and place. And I check units 1 to 4.",
+ cando:["Suggest an activity and react","Agree on a day, a time and a meeting place","Use units 1 to 4 in one conversation"],
  words:[["on pourrait…","we could…","on poo-REH"],["ça te dit de… ?","do you fancy…?","sa tuh DEE duh"],["avec plaisir","with pleasure","a-vek pleh-ZEER"],["désolé(e), je ne peux pas","sorry, I can't","day-zo-LAY"],["à quelle heure ?","at what time?","a kel UHR"],["on se retrouve où ?","where shall we meet?","on suh ruh-TROOV OO"]],
  steps:[
   {t:"Proposer, accepter, refuser",en:"Suggesting, accepting, refusing",

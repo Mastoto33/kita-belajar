@@ -7,7 +7,7 @@ const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
 const run=p=>vm.runInContext(read(p),sandbox,{filename:p});
 run('engine/exercices.js');run('engine/pedagogie.js');
 const {KBX,KBPED}=sandbox,pilots=[...Array.from({length:6},(_,i)=>'FA'+(i+1)),...Array.from({length:7},(_,i)=>'J'+(i+1))];
-const extended=[...Array.from({length:18},(_,i)=>"FA"+(i+7)),...Array.from({length:7},(_,i)=>"J"+(i+8))];
+const extended=[...Array.from({length:22},(_,i)=>"FA"+(i+7)),...Array.from({length:7},(_,i)=>"J"+(i+8))];
 const ids=[...pilots,...extended,...Object.values(KBPED.pre).flat()];
 assert.deepEqual(Object.keys(KBPED.lessons).sort(),ids.sort());
 assert.equal(KBPED.pre.fr.length,5);assert.equal(KBPED.pre.id.length,5);

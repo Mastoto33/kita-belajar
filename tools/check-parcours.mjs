@@ -42,6 +42,6 @@ for (const lang of ['fr','id']) {
   ui.P.L={};ui.P.last=null;
   ui.cefrStats=()=>['pre','A1','A2','B1','B2'].map(l=>({l,n:ui.C.lessonIds.filter(id=>ui.LESSONS[id].level===l).length,d:0}));
 }
-assert.equal(count,213);
-assert.equal(unitCount,31);
-console.log('Parcours : 213 leçons, 31 unités, 2 cours, sas Pré-A1 cohérent (rendu vérifié par smoke.mjs).');
+assert.equal(count,217);
+assert.equal(unitCount,32);
+console.log('Parcours : 217 leçons, 32 unités, 2 cours, sas Pré-A1 cohérent (rendu vérifié par smoke.mjs).');
