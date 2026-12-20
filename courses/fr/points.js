@@ -61,11 +61,11 @@ P("fr.cause-consequence","A2","gram",["Cause et conséquence : parce que, comme,
 P("fr.mise-en-relief","A2","gram",["C'est… qui, c'est… que","Highlighting: c'est… qui, c'est… que","Penegasan: c'est… qui, c'est… que"],["F52"]);
 P("fr.verbes-prepositions","A2","gram",["Verbes + à / de + infinitif","Verbs + à / de + infinitive","Verba + à / de + infinitif"],["F54","F56"]);
 P("fr.reclamer-ecrire","A2","com",["Écrire un message formel, faire une réclamation","Formal writing and complaints","Menulis pesan resmi dan menyampaikan keluhan"],["F62","F55","F63"]);
-P("fr.temps-duree","A2","gram",["Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans (penanda waktu)"],["F57","F52","F63"]);
-P("fr.pronoms-demonstratifs-possessifs","A2","gram",["Celui, celle et le mien","Celui, celle and le mien","Celui, celle, dan le mien"],["F58","F41"]);
+P("fr.temps-duree","A2","gram",["Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans","Il y a, depuis, pendant, dans (penanda waktu)"],["F57","F59","F63"]);
+P("fr.pronoms-demonstratifs-possessifs","A2","gram",["Celui, celle et le mien","Celui, celle and le mien","Celui, celle, dan le mien"],["F58","F63"]);
 P("fr.recit","A2","com",["Raconter au passé","Telling a story in the past","Bercerita tentang masa lalu"],["F59","F63"]);
-P("fr.sentiments","A2","com",["Exprimer ses sentiments","Expressing feelings","Mengungkapkan perasaan"],["F60"]);
-P("fr.imperatif","A2","gram",["L'impératif et les pronoms","The imperative with pronouns","Kalimat perintah dan kata ganti"],["F61","FA15"]);
+P("fr.sentiments","A2","com",["Exprimer ses sentiments","Expressing feelings","Mengungkapkan perasaan"],["F60","F63"]);
+P("fr.imperatif","A2","gram",["L'impératif et les pronoms","The imperative with pronouns","Kalimat perintah dan kata ganti"],["FA15","F61","F63"]);
 P("fr.hypothese","A2","gram",["Si + présent, futur","Si + present, future","Si + kala kini, kala akan datang"],["F64"]);
 P("fr.adverbes","A2","gram",["Les adverbes en -ment","Adverbs in -ment","Kata keterangan berakhiran -ment"],["F65"]);
 P("fr.sante","A2","lex",["La santé et la pharmacie","Health and the pharmacy","Kesehatan dan apotek"],["F46"]);
