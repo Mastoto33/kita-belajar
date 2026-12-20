@@ -57,7 +57,7 @@ const COURSES={
       {n:203,label:"A1 · Unité 3",name:"Paris, le quartier",sub:"Aller and the near future, faire and partitives, places, possessives, the city and food",frSub:"Aller et futur proche, faire et partitifs, lieux, possessifs, la ville et la nourriture",idSub:"Aller dan futur proche, faire dan partitif, tempat, kata ganti milik dan penunjuk, kota dan makanan",color:"#B5651D"},
       {n:204,label:"A1 · Unité 4",name:"Normandie",sub:"-ir and -re verbs, pouvoir / vouloir / devoir, reflexive verbs, comparing, daily routine",frSub:"Verbes en -ir et -re, pouvoir, vouloir, devoir, pronominaux, comparer, la routine",idSub:"Kata kerja -ir dan -re, pouvoir / vouloir / devoir, kata kerja refleksif, perbandingan, rutinitas",color:"#3E6E8E"},
       {n:205,label:"A1 · Unité 5",name:"Paris, le retour",sub:"Passé composé with avoir and être, venir de, être en train de, telling your weekend",frSub:"Passé composé avec avoir et être, venir de, être en train de, raconter son week-end",idSub:"Passé composé dengan avoir dan être, venir de, être en train de, menceritakan akhir pekan",color:"#5A4E8C"},
-      {n:206,label:"A2 · Unité 6",name:"Lyon",sub:"Lessons 29 to 35 · passé composé, daily routine, être verbs, lui / leur, comparing",frSub:"Leçons 29 à 35 · passé composé, routine, verbes avec être, lui / leur, comparatif",idSub:"Pelajaran 29–35 · passé composé, rutinitas, kata kerja dengan être, lui / leur, perbandingan",color:"#9B2B3A"},
+      {n:206,label:"A2 · Unité 6",name:"Lyon",sub:"Lessons 29 to 35 · negatives, on, reflexive verbs in the past, le / la / les, lui / leur, comparing",frSub:"Leçons 29 à 35 · négations, on, pronominaux au passé, le / la / les, lui / leur, comparer",idSub:"Pelajaran 29–35 · negasi, on, verba refleksif di masa lampau, le / la / les, lui / leur, perbandingan",color:"#9B2B3A"},
       {n:207,label:"A2 · Unité 7",name:"Les Alpes",sub:"Lessons 36 to 42 · imparfait, childhood, pharmacy, y and en",frSub:"Leçons 36 à 42 · imparfait, enfance, pharmacie, y et en",idSub:"Pelajaran 36–42 · imparfait, masa kecil, apotek, y dan en",color:"#2F6F8F"},
       {n:208,label:"A2 · Unité 8",name:"Marseille",sub:"Lessons 43 to 49 · future, superlative, qui / que / où, opinions, complaints",frSub:"Leçons 43 à 49 · futur, superlatif, qui / que / où, opinion, réclamation",idSub:"Pelajaran 43–49 · futur, superlatif, qui / que / où, pendapat, keluhan",color:"#1F7A8C"},
       {n:209,label:"A2 · Unité 9",name:"La Provence",sub:"Lessons 50 to 56 · time words, celui / le mien, telling a story, feelings, formal e-mail",frSub:"Leçons 50 à 56 · repères de temps, celui / le mien, récit, sentiments, e-mail formel",idSub:"Pelajaran 50–56 · keterangan waktu, celui / le mien, bercerita, perasaan, e-mail resmi",color:"#7A5AA6"},
@@ -1445,7 +1445,7 @@ async function switchCourse(code){
   save();lswRender();
   await loadCourse(code);go("home");toast((UIL==="fr"?"Tu apprends maintenant le ":UIL==="id"?"Sekarang belajar bahasa ":"Now learning ")+(UIL==="fr"?LN(code)[0].toLowerCase():UIL==="id"?LN(code)[1]:LN(code)[0]));}
 /* numéro affiché : l'A2 de français suit l'A1 (leçons 29 à 63) ; les identifiants F36-F70 ne changent pas */
-function dnum(L){return L&&C&&C.code==="fr"&&L.kind==="jalan"&&L.num>=36?L.num-7:L&&L.num;}
+function dnum(L){return L&&C&&C.code==="fr"&&/^F\d/.test(L.id||"")&&L.num>=36?L.num-7:L&&L.num;}
 function itemTitle(id){const L=LESSONS[id];if(L?.kind==="pre")return pLoc(window.KBPED.lessons[id].title);if(L)return (L.kind==="jalan"?dnum(L)+" · ":L.kind?"":id+" · ")+(L.short||L.title);const m=id.split("-");
   if(m[0]==="test")return "🧪 Tes akhir unit "+m[1];if(m[0]==="kilat")return "⚡ Kuis kilat "+m[1];return "🎓 Ujian akhir "+m[1].toUpperCase();}
 function itemEmoji(id){const L=LESSONS[id];return L?L.emoji:id.startsWith("test")?"🧪":id.startsWith("kilat")?"⚡":"🎓";}
@@ -2194,7 +2194,7 @@ function recap(){
    ===================================================================== */
 function hf(s){if(s==null)return "";const m=heroMasc();return String(s).replace(/\{N\}/g,esc(heroName())).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(x,a,b)=>m?a:b);}
 function gSteps(L){return [["","Intro"]].concat(L.steps.map(s=>["",s.t])).concat(L.story?[["","L'histoire"]]:[]).concat([["","Bilan"]]);}
-function gNeed(L){return Math.ceil((L.bilan||[]).length*.8);}
+function gNeed(L){return Math.ceil((L.bilan||[]).length*(L.review?.7:.8));}
 function gPass(id){return firstTry(id,"bilan")>=gNeed(LESSONS[id]);}
 /* Bilans d'unité et de niveau (docs/format-lecon.md §7) : questions tirées des points de langue,
    résultat détaillé par point et par compétence, réussi à 70 %. Données : KBX.bilan({…}) dans courses/<langue>/bilans-*.js (lots 4 et 5). */

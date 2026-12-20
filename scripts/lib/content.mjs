@@ -13,7 +13,7 @@ export const SOURCES = {
     .concat(['jalan-extra.js', 'jalan-bipa.js'].filter(f => fs.existsSync(path.join(ROOT, 'courses/id', f))))
     .map(f => 'courses/id/' + f),
   fr: () => ls('courses/fr').filter(f => /^a1-base\.js$/.test(f))
-    .concat(ls('courses/fr').filter(f => /^a1-u\d+\.js$/.test(f)).sort(), ls('courses/fr').filter(f => /^route-w\d+\.js$/.test(f)).sort())
+    .concat(ls('courses/fr').filter(f => /^a[12]-u\d+\.js$/.test(f)).sort(), ls('courses/fr').filter(f => /^route-w\d+\.js$/.test(f)).sort())
     .concat(['route-extra.js'].filter(f => fs.existsSync(path.join(ROOT, 'courses/fr', f))))
     .map(f => 'courses/fr/' + f),
 };
