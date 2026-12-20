@@ -777,7 +777,7 @@ g.advHome = function () {
   } else {
     const nx = nextItem();
     m += '<section class="adv-resume notr done"><div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre terminé", "Chapter complete", "Bab selesai")) + '</span><h2>' + esc(nar(ch.title)) + '</h2><p>' + esc(nar(ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p>' +
-      (nx ? '<button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
+      (nx ? '<p class="small">' + esc(X("Le prochain chapitre est en cours d'écriture. En attendant, ton voyage continue dans le Programme : la leçon suivante reprend là où l'histoire s'arrête, avec les mêmes personnages.", "The next chapter is being written. Meanwhile, your journey continues in the Programme: the next lesson picks up where the story stops, with the same characters.", "Bab berikutnya sedang ditulis. Sementara itu, perjalananmu berlanjut di Program: pelajaran berikutnya melanjutkan cerita dengan tokoh-tokoh yang sama.")) + '</p><button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
   }
   const pre = K.C.code === "id" ? "PI" : "PF", pre1 = K.LESSONS[pre + "1"];
   if (pre1 && !Object.keys(a.done).length && !(K.P.L[pre + "1"] || {}).done)
@@ -827,7 +827,7 @@ function mapLegend() {
 }
 g.advMapCard = function () {
   if (!g.advOn() || !RT[K.C.code]) return ""; decor();
-  return '<section class="card plain adv-cc adv-mapc notr"><div class="row between"><h3>' + ik("map") + ' ' + esc(X("Mon voyage", "My journey", "Perjalananku")) + '</h3><button class="linkbtn small" data-act="tab" data-v="journal">' + esc(X("Journal", "Journal", "Jurnal")) + ' →</button></div>' + mapSvg() + mapLegend() + '</section>';
+  return '<section class="card plain adv-cc adv-mapc notr"><div class="row between"><h3>' + ik("map") + ' ' + esc(X("Mon voyage", "My journey", "Perjalananku")) + '</h3><button class="linkbtn small" data-act="tab" data-v="journal">' + esc(X("Journal", "Journal", "Jurnal")) + ' →</button></div>' + '<p class="small muted">' + esc(X("La carte de ton histoire, ville après ville. La carte du pays est dans Découvrir.", "The map of your story, city by city. The country map is in Discover.", "Peta ceritamu, kota demi kota. Peta negara ada di Jelajah.")) + '</p>' + mapSvg() + mapLegend() + '</section>';
 };
 /* ---------- Dictionnaire à collectionner : chaque mot garde le lieu où il a été appris ---------- */
 function dictRows() { const a = A(); return Object.keys(a.dict).map(w => Object.assign({ w }, a.dict[w])).sort((p, q) => q.t - p.t); }

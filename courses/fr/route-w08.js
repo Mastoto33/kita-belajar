@@ -196,8 +196,8 @@ F({num:55,unit:208,level:"A2",title:"Une réclamation",emoji:"🛎️",
  words:[["🛎️","une réclamation","complaint","ün ray-klah-mah-SYOHN"],["❄️","la climatisation","air conditioning","lah klee-mah-tee-zah-SYOHN"],["🔥","le chauffage","heating","luh shoh-FAHZH"],["💧","fuir","to leak","FWEER"],["⚙️","marcher","to work (machine)","mar-SHAY"],["🧑‍🔧","un technicien","technician","uhn tek-nee-SYAN"],["💶","rembourser","to refund","rahn-boor-SAY"],["➕","un supplément","extra charge","uhn sü-play-MAHN"]],
  cando:["Explain a problem politely","Ask for a solution or a refund","Use ne… que"]});
 
-F({num:56,unit:208,level:"A2",review:true,title:"Révision 8",emoji:"🔁",
- goal:"Week 8 review. On the train back to Lyon, Ayu records a voice message for Léa.",
+F({num:56,unit:208,level:"A2",review:true,title:"Révision de l'unité 7",emoji:"🔁",
+ goal:"Unit 7 review. On the train back to Lyon, Ayu records a voice message for Léa.",
  dialogues:[{ico:"🎙️",title:"Message vocal",sit:"The TGV, Ayu whispers into her phone.",lines:[
   ["Ayu","ayu","Coucou Léa ! Je rentre de Marseille. C'est la ville la plus vivante que j'ai vue en France !","Hi Léa! I'm coming back from Marseille. It's the liveliest city I've seen in France!"],
   ["Ayu","ayu","J'ai mangé une bouillabaisse que la mère de Paul a préparée. Incroyable.","I ate a bouillabaisse that Paul's mother made. Incredible."],

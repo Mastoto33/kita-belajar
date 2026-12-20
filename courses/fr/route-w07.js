@@ -196,8 +196,8 @@ F({num:48,unit:207,level:"A2",title:"La fondue savoyarde",emoji:"🫕",
  words:[["🫕","la fondue","fondue","lah fohn-DÜ"],["🧀","le fromage","cheese","luh froh-MAHZH"],["🍞","un morceau","piece","uhn mor-SOH"],["🍷","un verre","glass","uhn VAIR"],["🫧","gazeux, gazeuse","sparkling","gah-ZUH, gah-ZUHZ"],["🎵","chanter","to sing","shahn-TAY"],["😩","perdre (perdu)","to lose (lost)","PAIRDR (pair-DÜ)"],["🛎️","apporter","to bring","ah-por-TAY"]],
  cando:["Replace quantities with en","Use il y en a","Order and talk about food at a mountain restaurant"]});
 
-F({num:49,unit:207,level:"A2",review:true,title:"Révision 7",emoji:"🔁",
- goal:"Week 7 review. Back in Lyon, Ayu presents her Alps tour to Mme Girard.",
+F({num:49,unit:207,level:"A2",review:true,title:"Révision de l'unité 6",emoji:"🔁",
+ goal:"Unit 6 review. Back in Lyon, Ayu presents her Alps tour to Mme Girard.",
  dialogues:[{ico:"📊",title:"La présentation",sit:"The agency meeting room, a map of the Alps on the screen.",lines:[
   ["Mme Girard","girard","Alors, ce circuit dans les Alpes ? Racontez-moi.","So, this Alps tour? Tell me."],
   ["Ayu","ayu","Le premier jour, on visite Annecy. Quand on y était, il faisait froid mais c'était magnifique.","On the first day, we visit Annecy. When we were there, it was cold but magnificent."],
