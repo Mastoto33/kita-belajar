@@ -18,7 +18,7 @@ P("fr.pays-nationalites","A1","lex",["Pays et nationalités","Countries and nati
 P("fr.verbes-er","A1","conj",["Les verbes en -er au présent","-er verbs in the present","Kata kerja berakhiran -er (kala kini)"],["FA7"]);
 P("fr.adjectifs","A1","gram",["L'adjectif : accord et place","Adjectives: agreement and position","Kata sifat: penyesuaian dan posisi"],["FA8"]);
 P("fr.cest-il-est","A1","gram",["C'est ou il est","C'est or il est","C'est atau il est"],["FA9"]);
-P("fr.questions","A1","gram",["Poser une question","Asking questions","Membuat kalimat tanya"],["FA10"]);
+P("fr.questions","A1","gram",["Poser une question","Asking questions","Membuat kalimat tanya"],["FA10","F67"]);
 P("fr.famille-maison","A1","lex",["La famille et la maison","Family and home","Keluarga dan rumah"],["FA11","FA12"]);
 // A1 · unité 203
 P("fr.aller-futur-proche","A1","conj",["Aller et le futur proche","Aller and the near future","Kata kerja aller dan futur proche"],["FA13"]);
@@ -67,9 +67,9 @@ P("fr.recit","A2","com",["Raconter au passé","Telling a story in the past","Ber
 P("fr.sentiments","A2","com",["Exprimer ses sentiments","Expressing feelings","Mengungkapkan perasaan"],["F60","F63"]);
 P("fr.imperatif","A2","gram",["L'impératif et les pronoms","The imperative with pronouns","Kalimat perintah dan kata ganti"],["FA15","F61","F63"]);
 P("fr.hypothese","A2","gram",["Si + présent, futur","Si + present, future","Si + kala kini, kala akan datang"],["F64"]);
-P("fr.adverbes","A2","gram",["Les adverbes en -ment","Adverbs in -ment","Kata keterangan berakhiran -ment"],["F65"]);
+P("fr.adverbes","A2","gram",["Les adverbes en -ment","Adverbs in -ment","Kata keterangan berakhiran -ment"],["F65","F70"]);
 P("fr.sante","A2","lex",["La santé et la pharmacie","Health and the pharmacy","Kesehatan dan apotek"],["F46"]);
 P("fr.travail","A2","lex",["Le travail et l'entretien","Work and job interviews","Pekerjaan dan wawancara kerja"],["F67","F37"]);
-P("fr.discours-indirect","A2","gram",["Rapporter des paroles","Reported speech","Kalimat tidak langsung"],["F68"]);
+P("fr.discours-indirect","A2","gram",["Rapporter des paroles","Reported speech","Kalimat tidak langsung"],["F68","F70"]);
 P("fr.delf-a2","A2","com",["Préparer le DELF A2","Preparing the DELF A2","Persiapan DELF A2"],["F69","F70"]);
 })();
