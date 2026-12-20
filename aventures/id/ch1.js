@@ -118,11 +118,6 @@ scenes: [
         { s: "Selamat pagi, Bu.", tr: ["Bonjour, madame.", "Good morning, ma'am."], ok: 1 },
         { s: "Selamat malam, Bu.", ok: 0, why: ["Il est 6 h 40 : le matin, on dit selamat pagi.", "It's 6:40 a.m.: in the morning, say selamat pagi.", "Pukul 06.40: pagi hari, ucapkan selamat pagi."] },
         { s: "Halo!", ok: 0, why: ["Trop familier avec une agente : salue-la avec selamat pagi et Bu.", "Too casual with an officer: greet her with selamat pagi and Bu.", "Terlalu santai untuk petugas: gunakan selamat pagi dan Bu."] }] },
-      { who: "petugas", s: "Paspor, Pak?", tr: ["Votre passeport, monsieur ?", "Your passport, sir?"] },
-      { by: "petugas", ask: ["Tends-lui ton passeport.", "Hand her your passport.", "Berikan paspormu."], opts: [
-        { s: "Ini, Bu.", tr: ["Le voici, madame.", "Here it is, ma'am."], ok: 1 },
-        { s: "Terima kasih, Bu.", ok: 0, why: ["Elle te demande ton passeport : tends-le en disant ini (voici).", "She's asking for your passport: hand it over with ini (here it is).", "Dia meminta paspormu: berikan sambil berkata ini."] },
-        { s: "Sama-sama, Bu.", ok: 0, why: ["Sama-sama veut dire « de rien » : on le dit après un merci.", "Sama-sama means “you're welcome”: it follows a thank-you.", "Sama-sama diucapkan setelah terima kasih."] }] },
       { who: "petugas", s: "Nama Bapak Lucas Martin?", tr: ["Vous vous appelez Lucas Martin ?", "Is your name Lucas Martin?"] },
       { by: "petugas", ask: ["Confirme ton nom.", "Confirm your name.", "Konfirmasi namamu."], opts: [
         { s: "Ya, nama saya Lucas Martin.", tr: ["Oui, je m'appelle Lucas Martin.", "Yes, my name is Lucas Martin."], ok: 1 },
@@ -130,11 +125,7 @@ scenes: [
         { s: "Ya, nama Bapak Lucas Martin.", ok: 0, why: ["Nama Bapak = « le nom de monsieur », c'est-à-dire votre nom. Pour parler de toi : nama saya.", "Nama Bapak means “sir's name”, i.e. your name. To talk about yourself: nama saya.", "Nama Bapak berarti nama lawan bicara. Untuk dirimu: nama saya."] }] },
       { who: "petugas", s: "Bapak dari mana?", tr: ["D'où venez-vous ?", "Where are you from?"] },
       { by: "petugas", type: ["Réponds : tu viens de France.", "Answer: you're from France.", "Jawab: kamu dari Prancis."], a: ["Saya dari Prancis", "Saya dari Prancis, dari Lyon", "Dari Prancis", "Saya dari Lyon, Prancis"], why: ["saya dari + pays : Saya dari Prancis.", "saya dari + country: Saya dari Prancis.", "saya dari + negara: Saya dari Prancis."],
-        re: { who: "petugas", s: "Baik. Selamat datang di Indonesia!", tr: ["Bien. Bienvenue en Indonésie !", "Good. Welcome to Indonesia!"] } },
-      { by: "petugas", ask: ["Elle te souhaite la bienvenue. Que réponds-tu ?", "She welcomes you. What do you say?", "Dia menyambutmu. Apa jawabanmu?"], opts: [
-        { s: "Terima kasih, Bu!", tr: ["Merci, madame !", "Thank you, ma'am!"], ok: 1, re: { who: "petugas", s: "Sama-sama.", tr: ["Je vous en prie.", "You're welcome."] } },
-        { s: "Sama-sama, Bu!", ok: 0, why: ["Sama-sama répond à un merci. Ici, c'est toi qui remercies.", "Sama-sama answers a thank-you. Here, you're the one thanking.", "Sama-sama menjawab terima kasih. Di sini kamulah yang berterima kasih."] },
-        { s: "Selamat datang, Bu!", ok: 0, why: ["C'est elle qui t'accueille : toi, tu remercies.", "She's the one welcoming you: you say thank you.", "Dia yang menyambutmu: kamu berterima kasih."] }] }] },
+        re: { who: "petugas", s: "Baik. Selamat datang di Indonesia!", tr: ["Bien. Bienvenue en Indonésie !", "Good. Welcome to Indonesia!"] } } ] },
     { k: "end", items: ["cap"],
       journal: ["Premier tampon dans mon passeport ! J'ai dit selamat pagi, mon nom et mon pays : l'agente m'a compris.", "First stamp in my passport! I said selamat pagi, my name and my country: the officer understood me.", "Cap pertama di paspor saya! Saya mengucapkan selamat pagi, nama, dan negara saya: petugas mengerti."] }
   ] },
@@ -147,7 +138,7 @@ scenes: [
   key: { s: "Di mana pintu keluar?", tr: ["Où est la sortie ?", "Where is the exit?"] },
   beats: [
     { k: "intro", t: [["Passeport tamponné, valise récupérée. Dewi a promis d'attendre à la sortie. Encore faut-il la trouver : des couloirs partout, des panneaux en indonésien et en anglais.", "Passport stamped, suitcase collected. Dewi promised to wait at the exit. You still have to find it: corridors everywhere, signs in Indonesian and English.", "Paspor sudah dicap, koper sudah diambil. Dewi berjanji menunggu di pintu keluar. Tapi di mana? Ada lorong di mana-mana, papan dalam bahasa Indonesia dan Inggris."]] },
-    { k: "check", ask: ["Observe les panneaux. Lequel mène à la sortie ?", "Look at the signs. Which one leads to the exit?", "Perhatikan papan-papan. Mana yang menuju pintu keluar?"],
+    { k: "check", pre: 1, ask: ["Observe les panneaux. Lequel mène à la sortie ?", "Look at the signs. Which one leads to the exit?", "Perhatikan papan-papan. Mana yang menuju pintu keluar?"],
       opts: [["KELUAR", "KELUAR", "KELUAR"], ["MASUK", "MASUK", "MASUK"], ["TOILET", "TOILET", "TOILET"]], ok: 0,
       why: ["Keluar, c'est sortir : pintu keluar, la porte de sortie.", "Keluar means to go out: pintu keluar, the exit door.", "Keluar artinya ke luar: pintu keluar."],
       miss: ["Pas celui-là. Masuk veut dire entrer ; cherche keluar, sortir.", "Not that one. Masuk means to go in; look for keluar, to go out.", "Bukan itu. Masuk artinya ke dalam; cari keluar."] },

@@ -133,7 +133,7 @@ scenes: [
   key: { s: "Où est la sortie ?", tr: ["", "Where is the exit?", "Pintu keluar di mana?"] },
   beats: [
     { k: "intro", t: [["Passeport tamponné, valise récupérée. Léa a promis d'attendre à la sortie. Encore faut-il la trouver : des tapis roulants, des couloirs, des panneaux partout.", "Passport stamped, suitcase collected. Léa promised to wait at the exit. You still have to find it: moving walkways, corridors, signs everywhere.", "Paspor sudah dicap, koper sudah diambil. Léa berjanji menunggu di pintu keluar. Tapi di mana? Ada travelator, lorong, dan papan di mana-mana."]] },
-    { k: "check", ask: ["Observe les panneaux. Lequel mène à la sortie ?", "Look at the signs. Which one leads to the exit?", "Perhatikan papan-papan. Mana yang menuju pintu keluar?"],
+    { k: "check", pre: 1, ask: ["Observe les panneaux. Lequel mène à la sortie ?", "Look at the signs. Which one leads to the exit?", "Perhatikan papan-papan. Mana yang menuju pintu keluar?"],
       opts: [["Sortie", "Sortie", "Sortie"], ["Correspondances", "Correspondances", "Correspondances"], ["Toilettes", "Toilettes", "Toilettes"]], ok: 0,
       why: ["Sortie : la porte pour quitter l'aéroport.", "Sortie means exit.", "Sortie berarti pintu keluar."],
       miss: ["Pas celui-là. Cherche le mot sortie.", "Not that one. Look for the word sortie (exit).", "Bukan itu. Cari kata sortie (pintu keluar)."] },
@@ -157,7 +157,7 @@ scenes: [
   teaser: ["Trouve le bon train, puis rencontre Léa… et le voisin, M. Petit.", "Find the right train, then meet Léa… and the neighbour, M. Petit.", "Cari kereta yang tepat, lalu bertemu Léa… dan tetangga, M. Petit."],
   beats: [
     { k: "intro", t: [["À la sortie de l'aéroport, des panneaux partout. Il faut rejoindre Paris, où Léa attend {N}.", "At the airport exit, signs everywhere. {N} has to get to Paris, where Léa is waiting.", "Di pintu keluar bandara ada papan petunjuk di mana-mana. {N} harus pergi ke Paris, tempat Léa menunggu."]] },
-    { k: "check", ask: ["Pour aller à Paris en train, quel panneau suis-tu ?", "To get to Paris by train, which sign do you follow?", "Untuk ke Paris naik kereta, papan mana yang kamu ikuti?"],
+    { k: "check", pre: 1, ask: ["Pour aller à Paris en train, quel panneau suis-tu ?", "To get to Paris by train, which sign do you follow?", "Untuk ke Paris naik kereta, papan mana yang kamu ikuti?"],
       opts: ["Paris par RER B", "Arrivées", "Parking"], ok: 0,
       why: ["Le RER B est le train qui relie l'aéroport au centre de Paris.", "The RER B is the train linking the airport to central Paris.", "RER B adalah kereta yang menghubungkan bandara dengan pusat Paris."],
       miss: ["Regarde bien : tu cherches un train pour Paris.", "Look closely: you're looking for a train to Paris.", "Perhatikan: kamu mencari kereta ke Paris."] },

@@ -14,11 +14,18 @@
 const CH = {}, NPC = {}, ITEM = {}, MSG = {};
 function add(ch) {
   (CH[ch.course] = CH[ch.course] || []).push(ch); ch.n = CH[ch.course].length;
-  ch.scenes.forEach((s, i) => { s.ch = ch; s.i = i; s.beats.forEach((b, j) => { b.j = j; }); });
+  ch.scenes.forEach((s, i) => { s.ch = ch; s.i = i; s.beats.forEach((b, j) => { b.o = j; }); s.beats = order(s.beats); s.beats.forEach((b, j) => { b.j = j; }); });
   Object.assign(NPC[ch.course] = NPC[ch.course] || {}, ch.npcs || {});
   Object.assign(ITEM[ch.course] = ITEM[ch.course] || {}, ch.items || {});
   Object.assign(MSG[ch.course] = MSG[ch.course] || {}, ch.msgs || {});
 }
+/* Ordre fixe d'une scène pour débutant : on apprend AVANT qu'on nous demande de comprendre.
+   situation (intro, rencontre, observation marquée pre) → j'apprends (fiche, séquence) → je m'entraîne
+   (exercices, puis le dialogue, devenu compréhensible, et sa question) → j'agis (dialogue à jouer, mission) → fin.
+   b.o garde la place d'origine : les erreurs déjà envoyées dans Réviser restent lisibles. */
+const RANK = { intro: 0, meet: 1, learn: 3, seq: 3, drill: 4, listen: 5, check: 6, talk: 7, mission: 8, end: 9 };
+function order(bs) { return bs.map((b, i) => [b, i]).sort((u, v) => ((u[0].k === "check" && u[0].pre ? 0 : RANK[u[0].k] ?? 7) - (v[0].k === "check" && v[0].pre ? 0 : RANK[v[0].k] ?? 7)) || u[1] - v[1]).map(z => z[0]); }
+const LV = 2;
 const SEQ = {}, MIS = {};
 function seq(o) { (SEQ[o.course] = SEQ[o.course] || {})[o.id] = o; }
 function mission(o) { (MIS[o.course] = MIS[o.course] || {})[o.id] = o; }
@@ -73,7 +80,9 @@ function isDone(s) { return !!A().done[s.id]; }
 function unlocked(s) { const all = scenes(); let i = all.indexOf(s) - 1; while (i >= 0 && all[i].optional) i--; return i < 0 || isDone(all[i]); }
 function current() { return scenes().find(s => !isDone(s) && !s.optional && unlocked(s)) || scenes().find(s => !isDone(s) && unlocked(s)) || null; }
 function flag(f) { if (!f) return true; if (f[0] === "!") return !A().flags[f.slice(1)]; return !!A().flags[f]; }
-function ST(s) { const a = A(); let x = a.pos[s.id]; if (!x || typeof x !== "object") x = a.pos[s.id] = { b: 0, n: 0, q: {}, ft: {} }; if (!x.q) x.q = {}; if (!x.ft) x.ft = {}; return x; }
+function ST(s) { const a = A(); let x = a.pos[s.id]; if (!x || typeof x !== "object") x = a.pos[s.id] = { b: 0, n: 0, q: {}, ft: {}, lv: LV }; if (!x.q) x.q = {}; if (!x.ft) x.ft = {};
+  if (x.lv !== LV) { if (!a.done[s.id]) { x.b = 0; x.n = 0; x.q = {}; x.ft = {}; } x.lv = LV; } /* scène réordonnée : une scène en cours reprend au début */
+  return x; }
 g.advOn = () => !!(K.P && K.C && chs().length);
 g.advScene = id => !!(K.P && K.C && sceneById(id));
 
@@ -214,7 +223,7 @@ function seqHtml(s, b, x) {
   const step = SQSTEPS[Math.min(x.n, SQSTEPS.length - 1)], j = b.j;
   let h = '<section class="adv-seq" data-step="' + step + '"><span class="eyebrow">' + esc(nar(SQL[step])) + '</span>';
   if (step === "sit") {
-    const st = sqState(x, j, "A"), trs = !!x.trs;
+    const st = sqState(x, j, "A"), trs = x.trs !== 0;
     h += '<h2 class="adv-skill">' + esc(help(sq.skill)) + '</h2><p class="adv-goal">' + ik("target") + ' ' + esc(help(sq.goal)) + '</p>' +
       '<div class="row between"><span></span><button class="btn sm" data-act="av-sqtr">' + ik(trs ? "eyeoff" : "eye") + ' ' + esc(trs ? lb("trOff") : lb("trOn")) + '</button></div>' +
       sq.scene.map(l => { const tr = trs ? help(l[2]) : ""; return bubble(l[0], l[1], tr); }).join("");
@@ -472,13 +481,30 @@ function endHtml(s, b) {
   if (!nx) h += '<div class="adv-next"><b>' + esc(X("Fin du chapitre", "End of the chapter", "Akhir bab")) + '</b><p class="small">' + esc(nar(s.ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p></div>';
   return h + '</section>';
 }
+/* le plan de la scène, toujours le même : situation, j'apprends, je m'entraîne, j'agis */
+const PH = [["Situation", "Situation", "Situasi"], ["J'apprends", "Learn", "Belajar"], ["Je m'entraîne", "Practise", "Berlatih"], ["J'agis", "Act", "Beraksi"]];
+function phaseOf(s, i, x) {
+  const b = s.beats[i], firstLearn = s.beats.findIndex(y => y.k === "learn" || y.k === "seq");
+  switch (b.k) {
+    case "intro": case "meet": return 0;
+    case "learn": return 1;
+    case "seq": { const st = SQSTEPS[Math.min((i === x.b ? x.n : 0), SQSTEPS.length - 1)]; return st === "sit" ? 0 : st === "memo" ? 1 : st === "bilan" ? 3 : 2; }
+    case "check": return firstLearn >= 0 && i < firstLearn ? 0 : 2;
+    case "drill": case "listen": return 2;
+    default: return 3;
+  }
+}
+function phasesHtml(s, x) {
+  const cur = phaseOf(s, x.b, x);
+  return '<ol class="adv-phases" aria-label="' + esc(X("Plan de la scène", "Scene plan", "Rencana adegan")) + '">' + PH.map((p, i) => '<li class="' + (i < cur ? "d" : i === cur ? "c" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span>' + (i < cur ? ik("check") : i + 1) + '</span><em>' + esc(nar(p)) + '</em></li>').join("") + '</ol>';
+}
 function top(s, x) {
   const bs = s.beats;
   return '<header class="adv-top"><button class="adv-x" data-act="av-close" aria-label="' + esc(X("Fermer", "Close", "Tutup")) + '">' + ik("cross") + '</button>' +
     '<div class="adv-tt"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + s.ch.n + " · " + nar(s.place)) + '</span></div>' +
     (lessonsOf(s).some(ped) ? '<button class="btn sm adv-fiche" data-act="av-fiche">' + ik("book") + ' ' + esc(lb("rule")) + '</button>' : "") + '</header>' +
     '<div class="adv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + bs.length + '" aria-valuenow="' + (x.b + 1) + '" aria-label="' + esc(kl(bs[x.b].k)) + '"><i style="width:' + Math.round(100 * (x.b + 1) / bs.length) + '%"></i></div>' +
-    '<div class="adv-step"><span class="eyebrow">' + esc(kl(bs[x.b].k)) + '</span><span class="small muted">' + (x.b + 1) + ' / ' + bs.length + '</span></div>';
+    phasesHtml(s, x);
 }
 function goLabel(s, b, x) {
   if (b.k === "end") { const all = scenes(), nx = all[all.indexOf(s) + 1]; return nx ? X("Scène suivante", "Next scene", "Adegan berikutnya") + " →" : X("Retour à l'aventure", "Back to the adventure", "Kembali ke petualangan"); }
@@ -579,7 +605,7 @@ function pick(s, j, n, k) {
   if (r.ok || (r.t || []).includes(k)) return;
   if (b.k === "check") {
     if (k === b.ok) { r.ok = true; r.k = k; score(s, x, key, true, !r.t.length); }
-    else { if (!r.t.length) { score(s, x, key, false, false); addMist("A|" + s.id + "|" + j + "|0"); } else fx(false); r.t.push(k); }
+    else { if (!r.t.length) { score(s, x, key, false, false); addMist("A|" + s.id + "|" + s.beats[j].o + "|0"); } else fx(false); r.t.push(k); }
     return;
   }
   const nd = b.nodes[n], o = nd.opts[k];
@@ -587,7 +613,7 @@ function pick(s, j, n, k) {
     r.ok = true; r.k = k; score(s, x, key, true, !r.t.length); if (o.set) A().flags[o.set] = 1;
     const re = o.re || nd.re, seq = [{ k: "me", s: o.s }]; if (re) seq.push({ k: re.who || nd.by, s: re.s });
     if (K.P.advAudio !== false) speakSeq(seq);
-  } else { if (!r.t.length) { score(s, x, key, false, false); addMist("A|" + s.id + "|" + j + "|" + n); } else fx(false); r.t.push(k); }
+  } else { if (!r.t.length) { score(s, x, key, false, false); addMist("A|" + s.id + "|" + s.beats[j].o + "|" + n); } else fx(false); r.t.push(k); }
 }
 function kbx(el) {
   const s = sceneById(K.ROUTE.id); if (!s) return;
@@ -603,7 +629,7 @@ function kbx(el) {
     score(s, x, key, true, !before);
     if (p[0] === "adv") { const nd = b.nodes[i], seq = [{ k: "me", s: st.v }]; if (nd.re) seq.push({ k: nd.re.who || nd.by, s: nd.re.s }); if (K.P.advAudio !== false) speakSeq(seq); }
   } else if (res === "ko") {
-    if (!before) { score(s, x, key, false, false); addMist(p[0] === "drl" ? (K.LESSONS[b.lesson || s.lesson] && K.LESSONS[b.lesson || s.lesson].pact ? "L|" + (b.lesson || s.lesson) + "|pact|" + i : "A|" + s.id + "|" + j + "|d" + i) : "A|" + s.id + "|" + j + "|" + i); }
+    if (!before) { score(s, x, key, false, false); addMist(p[0] === "drl" ? (K.LESSONS[b.lesson || s.lesson] && K.LESSONS[b.lesson || s.lesson].pact ? "L|" + (b.lesson || s.lesson) + "|pact|" + i : "A|" + s.id + "|" + s.beats[j].o + "|d" + i) : "A|" + s.id + "|" + s.beats[j].o + "|" + i); }
     else fx(false);
   }
 }
@@ -643,7 +669,7 @@ function handle(e) {
     case "av-sqpick": if (s) sqPick(s, +el.dataset.j, +el.dataset.k); break;
     case "av-sqtok": if (s) sqBuild(s, +el.dataset.j, el.dataset.op, el.dataset.p != null ? +el.dataset.p : +el.dataset.k); break;
     case "av-sqsol": if (s) sqShow(s, +el.dataset.j, el.dataset.a); break;
-    case "av-sqtr": if (s) { const x = ST(s); x.trs = !x.trs; } break;
+    case "av-sqtr": if (s) { const x = ST(s); x.trs = x.trs === 0 ? 1 : 0; } break;
     case "av-sqexs": if (s) ST(s).exs = 1; break;
     case "av-sqmemo": { const inp = document.querySelector(".advin"); if (s && inp) { const x = ST(s), b = s.beats[x.b]; sqState(x, b.j, SQSTEPS[x.n]).v = inp.value; } SQMEMO = +el.dataset.j; break; }
     case "av-sqmemox": SQMEMO = null; break;
@@ -680,7 +706,7 @@ document.addEventListener("keydown", e => {
 g.advResolve = function (p) {
   if (!K.C || !CH[K.C.code]) return null;
   if (p[0] === "S") { const sq = SQ(p[1]); if (!sq || !sq.E) return null; const acc = sqAccepted(sq.E); return { q: [help(sq.E.q), [acc[0]], 0, help(sq.E.why) || ("→ " + acc[0]), { y: "T", a: acc }], lesson: sq.lesson }; }
-  const s = sceneById(p[1]); if (!s) return null; const b = s.beats[+p[2]]; if (!b) return null;
+  const s = sceneById(p[1]); if (!s) return null; const b = s.beats.find(y => y.o === +p[2]); if (!b) return null;
   if (b.k === "check") return { q: [nar(b.ask), b.opts.map(o => nar(o)), b.ok, nar(b.why) || ("→ " + nar(b.opts[b.ok]))], lesson: s.lesson };
   if (b.k === "drill") { const q = drillQs(s, b)[+String(p[3]).replace("d", "")]; return q ? { q, lesson: b.lesson || s.lesson } : null; }
   const nd = b.nodes && b.nodes[+p[3]]; if (!nd) return null;
@@ -751,6 +777,9 @@ g.advHome = function () {
     m += '<section class="adv-resume notr done"><div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre terminé", "Chapter complete", "Bab selesai")) + '</span><h2>' + esc(nar(ch.title)) + '</h2><p>' + esc(nar(ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p>' +
       (nx ? '<button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
   }
+  const pre = K.C.code === "id" ? "PI" : "PF", pre1 = K.LESSONS[pre + "1"];
+  if (pre1 && !Object.keys(a.done).length && !(K.P.L[pre + "1"] || {}).done)
+    m += '<section class="card plain adv-zero notr"><span class="eyebrow">' + esc(X("Tu pars de zéro ?", "Starting from zero?", "Mulai dari nol?")) + '</span><p>' + esc(X("Avant la première scène, trois mini-leçons pour lire et prononcer les sons de base.", "Before the first scene, three mini-lessons to read and pronounce the basic sounds.", "Sebelum adegan pertama, tiga pelajaran singkat untuk membaca dan mengucapkan bunyi dasar.")) + '</p><button class="btn" data-act="open" data-id="' + pre + '1">' + esc(X("Commencer par les sons", "Start with the sounds", "Mulai dengan bunyi")) + '</button></section>';
   m += variantCard() + statTiles(due) + msgsHtml(3);
   m += '<section class="card plain adv-route notr"><div class="row between"><h3>' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</h3><span class="tag">' + dn + ' / ' + cs.length + '</span></div><ol>' +
     cs.map((s, i) => { const done = isDone(s), op = unlocked(s), c = done ? "d" : s === cur ? "c" : op ? "" : "lock";

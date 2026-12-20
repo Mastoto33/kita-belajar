@@ -340,3 +340,18 @@
 .typed.ok{border-color:var(--green);background:var(--green-soft)}
 @media (max-width:600px){.adv-mis .adv-cmp .opts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.adv-pin.cur .pulse{animation:none}}
+
+/* plan de la scène en 4 temps, toujours le même */
+.adv-phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.adv-phases li{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv-phases li span{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-size:11px;background:var(--card)}
+.adv-phases li span .ik{width:12px;height:12px}
+.adv-phases li.d{color:var(--ink)}
+.adv-phases li.d span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.adv-phases li.c{color:var(--accent)}
+.adv-phases li.c span{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.adv-zero{display:flex;flex-direction:column;gap:6px;border-style:dashed!important}
+.adv-zero p{margin:0}.adv-zero .btn{align-self:flex-start}.adv-zero .eyebrow{color:var(--accent)}
+@media (max-width:420px){.adv-phases li{font-size:11px;gap:4px}.adv-phases li span{width:18px;height:18px}}
+.adv-phases em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.adv-phases{display:flex;justify-content:space-between}.adv-phases li:not(.c) em{display:none}.adv-phases li.c{flex:1;justify-content:center}}
