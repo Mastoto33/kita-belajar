@@ -474,6 +474,12 @@ const s = {
 "Show English": "Show English",
 "Hide English": "Hide English",
 /* V2 : 4 onglets, Apprendre, Carnet, compagnon de voyage */
+"Aventure": "Adventure",
+"Programme": "Programme",
+"Amis": "Friends",
+"Journal": "Journal",
+"Dictionnaire": "Dictionary",
+"Journal de voyage": "Travel journal",
 "Apprendre": "Learn",
 "Réviser": "Review",
 "Découvrir": "Discover",

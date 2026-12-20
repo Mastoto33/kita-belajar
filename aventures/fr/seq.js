@@ -1,0 +1,72 @@
+/* Aventure française · séquences pilotes FR01 à FR04 (cahier des charges V2, annexe, chapitre 05).
+   Contenu repris tel quel du dossier pédagogique ; aides en indonésien (langue d'aide du parcours). */
+KBADV.seq({ id: "FR01", course: "fr", lesson: "FA1",
+  skill: "Memperkenalkan diri",
+  goal: "Saya bisa menyebutkan nama dan menanyakan nama teman baru.",
+  scene: [["lucas", "Bonjour, je m'appelle Lucas. Et toi, comment tu t'appelles ?", "Halo, nama saya Lucas. Kalau kamu, siapa namamu?"], ["me", "Je m'appelle {N}.", "Nama saya {N}."]],
+  memo: "Dalam bahasa Indonesia, kita bisa mengatakan nama saya Ayu. Dalam bahasa Prancis, ungkapan yang umum adalah je m'appelle Ayu. Bentuknya berubah sesuai dengan subjek. Untuk je, gunakan m'appelle. Untuk tu, gunakan t'appelles. Huruf s terakhir pada t'appelles tidak terdengar. Gunakan tu saat berbicara dengan teman. Dalam situasi formal, gunakan Comment vous appelez-vous ?",
+  ex: [["Je m'appelle Ayu.", "Nama saya Ayu."], ["Comment vous appelez-vous ?", "Siapa nama Anda? (formal)"]],
+  hint: "Perhatikan siapa yang berbicara. Apakah subjeknya je atau tu?",
+  words: [["je m'appelle", "nama saya"], ["tu t'appelles", "namamu"], ["comment", "bagaimana"], ["bonjour", "halo, selamat pagi/siang"], ["et toi ?", "kalau kamu?"]],
+  A: { q: "Siapa yang memperkenalkan diri lebih dulu?", opts: ["Ayu", "Lucas", "Keduanya bersamaan"], a: 1, why: "Lucas menyebutkan namanya sebelum bertanya." },
+  B: { q: "Lengkapi « Je ___ Ayu ». Gunakan kata kerja s'appeler.", pre: "Je", post: "Ayu.", a: ["m'appelle"], why: "Je berpasangan dengan m'appelle." },
+  C: { q: "Susun « t'appelles / Comment / tu ».", blocks: ["t'appelles", "Comment", "tu"], a: ["Comment tu t'appelles ?"], why: "Dalam percakapan sehari-hari, tu dapat mendahului t'appelles." },
+  D: { q: "Perkenalkan dirimu sebagai Nina dengan je dan s'appeler.", a: ["Je m'appelle Nina.", "Bonjour, je m'appelle Nina."], why: "Untuk menyebutkan nama sendiri, gunakan je m'appelle." },
+  E: { q: "Tanyakan nama teman dengan comment dan tu.", a: ["Comment tu t'appelles ?", "Tu t'appelles comment ?", "Comment t'appelles-tu ?"], why: "Ketiga bentuk ini benar. Bentuk dengan inversi terdengar lebih formal." } });
+
+KBADV.seq({ id: "FR02", course: "fr", lesson: "FA2",
+  skill: "Menanyakan letak tempat",
+  goal: "Saya bisa menanyakan letak suatu tempat dan memahami arah sederhana.",
+  scene: [["me", "Excusez-moi, où sont les toilettes ?", "Permisi, toilet ada di mana?"], ["thomas", "À droite, près de la porte.", "Di sebelah kanan, dekat pintu."]],
+  memo: "Untuk menanyakan lokasi, gunakan où dengan aksen. Ou tanpa aksen berarti “atau”. Bandingkan Où est la gare ? dengan Où sont les toilettes ? Dalam bahasa Prancis, la gare berbentuk tunggal sehingga memakai est. Untuk menyebut fasilitas toilet, orang biasanya memakai bentuk jamak les toilettes, sehingga kata kerjanya menjadi sont. À gauche berarti di sebelah kiri.",
+  ex: [["Où est la gare ?", "Stasiun di mana?"], ["Où sont les toilettes ?", "Toilet di mana?"]],
+  hint: "Lihat kata sebelum nama tempat. La dan les menunjukkan jumlah yang berbeda.",
+  strict: 1,
+  words: [["où", "di mana"], ["ou", "atau"], ["à droite", "di sebelah kanan"], ["à gauche", "di sebelah kiri"], ["près de", "dekat"], ["la porte", "pintu"], ["la sortie", "pintu keluar"], ["la gare", "stasiun"]],
+  A: { q: "Toilet berada di sebelah mana?", opts: ["Kiri", "Kanan", "Di luar"], a: 1, why: "À droite berarti di sebelah kanan." },
+  B: { q: "Lengkapi « Où ___ les toilettes ? » dengan bentuk être yang sesuai.", pre: "Où", post: "les toilettes ?", a: ["sont"], why: "Les toilettes berbentuk jamak." },
+  C: { q: "Susun « la gare / Où / est ».", blocks: ["la gare", "Où", "est"], a: ["Où est la gare ?"], why: "La gare berbentuk tunggal, jadi gunakan est." },
+  D: { q: "Tanyakan letak pintu keluar, la sortie, mulai dengan où.", a: ["Où est la sortie ?", "Où se trouve la sortie ?"], why: "La sortie adalah satu tempat." },
+  E: { q: "Tanyakan letak lift, les ascenseurs, mulai dengan où.", a: ["Où sont les ascenseurs ?", "Où se trouvent les ascenseurs ?"], why: "Les ascenseurs berbentuk jamak sehingga kata kerjanya juga berubah." } });
+
+KBADV.seq({ id: "FR03", course: "fr",
+  skill: "Memesan minuman",
+  goal: "Saya bisa memesan minuman dengan sopan dan menyampaikan pilihan saya.",
+  scene: [["serveur", "Vous désirez ?", "Mau pesan apa?"], ["me", "Je voudrais un café sans sucre, s'il vous plaît.", "Saya ingin memesan satu kopi tanpa gula."]],
+  memo: "Je voudrais adalah ungkapan sopan saat memesan. Je veux lebih langsung dan bisa terdengar terlalu tegas di kafe. Pelajari kata benda bersama artikelnya, misalnya un café, un thé dan une limonade. Untuk satu porsi minuman, artikel tetap dipakai. Sans sucre berarti tanpa gula. S'il vous plaît membuat permintaan terdengar lebih sopan.",
+  ex: [["Je voudrais un café sans sucre.", "Saya ingin satu kopi tanpa gula."], ["une limonade", "satu limun"]],
+  hint: "Ingat pasangan artikel dan minumannya. Lalu periksa apakah pelanggan menginginkan gula.",
+  words: [["je voudrais", "saya ingin (sopan)"], ["un café", "kopi"], ["un thé", "teh"], ["une limonade", "limun"], ["sans sucre", "tanpa gula"], ["s'il vous plaît", "tolong (sopan)"]],
+  A: { q: "Apa yang dipesan?", opts: ["Teh manis", "Kopi tanpa gula", "Limun"], a: 1, why: "Sans menunjukkan bahwa gula tidak diinginkan." },
+  B: { q: "Lengkapi « Je voudrais ___ limonade » dengan un atau une.", pre: "Je voudrais", post: "limonade", a: ["une"], why: "Limonade adalah kata benda feminin." },
+  C: { q: "Susun « un café / Je / sans sucre / voudrais ».", blocks: ["un café", "Je", "sans sucre", "voudrais"], a: ["Je voudrais un café sans sucre."], why: "Sebutkan minuman sebelum menambahkan keterangan sans sucre." },
+  D: { q: "Pesan satu teh tanpa gula dengan je voudrais.", a: ["Je voudrais un thé sans sucre.", "Je voudrais un thé sans sucre, s'il vous plaît."], why: "Gunakan un sebelum thé. S'il vous plaît menambah kesopanan." },
+  E: { q: "Pesan satu limun dengan je voudrais dan s'il vous plaît.", a: ["Je voudrais une limonade, s'il vous plaît.", "S'il vous plaît, je voudrais une limonade."], why: "Une berpasangan dengan limonade." } });
+
+KBADV.seq({ id: "FR04", course: "fr",
+  skill: "Menanyakan harga",
+  goal: "Saya bisa menanyakan harga dan memahami jumlah dalam euro.",
+  scene: [["me", "Combien coûte ce livre ?", "Berapa harga buku ini?"], ["vendeuse", "Il coûte douze euros.", "Harganya dua belas euro."]],
+  memo: "Combien berarti “berapa”. Dalam Combien coûte ce livre ?, kata ce mendahului livre. Dalam bahasa Indonesia, urutannya terbalik pada buku ini. Gunakan ce untuk ce livre dan cette untuk cette carte. Dalam percakapan, kamu juga bisa bertanya Ça coûte combien ? Bedakan deux (2), douze (12) dan vingt (20).",
+  ex: [["Combien coûte ce livre ?", "Berapa harga buku ini?"], ["Ça coûte combien ?", "Harganya berapa?"]],
+  hint: "Tentukan dulu barang yang ditunjuk. Perhatikan pasangan ce livre dan cette carte.",
+  words: [["combien", "berapa"], ["coûter", "berharga"], ["ce livre", "buku ini"], ["cette carte", "kartu ini"], ["deux", "dua"], ["douze", "dua belas"], ["vingt", "dua puluh"], ["un euro", "satu euro"]],
+  A: { q: "Berapa harga buku itu?", opts: ["2 €", "20 €", "12 €"], a: 2, why: "Douze berarti dua belas." },
+  B: { q: "Lengkapi « Combien coûte ___ carte ? » dengan ce atau cette.", pre: "Combien coûte", post: "carte ?", a: ["cette"], why: "Carte adalah kata benda feminin." },
+  C: { q: "Susun « ce livre / coûte / Combien ».", blocks: ["ce livre", "coûte", "Combien"], a: ["Combien coûte ce livre ?"], why: "Ce diletakkan sebelum livre." },
+  D: { q: "Tanyakan harga kopi ini dengan combien, coûter dan ce café.", a: ["Combien coûte ce café ?", "Ce café coûte combien ?"], why: "Combien bisa muncul di awal atau di akhir pertanyaan ini." },
+  E: { q: "Tulis “Harganya dua puluh euro” dengan il coûte dan angka dalam bentuk kata.", a: ["Il coûte vingt euros."], why: "Vingt berarti dua puluh. Euros ditulis dengan s untuk jumlah ini." } });
+
+KBADV.mission({ id: "FRM1", course: "fr",
+  title: "Bertemu teman di kafe", intro: "Kamu bertemu Lucas sebelum memesan minuman. Jawablah dalam bahasa Prancis.",
+  lines: [
+    { who: "lucas", s: "Bonjour, comment tu t'appelles ?", ask: "Sebutkan namamu.", model: "Je m'appelle Rani.", seq: "FR01", tip: "Ganti Rani dengan namamu." },
+    { who: "lucas", s: "Tu cherches quelque chose ?", ask: "Tanyakan letak toilet.", model: "Où sont les toilettes ?", seq: "FR02", tip: "Les toilettes berbentuk jamak." },
+    { who: "serveur", s: "Vous désirez ?", ask: "Pesan satu limun dengan sopan.", model: "Je voudrais une limonade, s'il vous plaît.", seq: "FR03", tip: "Ingat pasangan une limonade." },
+    { who: "serveur", s: "Et avec ça ?", ask: "Tanyakan harga limun ini.", model: "Combien coûte cette limonade ?", seq: "FR04", tip: "Gunakan cette untuk limonade." }],
+  variant: { title: "Variasi: di stasiun", intro: "Di stasiun, perkenalkan dirimu, tanyakan letak pintu keluar, pesan teh tanpa gula, lalu tanyakan harganya.",
+    lines: [
+      { who: "lucas", s: "Bonjour, comment tu t'appelles ?", ask: "Sebutkan namamu.", model: "Je m'appelle Rani.", seq: "FR01", tip: "Ganti Rani dengan namamu." },
+      { who: "lucas", s: "Tu cherches quelque chose ?", ask: "Tanyakan letak pintu keluar.", model: "Où est la sortie ?", seq: "FR02", tip: "La sortie adalah satu tempat." },
+      { who: "serveur", s: "Vous désirez ?", ask: "Pesan teh tanpa gula.", model: "Je voudrais un thé sans sucre.", seq: "FR03", tip: "Gunakan un sebelum thé. S'il vous plaît menambah kesopanan." },
+      { who: "serveur", s: "Et avec ça ?", ask: "Tanyakan harganya.", model: "Combien coûte ce thé ?", seq: "FR04", tip: "Gunakan ce untuk ce livre dan cette untuk cette carte." }] } });

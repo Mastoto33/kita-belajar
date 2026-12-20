@@ -392,6 +392,12 @@ const s = {
 "Show English": "Tampilkan bahasa Inggris",
 "Hide English": "Sembunyikan bahasa Inggris",
 /* V2 : 4 onglets, Apprendre, Carnet, compagnon de voyage */
+"Aventure": "Petualangan",
+"Programme": "Program",
+"Amis": "Teman",
+"Journal": "Jurnal",
+"Dictionnaire": "Kamus",
+"Journal de voyage": "Jurnal perjalanan",
 "Apprendre": "Belajar",
 "Réviser": "Ulang",
 "Découvrir": "Jelajah",

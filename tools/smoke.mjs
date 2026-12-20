@@ -54,11 +54,11 @@ async function scenario(course, device) {
     await shot('00-choix-langue');
     await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
     check(await page.$('[data-act=tab][data-v=review]') !== null, 'accueil affiché après le choix du cours');
-    const starter = await page.$$eval('.starter .st-i', els => els.map(e => e.innerText));
-    check(starter.length === 3 && !starter.some(x => /carte|province|région/i.test(x)), 'démarrage guidé : 3 étapes, sans détour par la carte');
+    // Accueil = Aventure : une seule action principale (jouer la scène), le Programme et le point de départ en accès secondaire
+    check(await page.locator('.adv-resume .adv-play').count() === 1 && await page.locator('.halso [data-v=path]').count() === 1, 'accueil Aventure : prochaine scène évidente, Programme accessible');
     await shot('01-accueil');
     // Étape 1 : point de départ (débutant, test de niveau ou choix de l'unité)
-    await page.click('.starter [data-v=start]'); await page.waitForTimeout(400);
+    await page.click('.halso [data-v=start]'); await page.waitForTimeout(400);
     const picks = await page.$$eval('[data-act=startpick]', els => els.map(e => e.dataset.s));
     check(picks.includes('zero') && (picks.includes('test') || picks.includes('units')), 'point de départ : « Je débute » et « J\'ai déjà des bases »');
     if (picks.includes('units')) { await page.click('[data-act=startpick][data-s=units]'); await page.waitForTimeout(400); check((await page.evaluate(() => location.hash)) === '#path', '« J\'ai déjà des bases » sans test : ouvre le parcours'); }
@@ -296,10 +296,10 @@ async function exercices() {
       await page.click('[data-act=mistnext]'); await page.waitForTimeout(150);
     }
     check((await page.evaluate(() => KB.P.mist.length)) === 0, 'Mes erreurs : questions corrigées retirées');
-    // Personnage : sans compagnon, Alex au masculin ; avec une compagne, son prénom au féminin
+    // Personnage : sans compagnon, Ayu (héroïne de l'aventure française) au féminin ; avec une compagne, son prénom au féminin
     await go('l/FA1'); await page.evaluate(() => { KB.P.L.FA1.step = 4; }); await go('path'); await go('l/FA1');
     let t = await text();
-    check(/Je m'appelle Alex/.test(t) && /le nouveau colocataire/.test(t), 'histoire sans compagnon : « Alex », accord au masculin');
+    check(/Je m'appelle Ayu/.test(t) && /la nouvelle colocataire/.test(t), 'histoire sans compagnon : « Ayu », accord au féminin');
     await page.evaluate(() => { KB.P.hero = { n: 'Maya', g: 'f', s: 0, c: '#c0392b' }; }); await go('path'); await go('l/FA1');
     t = await text();
     check(/Je m'appelle Maya/.test(t) && /la nouvelle colocataire/.test(t) && !/Ayu|Lucas/.test(t), 'histoire avec compagne : « Maya », accord au féminin');
@@ -419,7 +419,7 @@ async function frenchIndonesian() {
     await page.fill('#wname','Test');
     await page.click('[data-act=wcourse][data-c=fr]');
     await page.click('[data-act=wgo]');
-    await page.waitForSelector('.starter');
+    await page.waitForSelector('.adv-resume');
     for(const id of ['FA1','FA2','FA3','FA4','FA5','FA6']){
       await page.evaluate(id=>{location.hash='l/'+id;},id);
       await page.waitForFunction(id=>window.KB?.ROUTE.id===id&&!window.LESSONS[id]?.stub&&document.querySelector('.kbped-goal'),id);
@@ -452,7 +452,7 @@ async function prePassport(course) {
     await page.fill('#wname','Test voyage');
     await page.click('[data-act=wcourse][data-c='+course+']');
     await page.click('[data-act=wgo]');
-    await page.waitForSelector('.starter');
+    await page.waitForSelector('.adv-resume');
     await go('path');
     check(await page.locator('.lesson[data-id='+first+']').count()===1,'ancien parcours A1 reste le point de départ');
     const preN=course==='fr'?2001:1001;

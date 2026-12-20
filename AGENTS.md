@@ -15,7 +15,8 @@ Apprentissage du français et du bahasa Indonesia, avec théorie structurée, pr
 - Sources courses/id et courses/fr ; fichiers dist générés par scripts/build-lessons.mjs, ne pas éditer à la main. Préserver identifiants de leçons et unités ; pour toute migration explicite, voir MIGR et migrateProfile.
 - Données pays dans countries/id et countries/fr. Traductions dans i18n ; distinguer langue interface, langue cible, langue des explications. Le français utilise actuellement des explications en anglais ; l'interface indonésienne ne suffit pas à traduire les cours.
 - Les profils résident dans localStorage (kita-belajar-v1), synchronisés facultativement via Supabase. Ne pas changer le format de stockage, réinitialiser ou supprimer la progression. Ne jamais utiliser un compte ou des données de production pour les tests.
-- Les quatre sections visibles : Apprendre, Réviser, Découvrir, Carnet. Des rubriques ont été masquées volontairement sans suppression.
+- Les quatre sections visibles : Aventure (accueil ; Programme, Mémo et Cours avec un prof en sous-rubriques), Réviser, Découvrir, Carnet. Des rubriques ont été masquées volontairement sans suppression.
+- Aventure (RPG narratif) : moteur engine/aventure.js sans scène, chapitres en données dans aventures/<langue>/chN.js, format dans docs/aventure.md. Une scène s'appuie sur une leçon existante, sans recopier son contenu ; état dans P.adv. Test : node tools/aventure.mjs.
 - Service worker : augmenter V dans sw.js si un fichier applicatif change ; ne pas supprimer le mode hors connexion.
 
 ## Tests attendus
