@@ -11,7 +11,7 @@ window.ISLANDS=[
   ["sudest","South-East and Corsica",["FR-ARA","FR-PAC","FR-COR"]],
   ["dom","Overseas",["FR-GP","FR-MQ","FR-GF","FR-RE","FR-YT"]]];
 window.PROV={
-"FR-IDF":{n:"Île-de-France",cap:"Paris",pop:"12.4 M",area:"12,012 km²",lang:"French only (no regional language)",units:[201,202,203,216,222],
+"FR-IDF":{n:"Île-de-France",cap:"Paris",pop:"12.4 M",area:"12,012 km²",lang:"French only (no regional language)",units:[201,202,203,205,216,222],
  lead:"Paris and its region: one French person in five lives here, on 2% of the country's land. Museums, palaces and forests, all within an hour by train.",
  notes:[{t:"A region built around one city",h:"Paris itself has only 2.1 million inhabitants inside its ring road, the <b>périphérique</b>. The rest live in the <b>banlieue</b> (suburbs) and in the towns of the <i>grande couronne</i>, linked by the RER and the Transilien trains."},
   {t:"Twenty arrondissements",h:"Paris is divided into 20 <b>arrondissements</b> that spiral out like a snail shell from the Louvre (1st) to Ménilmontant (20th). Parisians say « j'habite dans le 11e » : the last two digits of the postcode tell you where."},

@@ -196,7 +196,7 @@ F({num:69,unit:210,level:"A2",title:"Objectif DELF A2",emoji:"🎓",
  words:[["🎓","un examen","exam","uhn eg-zah-MAN"],["🧑‍⚖️","un examinateur","examiner","uhn eg-zah-mee-nah-TUR"],["🎭","un jeu de rôle","role play","uhn zhuh duh ROHL"],["⚽","les loisirs","hobbies","lay lwah-ZEER"],["🔁","répéter","to repeat","ray-pay-TAY"],["🔥","réchauffer","to warm up","ray-shoh-FAY"],["✅","prêt(e)","ready","PRAY, PRET"],["🏅","un diplôme","diploma","uhn dee-PLOHM"]],
  cando:["Introduce myself in an exam","Talk about a past trip for two minutes","Handle a role play at a restaurant or shop"]});
 
-F({num:70,unit:210,level:"A2",review:true,title:"Révision de l'unité 9 · Bilan A2",emoji:"🏁",
+F({num:70,unit:210,level:"A2",review:true,title:"Révision de l'unité 10 · Bilan A2",emoji:"🏁",
  goal:"The end of A2! Ayu signs her contract and gets ready for Brittany. A review of the whole level.",
  dialogues:[{ico:"🥂",title:"Le pot de départ… et d'arrivée",sit:"The agency, Friday evening, a small party. Léa came from Paris, Antoine sent a card.",lines:[
   ["Mme Girard","girard","Chers collègues, il y a sept mois, Ayu ne connaissait pas Lyon. Aujourd'hui, elle signe un contrat chez nous !","Dear colleagues, seven months ago Ayu didn't know Lyon. Today she's signing a contract with us!"],

@@ -197,8 +197,8 @@ F({num:41,unit:206,level:"A2",title:"Chercher un studio",emoji:"🔑",
  words:[["🏠","un studio","studio flat","uhn stü-DYOH"],["📰","une annonce","ad","ün ah-NOHNSS"],["🛋️","meublé(e)","furnished","muh-BLAY"],["🔑","le / la propriétaire","landlord","luh proh-pree-ay-TAIR"],["💶","le loyer","rent","luh lwah-YAY"],["🔒","la caution","deposit","lah koh-SYOHN"],["🎉","vivant(e)","lively","vee-VAHN"],["⚡","tout de suite","right away","toot SWEET"]],
  cando:["Compare two things with plus, moins, aussi","Use meilleur and mieux","Read a housing ad"]});
 
-F({num:42,unit:206,level:"A2",review:true,title:"Révision de l'unité 5",emoji:"🔁",
- goal:"Unit 5 review. Ayu has her studio and tells Antoine, her old neighbour, about her first week in Lyon.",
+F({num:42,unit:206,level:"A2",review:true,title:"Révision de l'unité 6",emoji:"🔁",
+ goal:"Unit 6 review. Ayu has her studio and tells Antoine, her old neighbour, about her first week in Lyon.",
  dialogues:[{ico:"📞",title:"Des nouvelles de Lyon",sit:"Sunday, Ayu calls Antoine in Paris.",lines:[
   ["Antoine","antoine","Ayu ! Quelle surprise ! Alors, cette première semaine ?","Ayu! What a surprise! So, this first week?"],
   ["Ayu","ayu","Super ! J'ai trouvé un studio à Guillotière. Je suis arrivée dimanche et j'ai signé le bail hier.","Great! I found a studio in Guillotière. I arrived on Sunday and I signed the lease yesterday."],

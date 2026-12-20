@@ -125,7 +125,7 @@ phrases très courtes et mots interrogatifs. Mission : saluer puis se présenter
 ## Migration progressive — état actuel et correspondances
 
 La navigation proposée est une vue des contenus actuels, non une conversion de force :
-213 leçons, 59 en français et 154 en indonésien. Les intitulés de compétences
+217 leçons, 63 en français et 154 en indonésien. Les intitulés de compétences
 sont séparés des titres géographiques/narratifs. On n'affiche pas de faux accès
 aux niveaux non rédigés. Les numéros techniques de l'ancien parcours restent internes.
 

@@ -196,8 +196,8 @@ F({num:62,unit:209,level:"A2",title:"Un e-mail professionnel",emoji:"📧",
  words:[["📧","un e-mail, un courriel","e-mail","uhn ee-MEL, uhn koo-RYEL"],["📎","une pièce jointe","attachment","ün pyess ZHWANT"],["🙏","remercier","to thank","ruh-mair-SYAY"],["📨","une demande","request","ün duh-MAHND"],["✅","confirmer","to confirm","kohn-feer-MAY"],["📋","un programme","programme, schedule","uhn proh-GRAM"],["🤝","cordialement","kind regards","kor-dyahl-MAHN"],["🔎","relire","to proofread","ruh-LEER"]],
  cando:["Write a short formal e-mail","Use formal openings and closings","Choose the right register"]});
 
-F({num:63,unit:209,level:"A2",review:true,title:"Révision de l'unité 8",emoji:"🔁",
- goal:"Unit 8 review. Ayu writes a message to her family in Yogyakarta, in French, to practise.",
+F({num:63,unit:209,level:"A2",review:true,title:"Révision de l'unité 9",emoji:"🔁",
+ goal:"Unit 9 review. Ayu writes a message to her family in Yogyakarta, in French, to practise.",
  dialogues:[{ico:"✉️",title:"Une lettre à Yogyakarta",sit:"Ayu's studio, Sunday evening. She reads her letter aloud before translating it for her parents.",lines:[
   ["Ayu","ayu","« Chers Papa et Maman, je suis en France depuis neuf mois. Je suis rentrée de Provence il y a deux jours. »","« Dear Dad and Mum, I've been in France for nine months. I came back from Provence two days ago. »"],
   ["Ayu","ayu","« D'abord, j'ai vu Léa à Avignon. Ensuite, nous sommes allées au marché d'Aix. Je vous ai acheté du savon : celui à la lavande est pour toi, Maman. »","« First, I saw Léa in Avignon. Then we went to the market in Aix. I bought you some soap: the lavender one is for you, Mum. »"],
