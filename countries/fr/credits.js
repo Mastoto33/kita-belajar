@@ -117,6 +117,7 @@ window.IMG={"Eiffel Tower":{"f":"img/fr/eiffel-tower.webp","by":"Benh LIEU SONG"
 "Madras (cloth)":{"f":"img/fr/madras-cloth.webp","by":"MadrasFabricPreppy","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Patchwork_madras_fabric,_made_from_Indian_cotton_madras_plaid.jpg","ratio":1.778},
 "Saint-Pierre, Martinique":{"f":"img/fr/saint-pierre-martinique.webp","by":"Ze Moudong","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Baie_de_Saint_Pierre.jpeg","ratio":2.312,"pick":"Baie de Saint Pierre.jpeg"},
 "Grande Anse des Salines":{"f":"img/fr/grande-anse-des-salines.webp","by":"Patrice78500","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Grande_Anse_des_Salines.jpg","ratio":1.333,"pick":"Grande Anse des Salines.jpg"},
+"Rhum Clément":{"f":"img/fr/rhum-clement.webp","by":"Sonnate","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rhum_Cl%C3%A9ment_en_Martinique.jpg","ratio":1.333},
 "Îles du Salut":{"f":"img/fr/iles-du-salut.webp","by":"Christian F5UII","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Ile_du_Diable_-_Iles_du_Salut_-_Guyane_Fran%C3%A7aise.jpg","ratio":1.5,"pick":"Ile du Diable - Iles du Salut - Guyane Française.jpg"},
 "Kaw Mountain":{"f":"img/fr/kaw-mountain.webp","by":"Esperanto2000","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Mt_Kaw.JPG","ratio":1.506},
 "Maloya":{"f":"img/fr/maloya.webp","by":"Tchaosy","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:LE_MALOYA-06304.jpg","ratio":0.8,"pick":"LE MALOYA-06304.jpg"},
@@ -298,5 +299,4 @@ window.IMG={"Eiffel Tower":{"f":"img/fr/eiffel-tower.webp","by":"Benh LIEU SONG"
 "Gims":{"f":"img/fr/gims.webp","by":"Selbymay","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:NDLE2025Gims_1.jpg","ratio":0.667},
 "Danyèl Waro":{"f":"img/fr/danyel-waro.webp","by":"Anthony Chinnici","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Danyel_waro_1.JPG","ratio":0.75},
 "Seine":{"f":"img/fr/seine.webp","by":"Mortimer62","lic":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Bercy,_Paris_01.jpg","ratio":1.5},
-"Louvre":{"f":"img/fr/louvre.webp","by":"Benh LIEU SONG ( Flickr )","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg","ratio":2.38},
-"Rhum Clément":{"f":"img/fr/rhum-clement.webp","by":"Sonnate","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Rhum_Cl%C3%A9ment_en_Martinique.jpg","ratio":1.333}};
+"Louvre":{"f":"img/fr/louvre.webp","by":"Benh LIEU SONG ( Flickr )","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg","ratio":2.38}};
