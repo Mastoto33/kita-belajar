@@ -156,20 +156,16 @@ async function scenario(course, device) {
     check(Object.keys(prof.srs || {}).length > 0, 'mots de la leçon ajoutés aux révisions');
     await shot('03-fin-lecon');
 
-    // Le français A2 utilise aussi le format Jalan mais avec un ordre d'étapes différent.
+    // Le français A2 est au format par point de langue (kind « gram ») : ouvrir le bilan sans répondre ne valide rien.
     if (course === 'fr' && device === 'pc') {
-      const second = await page.evaluate(() => KB.C.lessonIds.find(id => window.LESSONS[id].kind === 'jalan'));
-      check(!!second, 'français A2 : une leçon Jalan existe');
+      const second = await page.evaluate(() => KB.C.lessonIds.find(id => /^F\d/.test(id) && window.LESSONS[id].level === 'A2'));
+      check(!!second && await page.evaluate(id => window.LESSONS[id].kind === 'gram', second), 'français A2 : leçon au format par point de langue');
       await go('l/' + second);
       await page.waitForFunction(id => window.LESSONS[id] && !window.LESSONS[id].stub && !!document.querySelector('.segs [data-act=go]'), second);
       const xp = await page.evaluate(() => KB.P.xp);
       await page.locator('.segs [data-act=go]').last().click();
       check(await page.$('[data-act=finishto]') === null, 'français A2 : bilan incomplet sans validation directe');
-      await page.click('#next');
-      check(await page.evaluate(() => {
-        const id = KB.ROUTE.id, L = window.LESSONS[id], st = KB.P.L[id];
-        return !st.done && st.step === ((L.comp || []).length ? 2 : 3);
-      }), 'français A2 : reprise au bon écran sans valider');
+      check(await page.evaluate(id => !(KB.P.L[id] && KB.P.L[id].done), second), 'français A2 : leçon non validée');
       check(await page.evaluate(() => KB.P.xp) === xp, 'français A2 : aucun XP de fin accordé');
     }
 

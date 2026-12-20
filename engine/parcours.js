@@ -116,11 +116,11 @@ const frA2=[
 ["Révision : une lettre à la famille","Review: a letter to the family","Ulangan: surat untuk keluarga"],
 ["Faire des projets avec si","Making plans with si","Membuat rencana dengan si"],
 ["Former les adverbes en -ment","Forming -ment adverbs","Membentuk adverbia -ment"],
-["Exprimer un souhait au conditionnel","Expressing wishes with the conditional","Menyatakan harapan dengan conditionnel"],
-["Passer un entretien","Attending an interview","Mengikuti wawancara"],
+["Rêver et proposer au conditionnel","Dreams and suggestions with the conditional","Impian dan usulan dengan conditionnel"],
+["Parler de son expérience en entretien","Talking about your experience in an interview","Membicarakan pengalaman dalam wawancara"],
 ["Rapporter des paroles","Reporting speech","Melaporkan perkataan"],
-["S’entraîner au DELF A2","Practising for DELF A2","Berlatih untuk DELF A2"],
-["Bilan A2","A2 review","Evaluasi A2"]
+["Mission : l’oral du DELF A2","Mission: the DELF A2 speaking test","Misi: ujian lisan DELF A2"],
+["Révision de l’unité 10 et bilan A2","Unit 10 review and A2 check","Ulangan unit 10 dan evaluasi A2"]
 ];
 /* Two ungraded pilot production activities. Never mutate the quiz, SRS or XP. */
 const missions={
