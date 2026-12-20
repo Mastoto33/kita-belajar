@@ -436,7 +436,7 @@ const HUB={
   fr:{country:"France",lang:"Français",sub:"Le français · France",cta:"Commencer le français",figs:[["A1 → A2","niveaux"],["63","leçons"],["20 à 30 min","par leçon"]],
     offer:[["book","Une leçon = un point de grammaire : la règle, un tableau, des exercices corrigés"],["chat","Une histoire de la vie en France, avec ton propre personnage"],["review","Des révisions espacées pour retenir les mots"],["pin","En plus : la carte et la culture des 18 régions"]]}};
 /* langue des explications : celle de l'interface pour l'indonésien (français ou anglais), l'anglais pour le français */
-function explLang(c){return c==="fr"?(UIL==="id"?"Unit 1–2: penjelasan dalam bahasa Indonesia. Unit berikutnya: bahasa Inggris.":"Explications en anglais"):UIL==="en"?"Explications en anglais":"Explications en français";}
+function explLang(c){return c==="fr"?(UIL==="id"?"A1: penjelasan dalam bahasa Indonesia. A2: bahasa Inggris (segera diterjemahkan).":"Explications en anglais"):UIL==="en"?"Explications en anglais":"Explications en français";}
 function buildCourse(c){
   c.units.forEach(u=>{
     u.items=[];
