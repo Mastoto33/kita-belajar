@@ -54,7 +54,8 @@ msgs: {
 },
 scenes: [
 /* ---------- 1. La veille du départ ---------- */
-{ id: "fr1-depart", vig: "valise", lesson: "PF4", npcs: ["lea"], min: 10,
+{ id: "fr1-depart", vig: "valise", entry: "message1",
+  routes: { message1: ["talk", "check", "drill", "end"] }, lesson: "PF4", npcs: ["lea"], min: 10,
   place: ["Yogyakarta, Indonésie", "Yogyakarta, Indonesia", "Yogyakarta, Indonesia"], day: ["La veille du départ", "The day before departure", "Sehari sebelum berangkat"],
   title: ["La veille du départ", "The day before", "Sehari sebelum berangkat"],
   teaser: ["La valise est prête. Un message de ta future colocataire arrive… en français.", "The suitcase is ready. A message from your future flatmate arrives… in French.", "Koper sudah siap. Pesan dari calon teman serumahmu datang… dalam bahasa Prancis."],

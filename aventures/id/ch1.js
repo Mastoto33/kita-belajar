@@ -72,7 +72,8 @@ msgs: {
 },
 scenes: [
 /* ---------- 1. La veille du départ ---------- */
-{ id: "id1-depart", vig: "valise", lesson: "PI4", npcs: ["dewi"], min: 10,
+{ id: "id1-depart", vig: "valise", entry: "message1",
+  routes: { message1: ["talk", "check", "drill", "end"] }, lesson: "PI4", npcs: ["dewi"], min: 10,
   place: ["Lyon, France", "Lyon, France", "Lyon, Prancis"], day: ["La veille du départ", "The day before departure", "Sehari sebelum berangkat"],
   title: ["La veille du départ", "The day before", "Sehari sebelum berangkat"],
   teaser: ["La valise est presque prête. Un message de Dewi arrive… en indonésien.", "The suitcase is almost packed. A message from Dewi arrives… in Indonesian.", "Koper hampir siap. Pesan dari Dewi datang… dalam bahasa Indonesia."],

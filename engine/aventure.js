@@ -80,7 +80,7 @@ function isDone(s) { return !!A().done[s.id]; }
 function unlocked(s) { const all = scenes(); let i = all.indexOf(s) - 1; while (i >= 0 && all[i].optional) i--; return i < 0 || isDone(all[i]); }
 function current() { return scenes().find(s => !isDone(s) && !s.optional && unlocked(s)) || scenes().find(s => !isDone(s) && unlocked(s)) || null; }
 function flag(f) { if (!f) return true; if (f[0] === "!") return !A().flags[f.slice(1)]; return !!A().flags[f]; }
-function ST(s) { const a = A(); let x = a.pos[s.id]; if (!x || typeof x !== "object") x = a.pos[s.id] = { b: 0, n: 0, q: {}, ft: {}, lv: LV }; if (!x.q) x.q = {}; if (!x.ft) x.ft = {};
+function ST(s) { const a = A(); let x = a.pos[s.id]; if (!x || typeof x !== "object") { x = a.pos[s.id] = { b: 0, n: 0, q: {}, ft: {}, lv: LV }; startRoute(s,x); } if (!x.q) x.q = {}; if (!x.ft) x.ft = {};
   if (x.lv !== LV) { if (!a.done[s.id]) { x.b = 0; x.n = 0; x.q = {}; x.ft = {}; } x.lv = LV; } /* scène réordonnée : une scène en cours reprend au début */
   return x; }
 g.advOn = () => !!(K.P && K.C && chs().length);
@@ -336,7 +336,7 @@ function misEval(s, j, n, e) {
 }
 
 /* ---------- écran d'une scène ---------- */
-let FICHE = null, TRS = true;
+let FICHE = null, TRS = false;
 function sayBtn(text, k, cls) { return '<button class="adv-say' + (cls ? " " + cls : "") + '" data-act="av-say" data-t="' + esc(sub(text)) + '" data-w="' + esc(voiceOf(k)) + '" aria-label="' + esc(X("Écouter", "Listen", "Dengarkan")) + '">' + ik("spk") + '</button>'; }
 function bubble(k, s, tr, extra) {
   const me = k === "me";
@@ -454,6 +454,7 @@ function beatHtml(s, b, x) {
       return '<section class="adv-ask card plain"><div class="row between"><span class="eyebrow">' + esc(X("Exercice", "Exercise", "Latihan")) + ' ' + (i + 1) + ' / ' + qs.length + '</span>' +
         '<span class="adv-dots">' + qs.map((_, k) => '<i class="' + (k < i || (k === i && st.ok) ? "d" : k === i ? "c" : "") + '"></i>').join("") + '</span></div>' +
         '<p class="adv-q">' + esc(q[0] || X("Écoute, puis réponds.", "Listen, then answer.", "Dengarkan, lalu jawab.")) + '</p>' + KBX.html(q, st, "drl|" + b.j + "|" + i, kbxT(), { lang: K.C.lang }) +
+        (q[4]?.y==="E" && !st.ok ? '<details class="kb-transcript"><summary>'+esc(X("Sans son ? Lire la phrase","No sound? Read the line","Tanpa suara? Baca kalimat"))+'</summary>'+esc(q[4].s)+'</details>' : "")+
         (st.ok ? '<div class="fb ok adv-fb pop">' + esc(X("Bravo ! ", "Well done! ", "Bagus! ")) + esc(q[3]) + ' ' + KBX.accentNote(q, st, kbxT()) + '</div>' : "") + '</section>';
     }
     case "talk":
@@ -484,31 +485,89 @@ function endHtml(s, b) {
   return h + '</section>';
 }
 /* le plan de la scène, toujours le même : situation, j'apprends, je m'entraîne, j'agis */
-const PH = [["Situation", "Situation", "Situasi"], ["J'apprends", "Learn", "Belajar"], ["Je m'entraîne", "Practise", "Berlatih"], ["J'agis", "Act", "Beraksi"]];
-function phaseOf(s, i, x) {
-  const b = s.beats[i], firstLearn = s.beats.findIndex(y => y.k === "learn" || y.k === "seq");
-  switch (b.k) {
-    case "intro": case "meet": return 0;
-    case "learn": return 1;
-    case "seq": { const st = SQSTEPS[Math.min((i === x.b ? x.n : 0), SQSTEPS.length - 1)]; return st === "sit" ? 0 : st === "memo" ? 1 : st === "bilan" ? 3 : 2; }
-    case "check": return firstLearn >= 0 && i < firstLearn ? 0 : 2;
-    case "drill": case "listen": return 2;
-    default: return 3;
+/* Le parcours peut varier sans déplacer les indices des réponses et sauvegardes.
+   L'itinéraire est choisi à l'entrée, jamais au milieu d'une scène entamée. */
+function routeOf(s,x) {
+  if (x.route && Array.isArray(s.routes?.[x.route])) {
+    const indices = s.routes[x.route].map(k => s.beats.findIndex(b => b.k === k));
+    if (indices.every(j => j >= 0) && indices.includes(x.b)) return indices;
+  }
+  return s.beats.map(b => b.j);
+}
+function startRoute(s,x) {
+  if (!s.entry || !s.routes || !s.routes[s.entry]) return;
+  x.route = s.entry;
+  x.b = s.beats.findIndex(b => b.k === s.routes[s.entry][0]);
+  if (x.b < 0) { x.b=0; delete x.route; return; }
+  x.n=0;
+  toPrompt(s.beats[x.b],x);
+}
+function toPrompt(b,x) {
+  if (b.k !== "talk") return;
+  // Regrouper les lignes de contexte avec la question, sans valider la réponse.
+  while (x.n < b.nodes.length-1) {
+    const v=b.nodes[x.n];
+    if (nodeVisible(v) && (v.opts || v.type)) break;
+    x.n++;
   }
 }
-function phasesHtml(s, x) {
-  const cur = phaseOf(s, x.b, x);
-  return '<ol class="adv-phases" aria-label="' + esc(X("Plan de la scène", "Scene plan", "Rencana adegan")) + '">' + PH.map((p, i) => '<li class="' + (i < cur ? "d" : i === cur ? "c" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span>' + (i < cur ? ik("check") : i + 1) + '</span><em>' + esc(nar(p)) + '</em></li>').join("") + '</ol>';
+function stepName(s,x) {
+  const b=s.beats[x.b];
+  if (b.k==="talk") return X("Conversation","Conversation","Percakapan");
+  if (b.k==="check") return X("Compréhension","Understanding","Pemahaman");
+  if (b.k==="drill") return X("Entraînement","Practice","Latihan");
+  return kl(b.k);
 }
+function restoreWords(s,b) {
+  if (!b) return;
+  const a=A();
+  words(s,b).forEach(w => { if (w.s && !a.dict[w.s]) a.dict[w.s]={tr:w.tr,sc:s.id,t:Date.now()}; });
+}
+function departure(s,x) {
+  if (!x.route) return "";
+  const learn=s.beats.find(b=>b.k==="learn"), meet=s.beats.find(b=>b.k==="meet");
+  if (!learn || !meet) return "";
+  const a=A(), name=who(meet.who);
+  if (!a.met[meet.who]) { a.met[meet.who]=Date.now(); restoreWords(s,learn); save(); }
+  return '<div class="kb-help"><details><summary>'+ik("book")+esc(X("Mots utiles","Useful words","Kata penting"))+
+    '</summary><div class="adv-words">'+words(s,learn).map(w=>'<button class="adv-w" data-act="av-say" data-t="'+esc(w.s)+'" data-w="other"><b>'+esc(w.s)+'</b><span>'+esc(w.tr)+'</span></button>').join("")+
+    '</div></details><details><summary>'+ik("user")+esc(name)+'</summary>'+beatHtml(s,meet,x)+'</details></div>';
+}
+function contextHtml(s,b,x) {
+  const scene=s.beats.find(y=>y.k==="intro");
+  if (!x.route || !scene) return "";
+  if (b.k==="check" && scene.phone) return phone(scene.phone);
+  if (b.k==="drill") {
+    const a=ped(s.lesson);
+    return '<aside class="kb-tip"><b>'+esc(X("Demain, à l’aéroport","Tomorrow, at the airport","Besok di bandara"))+'</b><p>'+
+      esc(X("Tu vas rencontrer le personnel du terminal. Prépare une salutation polie.","You’ll meet the airport staff. Practise a polite greeting.","Kamu akan bertemu petugas bandara. Latih sapaan yang sopan."))+'</p>'+
+      (a?'<details><summary>'+esc(lb("rule"))+'</summary><p>'+esc(pLoc(a.rule))+'</p></details>':"")+'</aside>';
+  }
+  return "";
+}
+function sceneSide(s,b,x) {
+  const intro=s.beats.find(y=>y.k==="intro"), whoKey=s.npcs && s.npcs[0];
+  return '<aside class="kb-side"><div class="kb-illustration">'+g.KBview(s,K.C.code==="id")+'</div>'+
+    '<div class="kb-caption"><span class="eyebrow">'+ik("pin")+esc(nar(s.place))+'</span><h2>'+esc(nar(s.title))+'</h2>'+
+    (b.k==='intro'?'':'<p>'+esc(nar(intro && intro.t && intro.t[0] || s.teaser))+'</p>')+
+    (x.route && whoKey ? departure(s,x) : (s.key?keyChip(s.key):""))+
+    '</div></aside>';
+}
+
 function top(s, x) {
-  const bs = s.beats;
+  const route=routeOf(s,x), i=route.indexOf(x.b);
   return '<header class="adv-top"><button class="adv-x" data-act="av-close" aria-label="' + esc(X("Fermer", "Close", "Tutup")) + '">' + ik("cross") + '</button>' +
     '<div class="adv-tt"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + s.ch.n + " · " + nar(s.place)) + '</span></div>' +
     (lessonsOf(s).some(ped) ? '<button class="btn sm adv-fiche" data-act="av-fiche">' + ik("book") + ' ' + esc(lb("rule")) + '</button>' : "") + '</header>' +
-    '<div class="adv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + bs.length + '" aria-valuenow="' + (x.b + 1) + '" aria-label="' + esc(kl(bs[x.b].k)) + '"><i style="width:' + Math.round(100 * (x.b + 1) / bs.length) + '%"></i></div>' +
-    phasesHtml(s, x);
+    '<div class="adv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + route.length + '" aria-valuenow="' + (i+1) + '" aria-label="' + esc(stepName(s,x)) + '"><i style="width:' + Math.round(100*(i+1)/route.length) + '%"></i></div>' +
+    '<div class="kb-step"><span>'+esc(stepName(s,x))+'</span><span>'+(i+1)+' / '+route.length+'</span></div>';
 }
 function goLabel(s, b, x) {
+  if (x.route && beatDone(s,b,x)) {
+    if (b.k==="talk") return X("Vérifier le rendez-vous","Check the meeting details","Periksa rencana pertemuan")+" →";
+    if (b.k==="check") return X("Préparer mon arrivée","Prepare for arrival","Bersiap untuk tiba")+" →";
+    if (b.k==="drill") return X("Prendre mon vol","Board my flight","Naik pesawat")+" →";
+  }
   if (b.k === "end") { const all = scenes(), nx = all[all.indexOf(s) + 1]; return nx ? X("Scène suivante", "Next scene", "Adegan berikutnya") + " →" : X("Retour à l'aventure", "Back to the adventure", "Kembali ke petualangan"); }
   if (b.k === "listen" && x.n < lines(s, b).length - 1) return X("Suivant", "Next", "Lanjut") + " →";
   if (b.k === "talk" && !beatDone(s, b, x)) return X("Suivant", "Next", "Lanjut") + " →";
@@ -546,11 +605,13 @@ g.advPlay = function () {
   const x = ST(s); if (x.b >= s.beats.length) x.b = s.beats.length - 1;
   const b = s.beats[x.b];
   if (b.k === "end") finish(s);
-  const ok = canGo(s, b, x);
-  $("#app").innerHTML = '<div class="adv notr" data-k="' + b.k + '">' + top(s, x) + '<div class="adv-body">' + beatHtml(s, b, x) + '</div>' +
-    '<div class="adv-foot"><div class="adv-foot-in">' + ((x.b > 0 || (b.k === "seq" && x.n > 0)) && b.k !== "end" ? '<button class="btn adv-back" data-act="av-prev" aria-label="' + esc(X("Étape précédente", "Previous step", "Langkah sebelumnya")) + '">←</button>' : "") +
+  const ok = canGo(s, b, x), route=routeOf(s,x);
+  $("#app").innerHTML = '<div class="adv notr" data-k="' + b.k + '">' + top(s, x) + '<div class="kb-stage">'+sceneSide(s,b,x)+'<div class="adv-body">' + contextHtml(s,b,x)+beatHtml(s, b, x) + '</div>' + '</div>' +
+    '<div class="adv-foot"><div class="adv-foot-in">' + ((route.indexOf(x.b)>0 || (b.k === "seq" && x.n > 0)) && b.k !== "end" ? '<button class="btn adv-back" data-act="av-prev" aria-label="' + esc(X("Étape précédente", "Previous step", "Langkah sebelumnya")) + '">←</button>' : "") +
     '<button class="btn primary adv-go" id="advgo" data-act="av-next"' + (ok ? "" : " disabled") + '>' + esc(goLabel(s, b, x)) + '</button></div></div></div>' + ficheHtml(s);
-  const inp = document.querySelector(".adv .kbxin"); if (inp && DEV() === "pc") try { inp.focus({ preventScroll: true }); } catch (e) { }
+  const inp = document.querySelector(".adv .kbxin");
+  if (FICHE) { document.querySelector(".adv-fsheet button")?.focus({preventScroll:true}); return; }
+  if (inp && DEV() === "pc") try { inp.focus({ preventScroll: true }); } catch (e) { }
 };
 
 /* ---------- fin de scène : progressions linguistique, narrative et d'exploration ---------- */
@@ -585,21 +646,21 @@ function curLine(s, b, x) {
   return null;
 }
 function advance(s) {
-  const x = ST(s), b = s.beats[x.b];
+  const x = ST(s), b = s.beats[x.b], route=routeOf(s,x), at=route.indexOf(x.b);
   if (!canGo(s, b, x)) return;
   if (b.k === "listen" && x.n < lines(s, b).length - 1) { x.n++; const l = curLine(s, b, x); if (l && K.P.advAudio !== false) { hush(); speak(sub(l.s), voiceOf(l.k)); } return; }
   if (b.k === "talk" && x.n < b.nodes.length - 1) {
     do { x.n++; } while (x.n < b.nodes.length - 1 && !nodeVisible(b.nodes[x.n]));
     const l = curLine(s, b, x); if (l && K.P.advAudio !== false) { hush(); speak(sub(l.s), voiceOf(l.k)); }
-    return;
+    toPrompt(b,x); return;
   }
   if (b.k === "drill") { const qs = drillQs(s, b); if (x.n < qs.length - 1) { x.n++; return; } }
   if (b.k === "seq" && x.n < SQSTEPS.length - 1) { x.n++; x.exs = 0; return; }
   if (b.k === "end") { const all = scenes(), nx = all[all.indexOf(s) + 1]; go(nx ? { v: "adv", id: nx.id } : "home"); return "nav"; }
-  if (x.b < s.beats.length - 1) {
-    x.b++; x.n = 0; const nb = s.beats[x.b];
+  if (at < route.length - 1) {
+    x.b = route[at+1]; x.n = 0; const nb = s.beats[x.b];
     if (nb.k === "talk") { while (x.n < nb.nodes.length - 1 && !nodeVisible(nb.nodes[x.n])) x.n++; }
-    const l = curLine(s, nb, x); if (l && K.P.advAudio !== false && (nb.k === "listen" || nb.k === "talk")) { hush(); speak(sub(l.s), voiceOf(l.k)); }
+    const l = curLine(s, nb, x); toPrompt(nb,x); if (l && K.P.advAudio !== false && (nb.k === "listen" || nb.k === "talk")) { hush(); speak(sub(l.s), voiceOf(l.k)); }
   }
 }
 function pick(s, j, n, k) {
@@ -637,31 +698,36 @@ function kbx(el) {
 }
 function handle(e) {
   if (!K.P || !K.C) return;
-  const el = e.target.closest("[data-act]"); if (!el) return;
+  const object = e.target.closest(".kb-pan [data-object]");
+  const el = object ? object.closest(".kb-pan").querySelector(".kb-spot."+object.dataset.object) : e.target.closest("[data-act]");
+  if (!el) return;
   const a = el.dataset.act;
   if (K.ROUTE.v === "adv" && (a === "kbx" || a === "say")) {
     e.stopPropagation(); e.preventDefault();
     if (a === "say") { hush(); speak(el.dataset.t, el.dataset.w); return; }
-    kbx(el); save(); g.advPlay(); return;
+    kbx(el); save(); g.advPlay();
+    if (["pick","type","build"].includes(el.dataset.op)) revealFeedback();
+    return;
   }
   if (!a.startsWith("av-")) return;
   e.stopPropagation(); e.preventDefault();
   const s = K.ROUTE.v === "adv" ? sceneById(K.ROUTE.id) : null;
   switch (a) {
+    case "av-object": if (K.ROUTE.v==="home" && current()) openObject(current(),el.dataset.slot,el); return;
     case "av-open": { const sc = sceneById(el.dataset.id); if (sc && unlocked(sc)) { FICHE = null; go({ v: "adv", id: sc.id }); } else toast(X("Termine d'abord la scène précédente. Les leçons, elles, restent libres dans le Programme.", "Finish the previous scene first. Lessons stay open in the Programme.", "Selesaikan dulu adegan sebelumnya. Pelajaran tetap terbuka di Program.")); return; }
     case "av-variant": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc), mb = sc.beats.findIndex(b => b.k === "mission"); x.vr = 1; x.b = mb < 0 ? 0 : mb; x.n = 0; x.q = {}; x.ms = {}; go({ v: "adv", id: sc.id }); } return; }
-    case "av-replay": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc); x.b = 0; x.n = 0; x.q = {}; x.vr = 0; x.ms = {}; go({ v: "adv", id: sc.id }); } return; }
+    case "av-replay": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc); x.b = 0; x.n = 0; x.q = {}; x.vr = 0; x.ms = {}; startRoute(sc,x); go({ v: "adv", id: sc.id }); } return; }
     case "av-say": hush(); speak(el.dataset.t, el.dataset.w); return;
     case "av-close": hush(); FICHE = null; go("home"); return;
     case "av-tr": TRS = !TRS; break;
     case "av-fiche": FICHE = el.dataset.id || (s ? lessonsOf(s).filter(ped)[0] : null); break;
-    case "av-fichex": FICHE = null; break;
+    case "av-fichex": FICHE = null; g.advPlay(); document.querySelector(".adv-fiche")?.focus({preventScroll:true}); return;
     case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) { try { pathSelect(id); } catch (er) { } go({ v: "lesson", id }); } return; }
     case "av-playall": { if (!s) return; const x = ST(s), b = s.beats[x.b], ls0 = lines(s, b); x.n = ls0.length - 1; speakSeq(ls0); break; }
     case "av-pick": if (s) pick(s, +el.dataset.j, +el.dataset.n, +el.dataset.k); break;
     case "av-next": { if (!s) return; hush();
-      { const x = ST(s), b = s.beats[x.b]; if (b.k === "seq") { const step = SQSTEPS[Math.min(x.n, 5)]; if ((step === "B" || step === "D") && !sqResolved(sqState(x, b.j, step))) { const inp = document.querySelector(".advin"); sqType(s, b.j, step, inp ? inp.value : ""); save(); g.advPlay(); const f = document.querySelector(".advin"); if (f && !sqResolved(sqState(x, b.j, step))) try { f.focus({ preventScroll: true }); } catch (er) { } return; } } } const r = advance(s); save(); if (r === "nav") return; g.advPlay(); try { const ask = document.querySelector(".adv-body .adv-ask:last-child,.adv-body .adv-b:last-of-type"); if (ask && ST(s).b === ST(s).b) ask.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (er) { } return; }
-    case "av-prev": { if (!s) return; hush(); const x = ST(s); if (s.beats[x.b].k === "seq" && x.n > 0) { x.n--; save(); g.advPlay(); return; } if (x.b > 0) { x.b--; const pb = s.beats[x.b]; x.n = pb.k === "listen" ? lines(s, pb).length - 1 : pb.k === "talk" ? pb.nodes.length - 1 : pb.k === "seq" ? SQSTEPS.length - 1 : pb.k === "mission" ? x.n : pb.k === "drill" ? Math.max(0, drillQs(s, pb).length - 1) : 0; } save(); g.advPlay(); window.scrollTo(0, 0); return; }
+      { const x = ST(s), b = s.beats[x.b]; if (b.k === "seq") { const step = SQSTEPS[Math.min(x.n, 5)]; if ((step === "B" || step === "D") && !sqResolved(sqState(x, b.j, step))) { const inp = document.querySelector(".advin"); sqType(s, b.j, step, inp ? inp.value : ""); save(); g.advPlay(); const f = document.querySelector(".advin"); if (f && !sqResolved(sqState(x, b.j, step))) try { f.focus({ preventScroll: true }); } catch (er) { } return; } } } const r = advance(s); save(); if (r === "nav") return; g.advPlay(); try { const ask = document.querySelector(".adv-body .adv-ask:last-child,.adv-body .adv-b:last-of-type"); if (ask && !FICHE) ask.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (er) { } return; }
+    case "av-prev": { if (!s) return; hush(); const x = ST(s); if (s.beats[x.b].k === "seq" && x.n > 0) { x.n--; save(); g.advPlay(); return; } const route=routeOf(s,x), at=route.indexOf(x.b); if (at>0) { x.b=route[at-1]; const pb = s.beats[x.b]; x.n = pb.k === "listen" ? lines(s, pb).length - 1 : pb.k === "talk" ? pb.nodes.length - 1 : pb.k === "seq" ? SQSTEPS.length - 1 : pb.k === "mission" ? x.n : pb.k === "drill" ? Math.max(0, drillQs(s, pb).length - 1) : 0; } save(); g.advPlay(); window.scrollTo(0, 0); return; }
     case "av-msg": { const m = A().msgs.find(y => y.id === el.dataset.id); if (m) { m.r = 1; MSGO = m.id; save(); } render(); return; }
     case "av-msgx": MSGO = null; render(); return;
     case "av-reply": { const m = A().msgs.find(y => y.id === el.dataset.id), d = MSG[K.C.code][el.dataset.id]; if (!m || !d) return; const k = +el.dataset.k, o = d.reply[k];
@@ -684,11 +750,28 @@ function handle(e) {
     case "av-friendx": FRO = null; render(); return;
   }
   save(); if (K.ROUTE.v === "adv") g.advPlay(); else render();
+  if (a==="av-pick") revealFeedback();
+}
+function revealFeedback() {
+  const panel=document.querySelector(".adv-body");
+  if (!panel) return;
+  const fb=Array.from(panel.querySelectorAll(".fb,.adv-b")).pop();
+  if (fb) {
+    fb.setAttribute("role","status");
+    fb.scrollIntoView({block:"nearest"});
+  }
 }
 document.addEventListener("click", handle, true);
 /* brouillon gardé à chaque frappe : la réponse survit à un rechargement ou à l'ouverture de la règle */
 document.addEventListener("input", e => {
-  const t = e.target; if (!t || !t.classList || !t.classList.contains("advin") || K.ROUTE.v !== "adv") return;
+  const t = e.target;
+  if (K.ROUTE.v==="adv" && t?.classList.contains("kbxin")) {
+    const s=sceneById(K.ROUTE.id), x=ST(s);
+    const [kind,j,n]=t.dataset.key.split("|"), st=x.q[(kind==="drl"?"d":"")+j+"."+n];
+    if (st && !st.ok) { st.v=t.value; clearTimeout(g.__advSv); g.__advSv=setTimeout(save,300); }
+    return;
+  }
+  if (!t || !t.classList || !t.classList.contains("advin") || K.ROUTE.v !== "adv") return;
   const s = sceneById(K.ROUTE.id); if (!s) return; const x = ST(s); sqState(x, +t.dataset.j, t.dataset.a).v = t.value;
   clearTimeout(g.__advSv); g.__advSv = setTimeout(save, 400);
 }, true);
@@ -699,7 +782,7 @@ document.addEventListener("keydown", e => {
   }
   if (e.key === "Escape" && SQMEMO != null) { SQMEMO = null; g.advPlay(); return; }
   if (e.key === "Escape") { if (FICHE) { FICHE = null; g.advPlay(); } else { hush(); go("home"); } return; }
-  if (e.key === "Enter" && !(e.target && /input|textarea|select/i.test(e.target.tagName)) && !e.metaKey && !e.ctrlKey) {
+  if (!FICHE && SQMEMO==null && e.key === "Enter" && !(e.target && /^(input|textarea|select|button|summary|a)$/i.test(e.target.tagName)) && !e.metaKey && !e.ctrlKey) {
     const b = document.getElementById("advgo"); if (b && !b.disabled) { e.preventDefault(); b.click(); }
   }
 });
@@ -746,8 +829,8 @@ function keyChip(k) {
 }
 function statTiles(due) {
   const n = Object.keys(A().dict).length;
-  return '<div class="adv-stats"><button class="adv-stat" data-act="tab" data-v="dico"><b>' + n + '</b><span>' + esc(X("mots dans ton dictionnaire", "words in your dictionary", "kata di kamusmu")) + '</span></button>' +
-    '<button class="adv-stat" data-act="tab" data-v="review"><b>' + due + '</b><span>' + esc(X("à revoir aujourd'hui", "to review today", "untuk diulang hari ini")) + '</span></button></div>';
+  return '<div class="adv-stats"><button class="adv-stat" data-act="tab" data-v="dico"><b>' + n + '</b><span>' + esc(X("dans mon dictionnaire", "in my dictionary", "di kamusku")) + '</span></button>' +
+    '<button class="adv-stat" data-act="tab" data-v="review"><b>' + due + '</b><span>' + esc(X("à retravailler", "to review", "perlu diulang")) + '</span></button></div>';
 }
 /* une variante de mission s'ouvre après une révision faite depuis la mission */
 function variantScene() {
@@ -759,46 +842,118 @@ function variantCard() {
   const b = s.beats.find(y => y.k === "mission"), m = MS(b.id);
   return '<section class="card plain adv-varc notr"><span class="eyebrow">' + ik("star") + ' ' + esc(X("Nouvelle variante", "New variant", "Variasi baru")) + '</span><h3>' + esc(help(m.variant.title || m.title)) + '</h3><p class="small muted">' + esc(X("Tu as révisé : rejoue la mission dans une autre situation.", "You've reviewed: replay the mission in another situation.", "Kamu sudah mengulang: mainkan misi ini dalam situasi lain.")) + '</p><button class="btn" data-act="av-variant" data-id="' + esc(s.id) + '">' + esc(X("Jouer la variante", "Play the variant", "Mainkan variasi")) + '</button></section>';
 }
+function travelQuiz(s,slot) {
+  const id=K.C.code==="id", depart=s.vig==="valise", air=["bandara","roissy"].includes(s.vig);
+  const title=slot==="bag"?(depart||air?X("Valise","Suitcase","Koper"):X("Café","Coffee","Kopi")):
+    depart?X("Billet","Ticket","Tiket"):X("Passeport","Passport","Paspor");
+  const pack = slot==="bag";
+  const item=pack?(depart||air?"bag":"cafe"):(depart?"flight":"pass");
+  const q={
+    bag: id?["Masukkan buku ke dalam koper.","livre","book","buku",["baju","buku","sepatu"],"buku",X("Retrouve le livre à glisser dans la valise.","Find the book to pack.","Pilih buku untuk dibawa.")]:
+      ["Mets le livre dans la valise.","livre","book","buku",["les chaussures","le livre","le pull"],"le livre",X("Quel objet est demandé ?","Pack the book.","Masukkan buku ke koper.")],
+    flight:id?["Penerbangan ke Jakarta.","à destination de","to","ke",["Lyon","Jakarta","Bandung"],"Jakarta",X("Quelle est ta destination ?","Where are you headed?","Ke mana tujuanmu?")]:
+      ["Vol à destination de Paris.","à destination de","to","menuju",["Lyon","Jakarta","Paris"],"Paris",X("Où vas-tu ?","Where are you going?","Ke mana tujuanmu?")],
+    pass:id?["Paspor Anda, silakan.","passeport","passport","paspor",["tiket","tas","paspor"],"paspor",X("Que dois-tu présenter ?","What do you show?","Apa yang diminta?")]:
+      ["Votre passeport, s’il vous plaît.","passeport","passport","paspor",["le billet","le passeport","le sac"],"le passeport",X("Que dois-tu présenter ?","What do you show?","Apa yang diminta?")],
+    cafe:id?["Kopi tanpa gula.","sans","without","tanpa",["dengan gula","tanpa gula"],"tanpa gula",X("Choisis un café sans sucre.","Order coffee without sugar.","Pilih kopi tanpa gula.")]:
+      ["Un café sans sucre.","sans","without","tanpa",["sans sucre","avec du sucre"],"sans sucre",X("Choisis un café sans sucre.","Order coffee without sugar.","Pilih kopi tanpa gula.")]
+  }[item];
+  const word = {bag:id?"buku":"livre",flight:id?"ke":"à destination de",pass:id?"paspor":"passeport",cafe:id?"tanpa":"sans"}[item];
+  const result = {bag:X("Le livre est dans ta valise.","Book packed.","Buku sudah di dalam koper."),flight:X("Destination confirmée.","Destination confirmed.","Tujuan terkonfirmasi."),pass:X("Passeport présenté.","Passport shown.","Paspor sudah ditunjukkan."),cafe:X("Le café est prêt.","Coffee is ready.","Kopimu sudah siap.")}[item];
+  return {title,item,q,word,meaning:X(q[1],q[2],q[3]),result,flag:"object_"+s.ch.id+"_"+item};
+}
+function openObject(s,slot,trigger) {
+  const a=A(),o=travelQuiz(s,slot),d=document.createElement("dialog");
+  d.className="kb-object notr"; d.setAttribute("aria-labelledby","kb-object-title");
+  const ticket=o.item==="flight";
+  d.innerHTML='<header><span class="eyebrow">'+esc(X("Défi facultatif","Side quest","Tantangan pilihan"))+'</span><button class="adv-x" aria-label="'+esc(X("Fermer","Close","Tutup"))+'">'+ik("cross")+'</button></header>'+
+    '<h2 id="kb-object-title">'+esc(o.title)+'</h2>'+
+    (ticket?'<div class="kb-ticket">'+(K.C.code==="id"?"LYS → CGK":"YIA → CDG")+'</div>':"")+
+    '<div class="kb-sentence"><b lang="'+esc(K.C.lang)+'">'+esc(o.q[0])+'</b>'+sayBtn(o.q[0],"other")+'</div><p>'+esc(o.q[6])+'</p>'+
+    '<div class="kb-answers">'+o.q[4].map(t=>'<button class="opt">'+esc(t)+'</button>').join("")+'</div><p role="status"></p><button class="btn primary block kb-return">'+esc(X("Retour à la scène","Back to the scene","Kembali ke adegan"))+'</button>';
+  document.body.appendChild(d);
+  const status=d.querySelector('[role=status]'), back=d.querySelector('.kb-return');
+  function done() {
+    d.querySelector('.kb-answers').hidden=true;
+    status.className="fb ok";
+    status.textContent=o.result+" "+o.word+" · "+o.meaning;
+    back.hidden=false;
+  }
+  back.hidden=true;
+  if (a.flags[o.flag]) done();
+  const close=()=>d.close();
+  d.querySelector(".adv-x").onclick=back.onclick=close;
+  d.addEventListener("close",()=>{hush();d.remove();trigger.focus();});
+  d.querySelectorAll(".opt").forEach((btn,i)=>btn.onclick=()=>{
+    if (o.q[4][i]!==o.q[5]) {
+      btn.disabled=true;
+      status.textContent=X("Indice","Hint","Petunjuk")+" · "+o.word+" = "+o.meaning;
+      return;
+    }
+    a.flags[o.flag]=1;
+    if (!a.dict[o.word]) a.dict[o.word]={tr:o.meaning,sc:s.id,t:Date.now()};
+    save(); done(); back.focus();
+    trigger.classList.add("found"); trigger.querySelector("i").textContent="✓";
+    const count=document.querySelector('[data-v=dico].adv-stat b'); if (count) count.textContent=Object.keys(a.dict).length;
+  });
+  d.showModal();
+}
+function vista(s,started) {
+  const a=A(),depart=s.vig==="valise",name=who((s.npcs||[])[0]||"me");
+  function marker(slot) {
+    const o=travelQuiz(s,slot),done=a.flags[o.flag];
+    return '<button class="kb-spot '+slot+(done?' found':'')+'" data-act="av-object" data-slot="'+slot+'"><i aria-hidden="true">'+(done?'✓':'+')+'</i><span>'+esc(o.title)+'</span></button>';
+  }
+  const action=started?X("Reprendre","Resume","Lanjutkan"):depart?X("Répondre à ","Reply to ","Balas ")+name:X("Jouer la scène","Play scene","Mainkan adegan");
+  const open=' data-act="av-open" data-id="'+esc(s.id)+'"';
+  const position=started && s.beats[a.pos[s.id].b]?stepName(s,a.pos[s.id]):"";
+  return '<section class="adv-resume kb-resume notr"><div class="kb-pan">'+g.KBview(s,K.C.code==="id")+
+    '<div class="kb-location">'+ik("pin")+esc(nar(s.place))+'</div>'+
+    marker("bag")+'<button class="kb-spot phone"'+open+'><i>'+ik(depart?"phone":"play")+'</i><span>'+esc(started?action:depart?name:X("Mission","Mission","Misi"))+'</span></button>'+marker("ticket")+'</div>'+
+    '<div class="kb-action"><div><span class="eyebrow">'+esc(X("Mission ","Mission ","Misi ")+(s.i+1)+" / "+s.ch.scenes.length+"  ·  "+(position||"≈ "+(s.min||10)+" min"))+'</span>'+
+    '<h1>'+esc(nar(s.title))+'</h1><p>'+esc(nar(s.teaser))+'</p></div><button class="btn primary adv-play"'+open+'>'+esc(action)+' <span aria-hidden="true">→</span></button></div></section>';
+}
+
+// Accès direct depuis les rubriques annexes, seulement pour une mission en cours.
+g.advResumeLink = function () {
+  if (!g.advOn()) return "";
+  const s=current(), x=s && A().pos[s.id];
+  if (!x || !(x.b>0 || x.n>0 || Object.keys(x.q||{}).length)) return "";
+  return '<button class="kb-continue notr" data-act="av-open" data-id="'+esc(s.id)+'">'+ik("play")+
+    '<span>'+esc(X("Reprendre","Resume","Lanjutkan"))+' · '+esc(nar(s.title))+'</span></button>';
+};
 g.advHome = function () {
   decor();
-  const a = A(), cur = current(), all = scenes(), d = day(), goal = K.P.goal, pct = Math.min(100, Math.round(100 * d.xp / goal)), due = srsDue().length + mistValid().length, dev = DEV();
-  const ch = cur ? cur.ch : chs()[chs().length - 1], cs = ch.scenes, dn = cs.filter(isDone).length;
-  let m = '<div class="hello"><div><h1>' + esc(greet()[0] + (K.P.name ? ", " + K.P.name : "")) + '</h1><p class="muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</p></div></div>';
+  const a=A(), cur=current(), due=srsDue().filter(k=>K.P.srs[k].b || K.P.srs[k].n).length+mistValid().length;
+  const ch=cur?cur.ch:chs()[chs().length-1], cs=ch.scenes, dn=cs.filter(isDone).length;
+  let m='<div class="kb-heading notr"><span>'+esc(X("Chapitre ","Chapter ","Bab ")+String(ch.n).padStart(2,"0"))+'</span><b>'+esc(nar(ch.title))+'</b>'+
+    '<button data-act="tab" data-v="path">'+ik("map")+esc(X("Programme","Programme","Program"))+'</button>'+
+    '<button data-act="tab" data-v="journal">'+ik("book")+esc(X("Journal","Journal","Jurnal"))+'</button></div>';
   if (cur) {
-    const x = a.pos[cur.id], started = !!(x && (x.b > 0 || x.n > 0)), L = K.LESSONS[cur.lesson];
-    const bi = x ? Math.min(x.b, cur.beats.length - 1) + 1 : 1, mi = cs.indexOf(cur) + 1;
-    m += '<section class="adv-resume adv-hero notr"><div class="adv-rv">' + flat(cur.vig, "adv-hflat") + '<span class="adv-cast">' + ["me"].concat(cur.npcs || []).slice(0, 3).map(k => fig(k)).join("") + '</span></div>' +
-      '<div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + X("Mission ", "Mission ", "Misi ") + mi + X(" sur ", " of ", " dari ") + cs.length) + '</span>' +
-      '<h2>' + esc(nar(cur.title)) + '</h2><p class="adv-place">' + ik("pin") + ' ' + esc(nar(cur.place)) + '</p><p>' + esc(nar(cur.teaser)) + '</p>' +
-      (cur.key ? keyChip(cur.key) : "") +
-      (cur.goal || ped(cur.lesson) ? '<p class="small adv-obj">' + ik("target") + ' ' + esc(cur.goal ? nar(cur.goal) : pLoc(ped(cur.lesson).goal)) + '</p>' : "") +
-      '<button class="btn primary adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + cur.beats.length : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
-      '<span class="small muted adv-min">≈ ' + (cur.min || 15) + ' min' + (L ? " · " + esc(itemTitle(cur.lesson)) : "") + '</span></div></section>';
+    const x=a.pos[cur.id];
+    m+=vista(cur,!!(x && (x.b>0 || x.n>0 || Object.keys(x.q||{}).length)));
   } else {
     const nx = nextItem();
     m += '<section class="adv-resume notr done"><div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre terminé", "Chapter complete", "Bab selesai")) + '</span><h2>' + esc(nar(ch.title)) + '</h2><p>' + esc(nar(ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p>' +
       (nx ? '<p class="small">' + esc(X("Le prochain chapitre est en cours d'écriture. En attendant, ton voyage continue dans le Programme : la leçon suivante reprend là où l'histoire s'arrête, avec les mêmes personnages.", "The next chapter is being written. Meanwhile, your journey continues in the Programme: the next lesson picks up where the story stops, with the same characters.", "Bab berikutnya sedang ditulis. Sementara itu, perjalananmu berlanjut di Program: pelajaran berikutnya melanjutkan cerita dengan tokoh-tokoh yang sama.")) + '</p><button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
   }
-  const pre = K.C.code === "id" ? "PI" : "PF", pre1 = K.LESSONS[pre + "1"];
-  if (pre1 && !Object.keys(a.done).length && !(K.P.L[pre + "1"] || {}).done)
-    m += '<section class="card plain adv-zero notr"><span class="eyebrow">' + esc(X("Tu pars de zéro ?", "Starting from zero?", "Mulai dari nol?")) + '</span><p>' + esc(X("Avant la première scène, trois mini-leçons pour lire et prononcer les sons de base.", "Before the first scene, three mini-lessons to read and pronounce the basic sounds.", "Sebelum adegan pertama, tiga pelajaran singkat untuk membaca dan mengucapkan bunyi dasar.")) + '</p><button class="btn" data-act="open" data-id="' + pre + '1">' + esc(X("Commencer par les sons", "Start with the sounds", "Mulai dengan bunyi")) + '</button></section>';
-  m += variantCard() + statTiles(due) + msgsHtml(3);
-  m += '<section class="card plain adv-route notr"><div class="row between"><h3>' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</h3><span class="tag">' + dn + ' / ' + cs.length + '</span></div><ol>' +
+  const pre = K.C.code==="id"?"PI":"PF";
+  m+=variantCard()+msgsHtml(3);
+  m += '<section class="card plain adv-route kb-route notr"><div class="row between"><h3>' + esc(X("Étapes du voyage","Your journey","Tahap perjalanan")) + '</h3><span class="tag">' + dn + ' / ' + cs.length + '</span></div><ol>' +
     cs.map((s, i) => { const done = isDone(s), op = unlocked(s), c = done ? "d" : s === cur ? "c" : op ? "" : "lock";
-      return '<li class="' + c + '"><button data-act="' + (done ? "av-replay" : "av-open") + '" data-id="' + esc(s.id) + '"' + (op ? "" : ' aria-disabled="true"') + '><span class="adv-th" aria-hidden="true">' + flat(s.vig, "mini") + '</span><span class="adv-rn">' + (done ? ik("check") : op ? (i + 1) : ik("lock")) + '</span><span class="t"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(nar(s.place) + (done ? " · " + X("rejouer", "replay", "main lagi") : "")) + '</span></span></button></li>'; }).join("") + '</ol>' +
+      return '<li class="' + c + '"><button data-act="' + (done ? "av-replay" : "av-open") + '" data-id="' + esc(s.id) + '"' + (op ? "" : ' aria-disabled="true"') + '><span class="adv-rn">' + (done ? ik("check") : op ? (i + 1) : ik("lock")) + '</span><span class="t"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(nar(s.place) + (done ? " · " + X("rejouer", "replay", "main lagi") : "")) + '</span></span></button></li>'; }).join("") + '</ol>' +
     '<p class="small muted">' + esc(X("L'histoire se débloque scène après scène. Les cours, eux, restent tous ouverts dans le Programme.", "The story unlocks scene by scene. All lessons stay open in the Programme.", "Cerita terbuka adegan demi adegan. Semua pelajaran tetap terbuka di Program.")) + '</p></section>';
   const row = (v, ic, b, sb) => '<button class="hrow" data-act="tab" data-v="' + v + '"><span class="ico">' + ik(ic) + '</span><span class="t"><b>' + esc(b) + '</b><span class="small muted">' + esc(sb) + '</span></span><span class="go">›</span></button>';
   m += '<section class="halso"><span class="eyebrow">' + esc(X("Aussi dans Aventure", "Also in Adventure", "Juga di Petualangan")) + '</span>' +
     row("path", "map", X("Programme", "Programme", "Program"), X("Tous les cours par niveaux, unités et leçons, en accès libre", "All lessons by level, unit and lesson, freely open", "Semua pelajaran per tingkat, unit, dan pelajaran, terbuka bebas")) +
     row("memo", "book", X("Mémo", "Memo", "Memo"), X("Les règles et les mots à garder en tête", "Rules and words to keep in mind", "Aturan dan kata yang perlu diingat")) +
     row("start", "target", X("J'ai déjà des bases", "I already know some", "Saya sudah punya dasar"), K.C.code === "id" && g.placementView ? X("Test de niveau ou choix de ton point de départ", "Placement test or pick your starting point", "Tes penempatan atau pilih titik awalmu") : X("Choisis ton point de départ dans le Programme", "Pick your starting point in the Programme", "Pilih titik awalmu di Program")) + '</section>';
-  let side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(due ? due + X(" à revoir", " to review", " untuk diulang") : X("Tout est à jour", "All caught up", "Semua beres")) + '</b><span class="small muted">' + esc(due ? X("Mots et erreurs de l'aventure", "Words and mistakes from the story", "Kata dan kesalahan dari cerita") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
-    '<div class="htile"><span class="eyebrow">' + esc(X("Aujourd'hui", "Today", "Hari ini")) + '</span><div class="row"><div class="ring sm" style="--p:' + pct + '" role="img" aria-label="' + pct + '%"><div>' + pct + '%</div></div><span><b>' + d.xp + ' / ' + goal + ' XP</b></span></div></div></div>';
-  side += village();
-  $("#app").innerHTML = '<div class="hgrid"><div class="hmain">' + m + (dev === "tel" ? side : "") + '</div>' + (dev !== "tel" ? '<aside class="hside">' + side + '</aside>' : "") + '</div>' + msgSheet();
+  const links=row("classes","user",X("Cours avec un prof","Study with a teacher","Belajar dengan guru"),"");
+  const sounds=K.LESSONS[pre+"1"]?'<button class="hrow" data-act="open" data-id="'+pre+'1"><span class="ico">'+ik("spk")+'</span><b>'+esc(X("Découvrir les sons","Explore sounds","Pelajari bunyi"))+'</b></button>':"";
+  $("#app").innerHTML='<div class="kb-home">'+m+'<div class="kb-extra">'+sounds+links+'</div>'+statTiles(due)+'</div>'+msgSheet();
 };
 
-/* ---------- Carte du voyage : les villes de l'histoire, débloquées au fil des chapitres ---------- */
+/* ---------- Carte du voyage/* ---------- Carte du voyage : les villes de l'histoire, débloquées au fil des chapitres ---------- */
 function stopState(st, i) {
   const cs = (st.ch || []).map(id => chs().find(c => c.id === id)).filter(Boolean);
   if (!cs.length) return "soon";
