@@ -236,6 +236,78 @@ async function legacy(course) {
   } finally { await page.close(); }
 }
 
+// Un brouillon doit survivre au changement de rubrique. Une ancienne scène garde ses indices.
+async function immersion(course) {
+  const name = 'immersion · ' + course, errs = [], steps = [];
+  const page = await open('telephone', errs);
+  const check = (ok, what) => { if (!ok) throw new Error(what); steps.push('✓ ' + what); };
+  page.setDefaultTimeout(5000);
+  try {
+    const ui = course === 'id' ? 'fr' : 'id';
+    const p = {id:'test', course, name:'Test', ui, created:1, updated:1, onbDone:1, xp:25};
+    await page.addInitScript(p => {
+      if (!localStorage.getItem('kita-belajar-v1')) localStorage.setItem('kita-belajar-v1',
+        JSON.stringify({v:1, profiles:{test:p}, cur:'test', guest:true, ui:p.ui}));
+    }, p);
+    await page.goto(BASE + '/index.html');
+    await page.waitForSelector('.kb-pan');
+    for (const width of [320,390,768,1024,1280]) {
+      await page.setViewportSize({width,height:844});
+      await page.waitForTimeout(180);
+      check(await page.evaluate(() => {
+        const a = Array.from(document.querySelectorAll('.kb-spot'), el => el.getBoundingClientRect());
+        return document.documentElement.scrollWidth <= innerWidth && a.length === 3 && a.every((r,i) =>
+          r.height>=44 && a.slice(i+1).every(s => r.right<=s.left || s.right<=r.left || r.bottom<=s.top || s.bottom<=r.top));
+      }), 'trois cibles distinctes, sans défilement horizontal à ' + width + ' px');
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.click('.kb-pan [data-object=bag]');
+    await page.click('.kb-answers .opt:first-child');
+    check((await page.innerText('.kb-object [role=status]')).length>0,'indice après une erreur sur la valise');
+    await page.click('.kb-answers .opt:nth-child(2)');
+    await page.click('.kb-return');
+    await page.reload();
+    await page.waitForSelector('.kb-spot.bag.found');
+    check(await page.evaluate(w=>KB.P.adv.dict[w] && KB.P.xp===25 && !Object.keys(KB.P.adv.done).length,
+      course==='id'?'buku':'livre'), 'mot enregistré sans XP ni validation de mission');
+    await page.click('.kb-spot.phone');
+    await page.waitForSelector('.adv[data-k=talk] .adv-opts');
+    check((await page.locator('.adv-opts .opt').count())===3,'réponse possible dès la première action');
+    await page.click('.adv-opts .opt[data-k="2"]');
+    check(await page.isVisible('.adv-body .fb.ko'),'explication de la mauvaise réponse');
+    await page.click('.adv-opts .opt[data-k="0"]');
+    await page.click('#advgo');
+    const draft=course==='id'?'Selamat ma':'Bonso';
+    await page.fill('.adv .kbxin',draft);
+    await page.click('.adv-fiche');
+    await page.click('.adv-fsheet [data-act=av-fichex]');
+    check(await page.inputValue('.adv .kbxin')===draft,'ouverture de la règle sans perte');
+    await page.waitForTimeout(400);
+    await page.reload();
+    check(await page.inputValue('.adv .kbxin')===draft,'brouillon après rechargement');
+    await page.click('.adv-top [data-act=av-close]');
+    await page.click('.tab[data-v=review]');
+    await page.click('.kb-continue');
+    check(await page.inputValue('.adv .kbxin')===draft,'retour direct depuis les révisions');
+    await page.evaluate(()=>{
+      const k='kita-belajar-v1', db=JSON.parse(localStorage.getItem(k));
+      const x=db.profiles.test.adv.pos[KB.ROUTE.id];
+      delete x.route;
+      x.b=1; x.n=0; x.q={}; x.ft={};
+      localStorage.setItem(k,JSON.stringify(db));
+    });
+    await page.reload();
+    await page.waitForSelector('.adv[data-k=meet]');
+    check(await page.evaluate(()=>!KB.P.adv.pos[KB.ROUTE.id].route),'ancien enregistrement repris à la rencontre');
+    check(!errs.length,errs[0] || 'aucune erreur JS');
+    results.push({name,ok:true,steps});
+  } catch (e) {
+    steps.push('✗ '+e.message,...errs.slice(0,2));
+    results.push({name,ok:false,steps});
+  } finally { await page.close(); }
+}
+
+for (const c of ['id', 'fr']) await immersion(c);
 for (const c of ['id', 'fr']) for (const d of ['telephone', 'pc']) await scenario(c, d);
 for (const c of ['id', 'fr']) await legacy(c);
 await browser.close(); server.close();
