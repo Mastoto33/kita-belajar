@@ -69,3 +69,13 @@
 @keyframes sxbeat{50%{transform:scale(1.25)}}
 @keyframes sxwalk{to{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.sx *,.sx{animation:none!important;transition:none!important}}
+/* Mon voyage : prochaine leçon = action principale de l'accueil */
+.vnext{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(28,27,31,.06);animation:sxrise .4s ease-out both}
+.vnext h2{margin:0;font-family:Outfit,Inter,sans-serif;font-size:22px;line-height:1.2}
+.vnext .vep{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.vnext .vprog{display:flex;align-items:center;gap:10px}
+.vnext .vgo{align-self:stretch;padding:14px;font-size:16px;border-radius:14px;margin-top:4px}
+.vdisc{margin-top:4px}
+.vnext .hdots i{border-color:var(--line);background:transparent}
+.vnext .hdots i.d{background:var(--accent);border-color:var(--accent)}
+.vnext .hdots i.c{border-color:var(--accent);background:var(--accent-soft)}

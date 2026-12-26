@@ -764,6 +764,7 @@ g.advHome = function () {
   const a = A(), cur = current(), all = scenes(), d = day(), goal = K.P.goal, pct = Math.min(100, Math.round(100 * d.xp / goal)), due = srsDue().length + mistValid().length, dev = DEV();
   const ch = cur ? cur.ch : chs()[chs().length - 1], cs = ch.scenes, dn = cs.filter(isDone).length;
   let m = '<div class="hello"><div><h1>' + esc(greet()[0] + (K.P.name ? ", " + K.P.name : "")) + '</h1><p class="muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</p></div></div>';
+  if (K.voyageNext) m += K.voyageNext();
   if (cur) {
     const x = a.pos[cur.id], started = !!(x && (x.b > 0 || x.n > 0)), L = K.LESSONS[cur.lesson];
     const bi = x ? Math.min(x.b, cur.beats.length - 1) + 1 : 1, mi = cs.indexOf(cur) + 1;
@@ -772,7 +773,7 @@ g.advHome = function () {
       '<h2>' + esc(nar(cur.title)) + '</h2><p class="adv-place">' + ik("pin") + ' ' + esc(nar(cur.place)) + '</p><p>' + esc(nar(cur.teaser)) + '</p>' +
       (cur.key ? keyChip(cur.key) : "") +
       (cur.goal || ped(cur.lesson) ? '<p class="small adv-obj">' + ik("target") + ' ' + esc(cur.goal ? nar(cur.goal) : pLoc(ped(cur.lesson).goal)) + '</p>' : "") +
-      '<button class="btn primary adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + cur.beats.length : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
+      '<button class="btn' + (K.voyageNext && K.voyageNext() ? "" : " primary") + ' adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + cur.beats.length : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
       '<span class="small muted adv-min">≈ ' + (cur.min || 15) + ' min' + (L ? " · " + esc(itemTitle(cur.lesson)) : "") + '</span></div></section>';
   } else {
     const nx = nextItem();
@@ -788,10 +789,11 @@ g.advHome = function () {
       return '<li class="' + c + '"><button data-act="' + (done ? "av-replay" : "av-open") + '" data-id="' + esc(s.id) + '"' + (op ? "" : ' aria-disabled="true"') + '><span class="adv-th" aria-hidden="true">' + flat(s.vig, "mini") + '</span><span class="adv-rn">' + (done ? ik("check") : op ? (i + 1) : ik("lock")) + '</span><span class="t"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(nar(s.place) + (done ? " · " + X("rejouer", "replay", "main lagi") : "")) + '</span></span></button></li>'; }).join("") + '</ol>' +
     '<p class="small muted">' + esc(X("L'histoire se débloque scène après scène. Les cours, eux, restent tous ouverts dans le Programme.", "The story unlocks scene by scene. All lessons stay open in the Programme.", "Cerita terbuka adegan demi adegan. Semua pelajaran tetap terbuka di Program.")) + '</p></section>';
   const row = (v, ic, b, sb) => '<button class="hrow" data-act="tab" data-v="' + v + '"><span class="ico">' + ik(ic) + '</span><span class="t"><b>' + esc(b) + '</b><span class="small muted">' + esc(sb) + '</span></span><span class="go">›</span></button>';
-  m += '<section class="halso"><span class="eyebrow">' + esc(X("Aussi dans Aventure", "Also in Adventure", "Juga di Petualangan")) + '</span>' +
+  m += '<section class="halso"><span class="eyebrow">' + esc(X("Aussi dans Mon voyage", "Also in My journey", "Juga di Perjalananku")) + '</span>' +
     row("path", "map", X("Programme", "Programme", "Program"), X("Tous les cours par niveaux, unités et leçons, en accès libre", "All lessons by level, unit and lesson, freely open", "Semua pelajaran per tingkat, unit, dan pelajaran, terbuka bebas")) +
     row("memo", "book", X("Mémo", "Memo", "Memo"), X("Les règles et les mots à garder en tête", "Rules and words to keep in mind", "Aturan dan kata yang perlu diingat")) +
     row("start", "target", X("J'ai déjà des bases", "I already know some", "Saya sudah punya dasar"), K.C.code === "id" && g.placementView ? X("Test de niveau ou choix de ton point de départ", "Placement test or pick your starting point", "Tes penempatan atau pilih titik awalmu") : X("Choisis ton point de départ dans le Programme", "Pick your starting point in the Programme", "Pilih titik awalmu di Program")) + '</section>';
+  if (K.voyageDiscover) m += K.voyageDiscover();
   let side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(due ? due + X(" à revoir", " to review", " untuk diulang") : X("Tout est à jour", "All caught up", "Semua beres")) + '</b><span class="small muted">' + esc(due ? X("Mots et erreurs de l'aventure", "Words and mistakes from the story", "Kata dan kesalahan dari cerita") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
     '<div class="htile"><span class="eyebrow">' + esc(X("Aujourd'hui", "Today", "Hari ini")) + '</span><div class="row"><div class="ring sm" style="--p:' + pct + '" role="img" aria-label="' + pct + '%"><div>' + pct + '%</div></div><span><b>' + d.xp + ' / ' + goal + ' XP</b></span></div></div></div>';
   side += village();

@@ -110,7 +110,7 @@ async function scenario(course, device) {
     await page.click(`[data-act=wcourse][data-c=${course}]`); await page.waitForTimeout(300);
     await page.click('[data-act=wgo]'); await page.waitForTimeout(900);
     check(await page.locator('.adv-resume').count() === 1, 'accueil = écran Aventure avec une seule action principale');
-    check(await page.locator('[data-act=tab][data-v=home] .tlab').first().innerText() === 'Aventure', 'onglet « Aventure »');
+    check(await page.locator('[data-act=tab][data-v=home] .tlab').first().innerText() === 'Mon voyage', 'onglet « Mon voyage » (Aventure et Programme réunis)');
     check(await page.locator('.adv-route li').count() >= 4, 'chapitre affiché comme un parcours de scènes');
     check(await page.locator('.adv-route li.lock').count() >= 3, 'scènes suivantes verrouillées (histoire), cours libres');
     await shot('01-aventure');
