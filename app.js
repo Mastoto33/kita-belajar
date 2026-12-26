@@ -633,24 +633,27 @@ applyDev();
 let DEVT=0;addEventListener("resize",()=>{clearTimeout(DEVT);DEVT=setTimeout(()=>{if(applyDev()&&P&&C&&ROUTE.v!=="lesson")render();},150);});
 try{matchMedia("(pointer:fine)").addEventListener("change",()=>{if(applyDev()&&P&&C)render();});}catch(e){}
 /* Grandes entrées. Téléphone : 5 onglets, Ma prof rangée dans Apprendre. PC et tablette : Ma prof a sa propre entrée. */
-const NAVL={home:["Aventure","Aventure"],review:["Réviser","Réviser"],map:["Découvrir","Découvrir"],me:["Carnet","Carnet"]};
+const NAVL={home:["Mon voyage","Mon voyage"],review:["Réviser","Réviser"],memo:["Mémo","Mémo"],map:["Découvrir","Découvrir"],me:["Mon carnet","Carnet"]};
 /* V2 : 4 onglets identiques sur tous les appareils et pour tous les pays. Ce qui sort de la V1 (voyage pratique, actus, musique) est masqué, pas supprimé. */
 const HIDDEN=["culture","music","trends","spots","prep","itins","it"];
-function tabRoutes(){return PLAT()?["home","review","map","me"]:["home","path","review","stats","me"];}
-function tabOf(v){if(PLAT()){if(["path","lesson","bank","placement","start","classes","memo","adv"].includes(v))return "home";if(["provinces","facts","prov","game","catalog","cat","carte","ville","history","figures","quiz","favs"].includes(v))return "map";if(["stats","been","settings","friends","journal","dico"].includes(v))return "me";return v;}if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
+/* 2026-12 : Mon voyage (Aventure + Programme), Réviser, Mémo, Mon carnet. Découvrir passe en second plan (lien sous le menu). */
+function tabRoutes(){return PLAT()?["home","review","memo","me"]:["home","path","review","stats","me"];}
+function tabOf(v){if(PLAT()){if(["path","lesson","bank","placement","start","classes","adv"].includes(v))return "home";if(["provinces","facts","prov","game","catalog","cat","carte","ville","history","figures","quiz","favs"].includes(v))return "map";if(["stats","been","settings","friends","journal","dico"].includes(v))return "me";return v;}if(v==="lesson"||v==="bank"||v==="placement")return "path";if(PLAT()){if(v==="review"||(v==="classes"&&DEV()==="tel"))return "path";if(v==="provinces"||v==="facts"||v==="prov"||v==="game"||v==="catalog"||v==="cat"||v==="itins"||v==="it"||v==="spots"||v==="carte"||v==="prep"||v==="ville")return "map";if(v==="favs"||v==="stats"||v==="been")return "me";if(["history","figures","quiz","music","trends"].includes(v))return "culture";}return v;}
 /* Sous-rubriques regroupées : 4 au plus par section (Voyage 9 → 4, Culture 6 → 4). */
-const SUBS={home:[["home","Aventure"],["path","Programme"],["memo","Mémo"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["journal","Mon histoire"],["stats","Statistiques"],["settings","Réglages"]]};
-function homeSubs(){const a=SUBS.home.slice();if(C&&C.code==="id"&&window.placementView)a.splice(3,0,["placement","Test de niveau"]);return a;}
+const SUBS={home:[["home","Mon voyage"],["path","Programme"],["classes","Cours avec un prof"]],map:[["map","Carte"],["catalog","À goûter, à voir"],["history","Histoire"],["favs","Mes favoris"]],me:[["me","Mon carnet"],["journal","Mon histoire"],["stats","Statistiques"],["settings","Réglages"]]};
+function homeSubs(){const a=SUBS.home.slice();if(C&&C.code==="id"&&window.placementView)a.splice(2,0,["placement","Test de niveau"]);return a;}
 /* sous-rubrique active pour chaque écran (les adresses des écrans ne changent pas) */
 function subOf(v){return ({friends:"journal",dico:"journal",been:"me",adv:"home",carte:"map",provinces:"map",prov:"map",facts:"map",game:"map",ville:"map",cat:"catalog",figures:"history",quiz:"history",lesson:"path",bank:"path",start:"home"})[v]||v;}
-const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Aventure",adv:"Aventure",friends:"Amis",journal:"Journal de voyage",dico:"Dictionnaire",path:"Programme",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",memo:"Mémo",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Carnet",search:"Recherche"};
+const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Mon voyage",adv:"Aventure",friends:"Amis",journal:"Journal de voyage",dico:"Dictionnaire",path:"Programme",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",memo:"Mémo",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Mon carnet",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),dev=DEV(),sv=subOf(ROUTE.v),base=t.tabsBase||t.tabs;
   const due=P?srsDue().length+mistValid().length:0,badge="review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
   const lab=(r,i)=>plat?NAVL[r][dev==="pc"?0:1]:base[i][1];
   let h='<button class="side-brand" data-act="tab" data-v="home" aria-label="Accueil">'+logo()+'<span class="wm">kita<span>belajar</span></span></button>';
-  map.forEach((r,i)=>{const on=r===cur,me=r==="me"&&plat&&dev==="tab";
-    h+='<button class="tab'+(on?" on":"")+(me?" tme":"")+'" data-act="tab" data-v="'+r+'"'+(on?' aria-current="page"':"")+'><span class="ico">'+(me?avatarHtml():ICONS[plat&&r==="home"?(window.advOn&&advOn()?"adv":"learn"):r])+'</span><span class="tlab">'+esc(lab(r,i))+'</span>'+(r===badge?dot:"")+'</button>';
+  /* Découvrir : en second plan, sous les 4 entrées (ordinateur et tablette ; sur téléphone, carte depuis Mon voyage) */
+  const don=cur==="map",disc=plat&&dev!=="tel"?'<div class="tab-sep" aria-hidden="true"></div><button class="tab tab2'+(don?" on":"")+'" data-act="tab" data-v="map"'+(don?' aria-current="page"':"")+'><span class="ico">'+ICONS.map+'</span><span class="tlab">'+esc(NAVL.map[dev==="pc"?0:1])+'</span></button>'+(don&&dev==="pc"?'<div class="subs">'+SUBS.map.map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'"'+(y[0]===sv?' aria-current="page"':"")+'>'+esc(y[1])+'</button>').join("")+'</div>':""):"";
+  map.forEach((r,i)=>{const on=r===cur,me=r==="me"&&plat&&dev==="tab";if(r==="me")h+=disc;
+    h+='<button class="tab'+(on?" on":"")+(me?" tme":"")+'" data-act="tab" data-v="'+r+'"'+(on?' aria-current="page"':"")+'><span class="ico">'+(me?avatarHtml():ICONS[plat&&r==="home"?"path":plat&&r==="memo"?"learn":r])+'</span><span class="tlab">'+esc(lab(r,i))+'</span>'+(r===badge?dot:"")+'</button>';
     const SB=r==="home"?homeSubs():SUBS[r];if(plat&&dev==="pc"&&on&&SB)h+='<div class="subs">'+SB.map(y=>'<button class="sub'+(y[0]===sv?" on":"")+'" data-act="tab" data-v="'+y[0]+'"'+(y[0]===sv?' aria-current="page"':"")+'>'+esc(y[1])+'</button>').join("")+'</div>';});
   $("#tabs-in").innerHTML=h;
   $("#tabs-in").style.setProperty("--ntabs",map.length);
@@ -666,7 +669,7 @@ function crumbs(){const v=ROUTE.v,top=tabOf(v),c=[];if(!PLAT())return c;
   else if(v==="ville"){const ci=(window.CITIES||[]).find(x=>x.id===ROUTE.id);c.push([null,ci?ci.n:""]);}
   else if(v!=="home")c.push([null,LABEL[v]||""]);
   return c;}
-function barNav(){const root=["home","review","map","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
+function barNav(){const root=["home","review","memo","map","me"].includes(ROUTE.v),b=$("#bback");if(b)b.hidden=root&&!NAVD||ROUTE.v==="home";
   const cr=$("#crumb");if(cr)cr.innerHTML=crumbs().map((x,i,a)=>x[0]&&i<a.length-1?'<button data-act="tab" data-v="'+x[0]+'">'+esc(x[1])+'</button><span class="sep">›</span>':'<b>'+esc(x[1])+'</b>').join("");}
 /* pastilles défilantes : la sous-rubrique active reste visible */
 function pillsInView(){document.querySelectorAll(".app .subnav").forEach(n=>{const o=n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-16);});}
@@ -1656,13 +1659,27 @@ function homePlat(){
   m+='<div class="htiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">Réviser</span><b>'+(rv?rv+" à revoir":"Tout est à jour")+'</b><span class="small muted">'+(rv?(due?due+" mot"+(due>1?"s":""):"")+(due&&mist?" · ":"")+(mist?mist+" erreur"+(mist>1?"s":""):""):"Reviens demain")+'</span></button>'+
     '<div class="htile"><span class="eyebrow">Aujourd\'hui</span><div class="row"><div class="ring sm" style="--p:'+pct+'" role="img" aria-label="'+pct+'%"><div>'+pct+'%</div></div><span><b>'+d.xp+' / '+g+' XP</b><span class="small muted">'+ik("flame")+' '+s.cur+' jour'+(s.cur>1?"s":"")+'</span></span></div></div></div>';
   if(dev==="tel")m+='<div class="hvil">'+village()+'</div>';
-  m+=alsoLearn();
+  m+=alsoLearn()+voyageDiscover();
   if(dev!=="tel")m+=homeDiscover3();
   m+=installBox();
   let a='';
   if(dev!=="tel")a+=village()+wordOfDay();
   $("#app").innerHTML='<div class="hgrid"><div class="hmain">'+m+'</div>'+(a?'<aside class="hside" aria-label="Mon voyage">'+a+'</aside>':"")+'</div>';
 }
+/* Mon voyage : la prochaine leçon du Programme, action principale de l'accueil (l'épisode de l'histoire est dans la leçon). */
+function voyageNext(){
+  const nx=nextItem();if(!nx)return "";const L=LESSONS[nx.id],u=unitOfItem(nx.id),started=itemStarted(nx),ped=window.KBPED.lessons[nx.id];
+  const ls_=u?u.items.filter(i=>i.type==="lesson"):[],dn=ls_.filter(itemDone).length;
+  const theme=L&&L.kind==="jalan"&&ped?pLoc(ped.goal).replace(/[.。]\s*$/,""):(L?pathLessonInfo(L)[0]:itemTitle(nx.id));
+  const ep=L&&L.kind==="jalan"?pTxt("Épisode ","Episode ","Episode ")+L.num+" · « "+L.title+" »":L&&L.story?hf(L.story.t).replace(/<[^>]+>/g,""):"";
+  let ses="";if(L&&sxOn(L)&&P.L[nx.id]&&P.L[nx.id].sx){const R=sxScreens(L),mx=P.L[nx.id].sx.max||0,s=R[Math.min(mx,R.length-1)].s;ses=pTxt("séance ","session ","sesi ")+(s+1)+pTxt(" sur 3"," of 3"," dari 3");}
+  return '<section class="vnext notr"><span class="eyebrow">'+esc((started?pTxt("Continuer","Continue","Lanjutkan"):pTxt("Leçon suivante","Next lesson","Pelajaran berikutnya"))+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span>'+
+    '<h2>'+esc(theme)+'</h2>'+(ep?'<p class="vep">'+esc(ep)+(L&&L.goal&&L.kind==="jalan"?' · '+esc(L.goal):"")+'</p>':"")+
+    (ls_.length?'<div class="vprog"><span class="hdots">'+ls_.map(i=>'<i class="'+(itemDone(i)?"d":i.id===nx.id?"c":"")+'"></i>').join("")+'</span><span class="small muted">'+dn+' / '+ls_.length+(ses?' · '+esc(ses):"")+'</span></div>':"")+
+    '<button class="btn primary vgo" data-act="open" data-id="'+nx.id+'">'+esc(started?pTxt("Continuer","Continue","Lanjutkan"):pTxt("Commencer","Start","Mulai"))+'</button></section>';
+}
+function voyageDiscover(){if(DEV()!=="tel"||!PLAT())return "";return '<button class="hrow vdisc" data-act="tab" data-v="map"><span class="ico">'+ik("map")+'</span><span class="t"><b>'+esc(pTxt("Découvrir le pays","Discover the country","Jelajahi negaranya"))+'</b><span class="small muted">'+esc(pTxt("Carte, régions, cuisine, histoire","Map, regions, food, history","Peta, wilayah, kuliner, sejarah"))+'</span></span><span class="go">›</span></button>';}
+
 function alsoLearn(){const n=C.lessonIds.length;
   const row=(v,ic,b,sub,tag)=>'<button class="hrow'+(tag?" soon":"")+'" data-act="tab" data-v="'+v+'"><span class="ico">'+ik(ic)+'</span><span class="t"><b>'+esc(b)+'</b><span class="small muted">'+esc(sub)+'</span></span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'<span class="go">›</span>')+'</button>';
   return '<section class="halso"><span class="eyebrow">Aussi dans Apprendre</span>'+
@@ -3410,7 +3427,7 @@ async function boot(){
 }
 /* Aventure (engine/aventure.js) : on lui transmet l'état et les fonctions dont elle a besoin. */
 if(window.KBADV&&KBADV.make)KBADV.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},set ROUTE(v){ROUTE=v;},get LESSONS(){return LESSONS;},
-  esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,srsDue,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
+  voyageNext,voyageDiscover,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,srsDue,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
 window.KB={get DB(){return DB;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile,lessonState,switchCourse};
 boot();
 })();
