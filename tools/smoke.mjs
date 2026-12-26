@@ -54,6 +54,8 @@ async function scenario(course, device) {
     await shot('00-choix-langue');
     await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
     check(await page.$('[data-act=tab][data-v=review]') !== null, 'accueil affiché après le choix du cours');
+    // Ce scénario teste la vue classique des leçons ; le lecteur en séances (pilote) a son propre test : tools/seance.mjs.
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); });
     // Accueil = Aventure : une seule action principale (jouer la scène), le Programme et le point de départ en accès secondaire
     check(await page.locator('.adv-resume .adv-play').count() === 1 && await page.locator('.halso [data-v=path]').count() === 1, 'accueil Aventure : prochaine scène évidente, Programme accessible');
     await shot('01-accueil');

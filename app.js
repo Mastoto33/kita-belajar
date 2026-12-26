@@ -703,7 +703,7 @@ function render0(){
   if(v==="bank")return bankView();
   if(v==="lesson"&&LESSONS[ROUTE.id].stub){const id=ROUTE.id;ensureLesson(id).then(()=>{if(ROUTE.v==="lesson"&&ROUTE.id===id)render();}).catch(()=>toast("Leçon indisponible hors connexion pour l'instant."));
     $("#app").innerHTML='<div class="card plain"><p class="muted">Chargement de la leçon…</p></div>';return;}
-  if(v==="lesson"){pathSelect(ROUTE.id);const k=LESSONS[ROUTE.id].kind;return k==="pre"?preLesson():k==="recap"?recap():k==="test"?exam():k==="jalan"?jalan():k==="gram"?gram():k==="bilan"?bilanView():lesson();}
+  if(v==="lesson"){pathSelect(ROUTE.id);const k=LESSONS[ROUTE.id].kind;return k==="pre"?preLesson():k==="recap"?recap():k==="test"?exam():sxOn(LESSONS[ROUTE.id])?seance():k==="jalan"?jalan():k==="gram"?gram():k==="bilan"?bilanView():lesson();}
   if(v==="memo")return memoView();
   ROUTE={v:"home"};try{history.replaceState(null,"","#home");}catch(e){}return home(); /* écran inconnu ou indisponible : retour à l'accueil plutôt qu'un écran figé */
 }
@@ -1375,9 +1375,9 @@ function brandHero(tag){return '<div class="brandhero">'+logo()+'<span class="wm
 let HIT=null,LASTK=null,LASTR=null,ENT=0;
 const TABORD=["home","path","review","stats","classes","map","carte","ville","catalog","cat","itins","it","provinces","facts","game","prov","history","figures","quiz","me"];
 function hitSel(el){const d=el.dataset;let q='[data-act="'+d.act+'"]';["sec","i","k","n","v","id","g","th","c"].forEach(x=>{if(d[x]!=null)q+='[data-'+x+'="'+String(d[x]).replace(/"/g,'\\"')+'"]';});return q;}
-function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+((ROUTE.v==="game"||ROUTE.v==="quiz")&&GM?GM.i:"")+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
+function viewKey(){const st=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id];return ROUTE.v+"|"+((ROUTE.v==="game"||ROUTE.v==="quiz")&&GM?GM.i:"")+"|"+(ROUTE.id||"")+"|"+(st?st.step:"")+(st&&st.sx&&sxOn(LESSONS[ROUTE.id])?"s"+st.sx.p:"")+"|"+(RS?"r"+(RS.i||0)+(RS.mode||""):"")+"|"+(needAuth()?"a":"");}
 function afterRender(){
-  const app=$("#app"),k=viewKey(),r={v:ROUTE.v,id:ROUTE.id,step:ROUTE.v==="lesson"&&P&&P.L[ROUTE.id]?P.L[ROUTE.id].step:0};
+  const app=$("#app"),k=viewKey(),sl=ROUTE.v==="lesson"&&P&&P.L[ROUTE.id],r={v:ROUTE.v,id:ROUTE.id,step:sl?(sl.sx&&sxOn(LESSONS[ROUTE.id])?sl.sx.p:sl.step):0};
   if(k!==LASTK){let dir="";const o=LASTR;
     if(o){const a=TABORD.indexOf(o.v),b=TABORD.indexOf(r.v);
       if(o.v===r.v&&o.id===r.id&&r.v==="lesson")dir=r.step>o.step?"fwd":r.step<o.step?"back":"";
@@ -2021,7 +2021,7 @@ function pillsHtml(ST,st){
   const L=LESSONS[ROUTE.id],labs=pSteps(ST,L),u=unitOfItem(ROUTE.id),info=[L.kind==="pre"?pathLessonInfo(L)[0]:itemTitle(L.id)];
   return '<div class="lhead kbp-steps notr"><div class="kbp-stephead"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'">✕</button><div class="kbp-context"><b>'+esc(info[0])+'</b>'+(u?'<div class="muted small">'+esc(levelLabel(L.level)+" · "+pathUnitTitle(u))+'</div>':"")+'</div><span class="xp">⭐ '+P.xp+'</span></div><div class="segs" role="group" aria-label="'+esc(pTxt("Étapes de la leçon","Lesson steps","Tahap pelajaran"))+'">'+
     ST.map((s,i)=>'<button class="sg'+(i===st.step?" on":st.seen.includes(i)?" seen":"")+'" data-act="go" data-i="'+i+'"'+(i===st.step?' aria-current="step"':"")+' aria-label="'+esc(labs[i]+" · "+s[1])+'" title="'+esc(s[1])+'"><span>'+(i+1)+'</span>'+esc(labs[i])+'</button>').join("")+
-    '</div></div><div class="stepname"><span>'+s0([ST[st.step][0],labs[st.step]])+'</span><span class="muted small">'+esc(pTxt("Étape","Step","Tahap"))+' '+(st.step+1)+' / '+ST.length+'</span></div>';
+    '</div></div><div class="stepname"><span>'+s0([ST[st.step][0],labs[st.step]])+'</span><span class="muted small">'+esc(pTxt("Étape","Step","Tahap"))+' '+(st.step+1)+' / '+ST.length+'</span></div>'+(sxPilot(L)&&P.sxOff?'<div class="row"><button class="linkbtn small" data-act="sxon">'+esc(pTxt("Essayer la nouvelle leçon en séances","Try the new lesson in sessions","Coba pelajaran baru per sesi"))+'</button></div>':"");
 }
 function pedGoal(p){
   return '<section class="kbped-goal notr"><h3>'+esc(pTxt("Objectif concret","Learning goal","Tujuan belajar"))+'</h3><p>'+esc(pLoc(p.goal))+'</p></section>';
@@ -2254,6 +2254,165 @@ function gram(){
       (L.cando&&L.cando.length?'<h3>'+I("Je sais… · I can…","Saya bisa…")+'</h3><ul class="cando">'+L.cando.map(c=>'<li>'+ik("check")+'<span>'+hf(c)+'</span></li>').join("")+'</ul>':"");}
   if(UIL==="id"&&!L.kbId&&C.code==="fr"&&st.step===0)b='<div class="box outline small">Penjelasan pelajaran ini masih dalam bahasa Inggris. Terjemahan bahasa Indonesia tersedia bertahap.</div>'+b;
   frame(ST,st,b);
+}
+
+/* =====================================================================
+   14 ter. Lecteur de leçon en séances (pilote 2026-12)
+   Même contenu, mêmes questions (st.ans), même validation que la vue classique :
+   seule la forme change (3 séances, un écran par idée, reprise en fin de séance).
+   Pilote : indonésien semaine 1 (unité 101), français unité 202. « Vue classique » reste accessible.
+   ===================================================================== */
+const SX_PILOT={id:[101],fr:[202]};
+function sxOn(L){return !!(L&&C&&P&&!P.sxOff&&!L.stub&&(L.kind==="jalan"||L.kind==="gram")&&(SX_PILOT[C.code]||[]).includes(L.unit));}
+function sxPilot(L){return !!(L&&C&&(L.kind==="jalan"||L.kind==="gram")&&(SX_PILOT[C.code]||[]).includes(L.unit));}
+function sxNames(){return [pTxt("Découvrir","Discover","Mengenal"),pTxt("Comprendre","Understand","Memahami"),pTxt("Retenir","Remember","Mengingat")];}
+function sxScreens(L){
+  const c=sxScreens.c||(sxScreens.c={}),key=L.id+"|"+UIL+"|"+(L.pact||[]).length;if(c[key])return c[key];
+  const ped=window.KBPED.lessons[L.id],S=[[],[],[]],add=(s,k,o)=>S[s].push(Object.assign({s,k},o||{})),qs=(s,sec)=>(L[sec]||[]).forEach((_,i)=>add(s,"q",{sec,i}));
+  add(0,"intro");
+  if(L.kind==="jalan"){
+    const d0=(L.dialogues&&L.dialogues[0])||{lines:[]},n=d0.lines.length,half=n>3?Math.ceil(n/2):n;
+    add(0,"dlg",{a:0,b:half});
+    if(ped)add(0,"rule");else (L.notes||[]).forEach((_,k)=>add(0,"note",{n:k}));
+    qs(0,"pact");if(ped&&ped.mission)add(0,"mission");
+    if(half<n||(L.dialogues||[]).length>1)add(1,"dlg",{a:half,b:n,all:1});
+    qs(1,"comp");if((L.words||[]).length)add(1,"words");
+    if(ped)(L.notes||[]).forEach((_,k)=>add(1,"note",{n:k}));
+    if(L.pron)add(1,"pron");
+    if((L.ex1||[]).length)add(2,"ex1");
+    qs(2,"quiz");if(L.culture)add(2,"cult");
+  }else{
+    const ns=(L.steps||[]).length,h=Math.ceil(ns/2);
+    if(ped)add(0,"rule");
+    (L.steps||[]).forEach((_,j)=>{const s=j<h?0:1;add(s,"step",{j});qs(s,"x"+j);});
+    if(L.story){add(1,"story");qs(1,"comp");}
+    if((L.words||[]).length)add(1,"words");
+    qs(2,"pact");if(ped&&ped.mission)add(2,"mission");
+    qs(2,"bilan");if(L.culture)add(2,"cult");
+  }
+  S.forEach((a,s)=>add(s,"end"));
+  return c[key]=[].concat(S[0],S[1],S[2]);
+}
+function sxOk(st,y){const a=st.ans[y.sec+y.i];return !!(a&&a.ok);}
+function sxState(st,R){if(!st.sx||typeof st.sx!=="object"||!(st.sx.p>=0)||st.sx.p>=R.length)st.sx={p:0,re:0,note:-1,fl:[]};if(!Array.isArray(st.sx.fl))st.sx.fl=[];return st.sx;}
+function sxPending(st,R,s){return R.map((y,k)=>({y,k})).filter(z=>z.y.k==="q"&&(s==null||z.y.s===s)&&!sxOk(st,z.y));}
+function sxNext(st,R){const x=st.sx;st.sheet=null;x.note=-1;hush();
+  if(x.re){const s=R[x.p].s;let j=R.findIndex((y,k)=>k>x.p&&y.s===s&&y.k==="q"&&!sxOk(st,y));if(j<0){j=R.findIndex(y=>y.s===s&&y.k==="end");x.re=0;}x.p=j;}
+  else x.p=Math.min(x.p+1,R.length-1);
+  x.max=Math.max(x.max||0,x.p);window.scrollTo(0,0);}
+function sxWalker(){const col=C.code==="fr"?"#2B4A9B":"#B3261E";return '<svg viewBox="0 0 20 28" aria-hidden="true"><circle cx="10" cy="6" r="5" fill="#E8B08D"/><path d="M5 4q5-6 10 0v-1q-5-4-10 0z" fill="#6B4A2E"/><path d="M4 24q0-12 6-12t6 12z" fill="'+col+'"/><path d="M7 24v4M13 24v4" stroke="#1C1B1F" stroke-width="2.4" stroke-linecap="round"/></svg>';}
+function sxLine(who,me,tl,tr,hide,notes,say,sayW){
+  return '<div class="sx-line '+(me?"r":"l")+'"><div class="sx-bub"><span class="who">'+esc(who)+'</span><div class="tl">'+tl+(notes||[]).map(k=>' <button class="sx-sup" data-act="sxnote" data-i="'+k+'" aria-label="'+esc(pTxt("Note ","Note ","Catatan ")+(k+1))+'">'+(k+1)+'</button>').join("")+'</div>'+(tr?'<div class="tr'+(hide?" blur":"")+'">'+tr+'</div>':"")+'</div><button class="say" data-act="say" data-t="'+esc(say)+'"'+(sayW?' data-w="'+esc(sayW)+'"':"")+' aria-label="'+esc(t.hear)+'">'+ik("spk")+'</button></div>';}
+function sxNoteBox(L,k){const n=(L.notes||[])[k];if(!n)return "";return '<div class="sx-note pop" role="note"><div class="sx-nh"><span class="nn">'+(k+1)+'</span><b>'+esc(n.t)+'</b><button class="linkbtn" data-act="sxnote" data-i="-1" aria-label="'+esc(pTxt("Fermer la note","Close the note","Tutup catatan"))+'">✕</button></div><div class="rich">'+n.h+'</div></div>';}
+function sxQTitle(sec){return sec==="pact"?pTxt("À toi de pratiquer","Your turn to practise","Ayo berlatih"):sec==="comp"?pTxt("As-tu compris ?","Did you understand?","Sudah paham?"):sec==="quiz"?pTxt("Quiz de la leçon","Lesson quiz","Kuis pelajaran"):sec==="bilan"?pTxt("Bilan · sans aide","Final check · no help","Evaluasi · tanpa bantuan"):pTxt("Exercice","Exercise","Latihan");}
+function seance(){
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),R=sxScreens(L),x=sxState(st,R),sc=R[x.p],N=sxNames(),ped=window.KBPED.lessons[id],F=C.code==="fr",I=(fr,idt)=>L.kbId?idt:fr;
+  $("#nav").hidden=true;
+  const inS=R.filter(y=>y.s===sc.s),posIn=inS.indexOf(sc)+1;
+  const segs=[0,1,2].map(s=>{const all=R.map((y,k)=>({y,k})).filter(z=>z.y.s===s),done=all.filter(z=>z.k<x.p||(z.k===x.p&&sc.k==="end")).length;return '<span class="sx-seg"><i style="width:'+Math.round(100*done/Math.max(1,all.length))+'%"></i></span>';}).join("");
+  const walk=Math.round(100*x.p/Math.max(1,R.length-1));
+  const u=unitOfItem(id),theme=L.kind==="jalan"&&ped?pLoc(ped.goal).replace(/[.。]\s*$/,""):(L.title||""),
+    lnum=pTxt("Leçon ","Lesson ","Pelajaran ")+dnum(L);
+  let h='<div class="sx notr" data-s="'+sc.s+'"><div class="sx-head"><button class="close" data-act="tab" data-v="path" aria-label="'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'">✕</button>'+
+    '<div class="sx-bar" aria-label="'+esc(pTxt("Progression de la leçon","Lesson progress","Kemajuan pelajaran"))+'">'+segs+'<span class="sx-walk" style="left:'+walk+'%">'+sxWalker()+'</span></div>'+
+    '<span class="sx-count">'+(sc.k==="intro"?"":posIn+" / "+inS.length)+'</span></div>'+
+    '<div class="sx-kick">'+(sc.k==="intro"?esc(pTxt("Avant de commencer","Before you start","Sebelum mulai")):esc(pTxt("Séance ","Session ","Sesi ")+(sc.s+1)+" · "+N[sc.s]))+'</div><div class="sx-body">';
+  let main="",mainLabel=pTxt("Continuer","Continue","Lanjut"),second="",fbx="";
+  const mins=s=>Math.max(3,Math.round(R.filter(y=>y.s===s&&y.k==="q").length*.5+R.filter(y=>y.s===s&&y.k!=="q"&&y.k!=="end"&&y.k!=="intro").length*.8));
+  const nx=nextAfter(id);
+  if(sc.k==="intro"){
+    const prev=(()=>{const i=C.order.findIndex(o=>o.id===id),p=i>0?LESSONS[C.order[i-1].id]:null;return p&&p.kind===L.kind&&p.goal&&!p.stub?p:null;})();
+    h+=unitVig(L.unit,"lhero sx-vig")+
+      (prev&&L.kind==="jalan"?'<div class="sx-prev"><b>'+esc(pTxt("Épisode précédent : ","Previously: ","Episode sebelumnya: "))+'</b>'+esc(prev.goal)+'</div>':"")+
+      '<div class="sx-rise"><span class="eyebrow">'+esc((u&&u.label?u.label+" · ":"")+lnum+" · "+(L.level||""))+'</span><h1 class="sx-theme">'+esc(theme)+'</h1>'+
+      (L.kind==="jalan"?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("Épisode ","Episode ","Episode ")+L.num)+'</span><span><b>« '+esc(L.title)+' »</b> '+esc(L.goal||"")+'</span></div>':
+       L.story?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("L'histoire","The story","Cerita"))+'</span><span><b>'+hf(L.story.t)+'</b> '+hf(L.story.sit||"")+'</span></div>':(ped?'<p class="muted">'+esc(pLoc(ped.goal))+'</p>':""))+'</div>'+
+      '<div class="sx-plan">'+N.map((n,s)=>{const qs=R.filter(y=>y.s===s&&y.k==="q").length,ok=R.filter(y=>y.s===s&&y.k==="q"&&sxOk(st,y)).length;
+        return '<div class="sx-pl"><span class="sx-dot'+(qs&&ok===qs?" ok":s===0?" on":"")+'">'+(qs&&ok===qs?"✓":s+1)+'</span><div><b>'+esc(n)+'</b><small>'+esc(R.filter(y=>y.s===s&&y.k!=="end").length+" "+pTxt("écrans","screens","layar")+(qs?" · "+qs+" "+pTxt("questions","questions","soal"):""))+'</small></div><span class="small muted">≈ '+mins(s)+' min</span></div>';}).join("")+'</div>'+
+      (L.cando&&L.cando.length?'<div class="sx-can"><b>'+esc(pTxt("À la fin, tu sauras :","By the end, you can:","Di akhir, kamu bisa:"))+'</b><ul>'+L.cando.map(c=>'<li>'+hf(c)+'</li>').join("")+'</ul></div>':"");
+    mainLabel=sxPending(st,R).length<R.filter(y=>y.k==="q").length&&!st.done?pTxt("Reprendre","Resume","Lanjutkan"):pTxt("Commencer la séance 1","Start session 1","Mulai sesi 1");
+    if(mainLabel!==pTxt("Commencer la séance 1","Start session 1","Mulai sesi 1"))second='<button class="linkbtn" data-act="sxgo" data-i="1">'+esc(pTxt("Recommencer depuis le début","Start from the beginning","Mulai dari awal"))+'</button>';
+    main='sxresume';
+  }else if(sc.k==="dlg"){
+    const d0=L.dialogues[0],hide=st.reveal.hideFr,noteAt={};(L.notes||[]).forEach((n,k)=>{if(n.l!=null)(noteAt[n.l]=noteAt[n.l]||[]).push(k);});
+    const first=d0.lines[0]&&d0.lines[0][0];
+    h+=(sc.a===0?unitVig(L.unit,"lhero sx-vig"):"")+'<p class="muted small">'+esc(sc.a===0?(d0.sit?d0.sit+" ":"")+pTxt("Écoute, puis touche les petits numéros pour ouvrir les notes.","Listen, then tap the small numbers to open the notes.","Dengarkan, lalu sentuh nomor kecil untuk membuka catatan."):pTxt("La suite du dialogue. Écoute-la, puis réponds aux questions.","The rest of the dialogue. Listen, then answer the questions.","Lanjutan dialog. Dengarkan, lalu jawab pertanyaannya."))+'</p>'+
+      '<div class="sx-dlg" data-dlg="0">'+d0.lines.slice(sc.a,sc.b).map((l,j)=>{const li=sc.a+j;return sxLine(l[0],l[0]!==first,esc(l[2]),esc(l[3]),hide,noteAt[li],l[2],l[1]);}).join("")+'</div>'+
+      (sc.all?(L.dialogues||[]).slice(1).map(d=>'<div class="sx-dlg">'+(d.title?'<h3>'+esc(d.title)+'</h3>':"")+(d.sit?'<p class="muted small">'+esc(d.sit)+'</p>':"")+d.lines.map(l=>sxLine(l[0],l[0]!==d.lines[0][0],esc(l[2]),esc(l[3]),hide,null,l[2],l[1])).join("")+'</div>').join(""):"")+
+      (x.note>=0?sxNoteBox(L,x.note):"")+
+      '<div class="row"><button class="btn sm primary" data-act="play" data-d="0">'+esc(t.play)+'</button><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button><button class="btn sm'+(hide?" on":"")+'" data-act="reveal" data-k="hideFr">'+esc(hide?pTxt("Voir la traduction","Show translation","Tampilkan terjemahan"):pTxt("Cacher la traduction","Hide translation","Sembunyikan terjemahan"))+'</button></div>';
+  }else if(sc.k==="story"){
+    const S_=L.story,hide=st.reveal.hideEn;
+    h+='<h2>'+hf(S_.t)+'</h2><p class="muted small">'+hf(S_.sit||"")+'</p><div class="sx-dlg">'+S_.lines.map(l=>{const me=l[0]==="@",fr=hf(l[1]);return sxLine(me?heroName():l[0],me,fr,l[2]?hf(l[2]):"",hide,null,fr.replace(/<[^>]+>/g,""));}).join("")+'</div>'+
+      '<div class="row"><button class="btn sm'+(hide?" on":"")+'" data-act="reveal" data-k="hideEn">'+esc(hide?I("Show English","Tampilkan terjemahan"):I("Hide English","Sembunyikan terjemahan"))+'</button><button class="btn sm'+(P.slow?" on":"")+'" data-act="slow">'+esc(t.slow(P.slow))+'</button></div>';
+  }else if(sc.k==="rule"){
+    h+='<h2>'+esc(pTxt("La règle","The rule","Aturannya"))+'</h2><div class="sx-rule">'+pedRule(ped)+'</div>';
+  }else if(sc.k==="note"){
+    const n=L.notes[sc.n],last=sc.n===L.notes.length-1;
+    h+='<div class="sx-card sx-rise"><div class="sx-nh"><span class="nn">'+(sc.n+1)+'</span><h2>'+esc(n.t)+'</h2></div><div class="rich">'+n.h+'</div></div>'+
+      (last&&L.more&&L.more.length?'<details class="more"><summary>'+esc(pTxt("Pour aller plus loin","Going further","Lebih lanjut"))+'</summary>'+L.more.map(m=>'<div class="box note"><h3>'+esc(m.t)+'</h3><div class="rich">'+m.h+'</div></div>').join("")+'</details>':"");
+  }else if(sc.k==="step"){
+    const s_=L.steps[sc.j];
+    h+='<span class="eyebrow">'+esc(I("Étape","Tahap")+" "+(sc.j+1)+" / "+L.steps.length)+'</span><h2>'+hf(s_.t)+'</h2><p class="muted small">'+hf(s_.en)+'</p><div class="sx-rise">'+(s_.rule?'<div class="grule">'+hf(s_.rule)+'</div>':"")+gTable(s_.table)+(s_.note?(Array.isArray(s_.note[0])?s_.note:[s_.note]).map(gNote).join(""):"")+'</div>';
+  }else if(sc.k==="q"){
+    const q=L[sc.sec][sc.i],a=st.ans[sc.sec+sc.i];
+    const ex=/^x\d+$/.test(sc.sec)&&L.steps[+sc.sec.slice(1)].ex;
+    h+='<h2>'+esc(sxQTitle(sc.sec))+'</h2>'+(x.re?'<span class="sx-chip">'+esc(pTxt("Deuxième chance","Second chance","Kesempatan kedua"))+'</span>':"")+(ex?'<p class="small muted">'+hf(ex[1])+'</p>':"")+
+      '<div class="sx-q">'+qBlock(sc.sec,sc.i,true)+'</div>';
+    if(a&&a.ok){if(!st.sheet)main="sxnext";else fbx='<div class="sheet ok pop sx-fb" role="status"><div class="sheet-in"><div><b>'+(a.t.length?"":"✓ ")+esc(t.okShort)+'</b> <span>'+esc(q[3]||"")+'</span>'+(kbxOn(q)&&a.acc?'<br><span>'+KBX.accentNote(q,a,kbxT())+'</span>':"")+'</div><button class="btn primary" data-act="sxnext" id="sheetgo">'+esc(pTxt("Continuer","Continue","Lanjut"))+' →</button></div></div>';}
+    else{main="";second='<button class="linkbtn" data-act="sxnext">'+esc(pTxt("Passer, je la reprendrai en fin de séance","Skip, I'll come back to it at the end","Lewati, nanti diulang di akhir sesi"))+'</button>';}
+  }else if(sc.k==="words"){
+    h+='<h2>'+esc(pTxt("Les mots de la leçon","The lesson's words","Kosakata pelajaran"))+'</h2><p class="muted small">'+esc(pTxt("Touche une carte pour l'entendre et la retourner.","Tap a card to hear it and flip it.","Sentuh kartu untuk mendengar dan membaliknya."))+' ('+x.fl.length+' / '+L.words.length+')</p><div class="sx-words">'+
+      L.words.map((w,k)=>{const f=x.fl.includes(k);return '<button class="sx-wc'+(f?" on":"")+'" data-act="sxflip" data-i="'+k+'"><span class="sx-ic" aria-hidden="true">'+esc(w[0]||"")+'</span><span><b>'+esc(w[1])+'</b><small>'+(f?esc(w[2])+(w[3]?' · '+esc(w[3]):""):"&nbsp;")+'</small></span></button>';}).join("")+'</div>';
+  }else if(sc.k==="pron"){
+    h+='<h2>'+esc(t.pron||pTxt("Prononciation","Pronunciation","Pelafalan"))+'</h2><div class="sx-card rich">'+L.pron.html+'</div><p class="muted small">'+esc(pTxt("Écoute, puis répète à voix haute.","Listen, then repeat out loud.","Dengarkan, lalu ulangi dengan suara keras."))+'</p><div class="sx-say">'+L.pron.say.map(s=>'<button class="sx-sb" data-act="say" data-t="'+esc(s)+'">'+ik("spk")+'<b>'+esc(s)+'</b></button>').join("")+'</div>';
+  }else if(sc.k==="ex1"){
+    h+='<h2>'+esc(pTxt("Traduis dans ta tête","Translate in your head","Terjemahkan dalam hati"))+'</h2><p class="muted small">'+esc(pTxt("Puis touche la phrase pour vérifier.","Then tap the sentence to check.","Lalu sentuh kalimat untuk memeriksa."))+'</p><div class="stack">'+
+      L.ex1.map((e_,k)=>{const o=st.reveal["x"+k];return '<button class="phr sx-ph" data-act="reveal" data-k="x'+k+'"><div><div class="tl">'+esc(e_[0])+'</div><div class="tr'+(o?"":" blur")+'">'+esc(o?e_[1]:"· · ·")+'</div></div></button>';}).join("")+'</div>';
+  }else if(sc.k==="cult"){
+    const ct=Array.isArray(L.culture)?{title:L.culture[0],text:L.culture[1]}:L.culture;
+    h+='<div class="sx-cult sx-rise"><span class="eyebrow">'+esc(pTxt("Culture","Culture","Budaya"))+'</span><h2>'+hf(ct.title)+'</h2><p>'+hf(ct.text)+'</p></div>';
+  }else if(sc.k==="mission"){
+    h+=pedMission(ped.mission);
+  }else if(sc.k==="end"){
+    const last=sc.s===2,pend=sxPending(st,R,last?null:sc.s),sQ=R.filter(y=>y.s===sc.s&&y.k==="q"),ft=sQ.filter(y=>{const a=st.ans[y.sec+y.i];return a&&a.ok&&!a.t.length;}).length;
+    h+='<div class="sx-sun" aria-hidden="true"><svg viewBox="0 0 350 110"><rect width="350" height="110" fill="#FDE9D7"/><circle cx="175" cy="92" r="40" fill="#F5A86B"/><path d="M0 92 L60 64 L95 78 L150 36 L205 78 L250 60 L350 88 L350 110 L0 110 Z" fill="#F2C7A5"/><rect y="96" width="350" height="14" fill="#EFD9C2"/></svg></div>';
+    if(pend.length){
+      h+='<h1 class="sx-theme">'+esc(pTxt("Encore ","Still ","Masih ")+pend.length+" "+pTxt(pend.length>1?"questions à reprendre":"question à reprendre",pend.length>1?"questions to finish":"question to finish","soal lagi"))+'</h1><p class="muted">'+esc(pTxt("Les questions passées reviennent maintenant. Il faut toutes les réussir pour valider la leçon.","Skipped questions come back now. Get them all right to complete the lesson.","Soal yang dilewati muncul lagi. Semua harus benar untuk menyelesaikan pelajaran."))+'</p>';
+      main="sxre";mainLabel=pTxt("Reprendre ","Go back to ","Ulangi ")+pend.length+" "+pTxt("question"+(pend.length>1?"s":""),"question"+(pend.length>1?"s":""),"soal");
+      if(!last)second='<button class="linkbtn" data-act="sxnext">'+esc(pTxt("Continuer quand même","Continue anyway","Lanjutkan saja"))+'</button>';
+    }else if(!last){
+      h+='<h1 class="sx-theme">'+esc(pTxt("Séance ","Session ","Sesi ")+(sc.s+1)+" "+pTxt("terminée !","complete!","selesai!"))+'</h1>'+
+        (sQ.length?'<div class="tiles sum"><div class="tile"><b>'+ft+' / '+sQ.length+'</b><span>'+esc(pTxt("du premier coup","right first time","benar pertama kali"))+'</span></div><div class="tile"><b>⭐ '+P.xp+'</b><span>XP</span></div></div>':"")+
+        '<div class="sx-next"><b>'+esc(pTxt("Séance suivante : ","Next session: ","Sesi berikutnya: ")+N[sc.s+1])+'</b><span>≈ '+mins(sc.s+1)+' min</span></div>';
+      main="sxnext";mainLabel=pTxt("Séance ","Session ","Sesi ")+(sc.s+2)+" · "+N[sc.s+1];
+      second='<button class="linkbtn" data-act="tab" data-v="path">'+esc(pTxt("Faire une pause, je reprendrai ici","Take a break, I'll pick up here","Istirahat, nanti lanjut dari sini"))+'</button>';
+    }else{
+      const jp=L.kind==="jalan"?jalanPending(id):null,gFail=L.kind==="gram"&&allDone(id,"bilan")&&!gPass(id);
+      if(!st.done&&(jp==="retry"||gFail)){
+        h+='<h1 class="sx-theme">'+esc(pTxt("Presque !","Almost!","Hampir!"))+'</h1><p>'+esc(gFail?pTxt("Il faut ","You need ","Perlu ")+gNeed(L)+" "+pTxt("bonnes réponses du premier coup au bilan. Relis les étapes, puis refais-le.","right first time in the final check. Review the steps, then try again.","jawaban benar pada percobaan pertama. Baca ulang, lalu ulangi."):jalanLabel("retry"))+'</p>';
+        main="sxretry";mainLabel=pTxt("Refaire le quiz","Retake the quiz","Ulangi kuis");
+      }else if(!st.done){
+        h+='<h1 class="sx-theme">'+esc(pTxt("Dernière étape","Last step","Langkah terakhir"))+'</h1><p class="muted">'+esc(pTxt("Toutes les questions sont réussies. Valide la leçon pour gagner tes XP et envoyer les mots dans Réviser.","All questions are done. Complete the lesson to earn XP and send the words to Review.","Semua soal selesai. Selesaikan pelajaran untuk mendapat XP dan mengirim kata ke Ulang."))+'</p>';
+        main="sxfinish";mainLabel=pTxt("Valider la leçon","Complete the lesson","Selesaikan pelajaran");
+      }else{
+        const sc_=lessonScore(id),inRev=(L.words||[]).filter((_,k)=>P.srs[id+"#"+k]).length;
+        h+='<h1 class="sx-theme">'+esc(lnum+" "+pTxt("terminée !","complete!","selesai!"))+'</h1>'+
+          '<div class="tiles sum"><div class="tile"><b>'+(sc_?sc_.ft+" / "+sc_.n:"✓")+'</b><span>'+esc(pTxt("du premier coup","right first time","benar pertama kali"))+'</span></div><div class="tile"><b>+'+(st.xpg||0)+'</b><span>XP</span></div><div class="tile"><b>'+inRev+'</b><span>'+esc(pTxt("mots dans Réviser","words in Review","kata di Ulang"))+'</span></div></div>'+
+          (L.cando&&L.cando.length?'<div class="sx-can"><b>'+esc(pTxt("Tu sais maintenant :","You can now:","Sekarang kamu bisa:"))+'</b><ul class="ok">'+L.cando.map(c=>'<li>'+hf(c)+'</li>').join("")+'</ul></div>':"")+
+          (nx&&LESSONS[nx.id]?'<div class="sx-next"><b>'+esc(pTxt("À suivre · ","Up next · ","Berikutnya · ")+itemTitle(nx.id))+'</b>'+(LESSONS[nx.id].goal?'<span>'+esc(LESSONS[nx.id].goal)+'</span>':"")+'</div>':"");
+        main=nx?"open":"";mainLabel=pTxt("Leçon suivante","Next lesson","Pelajaran berikutnya");
+        second='<button class="linkbtn" data-act="tab" data-v="path">'+esc(pTxt("Retour au parcours","Back to course path","Kembali ke jalur belajar"))+'</button>';
+        if(!nx){main="tab";}
+      }
+    }
+  }
+  if(!main&&sc.k!=="q")main="sxnext";
+  if(main==="sxnext"&&sc.k!=="end")mainLabel=pTxt("Continuer","Continue","Lanjut");
+  const showMain=main&&!(sc.k==="q"&&st.sheet);
+  h+='</div><div class="sx-foot">'+(showMain?'<button class="btn primary sx-main" data-act="'+main+'"'+(main==="open"&&nx?' data-id="'+nx.id+'"':main==="tab"?' data-v="path"':"")+'>'+esc(mainLabel)+'</button>':"")+second+
+    '<button class="linkbtn small muted sx-classic" data-act="sxoff">'+esc(pTxt("Vue classique","Classic view","Tampilan klasik"))+'</button></div></div>';
+  $("#app").innerHTML=h+fbx;
 }
 
 function learnBox(){const lv="A1",G=C.goals&&C.goals[lv];if(!G)return "";
@@ -3136,6 +3295,16 @@ document.addEventListener("click",async e=>{
       if(m.ok){qGain("cw"+j,first?10:3);speak(w[1]);}break;}
     case "qnext":{const sh=st.sheet;st.sheet=null;if(sh){st.qi=st.qi||{};st.qi[sh.sec]=sh.i+1;}render();
       const el2=sh&&document.getElementById("qf-"+sh.sec);if(el2&&el2.scrollIntoView)try{el2.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}return;}
+    case "sxnext":{const R=sxScreens(LESSONS[ROUTE.id]);sxState(st,R);sxNext(st,R);break;}
+    case "sxgo":{const R=sxScreens(LESSONS[ROUTE.id]),x=sxState(st,R);hush();x.p=Math.max(0,Math.min(R.length-1,i));x.re=0;x.note=-1;st.sheet=null;window.scrollTo(0,0);break;}
+    case "sxresume":{const R=sxScreens(LESSONS[ROUTE.id]),x=sxState(st,R);x.p=Math.max(1,Math.min(R.length-1,x.max||1));x.re=0;x.note=-1;st.sheet=null;window.scrollTo(0,0);break;}
+    case "sxre":{const R=sxScreens(LESSONS[ROUTE.id]),x=sxState(st,R),s=R[x.p].s,pend=sxPending(st,R,s===2?null:s);if(pend.length){x.p=pend[0].k;x.re=1;x.note=-1;st.sheet=null;}window.scrollTo(0,0);break;}
+    case "sxnote":{const R=sxScreens(LESSONS[ROUTE.id]),x=sxState(st,R);x.note=x.note===i?-1:i;break;}
+    case "sxflip":{const R=sxScreens(LESSONS[ROUTE.id]),x=sxState(st,R),w=(LESSONS[ROUTE.id].words||[])[i];if(w)speak(w[1]);if(!x.fl.includes(i))x.fl.push(i);break;}
+    case "sxfinish":finishLesson(ROUTE.id);break;
+    case "sxretry":{const L=LESSONS[ROUTE.id],sec=L.kind==="gram"?"bilan":"quiz",R=sxScreens(L),x=sxState(st,R);(L[sec]||[]).forEach((_,k)=>{delete st.ans[sec+k];});if(st.qi)st.qi[sec]=0;x.p=Math.max(0,R.findIndex(y=>y.k==="q"&&y.sec===sec));x.re=0;st.sheet=null;window.scrollTo(0,0);break;}
+    case "sxoff":P.sxOff=1;save();break;
+    case "sxon":P.sxOff=0;save();break;
     case "flip":flipped=!flipped;break;
     case "card":{const n=LESSONS[ROUTE.id].words.length;st.card=(st.card+ +el.dataset.d+n)%n;flipped=false;break;}
     case "know":{const n=LESSONS[ROUTE.id].words.length;
