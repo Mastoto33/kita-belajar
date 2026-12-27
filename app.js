@@ -274,7 +274,19 @@ const I18N_FRID={check:"Periksa",clear:"Hapus",play:"Dengarkan",answer:"Jawaban:
   step:"Tahap",question:"Pertanyaan",firstTryShort:"benar pada percobaan pertama",seeAnswers:"Lihat jawaban",hideAnswers:"Sembunyikan jawaban",
   okShort:"Benar!",cont2:"Lanjut",right:"✅ Benar! ",wrong:"❌ Belum tepat. Coba lagi!",tryAgain:"Coba lagi.",
   slow:on=>"🐢 Audio lambat: "+(on?"aktif":"nonaktif"),noAudio:"Tidak ada suara bahasa Prancis di perangkat ini.",lessonDoneToast:"🎉 Pelajaran selesai! +30 XP"};
-function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR,UIL==="id"?I18N_FRID:{});return I18N[c.ui];}
+/* interface française : tout en français (les mots indonésiens d'ambiance des boutons et titres sont remplacés) */
+const I18N_FRCLEAN={tabs:[["🏠","Accueil"],["📖","Apprendre"],["🗺️","Découvrir"],["","Culture"],["👤","Moi"]],tabsBase:[["🏠","Accueil"],["🗺️","Parcours"],["🔁","Réviser"],["📈","Progrès"],["👤","Moi"]],
+  steps:[["🎯","Objectif"],["🎧","Écoute"],["📖","Lecture"],["🧺","Vocabulaire"],["🧠","Grammaire"],["✏️","Pratique"],["🎮","Quiz"],["🏁","Bilan"]],
+  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",listenEb:"🎧 Écouter",
+  listenHelp:"Appuie sur <b>▶ Écouter</b> et écoute <b>deux fois</b>. Le texte est caché pour faire travailler l'oreille. Réponds ensuite aux questions.",
+  play:"▶ Écouter",questions:"❓ Questions",readEb:"📖 Lire",hearText:"Écouter le texte",tf:"Vrai ou faux ?",wordsEb:"🧺 Vocabulaire",flashH:"Cartes mémoire",
+  know:"✓ Je le sais",hear:"Écouter",ruleEb:"🧠 Grammaire",yourTurn:"🎯 À toi",pron:"👄 Prononciation",practEb:"✏️ Pratique",fillH:"Complète la phrase",check:"Vérifier",
+  perfect:"✅ Parfait !",speakH:"🗣️ Parler",writeH:"✍️ Écrire",quizEb:"🎮 Petit quiz",nq:n=>n+" question"+(n>1?"s":""),quizTop:"🏆 Parfait !",quizGood:"👏 Très bien !",
+  endEb:"🏁 Bravo",lessonDone:id=>"Leçon "+id+" terminée !",cando:"✅ Je sais…",hw:"🏠 Devoirs",right:"✅ Bravo ! ",wrong:"❌ Pas encore. Essaie encore !",
+  lessonDoneToast:"🎉 Leçon terminée ! +30 XP",allDone:"Tout est fait pour aujourd'hui. À demain ! 👋",doneLbl:"✓ Faite",masterLbl:"★ Maîtrisée",goLbl:"Commencer →",contLbl:"Continuer →",
+  revEmpty:"Ouvre une leçon et passe par l'étape 🧺 Vocabulaire : ses mots arriveront ici.",revDoneH:"Bravo ! Révision terminée",backHome:"← Accueil",nextQ:"Suivant →",
+  mistEmpty:"Aucune erreur en attente. Parfait ! 🏆",chOk:"✓ Bravo !",cont2:"Continuer",okShort:"Bravo !"};
+function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,UIL==="fr"?I18N_FRCLEAN:{},I18N_FRFR,UIL==="id"?I18N_FRID:{});return UIL==="fr"&&c.ui==="fr"?Object.assign({},I18N.fr,I18N_FRCLEAN):I18N[c.ui];}
 /* Leçons remplacées : ancien identifiant → nouveau, par cours. Quand une leçon est réécrite sous un autre
    identifiant (ex. A2 de français, A1-A2 d'indonésien), on l'ajoute ici : la leçon faite, le meilleur score et
    la validation passent sur la nouvelle. L'ancienne entrée reste dans le profil (rien n'est effacé).
@@ -2542,7 +2554,9 @@ function memoView(){return window.KBMEMO.view();}
    Phase d'imprégnation jusqu'à la leçon 49, puis deuxième vague : la leçon N reprend la leçon N-49 en version active.
    ===================================================================== */
 const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["🎯","Goals"],["🧠","Rule"],["💬","Dialogue"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
-function jSteps(){return C&&C.code==="fr"?JSTEPSF:JSTEPS;}
+const JSTEPSL=[["💬","Dialogue"],["📝","Notes"],["✏️","Pratique"],["💪","Défi"],["🏁","Bilan"]],JSTEPSE=[["💬","Dialogue"],["📝","Notes"],["✏️","Practice"],["💪","Challenge"],["🏁","Summary"]];
+/* étapes d'une leçon Jalan : dans la langue de l'interface */
+function jSteps(){return C&&C.code==="fr"?(UIL==="fr"?[["🎯","Objectifs"],["🧠","Règle"],["💬","Dialogue"],["✏️","Pratique"],["💪","Défi"],["🏁","Bilan"]]:JSTEPSF):UIL==="id"?JSTEPS:UIL==="en"?JSTEPSE:JSTEPSL;}
 /* Les étapes restent libres à consulter. Seule la validation exige les questions de
    compréhension et le quiz ; le défi de production reste facultatif. Ne jamais retirer
    une validation déjà enregistrée, notamment lors d'une révision de la leçon. */
