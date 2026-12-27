@@ -791,7 +791,7 @@ const s = {
 /* 12/12 : carte fluide, carnet de voyage, préparer mon voyage, actualités, musique, tendances */
 "Glisse pour te déplacer · molette pour zoomer": "Drag to move · scroll to zoom", "Glisse pour te déplacer · pince pour zoomer": "Drag to move · pinch to zoom",
 "Zoomer": "Zoom in", "Dézoomer": "Zoom out", "Voir tout l'archipel": "Show the whole archipelago", "Nos lieux": "Our places", "Visitées": "Visited", "Visitée": "Visited",
-"Fiche de la province →": "Province page →", "Fermer": "Close", "Ouvrir la fiche →": "Open the page →",
+"Fiche de la province →": "Province page →", "Voir la région →": "See the region →", "Fermer": "Close", "Ouvrir la fiche →": "Open the page →",
 "Déjà visité": "Been there", "J'y suis allé": "I've been there", "Déjà goûté": "Tasted", "Je l'ai goûté": "I've tasted it", "Déjà fait": "Done", "Je l'ai fait": "I've done it",
 "Carnet de voyage": "Travel log", "Mon carnet de voyage": "My travel log", "Ouvrir mon carnet →": "Open my travel log →", "grandes îles": "main islands", "lieux et villes": "places and cities", "plats goûtés": "dishes tasted",
 "Encore à découvrir": "Still to discover", "Badges du voyageur": "Traveller badges", "Déjà visité, déjà goûté": "Been there, tasted that", "Il te reste à voir": "Still to see",
@@ -1004,6 +1004,7 @@ const re = [
   [/^Score : (\d+) \/ (\d+)$/, "Score: $1 / $2"],
   [/^(\d+) mot(s)?$/, "$1 word$2"],
   [/^Pelajaran (\d+) selesai!$/, "Pelajaran $1 selesai!"],
+  [/^([\d.]+) M hab\.$/, "$1 M people"], [/^([\d,.\s]+) hab\.$/, "$1 people"],
   [/^([\d,]+) M hab\.$/, (m, a) => a.replace(",", ".") + " M people"],
   [/^≈ ([\d,]+) M hab\.$/, (m, a) => "≈ " + a.replace(",", ".") + " M people"],
   [/^(\d+) min$/, "$1 min"],
