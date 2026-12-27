@@ -1,14 +1,14 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
-const V = 'kb-v102';
+const V = 'kb-v103';
 const IMG = 'kbimg-1';
-const CORE = ['./', 'index.html', 'app.js', 'engine/exercices.js', 'engine/scenes.js', 'engine/parcours.js', 'engine/pedagogie.js', 'engine/aventure.js', 'engine/aventure.css', 'engine/seance.css', 'engine/reviser.js', 'engine/reviser.css', 'aventures/id/ch1.js', 'aventures/fr/ch1.js', 'aventures/id/ch2.js', 'aventures/fr/ch2.js', 'aventures/id/seq.js', 'aventures/fr/seq.js', 'aventures/id/route.js', 'aventures/fr/route.js', 'courses/fr/local-id-u201.js', 'courses/fr/local-id-u202.js', 'courses/fr/local-id-u203.js', 'courses/fr/local-id-u204.js', 'courses/fr/local-id-u205.js', 'engine/parcours.css', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
+const CORE = ['./', 'index.html', 'app.js', 'engine/exercices.js', 'engine/scenes.js', 'engine/parcours.js', 'engine/pedagogie.js', 'engine/aventure.js', 'engine/aventure.css', 'engine/seance.css', 'engine/reviser.js', 'engine/reviser.css', 'engine/memo.js', 'engine/memo.css', 'courses/id/memo.js', 'courses/fr/memo.js', 'aventures/id/ch1.js', 'aventures/fr/ch1.js', 'aventures/id/ch2.js', 'aventures/fr/ch2.js', 'aventures/id/seq.js', 'aventures/fr/seq.js', 'aventures/id/route.js', 'aventures/fr/route.js', 'courses/fr/local-id-u201.js', 'courses/fr/local-id-u202.js', 'courses/fr/local-id-u203.js', 'courses/fr/local-id-u204.js', 'courses/fr/local-id-u205.js', 'engine/parcours.css', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
   'courses/id/dist/index.js', 'courses/id/placement.js', 'courses/id/points.js', 'courses/fr/points.js',
   'countries/id/geo.js', 'countries/id/provinces.js', 'countries/id/provinces2.js', 'countries/id/provinces3.js', 'countries/id/pcities.js', 'countries/id/history.js', 'countries/id/figures.js', 'countries/id/facts.js', 'countries/id/media.js', 'countries/id/catalog.js', 'countries/id/catalog2.js', 'countries/id/itins.js', 'countries/id/credits.js', 'countries/id/pop.js', 'countries/id/spots.js', 'countries/id/cities.js', 'countries/id/cities2.js', 'countries/id/mymap.js', 'countries/id/tops.js', 'countries/id/scenes.js', 'countries/id/cityx.js',
   'countries/fr/geo.js', 'countries/fr/regions.js', 'countries/fr/pcities.js', 'countries/fr/cities.js', 'countries/fr/history.js', 'countries/fr/figures.js', 'countries/fr/facts.js', 'countries/fr/media.js', 'countries/fr/catalog.js', 'countries/fr/itins.js', 'countries/fr/credits.js', 'countries/fr/pop.js', 'countries/fr/spots.js', 'countries/fr/ui.js', 'countries/fr/tops.js', 'countries/fr/scenes.js', 'countries/fr/cityx.js',
   'courses/fr/dist/index.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,7 +26,8 @@ self.addEventListener('fetch', e => {
 
   // L'appli elle-même : réseau d'abord (pour recevoir les nouvelles leçons), cache si hors ligne
   if (u.origin === self.location.origin) {
-    e.respondWith(fetch(r).then(res => {
+    // no-cache : redemande au serveur si le fichier a changé, sinon l'ancien affichage peut durer 10 minutes après une publication
+    e.respondWith(fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const cl = res.clone(); caches.open(V).then(c => c.put(r, cl)); }
       return res;
     }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));

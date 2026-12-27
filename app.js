@@ -230,7 +230,7 @@ function mergeProfile(x,y){
   m.srs=m.srs||{};Object.keys(o.srs||{}).forEach(k=>{const b=o.srs[k],c=m.srs[k];if(!c||(b.n||0)>(c.n||0)||((b.n||0)===(c.n||0)&&String(b.d||"")>String(c.d||"")))m.srs[k]=b;});
   m.days=m.days||{};Object.keys(o.days||{}).forEach(k=>{const b=o.days[k],c=m.days[k];if(!c){m.days[k]=b;return;}Object.keys(b).forEach(f=>{if(typeof b[f]==="number")c[f]=mx(c[f],b[f]);});});
   m.badges=Object.assign({},o.badges||{},m.badges||{});
-  ["favs","fav","prep","been"].forEach(f=>{if(o[f]&&typeof o[f]==="object")m[f]=Object.assign({},o[f],m[f]||{});});
+  ["favs","fav","prep","been","memo"].forEach(f=>{if(o[f]&&typeof o[f]==="object")m[f]=Object.assign({},o[f],m[f]||{});});
   if(!m.place&&o.place)m.place=o.place;else if(m.place&&o.place&&!m.place.res&&o.place.res)m.place.res=o.place.res;
   m.xp=mx(m.xp,o.xp)||0;m.stat=m.stat||{};Object.keys(o.stat||{}).forEach(k=>{if(typeof o.stat[k]==="number")m.stat[k]=mx(m.stat[k],o.stat[k]);});
   ["onbDone","seenProv"].forEach(f=>{if(o[f])m[f]=o[f];});
@@ -595,6 +595,7 @@ function parseHash(){
   if((m=/^u\/([A-Za-z0-9_-]+)$/.exec(h)))return {v:"u",id:m[1]};
   if(!P)return {v:"welcome"};
   if((m=/^l\/(.+)$/.exec(h))&&LESSONS[m[1]])return {v:"lesson",id:m[1]};
+  if((m=/^memo\/([a-z]+)$/.exec(h)))return {v:"memo",id:m[1]};
   if((m=/^a\/([a-z0-9-]+)$/.exec(h))&&window.advScene&&advScene(m[1]))return {v:"adv",id:m[1]};
   if((m=/^t\/((test|kilat)-\d+|ujian-a[12])$/.exec(h))&&C.bank)return {v:"bank",id:m[1]};
   if((m=/^p\/([A-Z]{2}-[A-Z0-9]{2,3})$/.exec(h))&&window.PROV&&PROV[m[1]])return {v:"prov",id:m[1]};
@@ -604,7 +605,7 @@ function parseHash(){
   if(["path","review","stats","me","welcome","newprofile","map","provinces","facts","history","figures","game","quiz","classes","catalog","search","itins","favs","placement","start","culture","music","trends","spots","carte","prep","been","settings","memo","friends","journal","dico"].includes(h))return {v:h};
   return {v:"home"};
 }
-function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="ville"?"#v/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="adv"?"#a/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
+function routeHash(r){return r.v==="prov"?"#p/"+r.id:r.v==="cat"?"#c/"+r.id:r.v==="it"?"#it/"+r.id:r.v==="ville"?"#v/"+r.id:r.v==="u"?"#u/"+r.id:r.v==="lesson"?"#l/"+r.id:r.v==="adv"?"#a/"+r.id:r.v==="memo"&&r.id?"#memo/"+r.id:r.v==="bank"?"#t/"+r.id:"#"+r.v;}
 let NAVD=0;
 function go(r){hush();if(typeof r==="string")r={v:r};ROUTE=r;flipped=false;confirm_=null;
   if(r.v!=="review")RS=null;
@@ -744,10 +745,13 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
     s+='<path class="route" d="'+d+'"/>'+pts.map(p=>'<circle class="stop" cx="'+p[0]+'" cy="'+p[1]+'" r="1.6"/>').join("");}
   if(o.sel&&c[o.sel])s+='<circle class="pin" cx="'+c[o.sel][0]+'" cy="'+c[o.sel][1]+'" r="2.2"/>';
   return s+'</svg>';}
-/* carte de Découvrir : une zone (île ou groupe de régions) par groupe ; marron au repos, sa couleur au survol ou quand elle est ouverte (index.html, .ig) */
+/* carte de Découvrir : une zone (île ou groupe de régions) par groupe et par couleur ; survolée ou ouverte, elle ressort, les autres pâlissent (index.html, .ig) */
 function mapZones(o){const g=GEO.p.reduce((m,p)=>(m[p.k]=p,m),{});
   return ((window.SCENES||{}).deco||"")+'<path class="mshade" aria-hidden="true" transform="translate(0 2.4)" d="'+GEO.p.map(p=>p.d).join("")+'"/>'+ISLANDS.map(i=>'<g class="ig'+(MAPZ===i[0]?" on":"")+'" data-z="'+i[0]+'" style="--c:'+zoneCol(i[0])+'">'+i[2].filter(k=>g[k]).map((k,j)=>{const n=(PROV[k]||{}).n||k;
     return '<path class="pv'+(o.sel===k?" sel":"")+(o.been.includes(k)?" been":"")+(o.earned.includes(k)?" earned":"")+'" d="'+g[k].d+'" style="--t:'+[0,16,30][j%3]+'%" data-act="prov" data-k="'+k+'" tabindex="0" role="button" aria-label="'+esc(n)+'"></path>';}).join("")+'</g>').join("");}
+/* région précédente et suivante, dans l'ordre des zones */
+function regNav(k){const L=ISLANDS.flatMap(i=>i[2]).filter(x=>PROV[x]),n=L.indexOf(k),b=(x,d)=>'<button class="rnb'+(d>0?" nx":"")+'" data-act="openprov" data-k="'+x+'" style="--c:'+zoneCol(ISLOF(x)[0])+'">'+regScene(x)+'<span><small>'+esc(d>0?pTxt("Région suivante","Next region","Daerah berikutnya"):pTxt("Région précédente","Previous region","Daerah sebelumnya"))+'</small><b>'+esc(PROV[x].n)+'</b></span></button>';
+  return '<nav class="rnav notr" aria-label="'+esc(pTxt("Autres régions","Other regions","Daerah lain"))+'">'+b(L[(n-1+L.length)%L.length],-1)+b(L[(n+1)%L.length],1)+'</nav>';}
 const zoneCol=z=>((window.SCENES||{}).col||{})[z]||"var(--accent)";
 /* scène vectorielle d'une région ou d'une zone (countries/<pays>/scenes.js) ; fb = repli si le pays n'en a pas */
 function regScene(k,cls,fb){const S=window.SCENES,a=S&&S.art[S.of[k]||S.isl[k]];return a?KBSCN.svg(a,cls):(fb||"");}
@@ -771,6 +775,14 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+(window.SCENES?'<span class="pcs">'+regScene(k)+'</span>':wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')))+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot fav" title="Dans mes favoris">'+HEART+'</span>':'<span class="go">→</span>')+'</button>';}
 
+/* Nouvelle version publiée : si rien n'a encore été touché, la page se recharge seule ; sinon un bouton le propose (jamais en pleine leçon sans accord). */
+let SWACT=false;["pointerdown","keydown"].forEach(e=>addEventListener(e,()=>{SWACT=true;},{once:true,capture:true}));
+function swUpdate(reg){const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||done)return;done=true;if(SWACT)swBar();else location.reload();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{});});}
+function swBar(){if($("#upd"))return;const d=document.createElement("div");d.id="upd";d.className="updbar notr";d.setAttribute("role","status");
+  d.innerHTML='<span>'+esc(pTxt("Une nouvelle version est prête.","A new version is ready.","Versi baru sudah siap."))+'</span><button class="btn sm primary" type="button">'+esc(pTxt("Mettre à jour","Update","Perbarui"))+'</button>';
+  d.querySelector("button").addEventListener("click",()=>location.reload());document.body.appendChild(d);}
 /* ---------- La carte : on se déplace librement (glisser, molette, pincer). Une zone touchée s'ouvre en grand,
    une région touchée ouvre sa fenêtre : à droite de la carte sur ordinateur, feuille en bas d'écran sur téléphone. ---------- */
 function jelajah(){
@@ -779,9 +791,8 @@ function jelajah(){
    '<div class="mapstage'+(MAPZ==="all"?"":" foc")+'" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],isl:true,sel:MAPSEL,been,earned}).replace(/<\/svg>$/,'<g class="mlabels notr"></g></svg>')+
    '<div class="mtop"><div class="mchips" role="group" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'" aria-pressed="'+(x[0]===MAPZ)+'">'+(x[0]==="all"?"":'<i style="background:'+zoneCol(x[0])+'"></i>')+'<span>'+esc(x[1])+'</span></button>').join("")+'</div></div>'+
    '<div class="mctl" role="group" aria-label="Zoom"><button data-act="mzoom" data-d="1" aria-label="Zoomer">'+ik("plus")+'</button><button data-act="mzoom" data-d="-1" aria-label="Dézoomer">'+ik("minus")+'</button><button data-act="isl" data-z="all" aria-label="Voir tout l\'archipel">'+ik("fit")+'</button></div>'+
-   '<div class="mleg small">'+(been.length?'<span><i class="lg been"></i>Visitées</span>':"")+(earned.length?'<span class="notr"><i class="lg earned"></i>'+esc(pTxt("Étapes validées","Completed stops","Persinggahan selesai"))+'</span>':"")+'</div>'+
    '<div class="mtip notr" id="mtip" aria-hidden="true" hidden></div>'+
-   '<div class="mhint small notr" aria-hidden="true">'+esc(DEV()==="pc"?pTxt("Survole la carte, puis clique sur une région","Hover over the map, then click a region","Arahkan kursor ke peta, lalu klik satu wilayah"):pTxt("Touche une zone, puis une région","Tap an area, then a region","Sentuh satu area, lalu satu wilayah"))+'</div>'+
+   '<div class="mhint small notr" aria-hidden="true">'+esc(DEV()==="pc"?pTxt("Clique sur une région pour la découvrir","Click a region to discover it","Klik satu wilayah untuk menjelajahinya"):pTxt("Touche une zone, puis une région","Tap an area, then a region","Sentuh satu area, lalu satu wilayah"))+'</div>'+
    '<div class="mpop" id="mpop" hidden></div></div>'+
    '<div id="mlist" class="mlist">'+mapList()+'</div>'+
    '<section class="kb-map-pass notr"><div><b>'+esc(pTxt("Ton voyage d’apprentissage","Your learning journey","Perjalanan belajarmu"))+'</b><p class="small muted">'+esc(pTxt("Les contours verts signalent les régions associées à des unités terminées. Toutes les régions restent à découvrir librement.","Green outlines mark regions linked to completed units. Explore all regions freely.","Garis hijau menandai wilayah terkait unit selesai. Semua wilayah bebas dijelajahi."))+'</p></div><button class="btn sm" data-act="tab" data-v="me">'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+' →</button></section>'+
@@ -837,10 +848,11 @@ function mapPop(){const m=$("#imap");if(!m)return;const k=MAPSEL,p=k&&PROV[k];
   const el=m.querySelector('.pv[data-k="'+k+'"]'),i=ISLOF(k),gc=gateCities(k).find(c=>c.n===p.cap),w=(p.phrases||[])[0];if(el)el.classList.add("sel");
   if(mPhone()){pp=document.createElement("div");pp.id="msheet";pp.className="mpop msheet";document.body.appendChild(pp);}
   pp.style.setProperty("--c",zoneCol(i[0]));pp.setAttribute("role","dialog");pp.setAttribute("aria-label",p.n);
-  pp.innerHTML='<div class="mps">'+regScene(k)+'<button class="mpx" data-act="mpclose" aria-label="Fermer">'+ik("cross")+'</button></div><div class="mpb"><span class="eyebrow">'+esc(i[1])+(isBeen("p:"+k)?' · visitée':"")+'</span><h3>'+esc(p.n)+'</h3>'+
-   (p.pop?'<p class="small muted">'+esc(p.pop)+' hab.</p>':"")+(p.lead?'<p class="small clamp3">'+esc(p.lead)+'</p>':"")+
+  pp.innerHTML='<div class="mps">'+regScene(k)+'<button class="mpx" data-act="mpclose" aria-label="Fermer">'+ik("cross")+'</button></div><div class="mpb"><span class="eyebrow">'+esc(i[1])+(isBeen("p:"+k)?' · visitée':"")+'</span><div class="mph"><h3>'+esc(p.n)+'</h3>'+(p.pop?'<span class="small muted">'+esc(p.pop)+' hab.</span>':"")+'</div>'+
+   (p.lead?'<p class="small clamp3">'+esc(p.lead)+'</p>':"")+
    (w?'<p class="mpw"><b class="notr" lang="'+C.lang+'">'+esc(w[0])+'</b>'+(w[1]!==w[0]?'<span class="small">'+esc(w[1])+'</span>':"")+'</p>':"")+
-   '<button class="btn primary" data-act="openprov" data-k="'+k+'">Voir la région →</button>'+
+   (p.places&&p.places.length?'<p class="small mpl notr"><b>'+esc(pTxt("À voir","To see","Dikunjungi"))+'</b> '+esc(p.places.slice(0,3).map(x=>x[0]).join(" · "))+'</p>':"")+
+   '<button class="btn primary" data-act="openprov" data-k="'+k+'">'+esc(pTxt("Découvrir ","Discover ","Jelajahi "))+'<span class="notr">'+esc(p.n)+'</span> →</button>'+
    (gc?'<button class="btn" data-act="city" data-id="'+gc.id+'">'+ik("flag")+' <span>Capitale : '+esc(p.cap)+'</span></button>':'<p class="small muted">Capitale : '+esc(p.cap)+'</p>')+
    '<div class="mpbtns">'+beenBtn("p:"+k,"sm")+favBtn("p:"+k)+'</div></div>';
   pp.hidden=false;pp.classList.add("in");}
@@ -899,7 +911,7 @@ function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");if(P&&!P.seenProv){P.seenProv=1;save();}
   const cc=gateCities(k).find(c=>c.n===p.cap);
   let h=sheetHero(k,{eye:isl[1]+(p.since?" · "+pTxt("depuis","since","sejak")+" "+p.since:""),t:p.n,sub:p.lead,
-    btn:'<div class="row">'+(cc?'<button class="btn primary" data-act="city" data-id="'+cc.id+'">'+ik("flag")+' <span>Capitale : '+esc(p.cap)+'</span></button>':"")+'<button class="btn" data-act="onmap" data-k="'+k+'">'+ik("map")+' <span class="notr">'+esc(pTxt("Voir sur la carte","See on the map","Lihat di peta"))+'</span></button></div>'})+favBar("p:"+k);
+    btn:'<div class="row">'+(cc?'<button class="btn primary" data-act="city" data-id="'+cc.id+'">'+ik("flag")+' <span>Capitale : '+esc(p.cap)+'</span></button>':"")+'<button class="btn" data-act="onmap" data-k="'+k+'">'+ik("map")+' <span class="notr">'+esc(pTxt("Voir sur la carte","See on the map","Lihat di peta"))+'</span></button></div>'})+favBar("p:"+k)+regNav(k);
   const stages=travelStages().filter(x=>x.k===k);
   if(stages.length)h+='<section class="card plain notr kb-prov-steps"><h3>'+esc(pTxt("Étapes de ton parcours","Your course stops","Persinggahan belajarmu"))+'</h3>'+stages.map(x=>'<div class="kb-trip-row"><span class="kb-trip-dot'+(x.done?' current':'')+'">'+(x.done?'✓':'•')+'</span><div><b>'+esc(pathUnitTitle(x.u))+'</b><small>'+x.d+'/'+x.n+' · '+esc(x.done?pTxt("Tampon obtenu","Stamp earned","Cap diperoleh"):pTxt("En apprentissage","Learning stop","Tahap belajar"))+'</small></div><button class="btn sm" data-act="openunit" data-n="'+x.u.n+'">'+esc(pTxt("Voir les cours","View lessons","Lihat pelajaran"))+' →</button></div>').join("")+'</section>';
   if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+gateBlock(k)+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="carte">Retour à la carte</button></div>';
@@ -2463,46 +2475,8 @@ function learnBox(){const lv="A1",G=C.goals&&C.goals[lv];if(!G)return "";
   return '<section class="learnbox"><span class="eyebrow">Ce que tu vas apprendre</span><h2>'+esc(G.tL?pTxt(G.tL[0],G.tL[1],G.tL[2]):G.t)+'</h2><p class="small muted">'+c("g")+' leçons de grammaire · '+c("v")+' de vocabulaire · '+c("m")+' missions · ≈ '+Math.round(mn/60)+' h</p>'+
     '<p class="small"><b>À la fin du niveau, je saurai :</b></p><ul class="cando">'+G.goals.map(g=>'<li>'+ik("check")+'<span>'+esc(g[UIL==="fr"?0:UIL==="id"&&g[2]?2:1])+'</span></li>').join("")+'</ul>'+
     '<p class="small muted">Chaque leçon : la règle expliquée simplement, un tableau, des exercices corrigés, une histoire, puis un bilan. Les fiches restent dans le Mémo.</p></section>';}
-/* ---------- Mémo : la théorie à garder en tête (grammaire, conjugaison ou affixes, vocabulaire) ---------- */
-let MEMO="g";const MEMOLEVEL=new Map(),MEMOLOAD=new Map();
-const CONJ=[["être","to be",["suis","es","est","sommes","êtes","sont"]],["avoir","to have",["ai","as","a","avons","avez","ont"]],["aller","to go",["vais","vas","va","allons","allez","vont"]],["faire","to do, to make",["fais","fais","fait","faisons","faites","font"]],
- ["parler","to speak (-er)",["parle","parles","parle","parlons","parlez","parlent"]],["finir","to finish (-ir)",["finis","finis","finit","finissons","finissez","finissent"]],["attendre","to wait (-re)",["attends","attends","attend","attendons","attendez","attendent"]],["prendre","to take",["prends","prends","prend","prenons","prenez","prennent"]],
- ["venir","to come",["viens","viens","vient","venons","venez","viennent"]],["pouvoir","can",["peux","peux","peut","pouvons","pouvez","peuvent"]],["vouloir","to want",["veux","veux","veut","voulons","voulez","veulent"]],["devoir","must",["dois","dois","doit","devons","devez","doivent"]],
- ["se lever","to get up",["me lève","te lèves","se lève","nous levons","vous levez","se lèvent"]],["manger","to eat",["mange","manges","mange","mangeons","mangez","mangent"]],["acheter","to buy",["achète","achètes","achète","achetons","achetez","achètent"]],["s'appeler","to be called",["m'appelle","t'appelles","s'appelle","nous appelons","vous appelez","s'appellent"]]];
-const AFFIX=[["ber-","Verbe intransitif : état, activité, avoir quelque chose.","bekerja (travailler), berenang (nager), bermain (jouer), bersepeda (faire du vélo)"],
- ["me- (meN-)","Verbe actif avec complément. Le préfixe change selon la 1re lettre : mem- (b, p→m), men- (d, t→n, c, j), meng- (voyelle, g, k→ng), meny- (s→ny), me- (l, m, n, r, w, y).","membaca (lire), menulis (écrire, t→n), mengajar (enseigner), menyapu (balayer, s→ny), melihat (voir)"],
- ["di-","Passif : l'action est subie. Souvent avec oleh (par).","dibaca (est lu), ditulis oleh Dewi (écrit par Dewi), dimakan (mangé)"],
- ["ter-","Action involontaire, état, ou superlatif.","tertidur (s'endormir sans le vouloir), terjatuh (tomber), terbesar (le plus grand)"],
- ["-kan","Rend le verbe transitif ou causatif ; souvent « pour quelqu'un ».","membersihkan (nettoyer), membelikan (acheter pour), menjelaskan (expliquer)"],
- ["-i","Action répétée ou dirigée vers un lieu, une personne.","mendekati (s'approcher de), menemui (rencontrer), mengunjungi (visiter)"],
- ["ke-an","Nom abstrait, ou état subi (souvent désagréable).","kebersihan (la propreté), kesehatan (la santé), kehujanan (pris sous la pluie), kemalaman (surpris par la nuit)"],
- ["pe-an / per-an","Nom de l'action ou du lieu.","pekerjaan (le travail), pendidikan (l'éducation), perjalanan (le voyage), perpustakaan (la bibliothèque)"],
- ["pe- (peN-)","Celui qui fait l'action.","pembaca (lecteur), penulis (écrivain), pelajar (élève), penyanyi (chanteur)"],
- ["-an","Résultat ou objet de l'action.","makanan (nourriture), minuman (boisson), tulisan (écrit), bacaan (lecture)"],
- ["se-","« Un », « le même », « aussi … que ».","seorang (une personne), sekali (une fois, très), sebesar (aussi grand que)"],
- ["-nya","« Son, sa », « le / la » déjà connu, ou adverbe.","rumahnya (sa maison), harganya (le prix), biasanya (d'habitude)"],
- ["redoublement","Pluriel, variété, ou action faite sans but précis.","anak-anak (les enfants), buah-buahan (des fruits), jalan-jalan (se promener)"]];
-const PRONS=["je","tu","il / elle / on","nous","vous","ils / elles"];
-function memoLevel(){const l=MEMOLEVEL.get(C.code);return l&&levelExists(l)?l:curCefr();}
-function memoUnits(){return C.units.filter(u=>pUnitLevel(u)===memoLevel());}
-function memoView(){
-  const F=C.code==="fr",tabs=[["g","Grammaire"],[F?"c":"a",F?"Conjugaison":"Affixes"],["v","Vocabulaire"]];if(F&&MEMO==="a")MEMO="c";if(!F&&MEMO==="c")MEMO="a";
-  let h=hero("","Apprendre","Mémo","h1")+belajarNav("memo")+'<p class="muted">Les règles, les verbes et les mots à consulter librement, même avant d’avoir terminé une leçon.</p>'+
-    '<div class="ctabs memotabs" role="tablist">'+tabs.map(x=>'<button class="'+(MEMO===x[0]?"on":"")+'" data-act="memo" data-m="'+x[0]+'" role="tab" aria-selected="'+(MEMO===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
-  if(MEMO==="g"||MEMO==="v"){h+='<div class="row notr" role="group" aria-label="'+esc(pTxt("Filtrer par niveau","Filter by level","Saring menurut tingkat"))+'">'+CEFR.filter(levelExists).map(l=>'<button class="btn sm'+(l===memoLevel()?" on":"")+'" data-act="memolevel" data-id="'+l+'" aria-pressed="'+(l===memoLevel())+'">'+l+'</button>').join("")+'</div>';}
-  if(MEMO==="g"){const us=memoUnits(),key=C.code+"|"+memoLevel(),pending=us.some(u=>u.items.some(i=>i.type==="lesson"&&LESSONS[i.id].stub));
-    if(pending&&!MEMOLOAD.has(key)){MEMOLOAD.set(key,Promise.allSettled(us.map(u=>loadUnit(u.n))).then(res=>{MEMOLOAD.set(key,res.every(r=>r.status==="fulfilled")?"ok":"failed");if(ROUTE.v==="memo")render();}));}
-    if(pending){h+=MEMOLOAD.get(key)==="failed"?'<p class="muted">Fiches indisponibles pour le moment.</p><button class="btn sm" data-act="memoretry">Réessayer</button>':'<p class="muted">Chargement des fiches…</p>';$("#app").innerHTML=h;return;}
-    h+=us.map(u=>{const ls_=u.items.filter(i=>i.type==="lesson").map(i=>LESSONS[i.id]).filter(L=>L.kind==="gram"?L.type==="g":(L.notes||[]).length);if(!ls_.length)return "";
-      return '<h2 class="memou">'+esc(pathUnitTitle(u))+'</h2><div class="stack">'+ls_.map(L=>{const done=P.L[L.id]&&P.L[L.id].done;
-        const body=L.kind==="gram"?L.steps.map(s=>'<h4>'+hf(s.t)+'</h4>'+(s.rule?'<div class="grule">'+hf(s.rule)+'</div>':"")+gTable(s.table)+(s.note?(Array.isArray(s.note[0])?s.note:[s.note]).map(gNote).join(""):"")).join("")
-          :(L.notes||[]).concat((L.more||[]).filter(n=>n.t)).map(n=>'<h4>'+esc(n.t)+'</h4><div class="grule">'+n.h+'</div>').join("");
-        return '<details class="memo'+(done?" done":"")+'"><summary><span class="mnum">'+dnum(L)+'</span><span><b>'+esc(pathLessonInfo(L)[0])+'</b>'+(pathLessonInfo(L)[1]?'<span class="small muted"> · '+esc(pathLessonInfo(L)[1])+'</span>':"")+'</span>'+(done?ik("check"):"")+'</summary><div class="memob">'+body+'</div></details>';}).join("")+'</div>';}).join("");}
-  else if(MEMO==="c")h+='<p class="small muted">Le présent des verbes du niveau A1. Touche un verbe pour l\'écouter.</p><div class="conjg">'+CONJ.map(v=>'<div class="cj"><button class="cjh" data-act="say" data-t="'+esc(v[0])+'"><b>'+esc(v[0])+'</b><span class="small muted">'+esc(v[1])+'</span></button><table>'+v[2].map((f,i)=>{const pr=PRONS[i].split(" / ")[0],el=/^[aeéèiouh]/i.test(f)&&i===0,full=(v[0].startsWith("s")&&v[0].includes(" ")||v[0].startsWith("s'")?(i===0?"je ":i===1?"tu ":i===2?"il ":i===3?"nous ":i===4?"vous ":"ils ")+f:(el?"j'":pr+" ")+f);return '<tr><td class="muted">'+esc(PRONS[i])+'</td><td><b>'+esc(f)+'</b></td><td><button class="say" data-act="say" data-t="'+esc(full)+'" aria-label="Écouter">'+ik("spk")+'</button></td></tr>';}).join("")+'</table></div>').join("")+'</div>';
-  else if(MEMO==="a")h+='<p class="small muted">En indonésien, le verbe ne se conjugue pas : le sens change avec les affixes ajoutés à la racine.</p><div class="stack">'+AFFIX.map(a=>'<div class="card plain afx"><b class="afx-h">'+esc(a[0])+'</b><p>'+esc(a[1])+'</p><p class="small muted">'+esc(a[2])+'</p></div>').join("")+'</div>';
-  else{h+=memoUnits().map(u=>{const ws=[].concat(...u.items.filter(i=>i.type==="lesson").map(i=>(LESSONS[i.id].words||[])));if(!ws.length)return "";
-      return '<details class="memo"><summary><span><b>'+esc(pathUnitTitle(u))+'</b><span class="small muted"> · '+ws.length+' mots</span></span></summary><div class="memob">'+gTable([[F?"Français":"Indonésien",F?"English":"Français",""]].concat(ws.map(w=>[esc(w[1]),esc(w[2]),esc(w[3]||"")])))+'</div></details>';}).join("");}
-  $("#app").innerHTML=h;}
+/* ---------- Mémo : engine/memo.js (écran), courses/<langue>/memo.js (rangement par thème) ---------- */
+function memoView(){return window.KBMEMO.view();}
 
 /* =====================================================================
    14 bis. Jalan Bahasa : leçon courte façon Assimil (dialogue, notes, exercices, défi)
@@ -3148,9 +3122,6 @@ document.addEventListener("click",async e=>{
     case "vjump":{const t=document.getElementById(el.dataset.id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;}
     case "car":{const c=el.parentNode.querySelector(".carou");if(c)c.scrollBy({left:(+el.dataset.d)*c.clientWidth*.85,behavior:"smooth"});return;}
     case "heroopen":heroOpen();return;
-    case "memo":MEMO=el.dataset.m;render();return;
-    case "memolevel":MEMOLEVEL.set(C.code,el.dataset.id);render();return;
-    case "memoretry":MEMOLOAD.delete(C.code+"|"+memoLevel());render();return;
     case "bretry":{const L=LESSONS[ROUTE.id];(L.qs||[]).forEach((_,k)=>{delete st.ans["qs"+k];});if(st.qi)st.qi.qs=0;break;}
     case "gretry":{const L=LESSONS[ROUTE.id];(L.bilan||[]).forEach((_,k)=>{delete st.ans["bilan"+k];});if(st.qi)st.qi.bilan=0;break;}
     case "herox":HED=null;heroRender();return;
@@ -3348,13 +3319,15 @@ async function boot(){
   if(P){try{await loadCourse(P.course);}catch(e){P=null;}}
   ROUTE=parseHash();render();
   syncInit();
-  if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").then(swUpdate).catch(()=>{});
 }
 /* Aventure (engine/aventure.js) : on lui transmet l'état et les fonctions dont elle a besoin. */
 if(window.KBADV&&KBADV.make)KBADV.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},set ROUTE(v){ROUTE=v;},get LESSONS(){return LESSONS;},
   voyageNext,voyageDiscover,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,revLeft,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
 if(window.KBREV&&KBREV.make)KBREV.make({get P(){return P;},get C(){return C;},get LESSONS(){return LESSONS;},get RS(){return RS;},set RS(v){RS=v;},
   esc,$,pTxt,ik,vig,speak,hush,gain,rec,fx,burst,render,save,day,dkey,addDays,INTERVALS,srsWord,srsLive,mistValid,qResolve,wordMatch,voice,hf,dnum,perm,shuffle,topbar,kbxT,nextItem,itemTitle});
+if(window.KBMEMO)KBMEMO.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},get LESSONS(){return LESSONS;},
+  esc,$,ik,pTxt,pLoc,hf,gTable,gNote,go,render,save,norm,loadUnit,curCefr,levelExists,pUnitLevel,pathUnitTitle,pathLessonInfo,dnum,DEV});
 window.KB={get DB(){return DB;},get RS(){return RS;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile,lessonState,switchCourse};
 boot();
 })();

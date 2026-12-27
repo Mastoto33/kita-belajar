@@ -513,7 +513,7 @@ async function prePassport(course) {
   finally{await page.close();}
 }
 
-// Carte de Découvrir : couleur au survol, fenêtre de région, fiches région et capitale, toutes les régions couvertes.
+// Carte de Découvrir : une couleur par zone, fenêtre de région, fiches région et capitale, toutes les régions couvertes.
 async function carte(course, device) {
   const name = course + ' · carte interactive · ' + device, steps = [], errs = [], tel = device === 'telephone';
   const page = await browser.newPage({ viewport: VIEWPORTS[device], hasTouch: tel });
@@ -537,13 +537,15 @@ async function carte(course, device) {
     check(cover.traces === cover.total, 'toutes les régions sont sur la carte (' + cover.total + ')');
     check(!cover.manque.length, 'chaque région a sa scène ' + cover.manque);
     if (course === 'id') check(!cover.sansCapitale.length, 'chaque province a la fiche de sa capitale ' + cover.sansCapitale);
-    check(await page.locator('.mp, .mclu, [data-act=pins]').count() === 0, 'plus de points sur la carte');
+    check(await page.locator('.mp, .mclu, .mleg, [data-act=pins]').count() === 0, 'ni points ni légende sur la carte');
+    check(await page.evaluate(() => new Set(Object.values(SCENES.of)).size === GEO.p.length), 'un dessin propre à chaque région');
+    check(await page.evaluate(() => { const c = [...document.querySelectorAll('#imap .ig')].map(g => getComputedStyle(g.querySelector('.pv')).fill); return new Set(c).size === ISLANDS.length; }), 'une couleur par zone, sans survol');
     await shot('1-repos');
     const rest = await fill(K);
-    if (!tel) { const p = await at(K); await page.mouse.move(...p); await page.waitForTimeout(450); check(await fill(K) !== rest, 'la couleur apparaît au survol'); check(await page.locator('#mtip').isVisible(), 'nom de la région au survol'); await shot('2-survol');
-      await page.mouse.move(5, 5); await page.waitForTimeout(450); check(await fill(K) === rest, 'la carte redevient marron'); }
+    if (!tel) { const p = await at(K); await page.mouse.move(...p); await page.waitForTimeout(450); check(await fill(K) !== rest, 'la région survolée ressort'); check(await page.locator('#mtip').isVisible(), 'nom de la région au survol'); await shot('2-survol');
+      await page.mouse.move(5, 5); await page.waitForTimeout(450); check(await fill(K) === rest, 'la région reprend sa couleur'); }
     await tap(K);
-    if (tel) { check(await page.locator('.ig.on').getAttribute('data-z') === Z, 'premier toucher : la zone s\'ouvre'); check(await fill(K) !== rest, 'la zone ouverte prend sa couleur'); await shot('2-zone'); await tap(K); }
+    if (tel) { check(await page.locator('.ig.on').getAttribute('data-z') === Z, 'premier toucher : la zone s\'ouvre'); check(await fill(K) === rest, 'la zone ouverte garde sa couleur'); await shot('2-zone'); await tap(K); }
     const pop = page.locator('.mpop:visible'); check(await pop.count() === 1 && await pop.locator('.scn').count() === 1, 'fenêtre de région avec sa scène');
     await shot('3-fenetre');
     await pop.locator('[data-act=been]').click(); await page.waitForTimeout(300);
@@ -557,6 +559,13 @@ async function carte(course, device) {
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'sans débordement');
     await page.locator('.rhero [data-act=onmap]').click(); await page.waitForTimeout(900);
     check(await page.locator('.mpop:visible').count() === 1, 'fiche région → carte');
+    /* chaque région ouvre sa propre fiche, depuis sa fenêtre */
+    const faux = await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = [];
+      for (const { k } of GEO.p) { location.hash = 'map'; await w(60); const c = () => document.querySelector('#imap .pv[data-k="' + k + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })), b = () => document.querySelector('.mpop:not([hidden]) [data-act=openprov][data-k="' + k + '"]');
+        c(); if (!b()) c(); if (b()) b().click(); await w(40); const h = document.querySelector('.rhero h1'); if (!h || h.textContent !== PROV[k].n) out.push(k); } return out; });
+    check(!faux.length, 'chaque région mène à sa propre fiche ' + faux);
+    const suite = await page.evaluate(() => { const L = ISLANDS.flatMap(i => i[2]); return PROV[L[(L.indexOf(location.hash.slice(3)) + 1) % L.length]].n; });
+    await page.locator('.rnb.nx').click(); await page.waitForTimeout(300); check((await page.locator('h1').innerText()) === suite, 'région suivante');
     await page.evaluate(() => { location.hash = 'search'; }); await page.waitForTimeout(400);
     check(await page.locator('.mpop').count() === 0, 'la fenêtre disparaît en quittant la carte');
     check(!errs.length, 'aucune erreur JS : ' + errs.join('; '));
@@ -565,13 +574,88 @@ async function carte(course, device) {
   finally { await page.close(); }
 }
 
-// ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
+// Mémo : tous les thèmes et toutes les fiches, un seul volet ouvert, recherche, fiche gardée, lien direct ; aucune progression touchée.
+async function memo(course, device, ui = 0) {
+  const name = 'Mémo ' + course + ' · ' + device + ['', ' · anglais', ' · indonésien'][ui], errs = [], steps = [];
+  const page = await browser.newPage({ viewport: VIEWPORTS[device] });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push('erreur JS : ' + e.message));
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `memo-${course}-${device}-${ui}-${n}.png`) }); };
+  const ready = () => page.waitForFunction(() => document.querySelector('.mm') && !document.querySelector('.mm [role=status]'));
+  const open = async id => { await page.evaluate(id => KB.go(id ? { v: 'memo', id } : 'memo'), id); await ready(); };
+  try {
+    await page.goto(BASE + '/index.html');
+    await page.click('[data-act=uilang] >> nth=' + ui);
+    await page.click('[data-act=guest]');
+    await page.fill('#wname', 'Test'); await page.click(`[data-act=wcourse][data-c=${course}]`);
+    await page.click('[data-act=wgo]');
+    // état réel plutôt qu'un délai fixe : le cours est chargé et l'accueil affiché (machine de CI plus lente)
+    await page.waitForFunction(c => window.KB && KB.P && KB.C && KB.C.code === c && window.MEMO && window.POINTS && POINTS[c] && document.querySelector('[data-act=tab][data-v=memo]'), course);
+    const prog = () => page.evaluate(() => JSON.stringify([KB.P.L, KB.P.srs, KB.P.xp]));
+    const before = await prog();
+    await open(); await shot('00-accueil');
+    if (device !== 'pc') check(await page.locator('.mm-tile').count() === 6 && await page.evaluate(() => document.querySelector('.mm-tiles').getBoundingClientRect().bottom <= innerHeight + 60), 'accueil : six thèmes sur un écran');
+    const themes = await page.evaluate(c => MEMO[c].themes.map(t => [t[0], t[3].length]), course);
+    for (const [id, n] of themes) {
+      await open(id);
+      const special = ['affixes', 'conjugaison', 'mots'].includes(id);
+      if (device === 'pc' && !special) {
+        check(await page.locator('.mm-two .mm-it').count() === n, id + ' : ' + n + ' fiches');
+        for (let i = 0; i < n; i++) { await page.locator('.mm-two .mm-it').nth(i).click(); if ((await page.locator('.mm-sheet').innerText()).length < 60) check(false, id + ' : fiche ' + (i + 1) + ' vide'); }
+      } else if (id !== 'affixes') {
+        check(await page.locator('.mm-acc').count() === n, id + ' : ' + n + ' fiches');
+        const bad = await page.evaluate(() => [...document.querySelectorAll('.mm-acc')].filter(d => d.querySelector('.mm-body').textContent.length < 60).map(d => d.dataset.p));
+        check(!bad.length, id + ' : aucune fiche vide' + bad);
+      }
+      check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), id + ' : sans débordement');
+      await shot(id);
+      if (id === 'affixes') {
+        const seen = new Set();
+        for (let i = 0; i < await page.locator('.mm-grid button').count(); i++) { await page.locator('.mm-grid button').nth(i).click(); await ready(); check(await page.locator('.mm-eq').count() >= 2, 'affixe ' + (i + 1) + ' : exemples construits'); (await page.$$eval('.mm-acc', x => x.map(d => d.dataset.p))).forEach(p => seen.add(p)); }
+        check((await page.evaluate(() => MEMO.id.themes.find(t => t[0] === 'affixes')[3])).every(p => seen.has(p)), 'affixes : toutes les fiches accessibles');
+      }
+      if (id === 'conjugaison') { await page.locator('.mm-grid button').nth(4).click(); check(await page.locator('.mm-conj > div').count() === 6, 'conjugaison : six personnes'); }
+      if (id === 'mots') {
+        check(await page.locator('.mm-words').first().locator('.mm-w').count() <= 12, 'mots : douze cartes au plus d\'emblée');
+        const u = await page.$$eval('.mm-sel option', o => o.map(x => x.value)); await page.selectOption('.mm-sel select', u[1]);
+        check(await page.inputValue('.mm-sel select') === u[1] && await page.locator('.mm-w').count() > 0, 'mots : changement de thème');
+      }
+    }
+    await open('phrases');
+    if (device !== 'pc') {
+      await page.locator('.mm-acc > summary').nth(1).click(); await page.waitForTimeout(80); await shot('fiche');
+      await page.locator('.mm-acc > summary').nth(3).click(); await page.waitForTimeout(80);
+      check(await page.locator('.mm-acc[open]').count() === 1, 'un seul volet ouvert à la fois');
+    } else await page.locator('.mm-two .mm-it').nth(1).click();
+    const keep = page.locator(device === 'pc' ? '.mm-sheet [data-act=mm-keep]' : '.mm-acc[open] [data-act=mm-keep]');
+    await keep.click(); await open('gardees');
+    check(await page.locator('.mm [data-act=mm-keep].on').count() === 1, 'fiche gardée retrouvée');
+    await page.reload(); await ready(); check(await page.evaluate(() => location.hash) === '#memo/gardees' && await page.locator('.mm [data-act=mm-keep].on').count() === 1, 'lien direct et fiche gardée après rechargement');
+    await open('lecons'); check(await page.locator('.mm-acc').count() >= 4 && await page.locator('.mm-acc .mm-fold').count() > 8, 'classement par leçon conservé');
+    if (course === 'id') { await page.click('.mm-chips [data-k=B2]'); await ready(); check(await page.locator('.mm-acc').count() >= 2, 'B2 accessible par leçon'); }
+    await open(); await page.fill('#mmq', course === 'id' ? 'makan' : 'bonjour'); await page.waitForTimeout(80);
+    check(await page.locator('#mmc .mm-w').count() > 0 && await page.evaluate(() => document.activeElement.id) === 'mmq', 'recherche d\'un mot'); await shot('recherche');
+    await page.fill('#mmq', course === 'id' ? 'bukan' : 'imparfait'); await page.locator('#mmc [data-act=mm-goto]').first().click(); await ready(); await page.waitForTimeout(250);
+    check(await page.locator(device === 'pc' && course === 'id' ? '.mm-sheet' : '.mm-acc[open]').count() === 1, 'recherche d\'une règle : la fiche s\'ouvre');
+    check(await prog() === before, 'consulter le Mémo ne change ni les progrès ni les révisions');
+    check(errs.length === 0, 'aucune erreur JavaScript' + (errs[0] || ''));
+    results.push({ name, ok: true, steps });
+  } catch (e) {
+    if (!steps.length || !steps[steps.length - 1].startsWith('✗')) steps.push('✗ ' + e.message);
+    if (errs.length) steps.push('  erreurs : ' + errs.slice(0, 3).join(' | '));
+    await shot('echec'); results.push({ name, ok: false, steps });
+  } finally { await page.close(); }
+}
+
+// ONLY=memo, ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
 const ONLY = process.env.ONLY || '';
 if (!ONLY) { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
 if (!ONLY || ONLY === 'exercices') await exercices();
 if (!ONLY || ONLY === 'progression') await progression();
 if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();
 if (!ONLY || ONLY === 'pre') for (const course of ['id', 'fr']) await prePassport(course);
+if (!ONLY || ONLY === 'memo') for (const d of [...Object.keys(VIEWPORTS), 1]) await Promise.all(d === 1 ? [memo('id', 'telephone', 1), memo('fr', 'telephone', 2)] : [memo('id', d), memo('fr', d)]);
 if (!ONLY || ONLY === 'carte') for (const course of ['id', 'fr']) for (const device of ['telephone', 'pc']) await carte(course, device);
 await browser.close(); server.close();
 

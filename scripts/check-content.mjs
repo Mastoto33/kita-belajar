@@ -137,6 +137,28 @@ for (const lang of ['id', 'fr']) {
       const orphan = Object.entries(LS).filter(([id, L]) => ['A1', 'A2'].includes(L.level) && !taught.has(id)).map(([id]) => id);
       if (orphan.length) warn('points ' + lang, orphan.length + ' leçon(s) A1-A2 sans point de langue : ' + orphan.join(', '));
       total['pts' + lang] = PTS.length;
+      // Page Mémo (courses/<langue>/memo.js) : chaque point rangé dans un seul thème, chaque renvoi vers une note ou une étape qui existe
+      {
+        const mf = 'courses/' + lang + '/memo.js', w = 'mémo ' + lang;
+        vm.runInContext(fs.readFileSync(path.join(ROOT, mf), 'utf8'), ctx, { filename: mf });
+        const M = ctx.window.MEMO[lang], all = M.themes.flatMap(t => t[3]), short = PTS.map(p => p.id.slice(lang.length + 1));
+        for (const s of short) if (all.filter(x => x === s).length !== 1) err(w, 'point « ' + s + ' » rangé ' + all.filter(x => x === s).length + ' fois (attendu 1)');
+        for (const s of [...all, ...Object.keys(M.refs), ...Object.keys(M.duo || {})]) if (!short.includes(s)) err(w, 'point inconnu « ' + s + ' »');
+        for (const s of short) { if (!M.refs[s]) err(w, 'aucun renvoi pour « ' + s + ' »'); if (!str(M.hint[s])) err(w, 'aucun exemple pour « ' + s + ' »'); }
+        for (const [s, r] of Object.entries(M.refs)) for (const part of r.split(';')) {
+          const [id, ix] = part.split(':'), L = LS[id];
+          if (!L) { err(w, s + ' : leçon ' + id + ' introuvable'); continue; }
+          for (const i of ix.split(',')) {
+            const ok = i === 'w' ? (L.words || []).length : L.kind === 'gram' ? (L.steps || [])[+i] : i[0] === 'm' ? (L.more || []).filter(x => x.t)[+i.slice(1)] : (L.notes || [])[+i];
+            if (!ok) err(w, s + ' : ' + id + ':' + i + ' n\'existe pas');
+          }
+        }
+        for (const a of M.affix || []) for (const e of a[2]) {
+          const built = e[0].split(' ').filter(b => b[0] !== '-').map(b => b.replace('+', '')).join(a[0] === 'mot × 2' ? '-' : '').replace(/-an$/, 'an');
+          if (built !== e[1]) err(w, 'affixe ' + a[0] + ' : ' + built + ' ≠ ' + e[1]);
+        }
+        for (const a of M.affix || []) for (const s of a[3]) if (!short.includes(s)) err(w, 'affixe ' + a[0] + ' : point inconnu ' + s);
+      }
     }
   }
 }
