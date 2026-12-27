@@ -79,3 +79,59 @@
 .vnext .hdots i{border-color:var(--line);background:transparent}
 .vnext .hdots i.d{background:var(--accent);border-color:var(--accent)}
 .vnext .hdots i.c{border-color:var(--accent);background:var(--accent-soft)}
+/* Mon voyage : carte du trajet + étape ouverte */
+.vmap{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(28,27,31,.06);animation:sxrise .4s ease-out both}
+.vmhead{display:flex;align-items:baseline;gap:8px;padding:14px 18px 10px}
+.vmhead b{font-family:Outfit,Inter,sans-serif;font-size:22px;margin-left:auto}
+.vstage{--sea:#A9D3D2;--shade:#5E9FA0;background:var(--sea);position:relative}
+.vmapsvg{display:block;width:100%;height:auto}
+.vmapsvg .mshade{fill:var(--shade)}
+.vmapsvg .pv{fill:color-mix(in srgb,#F6ECDF 70%,var(--c));stroke:#FBF8F3;stroke-width:.8;vector-effect:non-scaling-stroke}
+.vmapsvg .pv.lit{fill:color-mix(in srgb,#fff var(--t,0%),var(--c))}
+.vmapsvg .vrt{fill:none;stroke:#fff;stroke-linecap:round;opacity:.85}
+.vmapsvg .vrt.on{stroke:#1C1B1F;opacity:1}
+.vpin{cursor:pointer}
+.vpin circle{fill:#fff;stroke:#1C1B1F;stroke-width:2;vector-effect:non-scaling-stroke}
+.vpin.done circle{fill:#1C1B1F}
+.vpin.cur circle:not(.pulse){fill:var(--accent);stroke:#fff}
+.vpin .pulse{fill:var(--accent);stroke:none!important;opacity:.35;transform-box:fill-box;transform-origin:center;animation:vpulse 1.8s ease-out infinite}
+.vpin.sel circle:not(.pulse){stroke-width:3.5}
+.vpin .ck{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.vpin .n{fill:#1C1B1F;text-anchor:middle;font-weight:700;font-family:Inter,sans-serif}
+.vpin.cur .n{fill:#fff}
+.vpin .lb{text-anchor:middle;font-weight:700;font-family:Outfit,Inter,sans-serif;fill:#1C1B1F;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.vpin.lock .lb{fill:#5c5a60}
+@keyframes vpulse{from{transform:scale(.6);opacity:.5}to{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vpin .pulse{animation:none}}
+.vpan{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 18px 18px;border-top:4px solid var(--c)}
+.vpart{border-radius:16px;overflow:hidden;background:color-mix(in srgb,#fff 70%,var(--c));align-self:start;aspect-ratio:1}
+.vpart svg{display:block;width:100%;height:100%}
+.vpt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vpt h2{margin:0;font-family:Outfit,Inter,sans-serif;font-size:24px}
+.vpt p{margin:0}
+.vpt .vprog{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vpt .hdots i{border-color:var(--line);background:transparent}.vpt .hdots i.d{background:var(--accent);border-color:var(--accent)}.vpt .hdots i.c{border-color:var(--accent);background:var(--accent-soft)}
+.vnext2{display:flex;flex-direction:column;gap:2px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:4px}
+.vnext2 b{font-size:16px;line-height:1.3}
+.vpt .vgo{padding:13px;font-size:16px;border-radius:14px;margin-top:4px}
+.vpt .linkbtn{align-self:flex-start;margin-top:2px}
+[data-dev=tel] .vpan{grid-template-columns:1fr}
+[data-dev=tel] .vpart{aspect-ratio:16/7}
+.vpin.part circle{fill:#E9E4DC}
+.vhome .vpan{border-top:0;border-left:5px solid var(--c)}
+.vhow{background:var(--sand,#F3EADB);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
+.vhow p{margin:0;color:var(--ink,#1C1B1F)}
+.vstart{background:var(--card);border:2px solid var(--accent);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.vstart h2{margin:0;font-family:Outfit,Inter,sans-serif;font-size:21px}
+.vsch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[data-dev=tel] .vsch{grid-template-columns:1fr}
+.vsc{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;color:inherit}
+.vsc:hover{border-color:var(--accent)}
+.vsc b{font-size:16px}
+.vtile{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.vtile .vstage{border-radius:12px;overflow:hidden;display:block;margin:4px 0}
+.vtile b{font-family:Outfit,Inter,sans-serif;font-size:22px}
+.vtile .vpin{cursor:inherit}
+.trip{display:flex;flex-direction:column;gap:14px;max-width:960px}
+.trip h1{margin:0}
+.vmapsvg .pv,.vmapsvg .mshade,.vmapsvg .vrt,.vpin .lb{pointer-events:none}
