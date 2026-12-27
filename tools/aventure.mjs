@@ -179,8 +179,10 @@ async function scenario(course, device) {
     await page.click('.adv-msheet [data-act=av-msgx]');
     // Carnet
     await page.evaluate(() => { location.hash = 'me'; }); await page.waitForTimeout(500);
-    check(await page.locator('.adv-cc').count() >= 3 && await page.locator('.adv-map').count() === 1, 'Carnet : carte du voyage, dictionnaire, amis, journal');
-    check(await page.locator('.adv-stops li.done').count() === 1 && await page.locator('.adv-stops li.soon').count() >= 4, 'carte : ville terminée, villes à débloquer');
+    check(await page.locator('.adv-cc').count() >= 3 && await page.locator('.adv-mapc .vtile').count() === 1, 'Carnet : rappel du trajet (vers Mon trajet), dictionnaire, amis, journal');
+    await page.evaluate(() => { location.hash = '#trip'; }); await page.waitForTimeout(500);
+    check(await page.locator('.trip .vpin.cur').count() === 1 && await page.locator('.trip .vpin.lock').count() >= 4, 'Mon trajet : étape en cours, villes à débloquer');
+    await page.goBack(); await page.waitForTimeout(400);
     await shot('07-carnet');
     await page.evaluate(() => { location.hash = 'friends'; }); await page.waitForTimeout(500);
     check(await page.locator('.adv-fcard').count() >= 2 && await page.locator('.adv-mem li').count() >= 2, 'Amis : portraits, présentation, souvenirs communs');
