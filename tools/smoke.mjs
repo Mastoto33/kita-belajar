@@ -576,11 +576,13 @@ async function memo(course, device, ui = 0) {
   const ready = () => page.waitForFunction(() => document.querySelector('.mm') && !document.querySelector('.mm [role=status]'));
   const open = async id => { await page.evaluate(id => KB.go(id ? { v: 'memo', id } : 'memo'), id); await ready(); };
   try {
-    await page.goto(BASE + '/index.html'); await page.waitForTimeout(600);
-    await page.click('[data-act=uilang] >> nth=' + ui); await page.waitForTimeout(250);
-    await page.click('[data-act=guest]'); await page.waitForTimeout(200);
-    await page.fill('#wname', 'Test'); await page.click(`[data-act=wcourse][data-c=${course}]`); await page.waitForTimeout(200);
-    await page.click('[data-act=wgo]'); await page.waitForTimeout(500);
+    await page.goto(BASE + '/index.html');
+    await page.click('[data-act=uilang] >> nth=' + ui);
+    await page.click('[data-act=guest]');
+    await page.fill('#wname', 'Test'); await page.click(`[data-act=wcourse][data-c=${course}]`);
+    await page.click('[data-act=wgo]');
+    // état réel plutôt qu'un délai fixe : le cours est chargé et l'accueil affiché (machine de CI plus lente)
+    await page.waitForFunction(c => window.KB && KB.P && KB.C && KB.C.code === c && window.MEMO && window.POINTS && POINTS[c] && document.querySelector('[data-act=tab][data-v=memo]'), course);
     const prog = () => page.evaluate(() => JSON.stringify([KB.P.L, KB.P.srs, KB.P.xp]));
     const before = await prog();
     await open(); await shot('00-accueil');
@@ -644,7 +646,7 @@ if (!ONLY || ONLY === 'exercices') await exercices();
 if (!ONLY || ONLY === 'progression') await progression();
 if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();
 if (!ONLY || ONLY === 'pre') for (const course of ['id', 'fr']) await prePassport(course);
-if (!ONLY || ONLY === 'memo') await Promise.all([...['id', 'fr'].flatMap(c => Object.keys(VIEWPORTS).map(d => memo(c, d))), memo('id', 'telephone', 1), memo('fr', 'telephone', 2)]);
+if (!ONLY || ONLY === 'memo') for (const d of [...Object.keys(VIEWPORTS), 1]) await Promise.all(d === 1 ? [memo('id', 'telephone', 1), memo('fr', 'telephone', 2)] : [memo('id', d), memo('fr', d)]);
 if (!ONLY || ONLY === 'carte') for (const course of ['id', 'fr']) for (const device of ['telephone', 'pc']) await carte(course, device);
 await browser.close(); server.close();
 
