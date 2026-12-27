@@ -829,6 +829,8 @@ function mapLegend() {
 }
 g.advMapCard = function () {
   if (!g.advOn() || !RT[K.C.code]) return ""; decor();
+  /* le trajet a sa page (Mon voyage › Mon trajet) : ici, un simple rappel cliquable */
+  const vt = K.voyageTile && K.voyageTile(); if (vt) return '<section class="card plain adv-cc adv-mapc notr">' + vt + '</section>';
   return '<section class="card plain adv-cc adv-mapc notr"><div class="row between"><h3>' + ik("map") + ' ' + esc(X("Mon voyage", "My journey", "Perjalananku")) + '</h3><button class="linkbtn small" data-act="tab" data-v="journal">' + esc(X("Journal", "Journal", "Jurnal")) + ' →</button></div>' + '<p class="small muted">' + esc(X("La carte de ton histoire, ville après ville. La carte du pays est dans Découvrir.", "The map of your story, city by city. The country map is in Discover.", "Peta ceritamu, kota demi kota. Peta negara ada di Jelajah.")) + '</p>' + mapSvg() + mapLegend() + '</section>';
 };
 /* ---------- Dictionnaire à collectionner : chaque mot garde le lieu où il a été appris ---------- */
