@@ -740,10 +740,13 @@ function mapSvg(o){o=o||{};const vb=o.vb||[0,0,GEO.w,GEO.h],c=GEO.p.reduce((m,p)
     s+='<path class="route" d="'+d+'"/>'+pts.map(p=>'<circle class="stop" cx="'+p[0]+'" cy="'+p[1]+'" r="1.6"/>').join("");}
   if(o.sel&&c[o.sel])s+='<circle class="pin" cx="'+c[o.sel][0]+'" cy="'+c[o.sel][1]+'" r="2.2"/>';
   return s+'</svg>';}
-/* carte de Découvrir : une zone (île ou groupe de régions) par groupe ; marron au repos, sa couleur au survol ou quand elle est ouverte (index.html, .ig) */
+/* carte de Découvrir : une zone (île ou groupe de régions) par groupe et par couleur ; survolée ou ouverte, elle ressort, les autres pâlissent (index.html, .ig) */
 function mapZones(o){const g=GEO.p.reduce((m,p)=>(m[p.k]=p,m),{});
   return ((window.SCENES||{}).deco||"")+'<path class="mshade" aria-hidden="true" transform="translate(0 2.4)" d="'+GEO.p.map(p=>p.d).join("")+'"/>'+ISLANDS.map(i=>'<g class="ig'+(MAPZ===i[0]?" on":"")+'" data-z="'+i[0]+'" style="--c:'+zoneCol(i[0])+'">'+i[2].filter(k=>g[k]).map((k,j)=>{const n=(PROV[k]||{}).n||k;
     return '<path class="pv'+(o.sel===k?" sel":"")+(o.been.includes(k)?" been":"")+(o.earned.includes(k)?" earned":"")+'" d="'+g[k].d+'" style="--t:'+[0,16,30][j%3]+'%" data-act="prov" data-k="'+k+'" tabindex="0" role="button" aria-label="'+esc(n)+'"></path>';}).join("")+'</g>').join("");}
+/* région précédente et suivante, dans l'ordre des zones */
+function regNav(k){const L=ISLANDS.flatMap(i=>i[2]).filter(x=>PROV[x]),n=L.indexOf(k),b=(x,d)=>'<button class="rnb'+(d>0?" nx":"")+'" data-act="openprov" data-k="'+x+'" style="--c:'+zoneCol(ISLOF(x)[0])+'">'+regScene(x)+'<span><small>'+esc(d>0?pTxt("Région suivante","Next region","Daerah berikutnya"):pTxt("Région précédente","Previous region","Daerah sebelumnya"))+'</small><b>'+esc(PROV[x].n)+'</b></span></button>';
+  return '<nav class="rnav notr" aria-label="'+esc(pTxt("Autres régions","Other regions","Daerah lain"))+'">'+b(L[(n-1+L.length)%L.length],-1)+b(L[(n+1)%L.length],1)+'</nav>';}
 const zoneCol=z=>((window.SCENES||{}).col||{})[z]||"var(--accent)";
 /* scène vectorielle d'une région ou d'une zone (countries/<pays>/scenes.js) ; fb = repli si le pays n'en a pas */
 function regScene(k,cls,fb){const S=window.SCENES,a=S&&S.art[S.of[k]||S.isl[k]];return a?KBSCN.svg(a,cls):(fb||"");}
@@ -767,6 +770,14 @@ function provCard(k,big){const p=PROV[k],isl=ISLOF(k);
   return '<button class="pcard'+(big?" big":"")+'" data-act="openprov" data-k="'+k+'">'+(window.SCENES?'<span class="pcs">'+regScene(k)+'</span>':wimg(MED().prov[k],"pc"+(big?" big":""),p.vig?vig(p.vig,"pv-vig"):(big?'<span class="cat-ph">'+mapSvg({vb:vbFor([k],.6),sel:k,inert:true,seen:false,cls:"mini"})+'</span>':'<span class="pmono">'+esc(p.n.replace(/^(DKI|DI) /,"").slice(0,2))+'</span>')))+
     '<span class="t"><span class="eyebrow">'+esc(isl[1])+'</span><b>'+esc(p.n)+'</b><span class="small muted">'+esc("Capitale : "+p.cap)+'</span></span>'+(provSeen(k)?'<span class="seen-dot fav" title="Dans mes favoris">'+HEART+'</span>':'<span class="go">→</span>')+'</button>';}
 
+/* Nouvelle version publiée : si rien n'a encore été touché, la page se recharge seule ; sinon un bouton le propose (jamais en pleine leçon sans accord). */
+let SWACT=false;["pointerdown","keydown"].forEach(e=>addEventListener(e,()=>{SWACT=true;},{once:true,capture:true}));
+function swUpdate(reg){const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||done)return;done=true;if(SWACT)swBar();else location.reload();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{});});}
+function swBar(){if($("#upd"))return;const d=document.createElement("div");d.id="upd";d.className="updbar notr";d.setAttribute("role","status");
+  d.innerHTML='<span>'+esc(pTxt("Une nouvelle version est prête.","A new version is ready.","Versi baru sudah siap."))+'</span><button class="btn sm primary" type="button">'+esc(pTxt("Mettre à jour","Update","Perbarui"))+'</button>';
+  d.querySelector("button").addEventListener("click",()=>location.reload());document.body.appendChild(d);}
 /* ---------- La carte : on se déplace librement (glisser, molette, pincer). Une zone touchée s'ouvre en grand,
    une région touchée ouvre sa fenêtre : à droite de la carte sur ordinateur, feuille en bas d'écran sur téléphone. ---------- */
 function jelajah(){
@@ -775,9 +786,8 @@ function jelajah(){
    '<div class="mapstage'+(MAPZ==="all"?"":" foc")+'" id="mstage">'+mapSvg({id:"imap",vb:MAPVB||[0,0,GEO.w,GEO.h],isl:true,sel:MAPSEL,been,earned}).replace(/<\/svg>$/,'<g class="mlabels notr"></g></svg>')+
    '<div class="mtop"><div class="mchips" role="group" aria-label="Îles">'+[["all","Tout l'archipel"]].concat(ISLANDS.map(i=>[i[0],i[1]])).map(x=>'<button class="mchip'+(x[0]===MAPZ?" on":"")+'" data-act="isl" data-z="'+x[0]+'" aria-pressed="'+(x[0]===MAPZ)+'">'+(x[0]==="all"?"":'<i style="background:'+zoneCol(x[0])+'"></i>')+'<span>'+esc(x[1])+'</span></button>').join("")+'</div></div>'+
    '<div class="mctl" role="group" aria-label="Zoom"><button data-act="mzoom" data-d="1" aria-label="Zoomer">'+ik("plus")+'</button><button data-act="mzoom" data-d="-1" aria-label="Dézoomer">'+ik("minus")+'</button><button data-act="isl" data-z="all" aria-label="Voir tout l\'archipel">'+ik("fit")+'</button></div>'+
-   '<div class="mleg small">'+(been.length?'<span><i class="lg been"></i>Visitées</span>':"")+(earned.length?'<span class="notr"><i class="lg earned"></i>'+esc(pTxt("Étapes validées","Completed stops","Persinggahan selesai"))+'</span>':"")+'</div>'+
    '<div class="mtip notr" id="mtip" aria-hidden="true" hidden></div>'+
-   '<div class="mhint small notr" aria-hidden="true">'+esc(DEV()==="pc"?pTxt("Survole la carte, puis clique sur une région","Hover over the map, then click a region","Arahkan kursor ke peta, lalu klik satu wilayah"):pTxt("Touche une zone, puis une région","Tap an area, then a region","Sentuh satu area, lalu satu wilayah"))+'</div>'+
+   '<div class="mhint small notr" aria-hidden="true">'+esc(DEV()==="pc"?pTxt("Clique sur une région pour la découvrir","Click a region to discover it","Klik satu wilayah untuk menjelajahinya"):pTxt("Touche une zone, puis une région","Tap an area, then a region","Sentuh satu area, lalu satu wilayah"))+'</div>'+
    '<div class="mpop" id="mpop" hidden></div></div>'+
    '<div id="mlist" class="mlist">'+mapList()+'</div>'+
    '<section class="kb-map-pass notr"><div><b>'+esc(pTxt("Ton voyage d’apprentissage","Your learning journey","Perjalanan belajarmu"))+'</b><p class="small muted">'+esc(pTxt("Les contours verts signalent les régions associées à des unités terminées. Toutes les régions restent à découvrir librement.","Green outlines mark regions linked to completed units. Explore all regions freely.","Garis hijau menandai wilayah terkait unit selesai. Semua wilayah bebas dijelajahi."))+'</p></div><button class="btn sm" data-act="tab" data-v="me">'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+' →</button></section>'+
@@ -833,10 +843,11 @@ function mapPop(){const m=$("#imap");if(!m)return;const k=MAPSEL,p=k&&PROV[k];
   const el=m.querySelector('.pv[data-k="'+k+'"]'),i=ISLOF(k),gc=gateCities(k).find(c=>c.n===p.cap),w=(p.phrases||[])[0];if(el)el.classList.add("sel");
   if(mPhone()){pp=document.createElement("div");pp.id="msheet";pp.className="mpop msheet";document.body.appendChild(pp);}
   pp.style.setProperty("--c",zoneCol(i[0]));pp.setAttribute("role","dialog");pp.setAttribute("aria-label",p.n);
-  pp.innerHTML='<div class="mps">'+regScene(k)+'<button class="mpx" data-act="mpclose" aria-label="Fermer">'+ik("cross")+'</button></div><div class="mpb"><span class="eyebrow">'+esc(i[1])+(isBeen("p:"+k)?' · visitée':"")+'</span><h3>'+esc(p.n)+'</h3>'+
-   (p.pop?'<p class="small muted">'+esc(p.pop)+' hab.</p>':"")+(p.lead?'<p class="small clamp3">'+esc(p.lead)+'</p>':"")+
+  pp.innerHTML='<div class="mps">'+regScene(k)+'<button class="mpx" data-act="mpclose" aria-label="Fermer">'+ik("cross")+'</button></div><div class="mpb"><span class="eyebrow">'+esc(i[1])+(isBeen("p:"+k)?' · visitée':"")+'</span><div class="mph"><h3>'+esc(p.n)+'</h3>'+(p.pop?'<span class="small muted">'+esc(p.pop)+' hab.</span>':"")+'</div>'+
+   (p.lead?'<p class="small clamp3">'+esc(p.lead)+'</p>':"")+
    (w?'<p class="mpw"><b class="notr" lang="'+C.lang+'">'+esc(w[0])+'</b>'+(w[1]!==w[0]?'<span class="small">'+esc(w[1])+'</span>':"")+'</p>':"")+
-   '<button class="btn primary" data-act="openprov" data-k="'+k+'">Voir la région →</button>'+
+   (p.places&&p.places.length?'<p class="small mpl notr"><b>'+esc(pTxt("À voir","To see","Dikunjungi"))+'</b> '+esc(p.places.slice(0,3).map(x=>x[0]).join(" · "))+'</p>':"")+
+   '<button class="btn primary" data-act="openprov" data-k="'+k+'">'+esc(pTxt("Découvrir ","Discover ","Jelajahi "))+'<span class="notr">'+esc(p.n)+'</span> →</button>'+
    (gc?'<button class="btn" data-act="city" data-id="'+gc.id+'">'+ik("flag")+' <span>Capitale : '+esc(p.cap)+'</span></button>':'<p class="small muted">Capitale : '+esc(p.cap)+'</p>')+
    '<div class="mpbtns">'+beenBtn("p:"+k,"sm")+favBtn("p:"+k)+'</div></div>';
   pp.hidden=false;pp.classList.add("in");}
@@ -895,7 +906,7 @@ function provView(){
   const k=ROUTE.id,p=PROV[k],isl=ISLOF(k);if(!p)return go("map");if(P&&!P.seenProv){P.seenProv=1;save();}
   const cc=gateCities(k).find(c=>c.n===p.cap);
   let h=sheetHero(k,{eye:isl[1]+(p.since?" · "+pTxt("depuis","since","sejak")+" "+p.since:""),t:p.n,sub:p.lead,
-    btn:'<div class="row">'+(cc?'<button class="btn primary" data-act="city" data-id="'+cc.id+'">'+ik("flag")+' <span>Capitale : '+esc(p.cap)+'</span></button>':"")+'<button class="btn" data-act="onmap" data-k="'+k+'">'+ik("map")+' <span class="notr">'+esc(pTxt("Voir sur la carte","See on the map","Lihat di peta"))+'</span></button></div>'})+favBar("p:"+k);
+    btn:'<div class="row">'+(cc?'<button class="btn primary" data-act="city" data-id="'+cc.id+'">'+ik("flag")+' <span>Capitale : '+esc(p.cap)+'</span></button>':"")+'<button class="btn" data-act="onmap" data-k="'+k+'">'+ik("map")+' <span class="notr">'+esc(pTxt("Voir sur la carte","See on the map","Lihat di peta"))+'</span></button></div>'})+favBar("p:"+k)+regNav(k);
   const stages=travelStages().filter(x=>x.k===k);
   if(stages.length)h+='<section class="card plain notr kb-prov-steps"><h3>'+esc(pTxt("Étapes de ton parcours","Your course stops","Persinggahan belajarmu"))+'</h3>'+stages.map(x=>'<div class="kb-trip-row"><span class="kb-trip-dot'+(x.done?' current':'')+'">'+(x.done?'✓':'•')+'</span><div><b>'+esc(pathUnitTitle(x.u))+'</b><small>'+x.d+'/'+x.n+' · '+esc(x.done?pTxt("Tampon obtenu","Stamp earned","Cap diperoleh"):pTxt("En apprentissage","Learning stop","Tahap belajar"))+'</small></div><button class="btn sm" data-act="openunit" data-n="'+x.u.n+'">'+esc(pTxt("Voir les cours","View lessons","Lihat pelajaran"))+' →</button></div>').join("")+'</section>';
   if(!p.lead){h+=wimg(MED().prov[k],"hero big")+idCard([["Capitale",p.cap],["Île",isl[1]]].concat(p.since?[["Création",String(p.since)]]:[]),"")+gateBlock(k)+'<div class="box empty"><h3>Fiche en préparation</h3><p class="muted">On remplit d\'abord Java, province par province. Capitale : <b>'+esc(p.cap)+'</b>.</p><button class="btn" data-act="tab" data-v="carte">Retour à la carte</button></div>';
@@ -3447,7 +3458,7 @@ async function boot(){
   if(P){try{await loadCourse(P.course);}catch(e){P=null;}}
   ROUTE=parseHash();render();
   syncInit();
-  if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").then(swUpdate).catch(()=>{});
 }
 /* Aventure (engine/aventure.js) : on lui transmet l'état et les fonctions dont elle a besoin. */
 if(window.KBADV&&KBADV.make)KBADV.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},set ROUTE(v){ROUTE=v;},get LESSONS(){return LESSONS;},
