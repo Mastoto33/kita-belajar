@@ -304,7 +304,7 @@ function migrateProfile(p,code,map){
 async function loadCourse(code){
   const c=COURSES[code];
   /* leçons Jalan en anglais quand l'interface est en anglais (courses/id/dist/en/, générées depuis courses/id/en/*.json) */
-  const ll=code==="id"&&UIL==="en"?"en":code==="fr"&&UIL==="id"?"id":"fr";
+  const ll=code==="id"&&UIL==="en"?"en":code==="fr"&&UIL==="id"?"id":code==="fr"&&UIL==="fr"?"ff":"fr";
   if(c.L&&c.LL&&c.LL!==ll){location.reload();return;}
   if(!c.L){
     window.LESSONS={};window.TESTS={};c.LL=ll;
@@ -313,6 +313,7 @@ async function loadCourse(code){
     for(const f of c.files)await loadScript(ll==="en"?f.replace("courses/id/dist/","courses/id/dist/en/").replace("courses/id/placement.js","courses/id/dist/en/placement.js"):f);
     c.L=window.LESSONS;c.T=window.TESTS||{};
     if(code==="fr"&&ll==="id")applyFrIdUnit(c.L);
+    if(code==="fr"&&ll==="ff")applyFrFr(c.L);
     installPreCourse(c);
     buildCourse(c);
   }
@@ -348,6 +349,28 @@ function applyFrIdUnit(lessons){
     if(valid&&edits.length){for(const [obj,key,target] of edits)obj[key]=target;L.kbId=true;}
   }
 }
+/* cours de français en interface française : explications en français (courses/fr/local-fr-uNNN.js, window.KB_FR_FR,
+   même format que KB_FR_ID). Une leçon traduite perd aussi ce qui ne sert qu'aux anglophones : colonne « English » des
+   tableaux, traduction anglaise des répliques, guide de prononciation à l'anglaise. */
+const FRTY={Grammar:"Grammaire",Vocabulary:"Vocabulaire",Mission:"Mission"};
+function applyFrFr(lessons){
+  for(const [id,entries] of Object.entries(window.KB_FR_FR||{})){
+    const L=lessons[id];if(!L||L.kbFr||L.stub)continue;
+    const edits=[];let valid=true;
+    for(const [path,source,target] of entries){
+      const obj=path.slice(0,-1).reduce((x,k)=>x?.[k],L),key=path[path.length-1];
+      if(!obj||obj[key]!==source){valid=false;break;}
+      edits.push([obj,key,target]);
+    }
+    if(!valid||!edits.length)continue;
+    for(const [obj,key,target] of edits)obj[key]=target;
+    (L.words||[]).forEach(w=>{w[3]="";});
+    if(L.story)(L.story.lines||[]).forEach(l=>{l[2]="";});
+    (L.steps||[]).forEach(st=>{if(!st.table)return;const h=st.table[0],ks=h.map((x,j)=>x==="English"||x==="On prononce"?j:-1).filter(j=>j>=0);if(ks.length)st.table=st.table.map(r=>r.filter((_,j)=>!ks.includes(j)));});
+    if(L.sub)L.sub=L.sub.replace(/^(Grammar|Vocabulary|Mission) · .*? · (\d+) min$/,(m,ty,mn)=>FRTY[ty]+" · "+L.en+" · "+mn+" min");
+    L.kbFr=true;
+  }
+}
 const UNITLOAD={};
 function installPreCourse(c){
   const ids=window.KBPED.pre[c.code]||[],n=c.code==="fr"?2001:1001;
@@ -363,6 +386,7 @@ function applyPedagogy(lessons){
 function loadUnit(u){if(!C||!C.lazy)return Promise.resolve();const course=C;
   return UNITLOAD[u]||(UNITLOAD[u]=loadScript(course.lazy+u+".js").then(()=>{
     if(course.code==="fr"&&course.LL==="id")applyFrIdUnit(course.L);
+    if(course.code==="fr"&&course.LL==="ff")applyFrFr(course.L);
     applyPedagogy(course.L);
   }).catch(e=>{delete UNITLOAD[u];throw e;}));
 }
@@ -2363,21 +2387,22 @@ function gTable(tb){if(!tb||!tb.length)return "";const sc=Math.max(0,tb[0].findI
   return '<div class="gtw"><table class="gtab"><thead><tr>'+tb[0].map(c=>'<th>'+hf(c)+'</th>').join("")+'<th aria-hidden="true"></th></tr></thead><tbody>'+
     tb.slice(1).map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0?'<b>'+hf(c)+'</b>':hf(c))+'</td>').join("")+'<td class="gsay"><button class="say" data-act="say" data-t="'+esc(say(r[sc]))+'" aria-label="Écouter">'+ik("spk")+'</button></td></tr>').join("")+'</tbody></table></div>';}
 /* interface anglaise : les libellés de la leçon passent en anglais (le contenu français reste en français) */
+const GIFR={"Objectif · Goal":"Objectif","Je sais… · I can…":"Je sais…"};
 const GIEN={"À noter":"Note","Attention":"Watch out","Prononciation":"Pronunciation","Étape":"Step","L'histoire":"The story","Bilan":"Check","Relis les étapes, puis refais le bilan.":"Read the steps again, then retake the check.","Refaire le bilan":"Retake the check","Objectif · Goal":"Goal","Les mots de la leçon":"The lesson's words","Je sais… · I can…":"I can…","Exercice":"Exercise","Dans cette leçon":"In this lesson","Compréhension":"Comprehension","Bravo ! Les erreurs reviendront dans Réviser. Appuie sur Terminer.":"Well done! Your mistakes will come back in Review. Tap Finish."," · Pas encore":" · Not yet"," · Leçon validée":" · Lesson passed"," questions, ":" questions, "," pour valider":" to pass"};
 const DAYS=()=>UIL==="en"?["M","T","W","T","F","S","S"]:UIL==="id"?["S","S","R","K","J","S","M"]:t.days;
 function gNote(n){if(!n)return "";const ty=/attention/i.test(n[0])?"warn":/pronon/i.test(n[0])?"pron":"info";return '<div class="gnote '+ty+'"><b>'+hf(UIL==="en"&&GIEN[n[0]]?GIEN[n[0]]:n[0])+'</b> '+hf(n[1])+'</div>';}
 function gram(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),ST=gSteps(L),ns=L.steps.length,u=unitOfItem(id);
   if(!st.seen.includes(st.step))st.seen.push(st.step);
-  const I=(fr,id)=>L.kbId?id:UIL==="en"&&GIEN[fr]!=null?GIEN[fr]:fr,ped=window.KBPED.lessons[L.id];
+  const I=(fr,id)=>L.kbId?id:UIL==="en"&&GIEN[fr]!=null?GIEN[fr]:UIL==="fr"&&GIFR[fr]?GIFR[fr]:fr,ped=window.KBPED.lessons[L.id];
   let b="";
   if(st.step===0){
-    b='<span class="eyebrow">'+esc(I(GTY[L.type]||"",({g:"Tata bahasa",v:"Kosakata",m:"Misi"})[L.type]||""))+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(dnum(L)+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
+    b='<span class="eyebrow">'+esc(I(GTY[L.type]||"",({g:"Tata bahasa",v:"Kosakata",m:"Misi"})[L.type]||""))+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(dnum(L)+" · "+L.title)+'</h2><p class="muted">'+(L.kbFr&&L.en===L.title?'':esc(L.en)+' · ')+'≈ '+L.min+' min</p>'+
       (ped?pedGoal(ped)+pedRule(ped):'<div class="gobj"><span class="eyebrow">'+I("Objectif · Goal","Tujuan belajar")+'</span><p>'+hf(L.goal)+'</p></div>')+
-      (ped?'<details class="kbped-reference notr"><summary>'+esc(pTxt("Plan et vocabulaire de référence","Lesson plan and reference vocabulary","Rencana dan kosakata pelajaran"))+'</summary>':'')+'<h3>'+I("Dans cette leçon","Dalam pelajaran ini")+'</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b><span class="muted small"> · '+hf(s.en)+'</span></li>').join("")+(L.story?'<li><b>'+I("L'histoire","Dialog")+'</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>'+I("Bilan","Evaluasi")+'</b><span class="muted small"> · '+(L.bilan||[]).length+I(" questions, "," soal, ")+gNeed(L)+I(" pour valider"," benar untuk lulus")+'</span></li></ol>'+
-      (L.words&&L.words.length?'<h3>'+I("Les mots de la leçon","Kosakata pelajaran")+'</h3>'+(L.kbId?'<p class="small muted">Dengarkan audio; panduan pelafalan hanya perkiraan.</p>':"")+gTable([L.kbId?["Bahasa Prancis","Bahasa Indonesia","Perkiraan pelafalan"]:(UIL==="en"?["French","English","Say it"]:["Français","Anglais","On prononce"])].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"")+(ped?"</details>":"");}
+      (ped?'<details class="kbped-reference notr"><summary>'+esc(pTxt("Plan et vocabulaire de référence","Lesson plan and reference vocabulary","Rencana dan kosakata pelajaran"))+'</summary>':'')+'<h3>'+I("Dans cette leçon","Dalam pelajaran ini")+'</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b>'+(L.kbFr&&s.en===s.t?'':'<span class="muted small"> · '+hf(s.en)+'</span>')+'</li>').join("")+(L.story?'<li><b>'+I("L'histoire","Dialog")+'</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>'+I("Bilan","Evaluasi")+'</b><span class="muted small"> · '+(L.bilan||[]).length+I(" questions, "," soal, ")+gNeed(L)+I(" pour valider"," benar untuk lulus")+'</span></li></ol>'+
+      (L.words&&L.words.length?'<h3>'+I("Les mots de la leçon","Kosakata pelajaran")+'</h3>'+(L.kbId?'<p class="small muted">Dengarkan audio; panduan pelafalan hanya perkiraan.</p>':"")+gTable(L.kbFr?[["Mot","Sens"]].concat(L.words.map(w=>[w[1],w[2]])):[L.kbId?["Bahasa Prancis","Bahasa Indonesia","Perkiraan pelafalan"]:(UIL==="en"?["French","English","Say it"]:["Français","Anglais","On prononce"])].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"")+(ped?"</details>":"");}
   else if(st.step<=ns){const i=st.step-1,s=L.steps[i],ex=s.ex;
-    b='<span class="eyebrow">'+I("Étape","Tahap")+' '+(i+1)+' / '+ns+'</span><h2>'+hf(s.t)+'</h2><p class="muted small">'+hf(s.en)+'</p>'+
+    b='<span class="eyebrow">'+I("Étape","Tahap")+' '+(i+1)+' / '+ns+'</span><h2>'+hf(s.t)+'</h2>'+(L.kbFr&&s.en===s.t?'':'<p class="muted small">'+hf(s.en)+'</p>')+
       (s.rule?'<div class="grule">'+hf(s.rule)+'</div>':"")+gTable(s.table)+(s.note?(Array.isArray(s.note[0])?s.note:[s.note]).map(gNote).join(""):"")+
       (ex?'<h3 class="gex">'+I("Exercice","Latihan")+' '+(i+1)+' · '+hf(ex[0])+'</h3><p class="small muted">'+hf(ex[1])+'</p>'+qFlow("x"+i):"");}
   else if(L.story&&st.step===ns+1){const S=L.story,hideEn=st.reveal.hideEn;
@@ -2387,7 +2412,7 @@ function gram(){
         return '<div class="gl'+(me?" me":"")+'"><span class="who">'+esc(who)+'</span><div class="gb"><span class="fr">'+fr+'</span>'+(l[2]?'<span class="en'+(hideEn?" blur":"")+'">'+hf(l[2])+'</span>':"")+'</div><button class="say" data-act="say" data-t="'+esc(fr.replace(/<[^>]+>/g,""))+'" aria-label="Écouter">'+ik("spk")+'</button></div>';}).join("")+'</div>'+
       (L.comp&&L.comp.length?'<h3 class="gex">'+I("Compréhension","Pemahaman dialog")+'</h3>'+qFlow("comp"):"");}
   else{const dn=allDone(id,"bilan"),sc=firstTry(id,"bilan"),n=(L.bilan||[]).length,ok=sc>=gNeed(L);
-    b='<span class="eyebrow">'+I("Bilan","Evaluasi")+'</span><h2>'+esc(L.title)+'</h2><p class="muted">'+(L.kbId?n+" soal tanpa bantuan. Jawab "+gNeed(L)+" soal dengan benar pada percobaan pertama untuk lulus.":n+" questions sans aide. Il faut "+gNeed(L)+" bonnes réponses du premier coup pour valider la leçon. · "+n+" questions, no help: "+gNeed(L)+" right first time to pass.")+'</p>'+qFlow("bilan")+
+    b='<span class="eyebrow">'+I("Bilan","Evaluasi")+'</span><h2>'+esc(L.title)+'</h2><p class="muted">'+(L.kbId?n+" soal tanpa bantuan. Jawab "+gNeed(L)+" soal dengan benar pada percobaan pertama untuk lulus.":pTxt(n+" questions sans aide. Il faut "+gNeed(L)+" bonnes réponses du premier coup pour valider la leçon.",n+" questions, no help: "+gNeed(L)+" right first time to pass.",n+" soal tanpa bantuan. Jawab "+gNeed(L)+" soal dengan benar pada percobaan pertama untuk lulus."))+'</p>'+qFlow("bilan")+
       (dn?'<div class="box '+(ok?"green":"red")+' pop"><h3>'+sc+' / '+n+(ok?I(" · Leçon validée"," · Lulus"):I(" · Pas encore"," · Belum lulus"))+'</h3><p>'+(ok?I("Bravo ! Les erreurs reviendront dans Réviser. Appuie sur Terminer.","Bagus! Kesalahan akan muncul kembali di bagian Ulang. Tekan Selesai."):I("Relis les étapes, puis refais le bilan.","Baca kembali materi, lalu ulangi evaluasi."))+'</p>'+(ok?"":'<button class="btn sm" data-act="gretry">'+I("Refaire le bilan","Ulangi evaluasi")+'</button>')+'</div>':"")+
       (L.culture?'<div class="gnote info"><b>'+hf(L.culture[0])+'</b> '+hf(L.culture[1])+'</div>':"")+
       (L.cando&&L.cando.length?'<h3>'+I("Je sais… · I can…","Saya bisa…")+'</h3><ul class="cando">'+L.cando.map(c=>'<li>'+ik("check")+'<span>'+hf(c)+'</span></li>').join("")+'</ul>':"");}
@@ -2445,7 +2470,7 @@ function sxLine(who,me,tl,tr,hide,notes,say,sayW){
 function sxNoteBox(L,k){const n=(L.notes||[])[k];if(!n)return "";return '<div class="sx-note pop" role="note"><div class="sx-nh"><span class="nn">'+(k+1)+'</span><b>'+esc(n.t)+'</b><button class="linkbtn" data-act="sxnote" data-i="-1" aria-label="'+esc(pTxt("Fermer la note","Close the note","Tutup catatan"))+'">✕</button></div><div class="rich">'+n.h+'</div></div>';}
 function sxQTitle(sec){return sec==="pact"?pTxt("À toi de pratiquer","Your turn to practise","Ayo berlatih"):sec==="comp"?pTxt("As-tu compris ?","Did you understand?","Sudah paham?"):sec==="quiz"?pTxt("Quiz de la leçon","Lesson quiz","Kuis pelajaran"):sec==="bilan"?pTxt("Bilan · sans aide","Final check · no help","Evaluasi · tanpa bantuan"):pTxt("Exercice","Exercise","Latihan");}
 function seance(){
-  const id=ROUTE.id,L=LESSONS[id],st=ls(id),R=sxScreens(L),x=sxState(st,R),sc=R[x.p],N=sxNames(),ped=window.KBPED.lessons[id],F=C.code==="fr",I=(fr,idt)=>L.kbId?idt:UIL==="en"&&GIEN[fr]!=null?GIEN[fr]:fr;
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),R=sxScreens(L),x=sxState(st,R),sc=R[x.p],N=sxNames(),ped=window.KBPED.lessons[id],F=C.code==="fr",I=(fr,idt)=>L.kbId?idt:UIL==="en"&&GIEN[fr]!=null?GIEN[fr]:UIL==="fr"&&GIFR[fr]?GIFR[fr]:fr;
   $("#nav").hidden=true;
   const inS=R.filter(y=>y.s===sc.s),posIn=inS.indexOf(sc)+1;
   const segs=[0,1,2].map(s=>{const all=R.map((y,k)=>({y,k})).filter(z=>z.y.s===s),done=all.filter(z=>z.k<x.p||(z.k===x.p&&sc.k==="end")).length;return '<span class="sx-seg"><i style="width:'+Math.round(100*done/Math.max(1,all.length))+'%"></i></span>';}).join("");
