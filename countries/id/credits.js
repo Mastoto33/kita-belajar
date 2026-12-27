@@ -236,4 +236,9 @@ window.IMG={"Jakarta":{"f":"img/id/jakarta.webp","by":"Medelam","lic":"CC BY 4.0
 "Didi Kempot":{"f":"img/id/didi-kempot.webp","by":"Government of Purbalingga Regency, Indonesia","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Didi_Kempot_(cropped)_(2).jpg","ratio":0.755},
 "Denny Caknan":{"f":"img/id/denny-caknan.webp","by":"rian pratama","lic":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Denny_Caknan_Boshe_Jogja.png","ratio":1.157},
 "Pacu Jalur":{"f":"img/id/pacu-jalur.webp","by":"Anonymous Unknown author","lic":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:KITLV_A107_-_Kanorace_op_de_Inderagiri_(Batang_Koeantan)_te_Taloek,_KITLV_83168.tiff","ratio":1.288},
-"Matcha":{"f":"img/id/matcha.webp","by":"Evanhoever","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Matcha_Scoop.jpg","ratio":1.037}};
+"Matcha":{"f":"img/id/matcha.webp","by":"Evanhoever","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Matcha_Scoop.jpg","ratio":1.037},
+"Tanjungpinang":{"f":"img/id/tanjungpinang.webp","by":"a_rabin","lic":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Governors_House.jpg","ratio":1.333},
+"Banjarbaru":{"f":"img/id/banjarbaru.webp","by":"Tim WikiBanua 2.0","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Bundaran_Simpang_Empat_Banjarbaru_001.jpg","ratio":1.501},
+"Samarinda":{"f":"img/id/samarinda.webp","by":"Hendrojkson","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Aktivitas_di_Sungai_Mahakam,_Kalimantan_Timur,_dengan_masjid_di_latar_belakang.jpg","ratio":1.5},
+"Tanjung Selor":{"f":"img/id/tanjung-selor.webp","by":"Government of Bulungan Regency","lic":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Masjid_Agung_Tanjung_Selor.jpg","ratio":1.9},
+"Sofifi":{"f":"img/id/sofifi.webp","by":"A. Rabin","lic":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Sofifi.jpg","ratio":1.333}};
