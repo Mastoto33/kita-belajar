@@ -513,13 +513,66 @@ async function prePassport(course) {
   finally{await page.close();}
 }
 
-// ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
+// Carte de Découvrir : couleur au survol, fenêtre de région, fiches région et capitale, toutes les régions couvertes.
+async function carte(course, device) {
+  const name = course + ' · carte interactive · ' + device, steps = [], errs = [], tel = device === 'telephone';
+  const page = await browser.newPage({ viewport: VIEWPORTS[device], hasTouch: tel });
+  page.on('pageerror', e => errs.push(e.message));
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  const check = (ok, what) => { steps.push((ok ? '✓ ' : '✗ ') + what); if (!ok) throw new Error(what); };
+  const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${course}-${device}-carte-${n}.png`) }); };
+  const [K, Z, CAP] = course === 'id' ? ['ID-BA', 'nusa', 'Denpasar'] : ['FR-BRE', 'ouest', 'Rennes'];
+  const fill = k => page.evaluate(k => getComputedStyle(document.querySelector('#imap .pv[data-k="' + k + '"]')).fill, k);
+  /* point réellement à l'intérieur de la région, à l'écran */
+  const at = k => page.evaluate(k => { const e = document.querySelector('#imap .pv[data-k="' + k + '"]'), r = e.getBoundingClientRect();
+    const c = []; for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) c.push([Math.hypot(i - 12, j - 12), r.left + r.width * i / 24, r.top + r.height * j / 24]);
+    for (const [, x, y] of c.sort((a, b) => a[0] - b[0])) if (document.elementFromPoint(x, y) === e) return [x, y]; return null; }, k);
+  const tap = async k => { const p = await at(k); check(!!p, k + ' : visible et touchable'); if (tel) await page.touchscreen.tap(...p); else await page.mouse.click(...p); await page.waitForTimeout(1100); };
+  try {
+    await page.goto(BASE + '/index.html');
+    await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]'); await page.fill('#wname', 'Test');
+    await page.click(`[data-act=wcourse][data-c=${course}]`); await page.click('[data-act=wgo]'); await page.waitForTimeout(700);
+    await page.evaluate(() => { location.hash = 'map'; }); await page.waitForSelector('#imap .pv'); await page.waitForTimeout(700);
+    const cover = await page.evaluate(() => ({ manque: GEO.p.filter(p => !SCENES.art[SCENES.of[p.k]]).map(p => p.k), sansCapitale: GEO.p.filter(p => !CITIES.some(c => c.k === p.k && c.n === PROV[p.k].cap)).map(p => p.k), traces: document.querySelectorAll('#imap .pv').length, total: GEO.p.length }));
+    check(cover.traces === cover.total, 'toutes les régions sont sur la carte (' + cover.total + ')');
+    check(!cover.manque.length, 'chaque région a sa scène ' + cover.manque);
+    if (course === 'id') check(!cover.sansCapitale.length, 'chaque province a la fiche de sa capitale ' + cover.sansCapitale);
+    check(await page.locator('.mp, .mclu, [data-act=pins]').count() === 0, 'plus de points sur la carte');
+    await shot('1-repos');
+    const rest = await fill(K);
+    if (!tel) { const p = await at(K); await page.mouse.move(...p); await page.waitForTimeout(450); check(await fill(K) !== rest, 'la couleur apparaît au survol'); check(await page.locator('#mtip').isVisible(), 'nom de la région au survol'); await shot('2-survol');
+      await page.mouse.move(5, 5); await page.waitForTimeout(450); check(await fill(K) === rest, 'la carte redevient marron'); }
+    await tap(K);
+    if (tel) { check(await page.locator('.ig.on').getAttribute('data-z') === Z, 'premier toucher : la zone s\'ouvre'); check(await fill(K) !== rest, 'la zone ouverte prend sa couleur'); await shot('2-zone'); await tap(K); }
+    const pop = page.locator('.mpop:visible'); check(await pop.count() === 1 && await pop.locator('.scn').count() === 1, 'fenêtre de région avec sa scène');
+    await shot('3-fenetre');
+    await pop.locator('[data-act=been]').click(); await page.waitForTimeout(300);
+    check(await page.locator('#imap .pv.been').count() === 1, 'région marquée visitée depuis la fenêtre');
+    await page.locator('.mpop:visible [data-act=mpclose]').click(); await page.waitForTimeout(700); check(await page.locator('.mpop:visible').count() === 0, 'la fenêtre se ferme');
+    await tap(K); await page.locator('.mpop:visible [data-act=city]').click(); await page.waitForTimeout(600);
+    check((await page.locator('h1').innerText()) === CAP && await page.locator('.mpop').count() === 0, 'fenêtre → fiche de la capitale'); await shot('4-capitale');
+    await page.locator('.rhero [data-act=openprov]').click(); await page.waitForTimeout(600);
+    check(await page.locator('.rhero .scn').count() === 1 && await page.locator('.rhero [data-act=city]').count() === 1, 'fiche région illustrée avec sa capitale'); await shot('5-region');
+    if (course === 'id') check(await page.locator('.pinl').count() === await page.evaluate(k => MYMAP.pins.filter(x => x.k === k && !x.cat).length, K) && await page.evaluate(() => MYMAP.pins.every(x => PROV[x.k])), 'les lieux des anciens points sont dans la fiche région');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'sans débordement');
+    await page.locator('.rhero [data-act=onmap]').click(); await page.waitForTimeout(900);
+    check(await page.locator('.mpop:visible').count() === 1, 'fiche région → carte');
+    await page.evaluate(() => { location.hash = 'search'; }); await page.waitForTimeout(400);
+    check(await page.locator('.mpop').count() === 0, 'la fenêtre disparaît en quittant la carte');
+    check(!errs.length, 'aucune erreur JS : ' + errs.join('; '));
+    results.push({ name, ok: true, steps });
+  } catch (e) { steps.push('✗ ' + e.message); if (errs.length) steps.push(errs.join('; ')); await shot('echec'); results.push({ name, ok: false, steps }); }
+  finally { await page.close(); }
+}
+
+// ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
 const ONLY = process.env.ONLY || '';
 if (!ONLY) { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
 if (!ONLY || ONLY === 'exercices') await exercices();
 if (!ONLY || ONLY === 'progression') await progression();
 if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();
 if (!ONLY || ONLY === 'pre') for (const course of ['id', 'fr']) await prePassport(course);
+if (!ONLY || ONLY === 'carte') for (const course of ['id', 'fr']) for (const device of ['telephone', 'pc']) await carte(course, device);
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
