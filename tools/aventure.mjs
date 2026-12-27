@@ -111,6 +111,14 @@ async function scenario(course, device) {
     await page.click('[data-act=wgo]'); await page.waitForTimeout(900);
     check(await page.locator('.adv-resume').count() === 1, 'accueil = écran Aventure avec une seule action principale');
     check(await page.locator('[data-act=tab][data-v=home] .tlab').first().innerText() === 'Mon voyage', 'onglet « Mon voyage » (Aventure et Programme réunis)');
+    check(await page.locator('.vstart .vsc').count() === 2, 'Mon voyage : choix du départ (Pré-A1 ou A1)');
+    check(await page.locator('.vhome .vpan.cur .vgo').count() === 1 && await page.locator('.vhow').count() === 1, 'Mon voyage : étape en cours + explication du cheminement');
+    check(await page.locator('.vtile .vmapsvg').count() === 1, 'petite carte du trajet à la place du village');
+    await page.evaluate(() => { location.hash = '#trip'; }); await page.waitForTimeout(500);
+    check(await page.locator('.trip .vmapsvg .vpin').count() >= 6, 'page Mon trajet : carte et étapes');
+    await page.click('.trip .vpin >> nth=2 >> circle >> nth=-1'); await page.waitForTimeout(300);
+    check(/3/.test(await page.locator('.trip .vpan .eyebrow').first().innerText()), 'Mon trajet : une étape touchée s\'affiche');
+    await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(500);
     check(await page.locator('.adv-route li').count() >= 4, 'chapitre affiché comme un parcours de scènes');
     check(await page.locator('.adv-route li.lock').count() >= 3, 'scènes suivantes verrouillées (histoire), cours libres');
     await shot('01-aventure');

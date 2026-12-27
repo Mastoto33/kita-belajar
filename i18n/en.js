@@ -537,6 +537,7 @@ const s = {
 "Chaque leçon terminée ajoute ici ce que tu sais faire.": "Each lesson you finish adds what you can do here.",
 "Tout voir →": "See all →",
 "Mon voyage": "My journey",
+"Mon trajet": "My route",
 "Souvenirs": "Souvenirs",
 "Bientôt": "Coming soon",
 "Modifier mon personnage": "Edit my character",
