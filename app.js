@@ -274,7 +274,19 @@ const I18N_FRID={check:"Periksa",clear:"Hapus",play:"Dengarkan",answer:"Jawaban:
   step:"Tahap",question:"Pertanyaan",firstTryShort:"benar pada percobaan pertama",seeAnswers:"Lihat jawaban",hideAnswers:"Sembunyikan jawaban",
   okShort:"Benar!",cont2:"Lanjut",right:"✅ Benar! ",wrong:"❌ Belum tepat. Coba lagi!",tryAgain:"Coba lagi.",
   slow:on=>"🐢 Audio lambat: "+(on?"aktif":"nonaktif"),noAudio:"Tidak ada suara bahasa Prancis di perangkat ini.",lessonDoneToast:"🎉 Pelajaran selesai! +30 XP"};
-function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR,UIL==="id"?I18N_FRID:{});return I18N[c.ui];}
+/* interface française : tout en français (les mots indonésiens d'ambiance des boutons et titres sont remplacés) */
+const I18N_FRCLEAN={tabs:[["🏠","Accueil"],["📖","Apprendre"],["🗺️","Découvrir"],["","Culture"],["👤","Moi"]],tabsBase:[["🏠","Accueil"],["🗺️","Parcours"],["🔁","Réviser"],["📈","Progrès"],["👤","Moi"]],
+  steps:[["🎯","Objectif"],["🎧","Écoute"],["📖","Lecture"],["🧺","Vocabulaire"],["🧠","Grammaire"],["✏️","Pratique"],["🎮","Quiz"],["🏁","Bilan"]],
+  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",listenEb:"🎧 Écouter",
+  listenHelp:"Appuie sur <b>▶ Écouter</b> et écoute <b>deux fois</b>. Le texte est caché pour faire travailler l'oreille. Réponds ensuite aux questions.",
+  play:"▶ Écouter",questions:"❓ Questions",readEb:"📖 Lire",hearText:"Écouter le texte",tf:"Vrai ou faux ?",wordsEb:"🧺 Vocabulaire",flashH:"Cartes mémoire",
+  know:"✓ Je le sais",hear:"Écouter",ruleEb:"🧠 Grammaire",yourTurn:"🎯 À toi",pron:"👄 Prononciation",practEb:"✏️ Pratique",fillH:"Complète la phrase",check:"Vérifier",
+  perfect:"✅ Parfait !",speakH:"🗣️ Parler",writeH:"✍️ Écrire",quizEb:"🎮 Petit quiz",nq:n=>n+" question"+(n>1?"s":""),quizTop:"🏆 Parfait !",quizGood:"👏 Très bien !",
+  endEb:"🏁 Bravo",lessonDone:id=>"Leçon "+id+" terminée !",cando:"✅ Je sais…",hw:"🏠 Devoirs",right:"✅ Bravo ! ",wrong:"❌ Pas encore. Essaie encore !",
+  lessonDoneToast:"🎉 Leçon terminée ! +30 XP",allDone:"Tout est fait pour aujourd'hui. À demain ! 👋",doneLbl:"✓ Faite",masterLbl:"★ Maîtrisée",goLbl:"Commencer →",contLbl:"Continuer →",
+  revEmpty:"Ouvre une leçon et passe par l'étape 🧺 Vocabulaire : ses mots arriveront ici.",revDoneH:"Bravo ! Révision terminée",backHome:"← Accueil",nextQ:"Suivant →",
+  mistEmpty:"Aucune erreur en attente. Parfait ! 🏆",chOk:"✓ Bravo !",cont2:"Continuer",okShort:"Bravo !"};
+function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,UIL==="fr"?I18N_FRCLEAN:{},I18N_FRFR,UIL==="id"?I18N_FRID:{});return UIL==="fr"&&c.ui==="fr"?Object.assign({},I18N.fr,I18N_FRCLEAN):I18N[c.ui];}
 /* Leçons remplacées : ancien identifiant → nouveau, par cours. Quand une leçon est réécrite sous un autre
    identifiant (ex. A2 de français, A1-A2 d'indonésien), on l'ajoute ici : la leçon faite, le meilleur score et
    la validation passent sur la nouvelle. L'ancienne entrée reste dans le profil (rien n'est effacé).
@@ -313,7 +325,7 @@ async function loadCourse(code){
   if(K_&&!window.GEO){window.CTRYL=code;try{for(const f of K_.files)await loadScript(K_.dir+f);}catch(e){}}
   if(K_&&K_.ctx&&window.GEO&&window.CTXL!==UIL)await applyCtx(UIL,K_);
   {const tc=K_&&K_.uitc&&window.UITC&&window.UITC[UIL];UIDC=tc?{s:tc.s||{},re:tc.re||[]}:null;}
-  C=c;LESSONS=c.L;TESTS=c.T;t=uiTexts(c);locCourse(c);
+  C=c;LESSONS=c.L;TESTS=c.T;t=trTexts(uiTexts(c));locCourse(c);
   if(P&&P.course===code&&migrateProfile(P,code))save();
   if(c.lazy&&P)await warmUnits();
   document.documentElement.dataset.course=c.code;
@@ -407,6 +419,8 @@ function trStr(v){if(!UID&&!UIDC)return null;const k=v.trim();if(!k||k.length>40
   if(!UID)return null;r=UID.s[k];
   if(r==null){for(const x of UID.re){if(x[0].test(k)){r=k.replace(x[0],x[1]);break;}}}
   return r==null?null:v.replace(k,r);}
+/* libellés du cours (t) traduits d'avance : ils servent aussi dans les zones .notr (exercices, séances) que le dictionnaire ne parcourt pas */
+function trTexts(o){if(!UID||!o)return o;const r={};for(const k of Object.keys(o)){const v=o[k];r[k]=typeof v==="string"?(trStr(v)??v):Array.isArray(v)?v.map(x=>typeof x==="string"?(trStr(x)??x):Array.isArray(x)?x.map(y=>typeof y==="string"?(trStr(y)??y):y):x):v;}return r;}
 const TRATTR=["placeholder","aria-label","title"];
 function trNode(root){if((!UID&&!UIDC)||!root)return;
   if(root.nodeType===3){const r=trStr(root.nodeValue);if(r!=null)root.nodeValue=r;return;}
@@ -1010,7 +1024,7 @@ function homeDiscover(){const full=Object.keys(PROV).filter(k=>PROV[k].lead),k=f
 /* ---------- cours avec la prof : emplacement réservé (visio, agenda, résumés) ---------- */
 function classes(){
   const F=[["clock","Agenda des cours","Tes prochains cours, rappelés la veille."],["phone","Rejoindre en visio","Un bouton pour entrer dans le Google Meet du cours, au bon moment."],["note","Résumé de chaque séance","Ce qu'on a vu, les mots nouveaux, ajoutés à tes révisions."],["pencil","Exercices de la prof","Des devoirs choisis pour toi, corrigés dans l'appli."]];
-  $("#app").innerHTML=hero("À venir","Apprendre","Cours avec un prof","h1")+belajarNav("classes")+
+  $("#app").innerHTML=hero("À venir",PLAT()?"Mon voyage":"Apprendre","Cours avec un prof","h1")+belajarNav("classes")+
    '<div class="box empty">'+vig("duo")+'<h3>Des cours en direct, avec une vraie prof</h3><p class="muted">Bientôt, tu pourras suivre ici des cours particuliers d\'indonésien en visio, et retrouver tout ce qui va avec au même endroit que tes leçons.</p></div>'+
    '<div class="stack">'+F.map(f=>'<div class="todo soon"><span class="ico">'+ik(f[0])+'</span><span class="t"><b>'+esc(f[1])+'</b><span class="small muted">'+esc(f[2])+'</span></span><span class="tag">Bientôt</span></div>').join("")+'</div>'+
    '<p class="small muted">En attendant, continue ton parcours : les cours en direct s\'appuieront dessus.</p><button class="btn" data-act="tab" data-v="path">Reprendre le parcours →</button>';}
@@ -1033,7 +1047,7 @@ function catalog(){
     /* entrée par grandes vignettes : on choisit un univers avant de voir les fiches */
     const pick=g=>{const it=CATALOG.find(x=>x.g===g&&x.w);return it?it.w:null;};
     h+='<div class="cathome">'+G.map(g=>{const n=CATALOG.filter(x=>x.g===g[0]).length;return '<button class="cattile" data-act="catc" data-c="'+g[0]+'">'+wimg(pick(g[0]),"cti",'<span class="cat-ph">'+vig(g[0]==="food"?"pasar":"bromo")+'</span>')+'<span class="ov"><b>'+esc(g[1])+'</b><span>'+n+' fiche'+(n>1?"s":"")+'</span></span></button>';}).join("")+
-      '<button class="cattile mine" data-act="catmine"><span class="cti mineic">'+ik("star")+'</span><span class="ov"><b>Ma liste</b><span>'+nm+' fiche'+(nm>1?"s":"")+'</span></span></button></div>'+
+      '<button class="cattile mine" data-act="catmine"><span class="cti mineic">'+ik("star")+'</span><span class="ov"><b>'+esc(pTxt("Ma liste","My list","Daftarku"))+'</b><span>'+nm+esc(pTxt(" fiche"+(nm>1?"s":"")," card"+(nm>1?"s":"")," kartu"))+'</span></span></button></div>'+
       '<div class="catgrid catall" hidden>'+list.map(([x,i])=>catCard(x,i)).join("")+'</div>';}
   else{
     h+='<div class="chips isl"><button class="chip cback" data-act="catc" data-c="all">'+ik("back")+' Toutes les catégories</button>'+G.map(g=>'<button class="chip'+(CATF.c===g[0]&&!CATF.mine?" on":"")+'" data-act="catc" data-c="'+g[0]+'">'+esc(g[1])+'</button>').join("")+
@@ -1602,7 +1616,7 @@ async function authNewPw(){
 function startView(){
   const pl=C.code==="id"&&window.placementView;
   $("#app").innerHTML=hero(pl?"A1 → B2":C.jalan?"A1 → A2":"A1",C.code==="id"?"Selamat datang":"Bienvenue","Par où commencer ?","h1")+
-  '<p class="muted">'+esc(P.name)+', choisis ton point de départ. Tu pourras changer d\'avis à tout moment depuis Belajar.</p>'+
+  '<p class="muted">'+esc(P.name)+', choisis ton point de départ. Tu pourras changer d\'avis à tout moment depuis Mon voyage.</p>'+
   '<div class="stack">'+
   '<button class="pickc notr" data-act="startpick" data-s="pre"><span class="flag">'+ik("seed")+'</span><span><b>'+esc(pTxt("Je pars de zéro · Pré-A1","Starting from scratch · Pre-A1","Mulai dari nol · Pra-A1"))+'</b><span class="muted small">'+esc(pTxt("5 leçons pour préparer le voyage : sons, alphabet, politesse, nombres.","5 lessons to prepare: sounds, alphabet, polite words, numbers.","5 pelajaran persiapan: bunyi, alfabet, kesopanan, angka."))+'</span></span></button>'+
   '<button class="pickc" data-act="startpick" data-s="zero"><span class="flag">'+ik("seed")+'</span><span><b>Je débute</b><span class="muted small">On commence par la leçon 1 : saluer, se présenter, compter. Les premières leçons vont vite.</span></span></button>'+
@@ -1709,7 +1723,7 @@ function voyageNext(){
   const nx=nextItem();if(!nx)return "";const L=LESSONS[nx.id],u=unitOfItem(nx.id),started=itemStarted(nx),ped=window.KBPED.lessons[nx.id];
   const ls_=u?u.items.filter(i=>i.type==="lesson"):[],dn=ls_.filter(itemDone).length;
   const theme=L&&L.kind==="jalan"&&ped?pLoc(ped.goal).replace(/[.。]\s*$/,""):(L?pathLessonInfo(L)[0]:itemTitle(nx.id));
-  const ep=L&&L.kind==="jalan"?pTxt("Épisode ","Episode ","Episode ")+L.num+" · « "+L.title+" »":L&&L.story?hf(L.story.t).replace(/<[^>]+>/g,""):"";
+  const ep=L&&L.kind==="jalan"?pTxt("Épisode ","Episode ","Episode ")+L.num+pTxt(" · « "," · “"," · “")+L.title+pTxt(" »","”","”"):L&&L.story?hf(L.story.t).replace(/<[^>]+>/g,""):"";
   let ses="";if(L&&sxOn(L)&&P.L[nx.id]&&P.L[nx.id].sx){const R=sxScreens(L),mx=P.L[nx.id].sx.max||0,s=R[Math.min(mx,R.length-1)].s;ses=pTxt("séance ","session ","sesi ")+(s+1)+pTxt(" sur 3"," of 3"," dari 3");}
   return '<section class="vnext notr"><span class="eyebrow">'+esc((started?pTxt("Continuer","Continue","Lanjutkan"):pTxt("Leçon suivante","Next lesson","Pelajaran berikutnya"))+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span>'+
     '<h2>'+esc(theme)+'</h2>'+(ep?'<p class="vep">'+esc(ep)+(L&&L.goal&&L.kind==="jalan"?' · '+esc(L.goal):"")+'</p>':"")+
@@ -1742,7 +1756,7 @@ function voyagePanel(V,sel,home){const st=V.st,S=st[sel];
   /* panneau de l'étape choisie */
   const nx=nextItem(),here=S.st==="cur"&&nx,L=here?LESSONS[nx.id]:null,ped=here&&window.KBPED.lessons[nx.id];
   const theme=L?(L.kind==="jalan"&&ped?pLoc(ped.goal).replace(/[.。]\s*$/,""):pathLessonInfo(L)[0]):"";
-  const ep=L&&L.kind==="jalan"?pTxt("Épisode ","Episode ","Episode ")+L.num+" · « "+L.title+" »":L&&L.story?hf(L.story.t).replace(/<[^>]+>/g,""):"";
+  const ep=L&&L.kind==="jalan"?pTxt("Épisode ","Episode ","Episode ")+L.num+pTxt(" · « "," · “"," · “")+L.title+pTxt(" »","”","”"):L&&L.story?hf(L.story.t).replace(/<[^>]+>/g,""):"";
   const tag={part:pTxt("Commencée, tu y reviendras","Started, you'll come back","Sudah dimulai, nanti kembali ke sini"),cur:pTxt("Tu es ici","You are here","Kamu di sini"),done:pTxt("Étape terminée","Stop completed","Perhentian selesai"),lock:pTxt("Plus tard dans le voyage","Later in the journey","Nanti dalam perjalanan")}[S.st];
   let pan='<div class="vpan '+S.st+'" style="--c:'+zoneCol(ISLOF(S.s.prov)[0])+'"><div class="vpart">'+regScene(S.s.prov,"",'')+'</div><div class="vpt">'+
     '<span class="eyebrow">'+esc(pTxt("Étape ","Stop ","Perhentian ")+(sel+1)+pTxt(" sur "," of "," dari ")+st.length+" · "+tag)+'</span><h2>'+esc(S.s.n)+'</h2><p class="small muted">'+esc(pLoc(S.s.t))+'</p>'+
@@ -1795,7 +1809,7 @@ function travelCard(){
   const rows=(current?[current,...stages.slice(idx+1).filter(x=>!x.done).slice(0,2)]:[]).map((x,i)=>{
     const region=x.k&&PROV[x.k];return '<div class="kb-trip-row"><span class="kb-trip-dot'+(!i?' current':'')+'">'+(stages.indexOf(x)+1)+'</span><div><b>'+esc(pathUnitTitle(x.u))+'</b><small>'+esc(region?region.n:x.u.name)+' · '+x.d+'/'+x.n+'</small></div>'+(region?'<button class="btn sm" data-act="openprov" data-k="'+esc(x.k)+'">'+esc(pTxt("Culture","Culture","Budaya"))+' →</button>':"")+'</div>';}).join("");
   return '<section class="card plain kb-trip notr"><div class="row between"><h2>'+esc(pTxt("Mon passeport","My passport","Paspor saya"))+'</h2><span class="tag">'+completed.length+' / '+stages.length+'</span></div>'+
-   '<p class="muted small">'+esc(pTxt("Chaque unité terminée ajoute un tampon à ton passeport et une maison à ton village. Les XP récompensent tes efforts ; les leçons terminées marquent ton avancée.","Each completed unit earns a passport stamp and a house in your village. XP rewards effort; completed lessons track progress.","Setiap unit selesai menambah cap paspor dan rumah di kampungmu. XP menghargai usaha; pelajaran selesai menandai kemajuan."))+'</p>'+
+   '<p class="muted small">'+esc(pTxt("Chaque unité terminée ajoute un tampon à ton passeport et fait avancer ton trajet. Les XP récompensent tes efforts ; les leçons terminées marquent ton avancée.","Each completed unit earns a passport stamp and moves you along your route. XP rewards effort; completed lessons track progress.","Setiap unit selesai menambah cap paspor dan memajukan rutemu. XP menghargai usaha; pelajaran selesai menandai kemajuan."))+'</p>'+
    '<div class="meter" role="progressbar" aria-valuenow="'+completed.length+'" aria-valuemax="'+stages.length+'" aria-valuemin="0" aria-label="'+esc(pTxt("Étapes terminées","Completed stops","Persinggahan selesai"))+'"><i style="width:'+Math.round(100*completed.length/Math.max(1,stages.length))+'%"></i></div>'+
    (pre?.n?'<div class="kb-trip-pre"><span>🌱 '+esc(pTxt("Pré-A1 · Préparation facultative","Pre-A1 · Optional preparation","Pra-A1 · Persiapan opsional"))+'</span><b>'+pre.d+'/'+pre.n+'</b><button class="linkbtn small" data-act="trippre">'+esc(pTxt("Voir","View","Lihat"))+' →</button></div>':"")+
    (current?'<h3>'+esc(inPrep?pTxt("Point de départ","Starting point","Titik awal"):pTxt("Prochaine étape du voyage","Next travel stop","Persinggahan berikutnya"))+'</h3>'+
@@ -1926,7 +1940,7 @@ function wordOfDay(){
 function weekBars(){
   const today=dkey(),ks=[...Array(7)].map((_,i)=>addDays(today,i-6)),mx=Math.max(P.goal,...ks.map(k=>P.days[k]?P.days[k].xp:0));
   return '<div class="week">'+ks.map(k=>{const x=P.days[k]?P.days[k].xp:0,p=k.split("-").map(Number),wd=(new Date(p[0],p[1]-1,p[2]).getDay()+6)%7;
-    return '<div class="col" title="'+k+' : '+x+' XP"><span>'+(x||"")+'</span><div class="b'+(x>=P.goal?" ok":"")+'" style="height:'+Math.round(80*x/mx)+'%"></div><span>'+t.days[wd]+(k===today?"•":"")+'</span></div>';}).join("")+'</div>';
+    return '<div class="col" title="'+k+' : '+x+' XP"><span>'+(x||"")+'</span><div class="b'+(x>=P.goal?" ok":"")+'" style="height:'+Math.round(80*x/mx)+'%"></div><span>'+DAYS()[wd]+(k===today?"•":"")+'</span></div>';}).join("")+'</div>';
 }
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
 const standalone=()=>window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -2018,7 +2032,7 @@ function pathUnit(u){
 }
 function path(){
   CUR=nextItem();
-  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Aventure":C.name,PLAT()?"Programme":esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
+  let h=topbar()+hero(CTRY[C.code]?K().pathName:"A1",PLAT()?"Mon voyage":C.name,PLAT()?"Programme":esc(t.pathTitle),"h1")+belajarNav("path")+'<p class="muted">'+esc(t.pathIntro)+'</p>'+(window.placementCard?placementCard():"");
   if(C.code==="fr"&&C.goals)h+=learnBox();
   else if(C.jalan&&UIL!=="en")h+='<details class="more"><summary>Comment ça marche ?</summary><div class="box blue deco"><ul class="clean"><li><b>Une leçon courte par jour</b>, comme dans un manuel : les objectifs et les mots, la règle, un dialogue qui l\'utilise, des exercices, puis un défi.</li><li><b>Une révision toutes les 7 leçons</b> pour reprendre la semaine.</li><li><b>Les mots appris</b> reviennent ensuite dans Réviser, juste avant que tu les oublies.</li><li><b>À partir de la leçon 50</b>, la deuxième vague : tu reprends aussi une ancienne leçon, de l\'anglais vers le français.</li></ul></div></details>';
   else if(C.jalan)h+='<details class="more"><summary>How it works</summary><div class="box blue deco"><ul class="clean"><li><b>One short lesson a day</b>, like a textbook: the goals and the words, the rule, a dialogue that uses it, exercises, then a challenge.</li><li><b>A review every 7 lessons</b> to go over the week.</li><li><b>The words you learn</b> come back in Review, just before you forget them.</li><li><b>From lesson 50</b>, the second wave: you also go back over an earlier lesson, from English into French.</li></ul></div></details>';
@@ -2109,7 +2123,7 @@ function sheetHtml(){
 function firstTry(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).filter((_,i)=>{const a=st.ans[sec+i];return a&&a.ok&&a.t.length===0;}).length;}
 function allDone(id,sec){const st=ls(id);return (LESSONS[id][sec]||[]).every((_,i)=>st.ans[sec+i]&&st.ans[sec+i].ok);}
 function nextAfter(id){const i=C.order.findIndex(x=>x.id===id),next=i>-1?C.order[i+1]:null;return next&&!(LESSONS[id]?.kind!=="pre"&&LESSONS[next.id]?.kind==="pre")?next:null;}
-function preSteps(){return [["🎯",pTxt("Objectif","Goal","Tujuan")],["📚",pTxt("Cours","Course","Materi")],["✍️",pTxt("Pratique","Practice","Latihan")],["🗣️",pTxt("Mission et bilan","Mission and summary","Misi dan evaluasi")]];}
+function preSteps(){return [["🎯",pTxt("Objectif","Goal","Tujuan")],["📚",pTxt("Cours","Learn","Materi")],["✍️",pTxt("Pratique","Practice","Latihan")],["🗣️",pTxt("Mission et bilan","Mission and summary","Misi dan evaluasi")]];}
 function preLesson(){
   const id=ROUTE.id,L=LESSONS[id],p=window.KBPED.lessons[id],st=ls(id);
   const ST=preSteps();if(st.step>=ST.length)st.step=0;if(!st.seen.includes(st.step))st.seen.push(st.step);
@@ -2121,7 +2135,7 @@ function preLesson(){
   frame(ST,st,b+'</div>');
 }
 function pSteps(ST,L){
-  const A=pTxt("Objectif","Goal","Tujuan"),D=pTxt("Dialogue","Dialogue","Dialog"),R=pTxt("Cours","Course","Materi"),P_=pTxt("Pratique","Practice","Latihan"),M=pTxt("Mission","Mission","Misi"),B=pTxt("Bilan","Summary","Evaluasi");
+  const A=pTxt("Objectif","Goal","Tujuan"),D=pTxt("Dialogue","Dialogue","Dialog"),R=pTxt("Cours","Learn","Materi"),P_=pTxt("Pratique","Practice","Latihan"),M=pTxt("Mission","Mission","Misi"),B=pTxt("Bilan","Summary","Evaluasi");
   if(L.kind==="jalan")return C.code==="fr"?[A,R,D,P_,M,B]:[D,R,P_,M,B];
   if(L.kind==="gram")return [A,...L.steps.map((_,i)=>R+" "+(i+1)),...(L.story?[D]:[]),B];
   return ST.map(s=>s[1]);
@@ -2335,17 +2349,20 @@ function gTable(tb){if(!tb||!tb.length)return "";const sc=Math.max(0,tb[0].findI
   const say=x=>String(x).replace(/<[^>]+>/g,"").replace(/\{N\}/g,heroName()).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>heroMasc()?a:b);
   return '<div class="gtw"><table class="gtab"><thead><tr>'+tb[0].map(c=>'<th>'+hf(c)+'</th>').join("")+'<th aria-hidden="true"></th></tr></thead><tbody>'+
     tb.slice(1).map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0?'<b>'+hf(c)+'</b>':hf(c))+'</td>').join("")+'<td class="gsay"><button class="say" data-act="say" data-t="'+esc(say(r[sc]))+'" aria-label="Écouter">'+ik("spk")+'</button></td></tr>').join("")+'</tbody></table></div>';}
-function gNote(n){if(!n)return "";const ty=/attention/i.test(n[0])?"warn":/pronon/i.test(n[0])?"pron":"info";return '<div class="gnote '+ty+'"><b>'+hf(n[0])+'</b> '+hf(n[1])+'</div>';}
+/* interface anglaise : les libellés de la leçon passent en anglais (le contenu français reste en français) */
+const GIEN={"À noter":"Note","Attention":"Watch out","Prononciation":"Pronunciation","Étape":"Step","L'histoire":"The story","Bilan":"Check","Relis les étapes, puis refais le bilan.":"Read the steps again, then retake the check.","Refaire le bilan":"Retake the check","Objectif · Goal":"Goal","Les mots de la leçon":"The lesson's words","Je sais… · I can…":"I can…","Exercice":"Exercise","Dans cette leçon":"In this lesson","Compréhension":"Comprehension","Bravo ! Les erreurs reviendront dans Réviser. Appuie sur Terminer.":"Well done! Your mistakes will come back in Review. Tap Finish."," · Pas encore":" · Not yet"," · Leçon validée":" · Lesson passed"," questions, ":" questions, "," pour valider":" to pass"};
+const DAYS=()=>UIL==="en"?["M","T","W","T","F","S","S"]:UIL==="id"?["S","S","R","K","J","S","M"]:t.days;
+function gNote(n){if(!n)return "";const ty=/attention/i.test(n[0])?"warn":/pronon/i.test(n[0])?"pron":"info";return '<div class="gnote '+ty+'"><b>'+hf(UIL==="en"&&GIEN[n[0]]?GIEN[n[0]]:n[0])+'</b> '+hf(n[1])+'</div>';}
 function gram(){
   const id=ROUTE.id,L=LESSONS[id],st=ls(id),ST=gSteps(L),ns=L.steps.length,u=unitOfItem(id);
   if(!st.seen.includes(st.step))st.seen.push(st.step);
-  const I=(fr,id)=>L.kbId?id:fr,ped=window.KBPED.lessons[L.id];
+  const I=(fr,id)=>L.kbId?id:UIL==="en"&&GIEN[fr]!=null?GIEN[fr]:fr,ped=window.KBPED.lessons[L.id];
   let b="";
   if(st.step===0){
     b='<span class="eyebrow">'+esc(I(GTY[L.type]||"",({g:"Tata bahasa",v:"Kosakata",m:"Misi"})[L.type]||""))+' · '+esc((u&&u.label)||"")+(u&&u.name?' · '+esc(u.name):"")+'</span><h2>'+esc(dnum(L)+" · "+L.title)+'</h2><p class="muted">'+esc(L.en)+' · ≈ '+L.min+' min</p>'+
       (ped?pedGoal(ped)+pedRule(ped):'<div class="gobj"><span class="eyebrow">'+I("Objectif · Goal","Tujuan belajar")+'</span><p>'+hf(L.goal)+'</p></div>')+
       (ped?'<details class="kbped-reference notr"><summary>'+esc(pTxt("Plan et vocabulaire de référence","Lesson plan and reference vocabulary","Rencana dan kosakata pelajaran"))+'</summary>':'')+'<h3>'+I("Dans cette leçon","Dalam pelajaran ini")+'</h3><ol class="gplan">'+L.steps.map(s=>'<li><b>'+hf(s.t)+'</b><span class="muted small"> · '+hf(s.en)+'</span></li>').join("")+(L.story?'<li><b>'+I("L'histoire","Dialog")+'</b><span class="muted small"> · '+hf(L.story.t)+'</span></li>':"")+'<li><b>'+I("Bilan","Evaluasi")+'</b><span class="muted small"> · '+(L.bilan||[]).length+I(" questions, "," soal, ")+gNeed(L)+I(" pour valider"," benar untuk lulus")+'</span></li></ol>'+
-      (L.words&&L.words.length?'<h3>'+I("Les mots de la leçon","Kosakata pelajaran")+'</h3>'+(L.kbId?'<p class="small muted">Dengarkan audio; panduan pelafalan hanya perkiraan.</p>':"")+gTable([L.kbId?["Bahasa Prancis","Bahasa Indonesia","Perkiraan pelafalan"]:["Français","English","On prononce"]].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"")+(ped?"</details>":"");}
+      (L.words&&L.words.length?'<h3>'+I("Les mots de la leçon","Kosakata pelajaran")+'</h3>'+(L.kbId?'<p class="small muted">Dengarkan audio; panduan pelafalan hanya perkiraan.</p>':"")+gTable([L.kbId?["Bahasa Prancis","Bahasa Indonesia","Perkiraan pelafalan"]:(UIL==="en"?["French","English","Say it"]:["Français","Anglais","On prononce"])].concat(L.words.map(w=>[w[1],w[2],w[3]||""]))):"")+(ped?"</details>":"");}
   else if(st.step<=ns){const i=st.step-1,s=L.steps[i],ex=s.ex;
     b='<span class="eyebrow">'+I("Étape","Tahap")+' '+(i+1)+' / '+ns+'</span><h2>'+hf(s.t)+'</h2><p class="muted small">'+hf(s.en)+'</p>'+
       (s.rule?'<div class="grule">'+hf(s.rule)+'</div>':"")+gTable(s.table)+(s.note?(Array.isArray(s.note[0])?s.note:[s.note]).map(gNote).join(""):"")+
@@ -2415,7 +2432,7 @@ function sxLine(who,me,tl,tr,hide,notes,say,sayW){
 function sxNoteBox(L,k){const n=(L.notes||[])[k];if(!n)return "";return '<div class="sx-note pop" role="note"><div class="sx-nh"><span class="nn">'+(k+1)+'</span><b>'+esc(n.t)+'</b><button class="linkbtn" data-act="sxnote" data-i="-1" aria-label="'+esc(pTxt("Fermer la note","Close the note","Tutup catatan"))+'">✕</button></div><div class="rich">'+n.h+'</div></div>';}
 function sxQTitle(sec){return sec==="pact"?pTxt("À toi de pratiquer","Your turn to practise","Ayo berlatih"):sec==="comp"?pTxt("As-tu compris ?","Did you understand?","Sudah paham?"):sec==="quiz"?pTxt("Quiz de la leçon","Lesson quiz","Kuis pelajaran"):sec==="bilan"?pTxt("Bilan · sans aide","Final check · no help","Evaluasi · tanpa bantuan"):pTxt("Exercice","Exercise","Latihan");}
 function seance(){
-  const id=ROUTE.id,L=LESSONS[id],st=ls(id),R=sxScreens(L),x=sxState(st,R),sc=R[x.p],N=sxNames(),ped=window.KBPED.lessons[id],F=C.code==="fr",I=(fr,idt)=>L.kbId?idt:fr;
+  const id=ROUTE.id,L=LESSONS[id],st=ls(id),R=sxScreens(L),x=sxState(st,R),sc=R[x.p],N=sxNames(),ped=window.KBPED.lessons[id],F=C.code==="fr",I=(fr,idt)=>L.kbId?idt:UIL==="en"&&GIEN[fr]!=null?GIEN[fr]:fr;
   $("#nav").hidden=true;
   const inS=R.filter(y=>y.s===sc.s),posIn=inS.indexOf(sc)+1;
   const segs=[0,1,2].map(s=>{const all=R.map((y,k)=>({y,k})).filter(z=>z.y.s===s),done=all.filter(z=>z.k<x.p||(z.k===x.p&&sc.k==="end")).length;return '<span class="sx-seg"><i style="width:'+Math.round(100*done/Math.max(1,all.length))+'%"></i></span>';}).join("");
@@ -2434,7 +2451,7 @@ function seance(){
     h+=unitVig(L.unit,"lhero sx-vig")+
       (prev&&L.kind==="jalan"?'<div class="sx-prev"><b>'+esc(pTxt("Épisode précédent : ","Previously: ","Episode sebelumnya: "))+'</b>'+esc(prev.goal)+'</div>':"")+
       '<div class="sx-rise"><span class="eyebrow">'+esc((u&&u.label?u.label+" · ":"")+lnum+" · "+(L.level||""))+'</span><h1 class="sx-theme">'+esc(theme)+'</h1>'+
-      (L.kind==="jalan"?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("Épisode ","Episode ","Episode ")+L.num)+'</span><span><b>« '+esc(L.title)+' »</b> '+esc(L.goal||"")+'</span></div>':
+      (L.kind==="jalan"?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("Épisode ","Episode ","Episode ")+L.num)+'</span><span><b>'+pTxt("« ","“","“")+esc(L.title)+pTxt(" »","”","”")+'</b> '+esc(L.goal||"")+'</span></div>':
        L.story?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("L'histoire","The story","Cerita"))+'</span><span><b>'+hf(L.story.t)+'</b> '+hf(L.story.sit||"")+'</span></div>':(ped?'<p class="muted">'+esc(pLoc(ped.goal))+'</p>':""))+'</div>'+
       '<div class="sx-plan">'+N.map((n,s)=>{const qs=R.filter(y=>y.s===s&&y.k==="q").length,ok=R.filter(y=>y.s===s&&y.k==="q"&&sxOk(st,y)).length;
         return '<div class="sx-pl"><span class="sx-dot'+(qs&&ok===qs?" ok":s===0?" on":"")+'">'+(qs&&ok===qs?"✓":s+1)+'</span><div><b>'+esc(n)+'</b><small>'+esc(R.filter(y=>y.s===s&&y.k!=="end").length+" "+pTxt("écrans","screens","layar")+(qs?" · "+qs+" "+pTxt("questions","questions","soal"):""))+'</small></div><span class="small muted">≈ '+mins(s)+' min</span></div>';}).join("")+'</div>'+
@@ -2537,7 +2554,9 @@ function memoView(){return window.KBMEMO.view();}
    Phase d'imprégnation jusqu'à la leçon 49, puis deuxième vague : la leçon N reprend la leçon N-49 en version active.
    ===================================================================== */
 const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["🎯","Goals"],["🧠","Rule"],["💬","Dialogue"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
-function jSteps(){return C&&C.code==="fr"?JSTEPSF:JSTEPS;}
+const JSTEPSL=[["💬","Dialogue"],["📝","Notes"],["✏️","Pratique"],["💪","Défi"],["🏁","Bilan"]],JSTEPSE=[["💬","Dialogue"],["📝","Notes"],["✏️","Practice"],["💪","Challenge"],["🏁","Summary"]];
+/* étapes d'une leçon Jalan : dans la langue de l'interface */
+function jSteps(){return C&&C.code==="fr"?(UIL==="fr"?[["🎯","Objectifs"],["🧠","Règle"],["💬","Dialogue"],["✏️","Pratique"],["💪","Défi"],["🏁","Bilan"]]:JSTEPSF):UIL==="id"?JSTEPS:UIL==="en"?JSTEPSE:JSTEPSL;}
 /* Les étapes restent libres à consulter. Seule la validation exige les questions de
    compréhension et le quiz ; le défi de production reste facultatif. Ne jamais retirer
    une validation déjà enregistrée, notamment lors d'une révision de la leçon. */
@@ -2737,7 +2756,7 @@ function review(){
   if(RS)return RS.kind==="srs"?srsSession():mistSession();
   const due=srsDue(),cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),mist=mistValid();
   const cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"];
-  let h=topbar()+hero("",PLAT()?"Apprendre":C.name,esc(t.revTitle),"h1")+belajarNav("review")+
+  let h=topbar()+hero("",PLAT()?"Réviser":C.name,esc(t.revTitle),"h1")+belajarNav("review")+
     '<div class="card plain"><p class="muted small">'+esc(t.revIntro)+'</p>'+
     (tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p>'+esc(t.revEmpty)+'</p>')+
     '<div class="stack">'+(due.length?'<button class="btn primary block" data-act="srsgo">'+esc(t.revStart(Math.min(due.length,20)))+'</button>':'<div class="box green empty">'+vig("rest")+'<b>'+esc(t.revNone)+'</b><span class="small">'+esc(t.revNoneSub)+'</span></div>')+
@@ -2830,7 +2849,7 @@ function stats(){
   const s=streakInfo(),lv=levelOf(P.xp),days=Object.values(P.days),sec=days.reduce((a,d)=>a+(d.sec||0),0),q=days.reduce((a,d)=>a+(d.q||0),0),ok=days.reduce((a,d)=>a+(d.ok||0),0);
   const cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"],li=UIL!=="en"?0:1;
   const today=dkey(),td=new Date(),m0=new Date(td.getFullYear(),td.getMonth(),1),off=(m0.getDay()+6)%7,nd=new Date(td.getFullYear(),td.getMonth()+1,0).getDate();
-  let cal='<div class="cal">'+t.days.map(d=>'<b>'+d+'</b>').join("")+'<i class="pad"></i>'.repeat(off);let actN=0,goalN=0;
+  let cal='<div class="cal">'+DAYS().map(d=>'<b>'+d+'</b>').join("")+'<i class="pad"></i>'.repeat(off);let actN=0,goalN=0;
   for(let d=1;d<=nd;d++){const k=dkey(new Date(td.getFullYear(),td.getMonth(),d)),x=P.days[k]?P.days[k].xp:0,fut=k>today;if(x>0)actN++;if(x>=P.goal)goalN++;
     cal+='<i class="'+(fut?"fut":x>=P.goal?"l3":x>0?"l1":"")+(k===today?" today":"")+'" title="'+k+' · '+x+' XP">'+d+'</i>';}
   cal+='</div><div class="legend small"><span><i class="lg c3"></i>Objectif atteint</span><span><i class="lg c1"></i>Un peu de travail</span><span><i class="lg c0"></i>Pas d\'activité</span></div><p class="small muted">Ce mois-ci : '+actN+' jour'+(actN>1?"s":"")+' d\'activité, objectif atteint '+goalN+' fois.</p>';
