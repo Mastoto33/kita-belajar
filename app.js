@@ -274,7 +274,19 @@ const I18N_FRID={check:"Periksa",clear:"Hapus",play:"Dengarkan",answer:"Jawaban:
   step:"Tahap",question:"Pertanyaan",firstTryShort:"benar pada percobaan pertama",seeAnswers:"Lihat jawaban",hideAnswers:"Sembunyikan jawaban",
   okShort:"Benar!",cont2:"Lanjut",right:"✅ Benar! ",wrong:"❌ Belum tepat. Coba lagi!",tryAgain:"Coba lagi.",
   slow:on=>"🐢 Audio lambat: "+(on?"aktif":"nonaktif"),noAudio:"Tidak ada suara bahasa Prancis di perangkat ini.",lessonDoneToast:"🎉 Pelajaran selesai! +30 XP"};
-function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,I18N_FRFR,UIL==="id"?I18N_FRID:{});return I18N[c.ui];}
+/* interface française : tout en français (les mots indonésiens d'ambiance des boutons et titres sont remplacés) */
+const I18N_FRCLEAN={tabs:[["🏠","Accueil"],["📖","Apprendre"],["🗺️","Découvrir"],["","Culture"],["👤","Moi"]],tabsBase:[["🏠","Accueil"],["🗺️","Parcours"],["🔁","Réviser"],["📈","Progrès"],["👤","Moi"]],
+  steps:[["🎯","Objectif"],["🎧","Écoute"],["📖","Lecture"],["🧺","Vocabulaire"],["🧠","Grammaire"],["✏️","Pratique"],["🎮","Quiz"],["🏁","Bilan"]],
+  prev:"← Retour",next:"Suivant →",finish:"Terminer ✓",backPath:"← Parcours",listenEb:"🎧 Écouter",
+  listenHelp:"Appuie sur <b>▶ Écouter</b> et écoute <b>deux fois</b>. Le texte est caché pour faire travailler l'oreille. Réponds ensuite aux questions.",
+  play:"▶ Écouter",questions:"❓ Questions",readEb:"📖 Lire",hearText:"Écouter le texte",tf:"Vrai ou faux ?",wordsEb:"🧺 Vocabulaire",flashH:"Cartes mémoire",
+  know:"✓ Je le sais",hear:"Écouter",ruleEb:"🧠 Grammaire",yourTurn:"🎯 À toi",pron:"👄 Prononciation",practEb:"✏️ Pratique",fillH:"Complète la phrase",check:"Vérifier",
+  perfect:"✅ Parfait !",speakH:"🗣️ Parler",writeH:"✍️ Écrire",quizEb:"🎮 Petit quiz",nq:n=>n+" question"+(n>1?"s":""),quizTop:"🏆 Parfait !",quizGood:"👏 Très bien !",
+  endEb:"🏁 Bravo",lessonDone:id=>"Leçon "+id+" terminée !",cando:"✅ Je sais…",hw:"🏠 Devoirs",right:"✅ Bravo ! ",wrong:"❌ Pas encore. Essaie encore !",
+  lessonDoneToast:"🎉 Leçon terminée ! +30 XP",allDone:"Tout est fait pour aujourd'hui. À demain ! 👋",doneLbl:"✓ Faite",masterLbl:"★ Maîtrisée",goLbl:"Commencer →",contLbl:"Continuer →",
+  revEmpty:"Ouvre une leçon et passe par l'étape 🧺 Vocabulaire : ses mots arriveront ici.",revDoneH:"Bravo ! Révision terminée",backHome:"← Accueil",nextQ:"Suivant →",
+  mistEmpty:"Aucune erreur en attente. Parfait ! 🏆",chOk:"✓ Bravo !",cont2:"Continuer",okShort:"Bravo !"};
+function uiTexts(c){if(c.code==="fr"&&UIL!=="en")return Object.assign({},I18N.en,I18N.fr,UIL==="fr"?I18N_FRCLEAN:{},I18N_FRFR,UIL==="id"?I18N_FRID:{});return UIL==="fr"&&c.ui==="fr"?Object.assign({},I18N.fr,I18N_FRCLEAN):I18N[c.ui];}
 /* Leçons remplacées : ancien identifiant → nouveau, par cours. Quand une leçon est réécrite sous un autre
    identifiant (ex. A2 de français, A1-A2 d'indonésien), on l'ajoute ici : la leçon faite, le meilleur score et
    la validation passent sur la nouvelle. L'ancienne entrée reste dans le profil (rien n'est effacé).
@@ -1729,8 +1741,15 @@ function voyStops(){const r=window.KBADV&&KBADV.RT&&KBADV.RT[C.code];if(!r||!win
   const nx=nextItem(),cu=nx?unitOfItem(nx.id):null;
   const st=r.stops.map((s,i)=>{const us=(s.u||[]).map(n=>(C.units||[]).find(u=>u.n===n)).filter(Boolean),ls=us.flatMap(u=>u.items.filter(x=>x.type==="lesson")),dn=ls.filter(itemDone).length;
     return {s,i,us,ls,dn,xy:pinXY({lon:s.lon,lat:s.lat}),st:cu&&us.includes(cu)?"cur":ls.length&&dn===ls.length?"done":dn?"part":"lock"};});
-  let ci=st.findIndex(x=>x.st==="cur");if(ci<0)ci=Math.max(0,st.map(x=>x.st).lastIndexOf("done"));
-  return {r,st,ci};}
+  /* avant le départ : les leçons Pré-A1 et la scène du prologue (ville de départ du personnage) */
+  let pre=null;const pu=(C.units||[]).find(u=>u.n===(C.code==="fr"?2001:1001));
+  if(pu){const ls=(pu.items||[]).filter(x=>x.type==="lesson"),dn=ls.filter(itemDone).length,ps=window.advStopScenes?advStopScenes(null,true):[],home=ps[0]?ps[0].place:"";
+    pre={pre:true,s:{k:"depart",n:home||pTxt("Avant le départ","Before you leave","Sebelum berangkat"),t:["Les sons, la lecture et les premiers mots, la veille du départ.","Sounds, reading and first words, the day before you leave.","Bunyi, membaca, dan kata pertama, sehari sebelum berangkat."],ch:[]},us:[pu],ls,dn,st:nx&&LESSONS[nx.id]&&LESSONS[nx.id].kind==="pre"?"cur":ls.length&&dn===ls.length?"done":dn?"part":"open"};}
+  let ci=pre&&pre.st==="cur"?-1:st.findIndex(x=>x.st==="cur");if(ci<0&&!(pre&&pre.st==="cur"))ci=Math.max(0,st.map(x=>x.st).lastIndexOf("done"));
+  return {r,st,ci,pre};}
+const voyAt=(V,i)=>i<0?V.pre:V.st[i];
+/* chapitres de l'étape en cours (null si pas de trajet) : l'accueil ne montre que les scènes de cette ville */
+function voyCurCh(){const V=voyStops();if(!V)return null;return V.ci<0?[]:(V.st[V.ci].s.ch||[]);}
 function voyageSvg(V,sel){const {st}=V;
   const pts=st.map(x=>x.xy);let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
   const pad=Math.max(40,(x1-x0)*.16);x0-=pad;x1+=pad;y0-=pad;y1+=pad*1.3;let w=x1-x0,h=y1-y0,R=DEV()==="tel"?1.5:2.1;if(w/h<R){const n=h*R;x0-=(n-w)/2;w=n;}else{const n=w/R;y0-=(n-h)/2;h=n;}
@@ -1742,19 +1761,25 @@ function voyageSvg(V,sel){const {st}=V;
   let svg='<svg class="vmapsvg" viewBox="'+[x0,y0,w,h].map(v=>v.toFixed(1)).join(" ")+'" role="img" aria-label="'+esc(pTxt("Carte de mon voyage","Map of my journey","Peta perjalananku"))+'">'+land+seg+pins+'</svg>';
   return svg;}
 function voyPct(V){const tot=V.st.reduce((n,x)=>n+x.ls.length,0),dn=V.st.reduce((n,x)=>n+x.dn,0);return {tot,dn,pct:tot?Math.round(dn*100/tot):0};}
-function voyagePanel(V,sel,home){const st=V.st,S=st[sel];
+/* scènes de l'aventure rattachées à l'étape (chapitres de la ville ; prologue pour « avant le départ ») */
+function voyScenes(S){if(!window.advStopScenes)return "";const sc=advStopScenes(S.s.ch||[],!!S.pre);
+  if(!sc.length)return S.pre?"":'<p class="small muted vsc0">'+esc(pTxt("Les scènes de l'histoire dans cette ville arrivent bientôt. L'histoire continue dans chaque leçon.","The story scenes in this city are coming soon. The story goes on in every lesson.","Adegan cerita di kota ini segera hadir. Ceritanya berlanjut di setiap pelajaran."))+'</p>';
+  return '<div class="vscenes"><span class="eyebrow">'+esc(S.pre?pTxt("Le prologue de l'histoire","The story's prologue","Prolog cerita"):pTxt("L'histoire dans cette ville","The story in this city","Cerita di kota ini"))+'</span>'+sc.map(x=>'<button class="vscene'+(x.done?" d":x.open?"":" lock")+'" data-act="'+(x.done?"av-replay":"av-open")+'" data-id="'+esc(x.id)+'"'+(x.open?"":' aria-disabled="true"')+'><span class="vsi" aria-hidden="true">'+(x.done?ik("check"):x.open?"▶":ik("lock"))+'</span><span><b>'+esc(x.title)+'</b><span class="small muted">'+esc(x.place)+'</span></span></button>').join("")+'</div>';}
+function voyagePanel(V,sel,home){const st=V.st,S=voyAt(V,sel);
   /* panneau de l'étape choisie */
   const nx=nextItem(),here=S.st==="cur"&&nx,L=here?LESSONS[nx.id]:null,ped=here&&window.KBPED.lessons[nx.id];
   const theme=L?(L.kind==="jalan"&&ped?pLoc(ped.goal).replace(/[.。]\s*$/,""):pathLessonInfo(L)[0]):"";
   const ep=L&&L.kind==="jalan"?pTxt("Épisode ","Episode ","Episode ")+L.num+pTxt(" · « "," · “"," · “")+L.title+pTxt(" »","”","”"):L&&L.story?hf(L.story.t).replace(/<[^>]+>/g,""):"";
-  const tag={part:pTxt("Commencée, tu y reviendras","Started, you'll come back","Sudah dimulai, nanti kembali ke sini"),cur:pTxt("Tu es ici","You are here","Kamu di sini"),done:pTxt("Étape terminée","Stop completed","Perhentian selesai"),lock:pTxt("Plus tard dans le voyage","Later in the journey","Nanti dalam perjalanan")}[S.st];
-  let pan='<div class="vpan '+S.st+'" style="--c:'+zoneCol(ISLOF(S.s.prov)[0])+'"><div class="vpart">'+regScene(S.s.prov,"",'')+'</div><div class="vpt">'+
-    '<span class="eyebrow">'+esc(pTxt("Étape ","Stop ","Perhentian ")+(sel+1)+pTxt(" sur "," of "," dari ")+st.length+" · "+tag)+'</span><h2>'+esc(S.s.n)+'</h2><p class="small muted">'+esc(pLoc(S.s.t))+'</p>'+
+  const tag={open:pTxt("Facultatif, pour les grands débutants","Optional, for complete beginners","Opsional, untuk pemula total"),part:pTxt("Commencée, tu y reviendras","Started, you'll come back","Sudah dimulai, nanti kembali ke sini"),cur:pTxt("Tu es ici","You are here","Kamu di sini"),done:pTxt("Étape terminée","Stop completed","Perhentian selesai"),lock:pTxt("Plus tard dans le voyage","Later in the journey","Nanti dalam perjalanan")}[S.st];
+  let pan='<div class="vpan '+S.st+(S.pre?" vpre":"")+'" style="--c:'+(S.pre?"var(--accent)":zoneCol(ISLOF(S.s.prov)[0]))+'"><div class="vpart">'+(S.pre?'<svg class="vbag" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="120" fill="#F6E3D3"/><circle cx="92" cy="30" r="14" fill="#F2A86A"/><rect x="30" y="44" width="60" height="50" rx="8" fill="var(--accent)"/><rect x="48" y="34" width="24" height="12" rx="4" fill="none" stroke="#1C1B1F" stroke-width="4"/><path d="M30 64h60" stroke="#fff" stroke-width="3" opacity=".5"/><circle cx="42" cy="98" r="4" fill="#1C1B1F"/><circle cx="78" cy="98" r="4" fill="#1C1B1F"/><rect x="0" y="102" width="120" height="18" fill="#E4D6C2"/></svg>':regScene(S.s.prov,"",''))+'</div><div class="vpt">'+
+    '<span class="eyebrow">'+esc((S.pre?pTxt("Avant le départ","Before you leave","Sebelum berangkat"):pTxt("Étape ","Stop ","Perhentian ")+(sel+1)+pTxt(" sur "," of "," dari ")+st.length)+" · "+tag)+'</span><h2>'+esc(S.s.n)+'</h2><p class="small muted">'+esc(pLoc(S.s.t))+'</p>'+
     (S.ls.length?'<div class="vprog"><span class="hdots">'+S.ls.map(i=>'<i class="'+(itemDone(i)?"d":nx&&i.id===nx.id?"c":"")+'"></i>').join("")+'</span><span class="small muted">'+S.dn+' / '+S.ls.length+' '+esc(pTxt("leçons","lessons","pelajaran"))+' · '+esc(S.us.length>1?(S.us[0].label||"")+" → "+(S.us[S.us.length-1].label||""):(S.us[0]||{}).label||"")+'</span></div>':"");
   if(here){const started=itemStarted(nx);pan+='<div class="vnext2"><span class="eyebrow">'+esc(started?pTxt("Ta leçon en cours","Your current lesson","Pelajaranmu sekarang"):pTxt("Prochaine leçon","Next lesson","Pelajaran berikutnya"))+'</span><b>'+esc(theme)+'</b>'+(ep?'<span class="small muted">'+esc(ep)+'</span>':"")+'</div>'+
     '<button class="btn primary vgo" data-act="open" data-id="'+nx.id+'">'+esc(started?pTxt("Continuer","Continue","Lanjutkan"):pTxt("Commencer","Start","Mulai"))+'</button>';}
   else if(S.st==="done"||S.st==="part")pan+='<button class="btn vgo" data-act="vunit" data-u="'+(S.us[0]||{}).n+'">'+esc(pTxt("Revoir les leçons","Review the lessons","Ulangi pelajaran"))+'</button>';
+  else if(S.pre&&S.ls[0])pan+='<button class="btn vgo" data-act="vstart" data-id="'+S.ls[0].id+'">'+esc(pTxt("Faire le Pré-A1","Take Pre-A1","Ikuti Pra-A1"))+'</button>';
   else pan+='<p class="small muted">'+esc(pTxt("Cette étape s'ouvre quand tu as fini la précédente.","This stop opens when you finish the previous one.","Perhentian ini terbuka setelah yang sebelumnya selesai."))+'</p>';
+  pan+=voyScenes(S);
   pan+=(PROV[S.s.prov]?'<button class="linkbtn small" data-act="openprov" data-k="'+S.s.prov+'">'+esc(pTxt("Découvrir la région","Discover the region","Jelajahi daerahnya"))+' · '+esc(PROV[S.s.prov].n)+' →</button>':"")+(home?'<button class="linkbtn small" data-act="tab" data-v="trip">'+esc(pTxt("Voir tout mon trajet","See my whole journey","Lihat seluruh perjalananku"))+' →</button>':"")+'</div></div>';
   return pan;}
 /* explication du cheminement, tant qu'aucune étape n'est finie (et toujours sur la page du trajet) */
@@ -1770,11 +1795,11 @@ function voyStart(){const pre=C.code==="id"?"PI":"PF",p1=LESSONS[pre+"1"];if(!p1
 function voyageMap(){const V=voyStops();if(!V)return "";return voyStart()+'<section class="vmap vhome notr">'+voyagePanel(V,V.ci,true)+'</section>'+voyHow(V);}
 /* tuile latérale : petite carte du trajet, à la place du village */
 function voyageTile(){const V=voyStops();if(!V)return "";const q=voyPct(V);
-  return '<button class="htile vtile" data-act="tab" data-v="trip"><span class="eyebrow">'+esc(pTxt("Mon trajet","My journey","Perjalananku"))+'</span><span class="vstage">'+voyageSvg(V,V.ci).replace(/ data-act="vstop"/g,"").replace(/ role="button" tabindex="0"/g,"")+'</span><b>'+q.pct+' %</b><span class="small muted">'+esc(pTxt("Étape ","Stop ","Perhentian ")+(V.ci+1)+pTxt(" sur "," of "," dari ")+V.st.length+" · "+V.st[V.ci].s.n)+'</span></button>';}
+  return '<button class="htile vtile" data-act="tab" data-v="trip"><span class="eyebrow">'+esc(pTxt("Mon trajet","My journey","Perjalananku"))+'</span><span class="vstage">'+voyageSvg(V,V.ci).replace(/ data-act="vstop"/g,"").replace(/ role="button" tabindex="0"/g,"")+'</span><b>'+q.pct+' %</b><span class="small muted">'+esc(V.ci<0?pTxt("Avant le départ","Before you leave","Sebelum berangkat"):pTxt("Étape ","Stop ","Perhentian ")+(V.ci+1)+pTxt(" sur "," of "," dari ")+V.st.length+" · "+V.st[V.ci].s.n)+'</span></button>';}
 /* page « Mon trajet » : la grande carte, l'étape choisie, l'explication */
-function tripView(){const V=voyStops();if(!V){go({v:"home"});return;}const sel=VSTOP!=null&&V.st[VSTOP]?VSTOP:V.ci,q=voyPct(V);
+function tripView(){const V=voyStops();if(!V){go({v:"home"});return;}const sel=VSTOP!=null&&voyAt(V,VSTOP)?VSTOP:V.ci,q=voyPct(V);
   $("#app").innerHTML='<div class="trip">'+belajarNav("trip")+'<div class="notr"><span class="eyebrow">'+esc(pTxt("Mon voyage","My journey","Perjalananku"))+'</span><h1>'+esc(pTxt("Mon trajet","My route","Ruteku"))+'</h1></div>'+
-   '<section class="vmap notr"><div class="vmhead"><span class="small muted">'+esc(V.st[0].s.n+" → "+V.st[V.st.length-1].s.n)+'</span><b>'+q.pct+' %</b><span class="small muted">'+esc(pTxt("du voyage","of the journey","perjalanan"))+' · '+q.dn+' / '+q.tot+'</span></div><div class="vstage">'+voyageSvg(V,sel)+'</div>'+voyagePanel(V,sel,false)+'</section>'+voyHow(V,true)+'</div>';}
+   '<section class="vmap notr"><div class="vmhead"><span class="small muted">'+esc(V.st[0].s.n+" → "+V.st[V.st.length-1].s.n)+'</span><b>'+q.pct+' %</b><span class="small muted">'+esc(pTxt("du voyage","of the journey","perjalanan"))+' · '+q.dn+' / '+q.tot+'</span></div>'+(V.pre?'<button class="vdep'+(sel<0?" on":"")+'" data-act="vstop" data-i="-1">'+esc(pTxt("Avant le départ","Before you leave","Sebelum berangkat")+" · "+V.pre.s.n)+'</button>':"")+'<div class="vstage">'+voyageSvg(V,sel)+'</div>'+voyagePanel(V,sel,false)+'</section>'+voyHow(V,true)+'</div>';}
 
 function alsoLearn(){const n=C.lessonIds.length;
   const row=(v,ic,b,sub,tag)=>'<button class="hrow'+(tag?" soon":"")+'" data-act="tab" data-v="'+v+'"><span class="ico">'+ik(ic)+'</span><span class="t"><b>'+esc(b)+'</b><span class="small muted">'+esc(sub)+'</span></span>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'<span class="go">›</span>')+'</button>';
@@ -2543,7 +2568,9 @@ function memoView(){return window.KBMEMO.view();}
    Phase d'imprégnation jusqu'à la leçon 49, puis deuxième vague : la leçon N reprend la leçon N-49 en version active.
    ===================================================================== */
 const JSTEPS=[["💬","Dialog"],["📝","Catatan"],["✏️","Latihan"],["💪","Tantangan"],["🏁","Selesai"]],JSTEPSF=[["🎯","Goals"],["🧠","Rule"],["💬","Dialogue"],["✏️","Practice"],["💪","Challenge"],["🏁","Done"]],JWAVE=50;
-function jSteps(){return C&&C.code==="fr"?JSTEPSF:JSTEPS;}
+const JSTEPSL=[["💬","Dialogue"],["📝","Notes"],["✏️","Pratique"],["💪","Défi"],["🏁","Bilan"]],JSTEPSE=[["💬","Dialogue"],["📝","Notes"],["✏️","Practice"],["💪","Challenge"],["🏁","Summary"]];
+/* étapes d'une leçon Jalan : dans la langue de l'interface */
+function jSteps(){return C&&C.code==="fr"?(UIL==="fr"?[["🎯","Objectifs"],["🧠","Règle"],["💬","Dialogue"],["✏️","Pratique"],["💪","Défi"],["🏁","Bilan"]]:JSTEPSF):UIL==="id"?JSTEPS:UIL==="en"?JSTEPSE:JSTEPSL;}
 /* Les étapes restent libres à consulter. Seule la validation exige les questions de
    compréhension et le quiz ; le défi de production reste facultatif. Ne jamais retirer
    une validation déjà enregistrée, notamment lors d'une révision de la leçon. */
@@ -3386,7 +3413,7 @@ async function boot(){
 }
 /* Aventure (engine/aventure.js) : on lui transmet l'état et les fonctions dont elle a besoin. */
 if(window.KBADV&&KBADV.make)KBADV.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},set ROUTE(v){ROUTE=v;},get LESSONS(){return LESSONS;},
-  voyageNext,voyageMap,voyageTile,voyageDiscover,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,revLeft,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
+  voyageNext,voyageMap,voyageTile,voyageDiscover,voyCurCh,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,revLeft,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
 if(window.KBREV&&KBREV.make)KBREV.make({get P(){return P;},get C(){return C;},get LESSONS(){return LESSONS;},get RS(){return RS;},set RS(v){RS=v;},
   esc,$,pTxt,ik,vig,speak,hush,gain,rec,fx,burst,render,save,day,dkey,addDays,INTERVALS,srsWord,srsLive,mistValid,qResolve,wordMatch,voice,hf,dnum,perm,shuffle,topbar,kbxT,nextItem,itemTitle});
 if(window.KBMEMO)KBMEMO.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},get LESSONS(){return LESSONS;},

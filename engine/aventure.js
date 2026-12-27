@@ -84,6 +84,13 @@ function ST(s) { const a = A(); let x = a.pos[s.id]; if (!x || typeof x !== "obj
   if (x.lv !== LV) { if (!a.done[s.id]) { x.b = 0; x.n = 0; x.q = {}; x.ft = {}; } x.lv = LV; } /* scène réordonnée : une scène en cours reprend au début */
   return x; }
 g.advOn = () => !!(K.P && K.C && chs().length);
+/* scènes rattachées à une étape du trajet : les chapitres de la ville, sans le prologue ; pre = le prologue (scènes des leçons Pré-A1, avant le départ) */
+const isPre = s => !!(s.lesson && K.LESSONS[s.lesson] && K.LESSONS[s.lesson].kind === "pre");
+g.advStopScenes = function (chIds, pre) {
+  if (!g.advOn()) return [];
+  const list = pre ? scenes().filter(isPre) : chs().filter(c => (chIds || []).includes(c.id)).flatMap(c => c.scenes).filter(s => !isPre(s));
+  return list.map(s => ({ id: s.id, title: nar(s.title), place: nar(s.place), done: isDone(s), open: unlocked(s), optional: !!s.optional }));
+};
 g.advScene = id => !!(K.P && K.C && sceneById(id));
 
 /* ---------- contenus lus dans les leçons existantes ---------- */
@@ -765,11 +772,14 @@ g.advHome = function () {
   const ch = cur ? cur.ch : chs()[chs().length - 1], cs = ch.scenes, dn = cs.filter(isDone).length;
   let m = '<div class="hello"><div><h1>' + esc(greet()[0] + (K.P.name ? ", " + K.P.name : "")) + '</h1><p class="muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</p></div></div>';
   if (K.voyageMap && K.voyageMap()) m += K.voyageMap(); else if (K.voyageNext) m += K.voyageNext();
-  if (cur) {
+  /* la scène suit la ville où l'on est : prologue avant le départ, puis les chapitres de l'étape en cours */
+  const stopCh = K.voyCurCh ? K.voyCurCh() : null, here = !cur || !stopCh || isPre(cur) || stopCh.includes(cur.ch.id);
+  if (cur && !here) m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("L'histoire", "The story", "Cerita")) + '</span><p class="small">' + esc(X("Les scènes de cette ville arrivent bientôt. En attendant, l'histoire continue dans chaque leçon.", "The scenes for this city are coming soon. Meanwhile, the story goes on in every lesson.", "Adegan untuk kota ini segera hadir. Sementara itu, ceritanya berlanjut di setiap pelajaran.")) + '</p></section>';
+  if (cur && here) {
     const x = a.pos[cur.id], started = !!(x && (x.b > 0 || x.n > 0)), L = K.LESSONS[cur.lesson];
     const bi = x ? Math.min(x.b, cur.beats.length - 1) + 1 : 1, mi = cs.indexOf(cur) + 1;
     m += '<section class="adv-resume adv-hero notr"><div class="adv-rv">' + flat(cur.vig, "adv-hflat") + '<span class="adv-cast">' + ["me"].concat(cur.npcs || []).slice(0, 3).map(k => fig(k)).join("") + '</span></div>' +
-      '<div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + X("Mission ", "Mission ", "Misi ") + mi + X(" sur ", " of ", " dari ") + cs.length) + '</span>' +
+      '<div class="adv-rt"><span class="eyebrow">' + esc(isPre(cur) ? X("Prologue · avant le départ", "Prologue · before you leave", "Prolog · sebelum berangkat") : X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + X("Mission ", "Mission ", "Misi ") + mi + X(" sur ", " of ", " dari ") + cs.length) + '</span>' +
       '<h2>' + esc(nar(cur.title)) + '</h2><p class="adv-place">' + ik("pin") + ' ' + esc(nar(cur.place)) + '</p><p>' + esc(nar(cur.teaser)) + '</p>' +
       (cur.key ? keyChip(cur.key) : "") +
       (cur.goal || ped(cur.lesson) ? '<p class="small adv-obj">' + ik("target") + ' ' + esc(cur.goal ? nar(cur.goal) : pLoc(ped(cur.lesson).goal)) + '</p>' : "") +
