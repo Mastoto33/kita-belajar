@@ -781,7 +781,7 @@ g.advHome = function () {
       (nx ? '<p class="small">' + esc(X("Le prochain chapitre est en cours d'écriture. En attendant, ton voyage continue dans le Programme : la leçon suivante reprend là où l'histoire s'arrête, avec les mêmes personnages.", "The next chapter is being written. Meanwhile, your journey continues in the Programme: the next lesson picks up where the story stops, with the same characters.", "Bab berikutnya sedang ditulis. Sementara itu, perjalananmu berlanjut di Program: pelajaran berikutnya melanjutkan cerita dengan tokoh-tokoh yang sama.")) + '</p><button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
   }
   const pre = K.C.code === "id" ? "PI" : "PF", pre1 = K.LESSONS[pre + "1"];
-  if (pre1 && !Object.keys(a.done).length && !(K.P.L[pre + "1"] || {}).done)
+  if (pre1 && !K.voyageMap && !Object.keys(a.done).length && !(K.P.L[pre + "1"] || {}).done)
     m += '<section class="card plain adv-zero notr"><span class="eyebrow">' + esc(X("Tu pars de zéro ?", "Starting from zero?", "Mulai dari nol?")) + '</span><p>' + esc(X("Avant la première scène, trois mini-leçons pour lire et prononcer les sons de base.", "Before the first scene, three mini-lessons to read and pronounce the basic sounds.", "Sebelum adegan pertama, tiga pelajaran singkat untuk membaca dan mengucapkan bunyi dasar.")) + '</p><button class="btn" data-act="open" data-id="' + pre + '1">' + esc(X("Commencer par les sons", "Start with the sounds", "Mulai dengan bunyi")) + '</button></section>';
   m += variantCard() + statTiles(due) + msgsHtml(3);
   m += '<section class="card plain adv-route notr"><div class="row between"><h3>' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</h3><span class="tag">' + dn + ' / ' + cs.length + '</span></div><ol>' +
@@ -796,7 +796,7 @@ g.advHome = function () {
   if (K.voyageDiscover) m += K.voyageDiscover();
   let side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(due ? due + X(" à revoir", " to review", " untuk diulang") : X("Tout est à jour", "All caught up", "Semua beres")) + '</b><span class="small muted">' + esc(due ? X("Mots et erreurs de l'aventure", "Words and mistakes from the story", "Kata dan kesalahan dari cerita") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
     '<div class="htile"><span class="eyebrow">' + esc(X("Aujourd'hui", "Today", "Hari ini")) + '</span><div class="row"><div class="ring sm" style="--p:' + pct + '" role="img" aria-label="' + pct + '%"><div>' + pct + '%</div></div><span><b>' + d.xp + ' / ' + goal + ' XP</b></span></div></div></div>';
-  side += village();
+  side += (K.voyageTile && K.voyageTile()) || village();
   $("#app").innerHTML = '<div class="hgrid"><div class="hmain">' + m + (dev === "tel" ? side : "") + '</div>' + (dev !== "tel" ? '<aside class="hside">' + side + '</aside>' : "") + '</div>' + msgSheet();
 };
 
