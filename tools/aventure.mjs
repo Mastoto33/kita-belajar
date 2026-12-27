@@ -118,6 +118,11 @@ async function scenario(course, device) {
     check(await page.locator('.trip .vmapsvg .vpin').count() >= 6, 'page Mon trajet : carte et étapes');
     await page.click('.trip .vpin >> nth=2 >> circle >> nth=-1'); await page.waitForTimeout(300);
     check(/3/.test(await page.locator('.trip .vpan .eyebrow').first().innerText()), 'Mon trajet : une étape touchée s\'affiche');
+    await page.click('.trip .vpin >> nth=0 >> circle >> nth=-1'); await page.waitForTimeout(300);
+    check(await page.locator('.trip .vpan .vscene').count() >= 3, 'Mon trajet : les scènes de l\'histoire sont rattachées à la première ville');
+    check(await page.locator('.trip .vdep').count() === 1, 'Mon trajet : départ (avant le voyage) accessible');
+    await page.click('.trip .vdep'); await page.waitForTimeout(300);
+    check(await page.locator('.trip .vpan.vpre .vscene').count() >= 1, 'avant le départ : prologue et Pré-A1');
     await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(500);
     check(await page.locator('.adv-route li').count() >= 4, 'chapitre affiché comme un parcours de scènes');
     check(await page.locator('.adv-route li.lock').count() >= 3, 'scènes suivantes verrouillées (histoire), cours libres');
