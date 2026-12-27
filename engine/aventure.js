@@ -35,7 +35,7 @@ g.KBADV = { add, seq, mission, route, CH, NPC, ITEM, MSG, SEQ, MIS, RT };
 
 /* app.js est une fonction fermée : elle transmet ici, au démarrage, l'état (accesseurs) et les fonctions utiles. */
 g.KBADV.make = function (K) {
-const { esc, $, pTxt, pLoc, heroName, heroMasc, heroFig, ik, vig, speak, hush, gain, rec, fx, addMist, srsAddLesson, ls, burst, toast, go, render, save, ensureLesson, itemTitle, pathSelect, nextItem, greet, day, srsDue, mistValid, village, DEV, sayaNav, kbxT, VG, IK } = K;
+const { esc, $, pTxt, pLoc, heroName, heroMasc, heroFig, ik, vig, speak, hush, gain, rec, fx, addMist, srsAddLesson, ls, burst, toast, go, render, save, ensureLesson, itemTitle, pathSelect, nextItem, greet, day, revLeft, mistValid, village, DEV, sayaNav, kbxT, VG, IK } = K;
 
 
 /* ---------- textes ---------- */
@@ -747,7 +747,7 @@ function keyChip(k) {
 function statTiles(due) {
   const n = Object.keys(A().dict).length;
   return '<div class="adv-stats"><button class="adv-stat" data-act="tab" data-v="dico"><b>' + n + '</b><span>' + esc(X("mots dans ton dictionnaire", "words in your dictionary", "kata di kamusmu")) + '</span></button>' +
-    '<button class="adv-stat" data-act="tab" data-v="review"><b>' + due + '</b><span>' + esc(X("à revoir aujourd'hui", "to review today", "untuk diulang hari ini")) + '</span></button></div>';
+    '<button class="adv-stat" data-act="tab" data-v="review"><b>' + (due || "✓") + '</b><span>' + esc(X(due > 1 ? "cartes pour aujourd'hui" : due ? "carte pour aujourd'hui" : "révision à jour", due ? "cards for today" : "review up to date", due ? "kartu untuk hari ini" : "ulangan beres")) + '</span></button></div>';
 }
 /* une variante de mission s'ouvre après une révision faite depuis la mission */
 function variantScene() {
@@ -761,7 +761,7 @@ function variantCard() {
 }
 g.advHome = function () {
   decor();
-  const a = A(), cur = current(), all = scenes(), d = day(), goal = K.P.goal, pct = Math.min(100, Math.round(100 * d.xp / goal)), due = srsDue().length + mistValid().length, dev = DEV();
+  const a = A(), cur = current(), all = scenes(), d = day(), goal = K.P.goal, pct = Math.min(100, Math.round(100 * d.xp / goal)), due = revLeft(), dev = DEV();
   const ch = cur ? cur.ch : chs()[chs().length - 1], cs = ch.scenes, dn = cs.filter(isDone).length;
   let m = '<div class="hello"><div><h1>' + esc(greet()[0] + (K.P.name ? ", " + K.P.name : "")) + '</h1><p class="muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</p></div></div>';
   if (K.voyageNext) m += K.voyageNext();
@@ -794,7 +794,7 @@ g.advHome = function () {
     row("memo", "book", X("Mémo", "Memo", "Memo"), X("Les règles et les mots à garder en tête", "Rules and words to keep in mind", "Aturan dan kata yang perlu diingat")) +
     row("start", "target", X("J'ai déjà des bases", "I already know some", "Saya sudah punya dasar"), K.C.code === "id" && g.placementView ? X("Test de niveau ou choix de ton point de départ", "Placement test or pick your starting point", "Tes penempatan atau pilih titik awalmu") : X("Choisis ton point de départ dans le Programme", "Pick your starting point in the Programme", "Pilih titik awalmu di Program")) + '</section>';
   if (K.voyageDiscover) m += K.voyageDiscover();
-  let side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(due ? due + X(" à revoir", " to review", " untuk diulang") : X("Tout est à jour", "All caught up", "Semua beres")) + '</b><span class="small muted">' + esc(due ? X("Mots et erreurs de l'aventure", "Words and mistakes from the story", "Kata dan kesalahan dari cerita") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
+  let side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(g.KBREV.label()) + '</b><span class="small muted">' + esc(due ? X("Ta dose du jour", "Today's dose", "Porsi hari ini") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
     '<div class="htile"><span class="eyebrow">' + esc(X("Aujourd'hui", "Today", "Hari ini")) + '</span><div class="row"><div class="ring sm" style="--p:' + pct + '" role="img" aria-label="' + pct + '%"><div>' + pct + '%</div></div><span><b>' + d.xp + ' / ' + goal + ' XP</b></span></div></div></div>';
   side += village();
   $("#app").innerHTML = '<div class="hgrid"><div class="hmain">' + m + (dev === "tel" ? side : "") + '</div>' + (dev !== "tel" ? '<aside class="hside">' + side + '</aside>' : "") + '</div>' + msgSheet();
