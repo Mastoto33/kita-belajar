@@ -153,6 +153,23 @@ for (const lang of ['id', 'fr']) {
             if (!ok) err(w, s + ' : ' + id + ':' + i + ' n\'existe pas');
           }
         }
+        const ff = 'courses/' + lang + '/fiches.js';
+        if (fs.existsSync(path.join(ROOT, ff))) {
+          vm.runInContext(fs.readFileSync(path.join(ROOT, ff), 'utf8'), ctx, { filename: ff });
+          const F = ctx.window.FICHES[lang], two = (x, i) => str(x[i]) && str(x[i + 1]), bad = (s, m) => err('fiche ' + s, m);
+          for (const p of PTS) if (p.lv === 'A1' && !F[p.id.slice(3)]) bad(p.id, 'manquante (tous les points A1 en ont une)');
+          for (const [s, f] of Object.entries(F)) {
+            if (!short.includes(s)) bad(s, 'point inconnu');
+            if (!two(f.k, 0)) bad(s, 'essentiel à écrire en français et en anglais');
+            f.b.forEach((b, i) => {
+              const w2 = 'bloc ' + (i + 1) + ' (' + b[0] + ')';
+              const ok = { g: () => b[1].every(x => str(x[0]) && two(x, 1)), l: () => b[1].every(x => str(x[0]) && two(x, 1)), e: () => b[1].every(x => str(x[0]) && two(x, 1)),
+                f: () => str(b[2]) && two(b, 3) && b[1].every(x => str(x[0]) && x.length < 3), d: () => b[1].length === 2 && b[1].every(x => x.length === 6 && str(x[0]) && two(x, 1) && !!x[4] === !!x[5]),
+                p: () => b[1].every(x => str(x[0]) && str(x[1]) && two(x, 2)), t: () => two(b, 1) }[b[0]];
+              if (!ok) bad(s, w2 + ' : type inconnu'); else if (!ok()) bad(s, w2 + ' : texte manquant');
+            });
+          }
+        }
         for (const a of M.affix || []) for (const e of a[2]) {
           const built = e[0].split(' ').filter(b => b[0] !== '-').map(b => b.replace('+', '')).join(a[0] === 'mot × 2' ? '-' : '').replace(/-an$/, 'an');
           if (built !== e[1]) err(w, 'affixe ' + a[0] + ' : ' + built + ' ≠ ' + e[1]);

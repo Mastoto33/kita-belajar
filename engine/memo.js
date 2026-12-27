@@ -1,6 +1,7 @@
 /* Kita Belajar — page Mémo : les règles rangées par thème, à consulter librement.
    Aucun contenu ici : l'organisation est dans courses/<langue>/memo.js, les points de langue dans points.js,
-   et le texte des règles est lu dans les leçons (notes, étapes), qui restent la seule source.
+   et le texte des règles est lu dans les leçons (notes, étapes). Les fiches visuelles résumées sont dans courses/<langue>/fiches.js ;
+   quand un point en a une, elle s'affiche en premier et les explications des leçons restent repliées dessous.
    Adresses : #memo (accueil), #memo/<thème>, #memo/lecons (tout, leçon par leçon). Fiches gardées : P.memo[point] = date (0 = retirée). */
 (function(g){
 "use strict";
@@ -45,9 +46,27 @@ const sect=(p,open)=>open?'<section class="mm-part"><h4>'+hf(p.t)+'</h4>'+p.h+'<
   '<details class="mm-fold"><summary><span>'+hf(p.t)+'</span>'+chev+'</summary><div>'+p.h+'</div></details>';
 function duo(s){const d=(D().duo||{})[s];if(!d)return "";
   return '<div class="mm-duo">'+d.map((x,i)=>{const tr=pLoc(x[3]);return '<div class="c'+(i+1)+'"><b class="w">'+esc(x[0])+'</b><p>'+esc(pLoc(x[1]))+'</p><p class="ex">'+esc(x[2])+'</p>'+(tr?'<small>'+esc(tr)+'</small>':"")+say(x[2])+'</div>';}).join("")+'</div>';}
+/* ---------- fiche visuelle résumée (blocs décrits dans courses/id/fiches.js) ---------- */
+const FI=s=>((g.FICHES||{})[K.C.code]||{})[s];
+const L2=(a,i)=>a[K.UIL==="fr"?i:i+1]||"";                // [.., fr, en] : français, sinon anglais
+function clock(v){const [h,m]=v.slice(1).split(":").map(Number),p=(a,r)=>(20+r*Math.sin(a)).toFixed(1)+" "+(20-r*Math.cos(a)).toFixed(1),t=2*Math.PI;
+  return '<svg class="mm-clock" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/>'+[0,1,2,3].map(i=>'<path d="M'+p(i*t/4,14)+'L'+p(i*t/4,17)+'"/>').join("")+'<path class="h" d="M20 20L'+p((h%12+m/60)/12*t,8.5)+'"/><path class="m" d="M20 20L'+p(m/60*t,13)+'"/></svg>';}
+const visu=v=>!v?"":v[0]==="#"&&v.length===7?'<span class="v sw" style="background:'+v+'"></span>':/^h\d/.test(v)?'<span class="v">'+clock(v)+'</span>':'<span class="v" data-emo aria-hidden="true">'+esc(v)+'</span>';
+const tile=x=>'<button class="mm-g" data-act="say" data-t="'+esc(x[0].replace(/…/g," "))+'">'+visu(x[3])+'<span><b lang="'+K.C.code+'">'+esc(x[0])+'</b><small>'+esc(L2(x,1))+'</small></span></button>';
+const cap=t=>t?'<p class="mm-cap">'+esc(L2(t,0))+'</p>':"";
+const BLOC={
+  g:b=>cap(b[2])+'<div class="mm-gs">'+b[1].map(tile).join("")+'</div>',
+  l:b=>cap(b[2])+'<div class="mm-line">'+b[1].map(tile).join("")+'</div>',
+  f:b=>'<div class="mm-f"><div class="fx">'+b[1].map(x=>x.length>1?'<span>'+esc(L2(x,0))+'</span>':'<span class="w" lang="'+K.C.code+'">'+esc(x[0])+'</span>').join('<i aria-hidden="true">+</i>')+'</div><div class="ex"><span><b lang="'+K.C.code+'">'+esc(b[2])+'</b><small>'+esc(L2(b,3))+'</small></span>'+say(b[2])+'</div></div>',
+  d:b=>'<div class="mm-duo">'+b[1].map((x,i)=>'<div class="c'+(i+1)+(x[0].length>11?" long":"")+'"><b class="w">'+esc(x[0])+'</b><p>'+esc(L2(x,1))+'</p>'+(x[3]?'<p class="ex">'+esc(x[3])+'</p>':"")+(L2(x,4)?'<small>'+esc(L2(x,4))+'</small>':"")+say(x[3]||x[0])+'</div>').join("")+'</div>',
+  p:b=>'<div class="mm-reg"><small>'+esc(X("standard","standard","baku"))+'</small><small>'+esc(X("familier","informal","gaul"))+'</small><small></small>'+b[1].map(x=>'<b>'+esc(x[0])+'</b><b class="fam">'+esc(x[1])+'</b><span>'+esc(L2(x,2))+'</span>').join("")+'</div>',
+  e:b=>b[1].map(x=>'<div class="mm-ex"><span><b lang="'+K.C.code+'">'+esc(x[0])+'</b><small>'+esc(L2(x,1))+'</small></span>'+say(x[0])+'</div>').join(""),
+  t:b=>'<p class="mm-trap">'+ik("bulb")+'<span>'+esc(L2(b,1))+'</span></p>'};
+const fiche=F=>'<div class="mm-fi"><p class="mm-k">'+esc(L2(F.k,0))+'</p>'+F.b.map(b=>BLOC[b[0]](b)).join("")+'</div>';
 function sheet(s){
   const p=point(s),R=refs(s),d=duo(s),L0=LS()[p.by[0]];let h=d;
-  R.forEach((r,i)=>parts(LS()[r.id],r.ix).forEach(x=>{h+=sect(x,i===0&&!d);}));
+  const F=FI(s),N=R.flatMap((r,i)=>parts(LS()[r.id],r.ix).map(x=>sect(x,i===0&&!d&&!F))).join("");
+  h=F?fiche(F)+'<details class="mm-fold"><summary><span>'+esc(X("Les explications des leçons","Explanations from the lessons","Penjelasan dari pelajaran"))+'</span>'+chev+'</summary><div>'+N+'</div></details>':d+N;
   return h+'<div class="mm-acts"><button class="btn sm'+(kept(s)?" on":"")+'" data-act="mm-keep" data-k="'+s+'" aria-pressed="'+kept(s)+'">'+ik("star")+' <span>'+esc(kept(s)?X("Gardée","Saved","Tersimpan"):X("Garder","Save","Simpan"))+'</span></button>'+
     (L0?'<button class="btn sm" data-act="open" data-id="'+L0.id+'">'+esc(X("Voir la leçon ","Go to lesson ","Buka pelajaran ")+dnum(L0))+'</button>':"")+'</div>';
 }
@@ -122,7 +141,7 @@ function byLesson(){
 function find(q){
   const n=norm(q);if(n.length<2)return "";
   const has=(...x)=>x.some(y=>norm(y).includes(n)),pts=[],aff=[],w=[],seen=new Set();
-  D().themes.forEach(t=>t[3].forEach(s=>{const p=point(s);if(has(...p.t)||((D().duo||{})[s]||[]).some(d=>has(d[0])))pts.push([t,s]);}));
+  D().themes.forEach(t=>t[3].forEach(s=>{const p=point(s),F=FI(s);if(has(...p.t)||F&&F.b.some(b=>Array.isArray(b[1])&&"gldp".includes(b[0])&&b[1].some(x=>norm(x[0])===n||b[0]==="p"&&norm(x[1])===n))||((D().duo||{})[s]||[]).some(d=>has(d[0])))pts.push([t,s]);}));
   (D().affix||[]).forEach((a,i)=>{if(has(a[0],...a[2].map(e=>e[1])))aff.push([a,i]);});
   (D().verbs||[]).forEach((v,i)=>{if(has(v[0],...v[2]))aff.push([v,i,1]);});
   for(const id of K.C.lessonIds)for(const x of LS()[id]&&LS()[id].words||[]){const k=norm(x[1]);if(seen.has(k)||!has(x[1],x[2]))continue;seen.add(k);w.push(x);}

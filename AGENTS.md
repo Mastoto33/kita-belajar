@@ -17,7 +17,7 @@ Apprentissage du français et du bahasa Indonesia, avec théorie structurée, pr
 - Les profils résident dans localStorage (kita-belajar-v1), synchronisés facultativement via Supabase. Ne pas changer le format de stockage, réinitialiser ou supprimer la progression. Ne jamais utiliser un compte ou des données de production pour les tests.
 - Les quatre sections visibles : Aventure (accueil ; Programme, Mémo et Cours avec un prof en sous-rubriques), Réviser, Découvrir, Carnet. Des rubriques ont été masquées volontairement sans suppression.
 - Aventure (RPG narratif) : moteur engine/aventure.js sans scène, chapitres en données dans aventures/<langue>/chN.js, format dans docs/aventure.md. Une scène s'appuie sur une leçon existante, sans recopier son contenu ; état dans P.adv. Test : node tools/aventure.mjs.
-- Mémo : écran dans engine/memo.js, rangement par thème dans courses/<langue>/memo.js (renvois vers les notes et étapes des leçons, aucun texte de règle recopié). Test : ONLY=memo node tools/smoke.mjs.
+- Mémo : écran dans engine/memo.js, rangement par thème dans courses/<langue>/memo.js (renvois vers les notes et étapes des leçons, aucun texte de règle recopié). Fiches visuelles résumées, une par point A1 indonésien, dans courses/id/fiches.js (format en tête du fichier ; contenu tiré des leçons, à relire par une personne indonésienne avant toute fusion). Test : ONLY=memo node tools/smoke.mjs.
 - Service worker : augmenter V dans sw.js si un fichier applicatif change ; ne pas supprimer le mode hors connexion.
 
 ## Tests attendus
