@@ -455,6 +455,7 @@ const s = {
 "Chaque leçon terminée ajoute ici ce que tu sais faire.": "Setiap pelajaran yang selesai menambah apa yang bisa kamu lakukan di sini.",
 "Tout voir →": "Lihat semua →",
 "Mon voyage": "Perjalananku",
+"Mon trajet": "Ruteku",
 "Souvenirs": "Suvenir",
 "Bientôt": "Segera",
 "Modifier mon personnage": "Ubah karakterku",
