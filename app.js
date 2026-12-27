@@ -2439,7 +2439,7 @@ function seance(){
     h+=unitVig(L.unit,"lhero sx-vig")+
       (prev&&L.kind==="jalan"?'<div class="sx-prev"><b>'+esc(pTxt("Épisode précédent : ","Previously: ","Episode sebelumnya: "))+'</b>'+esc(prev.goal)+'</div>':"")+
       '<div class="sx-rise"><span class="eyebrow">'+esc((u&&u.label?u.label+" · ":"")+lnum+" · "+(L.level||""))+'</span><h1 class="sx-theme">'+esc(theme)+'</h1>'+
-      (L.kind==="jalan"?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("Épisode ","Episode ","Episode ")+L.num)+'</span><span><b>« '+esc(L.title)+' »</b> '+esc(L.goal||"")+'</span></div>':
+      (L.kind==="jalan"?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("Épisode ","Episode ","Episode ")+L.num)+'</span><span><b>'+pTxt("« ","“","“")+esc(L.title)+pTxt(" »","”","”")+'</b> '+esc(L.goal||"")+'</span></div>':
        L.story?'<div class="sx-ep"><span class="sx-tag">'+esc(pTxt("L'histoire","The story","Cerita"))+'</span><span><b>'+hf(L.story.t)+'</b> '+hf(L.story.sit||"")+'</span></div>':(ped?'<p class="muted">'+esc(pLoc(ped.goal))+'</p>':""))+'</div>'+
       '<div class="sx-plan">'+N.map((n,s)=>{const qs=R.filter(y=>y.s===s&&y.k==="q").length,ok=R.filter(y=>y.s===s&&y.k==="q"&&sxOk(st,y)).length;
         return '<div class="sx-pl"><span class="sx-dot'+(qs&&ok===qs?" ok":s===0?" on":"")+'">'+(qs&&ok===qs?"✓":s+1)+'</span><div><b>'+esc(n)+'</b><small>'+esc(R.filter(y=>y.s===s&&y.k!=="end").length+" "+pTxt("écrans","screens","layar")+(qs?" · "+qs+" "+pTxt("questions","questions","soal"):""))+'</small></div><span class="small muted">≈ '+mins(s)+' min</span></div>';}).join("")+'</div>'+
