@@ -513,7 +513,7 @@ async function prePassport(course) {
   finally{await page.close();}
 }
 
-// Carte de Découvrir : couleur au survol, fenêtre de région, fiches région et capitale, toutes les régions couvertes.
+// Carte de Découvrir : une couleur par zone, fenêtre de région, fiches région et capitale, toutes les régions couvertes.
 async function carte(course, device) {
   const name = course + ' · carte interactive · ' + device, steps = [], errs = [], tel = device === 'telephone';
   const page = await browser.newPage({ viewport: VIEWPORTS[device], hasTouch: tel });
@@ -537,13 +537,15 @@ async function carte(course, device) {
     check(cover.traces === cover.total, 'toutes les régions sont sur la carte (' + cover.total + ')');
     check(!cover.manque.length, 'chaque région a sa scène ' + cover.manque);
     if (course === 'id') check(!cover.sansCapitale.length, 'chaque province a la fiche de sa capitale ' + cover.sansCapitale);
-    check(await page.locator('.mp, .mclu, [data-act=pins]').count() === 0, 'plus de points sur la carte');
+    check(await page.locator('.mp, .mclu, .mleg, [data-act=pins]').count() === 0, 'ni points ni légende sur la carte');
+    check(await page.evaluate(() => new Set(Object.values(SCENES.of)).size === GEO.p.length), 'un dessin propre à chaque région');
+    check(await page.evaluate(() => { const c = [...document.querySelectorAll('#imap .ig')].map(g => getComputedStyle(g.querySelector('.pv')).fill); return new Set(c).size === ISLANDS.length; }), 'une couleur par zone, sans survol');
     await shot('1-repos');
     const rest = await fill(K);
-    if (!tel) { const p = await at(K); await page.mouse.move(...p); await page.waitForTimeout(450); check(await fill(K) !== rest, 'la couleur apparaît au survol'); check(await page.locator('#mtip').isVisible(), 'nom de la région au survol'); await shot('2-survol');
-      await page.mouse.move(5, 5); await page.waitForTimeout(450); check(await fill(K) === rest, 'la carte redevient marron'); }
+    if (!tel) { const p = await at(K); await page.mouse.move(...p); await page.waitForTimeout(450); check(await fill(K) !== rest, 'la région survolée ressort'); check(await page.locator('#mtip').isVisible(), 'nom de la région au survol'); await shot('2-survol');
+      await page.mouse.move(5, 5); await page.waitForTimeout(450); check(await fill(K) === rest, 'la région reprend sa couleur'); }
     await tap(K);
-    if (tel) { check(await page.locator('.ig.on').getAttribute('data-z') === Z, 'premier toucher : la zone s\'ouvre'); check(await fill(K) !== rest, 'la zone ouverte prend sa couleur'); await shot('2-zone'); await tap(K); }
+    if (tel) { check(await page.locator('.ig.on').getAttribute('data-z') === Z, 'premier toucher : la zone s\'ouvre'); check(await fill(K) === rest, 'la zone ouverte garde sa couleur'); await shot('2-zone'); await tap(K); }
     const pop = page.locator('.mpop:visible'); check(await pop.count() === 1 && await pop.locator('.scn').count() === 1, 'fenêtre de région avec sa scène');
     await shot('3-fenetre');
     await pop.locator('[data-act=been]').click(); await page.waitForTimeout(300);
@@ -557,6 +559,13 @@ async function carte(course, device) {
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'sans débordement');
     await page.locator('.rhero [data-act=onmap]').click(); await page.waitForTimeout(900);
     check(await page.locator('.mpop:visible').count() === 1, 'fiche région → carte');
+    /* chaque région ouvre sa propre fiche, depuis sa fenêtre */
+    const faux = await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = [];
+      for (const { k } of GEO.p) { location.hash = 'map'; await w(60); const c = () => document.querySelector('#imap .pv[data-k="' + k + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })), b = () => document.querySelector('.mpop:not([hidden]) [data-act=openprov][data-k="' + k + '"]');
+        c(); if (!b()) c(); if (b()) b().click(); await w(40); const h = document.querySelector('.rhero h1'); if (!h || h.textContent !== PROV[k].n) out.push(k); } return out; });
+    check(!faux.length, 'chaque région mène à sa propre fiche ' + faux);
+    const suite = await page.evaluate(() => { const L = ISLANDS.flatMap(i => i[2]); return PROV[L[(L.indexOf(location.hash.slice(3)) + 1) % L.length]].n; });
+    await page.locator('.rnb.nx').click(); await page.waitForTimeout(300); check((await page.locator('h1').innerText()) === suite, 'région suivante');
     await page.evaluate(() => { location.hash = 'search'; }); await page.waitForTimeout(400);
     check(await page.locator('.mpop').count() === 0, 'la fenêtre disparaît en quittant la carte');
     check(!errs.length, 'aucune erreur JS : ' + errs.join('; '));

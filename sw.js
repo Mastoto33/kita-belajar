@@ -1,5 +1,5 @@
 /* Kita Belajar — service worker : l'appli marche sans réseau une fois ouverte. */
-const V = 'kb-v101';
+const V = 'kb-v102';
 const IMG = 'kbimg-1';
 const CORE = ['./', 'index.html', 'app.js', 'engine/exercices.js', 'engine/scenes.js', 'engine/parcours.js', 'engine/pedagogie.js', 'engine/aventure.js', 'engine/aventure.css', 'engine/seance.css', 'aventures/id/ch1.js', 'aventures/fr/ch1.js', 'aventures/id/ch2.js', 'aventures/fr/ch2.js', 'aventures/id/seq.js', 'aventures/fr/seq.js', 'aventures/id/route.js', 'aventures/fr/route.js', 'courses/fr/local-id-u201.js', 'courses/fr/local-id-u202.js', 'courses/fr/local-id-u203.js', 'courses/fr/local-id-u204.js', 'courses/fr/local-id-u205.js', 'engine/parcours.css', 'config.js', 'site.webmanifest', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png',
   'courses/id/dist/index.js', 'courses/id/placement.js', 'courses/id/points.js', 'courses/fr/points.js',
@@ -8,7 +8,7 @@ const CORE = ['./', 'index.html', 'app.js', 'engine/exercices.js', 'engine/scene
   'courses/fr/dist/index.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,7 +26,8 @@ self.addEventListener('fetch', e => {
 
   // L'appli elle-même : réseau d'abord (pour recevoir les nouvelles leçons), cache si hors ligne
   if (u.origin === self.location.origin) {
-    e.respondWith(fetch(r).then(res => {
+    // no-cache : redemande au serveur si le fichier a changé, sinon l'ancien affichage peut durer 10 minutes après une publication
+    e.respondWith(fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const cl = res.clone(); caches.open(V).then(c => c.put(r, cl)); }
       return res;
     }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));
