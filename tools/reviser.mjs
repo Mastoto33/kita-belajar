@@ -24,8 +24,8 @@ const BASE = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let failed = 0;
 
-async function scenario(course, device, size) {
-  const name = course + ' · ' + device, errs = [], steps = [];
+async function scenario(course, device, size, ui = 0) {
+  const name = course + ' · ' + device + ' · interface ' + ['fr', 'en'][ui], errs = [], steps = [];
   const page = await browser.newPage({ viewport: size, deviceScaleFactor: SHOTS ? 2 : 1 });
   await page.route(u => !u.href.startsWith(BASE), r => r.abort());
   page.on('pageerror', e => errs.push('erreur JS : ' + e.message));
@@ -41,9 +41,10 @@ async function scenario(course, device, size) {
     if (await $('[data-rv=met]')) { if (!play.met) { play.met = 1; await shot('2-nouveau-mot'); } await page.click('[data-rv=met]'); await wait(); return 'new'; }
     if (kind === 'speak') { await page.click('[data-rv=show]'); await wait(); await page.click('[data-rv=said][data-k="' + (bad ? 0 : 1) + '"]'); await wait(); return kind; }
     const c = await P(() => { const c = KB.RS.cur; return { ok: c.q[2], n: c.q[1].length, y: c.q[4] && c.q[4].y, tk: c.q[4] && c.q[4].tk, a: c.q[1][0], p: c.q[4] && c.q[4].p, r: c.q[4] && c.q[4].r, w: c.w && c.w[1] }; });
+    if (c.tk) check(c.tk.every(z => /[\p{L}\d]/u.test(z)), 'phrase à reconstruire : aucun signe de ponctuation isolé');
     for (let k = 0; k < (bad ? 2 : 1); k++) {
       if (await $('#rvin')) { await page.fill('#rvin', bad ? 'zzzzzz' : c.w); await page.click('[data-rv=type]'); await wait(); break; }
-      else if (c.y === 'R') { const w = c.a.split(/\s+/), used = []; if (bad) w.reverse(); for (const x of w) { const i = c.tk.findIndex((z, j) => z === x && !used.includes(j)); used.push(i); await page.click('[data-op=tok][data-k="' + i + '"]'); } await page.click('[data-op=build]'); await wait(); if (bad && await $('[data-op=clear]')) await page.click('[data-op=clear]'); }
+      else if (c.y === 'R') { const w = c.a.split(' '), used = []; if (bad) w.reverse(); for (const x of w) { const i = c.tk.findIndex((z, j) => z === x && !used.includes(j)); used.push(i); await page.click('[data-op=tok][data-k="' + i + '"]'); } await page.click('[data-op=build]'); await wait(); if (bad && await $('[data-op=clear]')) await page.click('[data-op=clear]'); }
       else if (c.y === 'T' || c.y === 'X') { await page.fill('.kbxin', bad ? 'zzzzzz' : c.a); await page.click('[data-op=type]'); await wait(); }
       else if (c.y === 'A') { for (let i = 0; i < c.p.length; i++) { await page.click('[data-op=left][data-k="' + i + '"]'); await page.click('[data-op=right][data-k="' + i + '"]'); } await wait(); break; }
       else { const ks = await page.$$eval('.rv-card .opt:not([disabled])', els => els.map(e => +e.dataset.k)); await page.click('.rv-card .opt[data-k="' + (bad ? ks.find(z => z !== c.ok) : c.ok) + '"]'); await wait(); if (await $('[data-rv=next]')) break; }
@@ -53,7 +54,7 @@ async function scenario(course, device, size) {
   const cont = async () => { if (await $('[data-rv=next]')) { await page.click('[data-rv=next]'); await wait(); } };
   try {
     await page.goto(BASE + '/index.html'); await wait(800);
-    await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]'); await page.fill('#wname', 'Test');
+    await page.click('[data-act=uilang] >> nth=' + ui + ''); await page.click('[data-act=guest]'); await page.fill('#wname', 'Test');
     await page.click('[data-act=wcourse][data-c=' + course + ']'); await page.click('[data-act=wgo]'); await wait(900);
     await P(() => KB.go('review')); await wait(400);
     check(await $('.rv-hero.empty') !== null && await $('.dotn') === null, 'sans leçon terminée : page d\'accueil douce, aucun signal');
@@ -96,7 +97,7 @@ async function scenario(course, device, size) {
   } catch (e) { failed++; console.log('ÉCHEC ' + name + ' : ' + e.message.split('\n')[0] + (errs.length ? ' | ' + errs[0] : '') + '\n  ' + steps.join('\n  ')); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, course + '-' + device + '-echec.png') }); }
   await page.close();
 }
-await scenario('id', 'telephone', { width: 390, height: 844 });
-await scenario('fr', 'pc', { width: 1280, height: 900 });
+/* le français en interface française n'a pas de traduction des répliques : exercices en français seulement */
+await Promise.all([scenario('id', 'telephone', { width: 390, height: 844 }), scenario('fr', 'pc', { width: 1280, height: 900 }), scenario('fr', 'telephone', { width: 390, height: 844 }, 1)]);
 await browser.close(); server.close();
 process.exit(failed ? 1 : 0);

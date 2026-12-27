@@ -48,9 +48,13 @@ function lines(L) { /* [texte, traduction, réplique de qui] */
   if (L.story) return (L.story.lines || []).map(l => [hf(l[1]), hf(l[2]), l[0]]);
   return (L.dialogues || []).flatMap(d => d.lines.map(l => [l[2], l[3], l[1]]));
 }
-const nw = s => String(s).trim().split(/\s+/).length;
+/* ponctuation collée à son mot (espace insécable) : « ? » n'est jamais un mot à placer */
+const glue = s => String(s).trim().replace(/\s+/g, " ").replace(/ ([?!:;»…]+)/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const nw = s => glue(s).split(" ").length;
+/* Cours de français expliqué en français : les répliques n'ont pas de traduction. On écoute alors pour retrouver la
+   phrase écrite, on reconstruit la phrase entendue, on lit la phrase à voix haute. */
 /* phrases courtes et complètes d'une leçon : phrases d'exercice d'abord, sinon répliques */
-function phrases(L, key) { return (L.ex1 && L.ex1.length ? L.ex1.map((x, i) => [key + "x" + i, x[0], x[1]]) : lines(L).map((l, i) => [key + "l" + i, l[0], l[1]])).filter(x => x[2] && nw(x[1]) >= 3 && nw(x[1]) <= 8 && !/[.!?…].+[.!?…]/.test(x[1])); }
+function phrases(L, key) { return (L.ex1 && L.ex1.length ? L.ex1.map((x, i) => [key + "x" + i, x[0], x[1]]) : lines(L).map((l, i) => [key + "l" + i, l[0], l[1]])).filter(x => nw(x[1]) >= 3 && nw(x[1]) <= 8 && !/[.!?…].+[.!?…]/.test(x[1])); }
 function pool(k) {
   const out = [], G = k === "gram" ? gramLessons() : null;
   if (k === "listen" && !voice()) return out;
@@ -59,7 +63,7 @@ function pool(k) {
       if (L.kind === "jalan" && (G.has(id) || !/^A/.test(L.level || ""))) (L.quiz || []).forEach((_, i) => out.push("L|" + id + "|quiz|" + i));
       else if (L.kind === "gram" && L.type === "g") ["x0", "x1", "x2", "x3"].forEach(s => (L[s] || []).forEach((_, i) => out.push("L|" + id + "|" + s + "|" + i)));
     } else if (k === "read") (L.comp || []).forEach((_, i) => out.push("C|" + id + "|" + i));
-    else if (k === "listen") lines(L).forEach((l, i) => { if (l[1] && nw(l[0]) >= 2 && nw(l[0]) <= 12) out.push("O|" + id + "|" + i); });
+    else if (k === "listen") lines(L).forEach((l, i) => { if (nw(l[0]) >= 2 && nw(l[0]) <= 12) out.push("O|" + id + "|" + i); });
     else phrases(L, "").forEach(x => out.push((k === "build" ? "B|" : "P|") + id + "|" + x[0]));
   });
   return out;
@@ -165,13 +169,14 @@ function prep() {
     const s = shuffle(o); c.q = ["", s, s.indexOf(w[f]), ""];
   } else if (x.s === "mist" || x.s === "gram") { const r = qResolve(x.k); c.q = r.q; c.lesson = r.lesson; c.audio = r.audio; c.hf = 1;
     /* consigne de l'exercice d'origine (« Choisis l'article. »…) */
-    const m = /^L\|([^|]+)\|x(\d)\|/.exec(x.k), S = m && K.LESSONS[m[1]] && K.LESSONS[m[1]].steps, e = S && S[+m[2]] && S[+m[2]].ex; if (e) c.ask = [e[0], e[1]].filter(z => typeof z === "string" && z).join(" "); }
+    const m = /^L\|([^|]+)\|x(\d)\|/.exec(x.k), S = m && K.LESSONS[m[1]] && K.LESSONS[m[1]].steps, e = S && S[+m[2]] && S[+m[2]].ex; if (e) c.ask = [e[0], e[1]].filter(z => typeof z === "string" && z).map((z, i, a) => i < a.length - 1 && !/[.?!:…]\s*$/.test(z) ? z + "." : z).join(" "); }
   else if (x.s === "read") { c.q = L.comp[+p[2]]; c.dlg = lines(L); c.hf = 1; }
-  else if (x.s === "listen") { const all = lines(L), l = all[+p[2]], others = [...new Set(all.filter(y => y[1] && y[1] !== l[1]).map(y => y[1]))], o = shuffle([l[1]].concat(pickN(others, 2))); c.line = l; c.q = [X("Que dit cette phrase ?", "What does it say?", "Apa arti kalimat ini?"), o, o.indexOf(l[1]), ""]; }
-  else { const y = phrases(L, "").find(z => z[0] === p[2]); c.ph = y; if (x.s === "build") { const tk = y[1].split(/\s+/); c.q = [y[2], [y[1]], 0, "", { y: "R", tk: perm(tk.length, x.k + R.i).map(i => tk[i]) }]; } }
+  else if (x.s === "listen") { const all = lines(L), l = all[+p[2]], j = l[1] ? 1 : 0, others = [...new Set(all.filter(y => y[j] && y[j] !== l[j]).map(y => y[j]))], o = shuffle([l[j]].concat(pickN(others, 2))); c.line = l; c.q = [j ? X("Que dit cette phrase ?", "What does it say?", "Apa arti kalimat ini?") : X("Quelle phrase entends-tu ?", "Which sentence do you hear?", "Kalimat mana yang kamu dengar?"), o, o.indexOf(l[j]), ""]; }
+  else { const y = phrases(L, "").find(z => z[0] === p[2]); c.ph = y; if (x.s === "build") { const ans = glue(y[1]), tk = ans.split(" "); c.mono = !y[2]; c.q = [y[2] || "", [ans], 0, "", { y: "R", tk: perm(tk.length, x.k + R.i).map(i => tk[i]) }]; } }
   if (c.q && !(c.q[4] && c.q[4].y)) c.order = c.q[1].length > 2 && x.s !== "word" && x.s !== "listen" ? perm(c.q[1].length, x.k) : c.q[1].map((_, i) => i);
   R.cur = c;
   if (c.type === "ear" || c.type === "meet") setTimeout(() => { if (K.RS === R && R.cur === c) speak(c.w[1]); }, 250);
+  if (c.mono && voice()) setTimeout(() => { if (K.RS === R && R.cur === c) speak(c.ph[1]); }, 250);
   if (c.line) setTimeout(() => { if (K.RS === R && R.cur === c) speak(c.line[0], c.line[2]); }, 250);
 }
 /* résultat d'une carte. good : réussie du premier coup ; soft : réussie au deuxième essai */
@@ -216,14 +221,15 @@ function body(c) {
     return ko("Comment le dis-tu ?", "How do you say it?", "Bagaimana mengatakannya?") + '<div class="rv-face"><span class="rv-emo" data-emo>' + esc(w[0]) + '</span><span class="rv-w">' + esc(w[2]) + '</span></div>' +
       (c.type === "prod" ? opts(c) : c.ans == null ? '<form class="typeit" onsubmit="return false"><input class="input" id="rvin" autocomplete="off" autocapitalize="off" spellcheck="false"' + lang() + ' aria-label="' + esc(X("Ta réponse", "Your answer", "Jawabanmu")) + '"><button class="btn primary" data-rv="type">' + esc(T.check) + '</button></form>' : '<div class="typed ' + (c.good ? "ok" : "ko") + '">' + esc(c.v || "") + '</div>');
   }
-  if (c.s === "speak") return ko("Dis cette phrase à voix haute", "Say this sentence out loud", "Ucapkan kalimat ini") + '<div class="rv-face"><span class="rv-w sm">' + esc(c.ph[2]) + '</span>' + (c.shown ? '<hr><span class="rv-w sm hit"' + lang() + '>' + esc(c.ph[1]) + '</span>' + listenBtn(c.ph[1]) : "") + '</div>';
+  if (c.s === "speak") { const tr = c.ph[2]; return (tr ? ko("Dis cette phrase à voix haute", "Say this sentence out loud", "Ucapkan kalimat ini") : ko("Lis cette phrase à voix haute", "Read this sentence out loud", "Baca kalimat ini dengan suara keras")) + '<div class="rv-face">' + (tr ? '<span class="rv-w sm">' + esc(tr) + '</span>' : '<span class="rv-w sm"' + lang() + '>' + esc(c.ph[1]) + '</span>' + (c.shown ? listenBtn(c.ph[1]) : "")) + (tr && c.shown ? '<hr><span class="rv-w sm hit"' + lang() + '>' + esc(c.ph[1]) + '</span>' + listenBtn(c.ph[1]) : "") + '</div>'; }
   if (c.s === "listen") return '<p class="rv-ask">' + esc(c.q[0]) + '</p><div class="rv-face">' + listenBtn(c.line[0], 1, c.line[2]) + (c.ans != null ? '<span class="rv-w sm"' + lang() + '>' + esc(c.line[0]) + '</span>' : "") + '</div>' + opts(c);
   let h = "";
-  if (c.dlg) h += '<div class="rv-dlg">' + c.dlg.map(l => '<p><span' + lang() + '>' + esc(l[0]) + '</span>' + (c.tr ? '<small>' + esc(l[1]) + '</small>' : "") + '</p>').join("") + '</div><button class="linkbtn small" data-rv="tr">' + esc(c.tr ? X("Cacher la traduction", "Hide translation", "Sembunyikan terjemahan") : X("Voir la traduction", "Show translation", "Lihat terjemahan")) + '</button>';
+  if (c.dlg) h += '<div class="rv-dlg">' + c.dlg.map(l => '<p><span' + lang() + '>' + esc(l[0]) + '</span>' + (c.tr ? '<small>' + esc(l[1]) + '</small>' : "") + '</p>').join("") + '</div>'; if (c.dlg && c.dlg.some(l => l[1])) h += '<button class="linkbtn small" data-rv="tr">' + esc(c.tr ? X("Cacher la traduction", "Hide translation", "Sembunyikan terjemahan") : X("Voir la traduction", "Show translation", "Lihat terjemahan")) + '</button>';
   if (c.s === "build") h += ko("Remets la phrase en ordre", "Put the sentence in order", "Susun kalimatnya");
   if (c.ask) h += '<p class="rv-ask">' + esc(hf(c.ask)) + '</p>';
+  if (c.mono && voice()) h += '<div class="rv-face">' + listenBtn(c.ph[1], 1) + '</div>';
   if (c.audio) h += '<div class="rv-face">' + listenBtn(c.audio, 1) + '</div>';
-  h += '<div class="qt">' + esc(c.hf ? hf(c.q[0] || X("Écoute, puis réponds.", "Listen, then answer.", "Dengarkan, lalu jawab.")) : c.q[0]) + '</div>';
+  if (c.q[0] || c.hf) h += '<div class="qt">' + esc(c.hf ? hf(c.q[0] || X("Écoute, puis réponds.", "Listen, then answer.", "Dengarkan, lalu jawab.")) : c.q[0]) + '</div>';
   if (c.q[4] && typeof c.q[4] === "object") return h + (c.ans == null ? g.KBX.html(c.q, c.a, "rv", T, { order: c.q[1].length > 2 ? c.q[1].map((_, i) => i) : null, lang: K.C.lang }) : "");
   return h + opts(c);
 }
@@ -244,7 +250,7 @@ function session() {
   const x = R.q[R.i], n = R.q.length;
   let foot = "";
   if (c.s === "word" && c.type === "meet") foot = '<button class="btn primary block" data-rv="met">' + esc(X("Je l'ai vu", "Got it", "Sudah lihat")) + '</button>';
-  else if (c.s === "speak") foot = c.shown ? '<div class="rv-two"><button class="btn" data-rv="said" data-k="0">' + esc(X("Pas encore", "Not yet", "Belum")) + '</button><button class="btn primary" data-rv="said" data-k="1">' + esc(X("Je l'ai dit", "I said it", "Sudah bisa")) + '</button></div>' : '<button class="btn primary block" data-rv="show">' + esc(X("Voir et écouter", "Show and listen", "Lihat dan dengarkan")) + '</button>';
+  else if (c.s === "speak") foot = c.shown ? '<div class="rv-two"><button class="btn" data-rv="said" data-k="0">' + esc(X("Pas encore", "Not yet", "Belum")) + '</button><button class="btn primary" data-rv="said" data-k="1">' + esc(X("Je l'ai dit", "I said it", "Sudah bisa")) + '</button></div>' : '<button class="btn primary block" data-rv="show">' + esc(c.ph[2] ? X("Voir et écouter", "Show and listen", "Lihat dan dengarkan") : X("Écouter le modèle", "Hear the model", "Dengarkan contohnya")) + '</button>';
   else if (c.ans != null) foot = '<button class="btn primary block" data-rv="next">' + esc(X("Continuer", "Continue", "Lanjut")) + '</button>';
   return topbar() + '<div class="rv notr rv-ses"><div class="progressline"><button class="linkbtn" data-rv="home" aria-label="' + esc(X("Arrêter", "Stop", "Berhenti")) + '">' + ik("cross") + '</button><div class="meter green"><i style="width:' + Math.round(100 * R.i / n) + '%"></i></div></div>' +
     '<section class="card rv-card" data-kind="' + c.s + '"><div class="rv-tag">' + ill(c.s) + '<b>' + esc(NAME[c.s]()) + '</b>' + (x.retry ? '<small>' + esc(X("deuxième passage", "second go", "putaran kedua")) + '</small>' : "") + '</div>' + body(c) + (c.s === "speak" || c.type === "meet" ? "" : feedback(c)) + foot + '</section></div>';

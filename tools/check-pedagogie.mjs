@@ -53,6 +53,21 @@ for(const f of fs.readdirSync('courses/fr').filter(f=>/^local-id-u2\d\d\.js$/.te
  sandbox.applyFrIdUnit(sandbox.LESSONS);
  for(const id of Object.keys(sandbox.KB_FR_ID))assert.ok(sandbox.LESSONS[id].kbId,f+' : '+id+' ne s\'applique pas (texte source modifié ?)');
 }
+// Explications françaises (interface française, local-fr-uNNN.js) : chaque leçon traduite s'applique en entier,
+// sans toucher aux réponses, aux mots français ni aux répliques françaises.
+for(const f of fs.readdirSync('courses/fr').filter(f=>/^local-fr-u2\d\d\.js$/.test(f))){
+ const u=f.match(/u(\d+)/)[1];sandbox.LESSONS={};sandbox.TESTS={};sandbox.KB_FR_FR={};
+ run('courses/fr/dist/index.js');run('courses/fr/dist/u'+u+'.js');run('courses/fr/'+f);
+ const before=JSON.parse(JSON.stringify(sandbox.LESSONS));
+ sandbox.applyFrFr(sandbox.LESSONS);
+ for(const id of Object.keys(sandbox.KB_FR_FR)){
+  const L=sandbox.LESSONS[id],old=before[id];assert.ok(L.kbFr,f+' : '+id+' ne s\'applique pas (texte source modifié ?)');
+  for(const sec of ['bilan','comp',...old.steps.map((_,i)=>'x'+i)])for(const [i,q] of (old[sec]||[]).entries())assert.equal(L[sec][i][2],q[2],id+' '+sec+' '+i+' index');
+  assert.deepEqual(JSON.parse(JSON.stringify(L.words.map(w=>w[1]))),old.words.map(w=>w[1]),id+' mots');
+  if(old.story)assert.deepEqual(JSON.parse(JSON.stringify(L.story.lines.map(l=>l[1]))),old.story.lines.map(l=>l[1]),id+' répliques');
+  for(const st of L.steps)if(st.table)assert.ok(!st.table[0].includes('English'),id+' colonne English');
+ }
+}
 sandbox.LESSONS={};sandbox.TESTS={};run('courses/id/dist/index.js');run('courses/id/dist/u101.js');
 for(const id of pilots.filter(id=>id.startsWith('J')))assert.ok(sandbox.LESSONS[id]&&!sandbox.LESSONS[id].stub&&sandbox.LESSONS[id].unit===101);
 const pedFn=app.slice(app.indexOf('function applyPedagogy('),app.indexOf('function loadUnit(',app.indexOf('function applyPedagogy(')));
