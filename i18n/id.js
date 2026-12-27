@@ -851,7 +851,7 @@ const re = [
 [/^Pour bien démarrer · (\d+) \/ (\d+)$/,"Untuk memulai · $1 / $2"],
 [/^du parcours · (\d+) \/ (\d+) maisons$/,"dari kursus · $1 / $2 rumah"],
 [/^Ton kampung : (\d+) maisons sur (\d+), (\d+) % du parcours, (\d+) drapeaux$/,"Kampungmu: $1 dari $2 rumah, $3% kursus, $4 bendera"],
-[/^(.+), choisis ton point de départ\. Tu pourras changer d'avis à tout moment depuis Belajar\.$/,"$1, pilih titik awalmu. Kamu bisa mengubahnya kapan saja dari Belajar."],
+[/^(.+), choisis ton point de départ\. Tu pourras changer d'avis à tout moment depuis Mon voyage\.$/,"$1, pilih titik awalmu. Kamu bisa mengubahnya kapan saja dari Belajar."],
   [/^Badge : (.+)$/, (m, a) => "Lencana: " + (window.UIT.id.s[a] || a)],
   [/^8 min · 8 à 32 questions$/, "8 menit · 8 sampai 32 soal"], [/^Point de départ conseillé : leçon (\d+) · (.+)$/, "Titik awal yang disarankan: pelajaran $1 · $2"], [/^Commencer la leçon (\d+)$/, "Mulai pelajaran $1"], [/^Voir la leçon (\d+)$/, "Lihat pelajaran $1"], [/^Ta réponse : (.*) · Réponse :$/, "Jawabanmu: $1 · Jawaban:"], [/^Ton dernier test conseillait de commencer à la$/, "Tes terakhirmu menyarankan mulai dari"],
   [/^(\d+) à (\d+) jours · (.+)$/, "$1-$2 hari · $3"], [/^(\d+) jours et plus · (.+)$/, "$1 hari atau lebih · $2"], [/^(\d+) jours · (.+)$/, "$1 hari · $2"],
