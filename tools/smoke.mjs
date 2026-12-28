@@ -247,6 +247,7 @@ async function exercices() {
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
     await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
     await page.fill('#wname', 'Test'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); }); // vue classique : le lecteur en séances est testé par seance.mjs
     await go('l/FA1');
     check(await page.evaluate(() => !!(window.LESSONS.FA1 && window.LESSONS.FA1.steps)), 'leçon FA1 chargée');
     await page.evaluate(D => { window.LESSONS.FA1.x0 = D.map(KBX.parse); }, DEMO);
@@ -346,6 +347,7 @@ async function progression() {
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
     await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
     await page.fill('#wname', 'Prog'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); }); // vue classique : le lecteur en séances est testé par seance.mjs
     await go('l/FA1'); await page.waitForFunction(() => window.LESSONS.FA1 && !window.LESSONS.FA1.stub);
     check(await P(() => KB.lessonState('FA1')) === 'new', 'leçon jamais ouverte : état « nouvelle »');
     check(await P(() => !Object.keys(KB.P.srs).some(k => k.startsWith('FA1#'))), 'ouvrir une leçon n\'ajoute aucun mot à Réviser');
@@ -418,6 +420,7 @@ async function frenchIndonesian() {
     await page.click('[data-act=wcourse][data-c=fr]');
     await page.click('[data-act=wgo]');
     await page.waitForSelector('.adv-resume');
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); }); // vue classique : le lecteur en séances est testé par seance.mjs
     for(const id of ['FA1','FA2','FA3','FA4','FA5','FA6']){
       await page.evaluate(id=>{location.hash='l/'+id;},id);
       await page.waitForFunction(id=>window.KB?.ROUTE.id===id&&!window.LESSONS[id]?.stub&&document.querySelector('.kbped-goal'),id);
@@ -650,14 +653,14 @@ async function memo(course, device, ui = 0) {
 
 // ONLY=parcours, ONLY=ancien, ONLY=memo, ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
 const ONLY = process.env.ONLY || '';
-if (!ONLY || ONLY === 'parcours') for (const device of Object.keys(VIEWPORTS)) await Promise.all(['id', 'fr'].map(course => scenario(course, device)));
-if (!ONLY || ONLY === 'ancien') await legacy();
-if (!ONLY || ONLY === 'exercices') await exercices();
-if (!ONLY || ONLY === 'progression') await progression();
-if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();
-if (!ONLY || ONLY === 'pre') for (const course of ['id', 'fr']) await prePassport(course);
-if (!ONLY || ONLY === 'memo') for (const d of [...Object.keys(VIEWPORTS), 1]) await Promise.all(d === 1 ? [memo('id', 'telephone', 1), memo('fr', 'telephone', 2)] : [memo('id', d), memo('fr', d)]);
-if (!ONLY || ONLY === 'carte') for (const course of ['id', 'fr']) for (const device of ['telephone', 'pc']) await carte(course, device);
+const DV = Object.keys(VIEWPORTS), jobs = [], job = (k, ...f) => { if (!ONLY || ONLY === k) jobs.push(...f); };
+job('parcours', ...DV.flatMap(d => ['id', 'fr'].map(c => () => scenario(c, d))));
+job('ancien', legacy); job('exercices', exercices); job('progression', progression); job('fr-id', frenchIndonesian);
+job('pre', () => prePassport('id'), () => prePassport('fr'));
+job('memo', ...DV.flatMap(d => [() => memo('id', d), () => memo('fr', d)]), () => memo('id', 'telephone', 1), () => memo('fr', 'telephone', 2));
+job('carte', ...['id', 'fr'].flatMap(c => ['telephone', 'pc'].map(d => () => carte(c, d))));
+// une page isolée par scénario : trois à la fois
+await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }
