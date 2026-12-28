@@ -2,7 +2,7 @@
    A1 unités 1-3 Paris, 4 Normandie, 5 retour à Paris ; A2 Lyon, les Alpes, Marseille, la Provence, Bordeaux. */
 KBADV.route({ course: "fr",
   stops: [
-    { k: "paris", lp: "r", u: [201, 202, 203, 205], n: "Paris", lon: 2.35, lat: 48.86, prov: "FR-IDF", ch: ["fr-c1", "fr-c2"],
+    { k: "paris", lp: "r", u: [201, 202, 203, 205], n: "Paris", lon: 2.35, lat: 48.86, prov: "FR-IDF", ch: ["fr-c1", "fr-c2", "fr-c3", "fr-c4"],
       t: ["Arriver, s'installer, se présenter, commander, payer.", "Arrive, settle in, introduce yourself, order, pay.", "Tiba, menetap, memperkenalkan diri, memesan, membayar."] },
     { k: "normandie", lp: "l", u: [204], n: "Rouen", lon: 1.1, lat: 49.44, prov: "FR-NOR", ch: [],
       t: ["Le week-end en Normandie, puis le retour à Paris pour le raconter au passé composé.", "A weekend in Normandy, then back in Paris to tell the story in the past.", "Akhir pekan di Normandia, lalu kembali ke Paris untuk menceritakannya dalam passé composé."] },

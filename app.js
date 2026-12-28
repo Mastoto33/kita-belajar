@@ -2357,6 +2357,8 @@ function toBilan(id){const L=LESSONS[id];if(!L||L.stub)return;const st=ls(id);st
 /* bilan ou quiz refait un autre jour, sans aide : appelé après chaque bonne réponse à ces questions */
 function soloCheck(id,sec){const st=P.L[id],sc=st&&st.done&&st.v&&!st.solo&&st.v<dkey()?lessonScore(id):null;
   if(!sc||sc.sec!==sec||!allDone(id,sec)||100*sc.ft/sc.n<MASTER)return;st.solo=dkey();toast(soloToast());}
+/* scène de l'aventure refaite sans aide, un autre jour que la validation */
+function soloScene(id){const st=P.L[id];if(!st||!st.done||st.solo||st.v&&st.v>=dkey())return;st.solo=dkey();toast(soloToast());}
 function soloToast(){return pTxt("Réutilisé sans aide : cette leçon est acquise.","Reused without help: this lesson is yours.","Dipakai tanpa bantuan: pelajaran ini sudah dikuasai.");}
 function lessonsMastered(){return C.lessonIds.filter(id=>lessonState(id)==="master").length;}
 
@@ -3478,7 +3480,7 @@ async function boot(){
 }
 /* Aventure (engine/aventure.js) : on lui transmet l'état et les fonctions dont elle a besoin. */
 if(window.KBADV&&KBADV.make)KBADV.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},set ROUTE(v){ROUTE=v;},get LESSONS(){return LESSONS;},
-  voyageNext,voyageMap,voyageTile,voyageDiscover,voyCurCh,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,lessonState,soloToast,toBilan,whyTxt,whyRule,allDone,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,revLeft,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
+  voyageNext,voyageMap,voyageTile,voyageDiscover,voyCurCh,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,lessonState,soloToast,soloScene,toBilan,whyTxt,whyRule,allDone,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,revLeft,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
 if(window.KBREV&&KBREV.make)KBREV.make({get P(){return P;},get C(){return C;},get LESSONS(){return LESSONS;},get RS(){return RS;},set RS(v){RS=v;},
   esc,$,pTxt,ik,vig,speak,hush,gain,rec,fx,burst,render,save,day,dkey,addDays,INTERVALS,srsWord,srsLive,mistValid,qResolve,wordMatch,voice,hf,dnum,perm,shuffle,topbar,kbxT,nextItem,itemTitle,whyTxt,whyRule});
 if(window.KBMEMO)KBMEMO.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},get LESSONS(){return LESSONS;},
