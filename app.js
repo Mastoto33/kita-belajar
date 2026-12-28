@@ -2467,9 +2467,10 @@ function gram(){
    14 ter. Lecteur de leçon en séances (pilote 2026-12)
    Même contenu, mêmes questions (st.ans), même validation que la vue classique :
    seule la forme change (3 séances, un écran par idée, reprise en fin de séance).
-   Pilote : indonésien semaine 1 (unité 101), français unité 202. « Vue classique » reste accessible.
+   Indonésien : Jakarta (unités 101 à 103) ; français : A1 et A2 (201 à 210). « Vue classique » reste accessible.
+   Découvrir = situation, dialogue, l'essentiel ; Comprendre = mots, règles, exemples, pièges ; Retenir = exercices, production, bilan.
    ===================================================================== */
-const SX_PILOT={id:[101],fr:[202]};
+const SX_PILOT={id:[101,102,103],fr:[201,202,203,204,205,206,207,208,209,210]};
 function sxOn(L){return !!(L&&C&&P&&!P.sxOff&&!L.stub&&(L.kind==="jalan"||L.kind==="gram")&&(SX_PILOT[C.code]||[]).includes(L.unit));}
 function sxPilot(L){return !!(L&&C&&(L.kind==="jalan"||L.kind==="gram")&&(SX_PILOT[C.code]||[]).includes(L.unit));}
 function sxNames(){return [pTxt("Découvrir","Discover","Mengenal"),pTxt("Comprendre","Understand","Memahami"),pTxt("Retenir","Remember","Mengingat")];}
@@ -2481,19 +2482,19 @@ function sxScreens(L){
     const d0=(L.dialogues&&L.dialogues[0])||{lines:[]},n=d0.lines.length,half=n>3?Math.ceil(n/2):n;
     add(0,"dlg",{a:0,b:half});
     if(ped)add(0,"rule");else (L.notes||[]).forEach((_,k)=>add(0,"note",{n:k}));
-    qs(0,"pact");if(ped&&ped.mission)add(0,"mission");
+    qs(0,"pact");
     if(half<n||(L.dialogues||[]).length>1)add(1,"dlg",{a:half,b:n,all:1});
     qs(1,"comp");if((L.words||[]).length)add(1,"words");
     if(ped)(L.notes||[]).forEach((_,k)=>add(1,"note",{n:k}));
     if(L.pron)add(1,"pron");
     if((L.ex1||[]).length)add(2,"ex1");
-    qs(2,"quiz");if(L.culture)add(2,"cult");
+    qs(2,"quiz");if(ped&&ped.mission)add(2,"mission");if(L.culture)add(2,"cult");
   }else{
-    const ns=(L.steps||[]).length,h=Math.ceil(ns/2);
+    if(L.story)add(0,"story");
     if(ped)add(0,"rule");
-    (L.steps||[]).forEach((_,j)=>{const s=j<h?0:1;add(s,"step",{j});qs(s,"x"+j);});
-    if(L.story){add(1,"story");qs(1,"comp");}
+    if(L.story)qs(0,"comp");
     if((L.words||[]).length)add(1,"words");
+    (L.steps||[]).forEach((_,j)=>{add(1,"step",{j});qs(1,"x"+j);});
     qs(2,"pact");if(ped&&ped.mission)add(2,"mission");
     qs(2,"bilan");if(L.culture)add(2,"cult");
   }
