@@ -23,6 +23,7 @@ Apprentissage du français et du bahasa Indonesia, avec théorie structurée, pr
 ## Tests attendus
 - node scripts/check-content.mjs (213 leçons, cohérence des données, dist et cache)
 - node tools/smoke.mjs [dossier-captures] (Playwright, deux cours sur téléphone/tablette/PC, profil ancien)
+- node tools/reviser.mjs [dossier-captures] (Réviser : dose du jour, six aspects, mots mis de côté)
 - node scripts/check-sw-version.mjs origin/main
 - GitHub Actions « Tests » pour les PR ; pas de fusion en cas d'échec. Les tests isolent les requêtes externes, dont Supabase. Un succès de CI ne certifie pas l'authentification, la qualité des contenus ou l'audio : prévoir des vérifications séparées.
 - Tester comme un nouvel apprenant : démarrage, leçon, erreurs, interruption/reprise, changement de langue, petit écran, navigation libre. Les récompenses ne doivent pas être confondues avec la compétence acquise.
