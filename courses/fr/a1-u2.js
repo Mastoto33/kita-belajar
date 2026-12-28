@@ -25,7 +25,7 @@ G({num:7,unit:202,type:"g",title:"Les verbes en -er au présent",en:"Regular -er
     "J'aime ___ musique.|la|une|de","Tu aimes ___ films français ?|les|des|un","Il déteste ___ sport.|le|un|de","Nous adorons ___.|voyager|voyageons|voyagez§After aimer/adorer: infinitive.","Elle n'aime pas ___ chats.|les|des|de§After aimer, the definite article stays.","« J'aime bien » =|I quite like|I hate|I don't like"]]}],
  story:{t:"Premier dîner en coloc",sit:"Le soir, dans la cuisine. Léa prépare des pâtes.",lines:[
   ["Léa","Tu aimes cuisiner, {N} ?","Do you like cooking, {N}?"],
-  ["@","Oui, j'adore ! Je cuisine indonésien : le nasi goreng, le rendang…","Yes, I love it! I cook Indonesian food: nasi goreng, rendang…"],
+  ["@","Oui, j'adore ! Je cuisine indonésien : le nasi goreng, le gado-gado…","Yes, I love it! I cook Indonesian food: nasi goreng, gado-gado…"],
   ["Léa","Miam ! Moi, je cuisine mal. Je travaille beaucoup.","Yum! I'm a bad cook. I work a lot."],
   ["@","Tu travailles où ?","Where do you work?"],
   ["Léa","Dans une agence. Je dessine des affiches. Et toi, tu parles anglais ?","In an agency. I draw posters. And you, do you speak English?"],

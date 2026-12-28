@@ -120,5 +120,16 @@
     o.qp = src.map(x => x[0]); o.qc = src.map(x => x[1]); o.qs = src.map(x => parse(x[2]));
     if (g.LESSONS && o.id) g.LESSONS[o.id] = o; return o;
   }
-  g.KBX = { parse, bilan, match, html, act, accentNote, typed: q => !!(q && q[4] && q[4].y) };
+  /* Ordre d'affichage des options pour les questions qui valident une leçon (bilan, quiz) : la bonne réponse occupe
+     chaque place à parts égales, dans un ordre imprévisible mais toujours le même pour une leçon donnée (reprise).
+     null = question sans options. */
+  const TURN = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
+  function order(id, qs, i) {
+    const q = qs[i], n = q[1].length, mc = z => { const y = (z[4] && z[4].y) || ""; return (y === "" || y === "E") && z[1].length === n; };
+    if (n < 2 || !mc(q)) return null;
+    const k = qs.slice(0, i).filter(mc).length, h = hsh(id), b = Math.floor(k / 3);
+    const to = n === 3 ? TURN[(h + b * (1 + h % 5)) % 6][k % 3] : n === 2 ? (k + (h >> (k >> 1) % 16)) % 2 : (h + k) % n;
+    const o = mix(q[1].map((_, j) => j).filter(j => j !== q[2]), id + i); o.splice(to, 0, q[2]); return o;
+  }
+  g.KBX = { parse, bilan, order, match, html, act, accentNote, typed: q => !!(q && q[4] && q[4].y) };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -50,6 +50,7 @@ function nar(x) { if (x == null) return ""; if (typeof x === "string") return su
 function trl(x) {
   if (!x) return ""; if (typeof x === "string") return sub(x);
   const fr = K.C.code === "fr", i = fr ? (K.UIL === "id" ? 2 : 1) : (K.UIL === "en" ? 1 : 0);
+  if (fr && K.UIL === "fr") return ""; /* interface en français : une réplique française n'a pas besoin d'être traduite */
   return sub(x[i] || x[fr ? 1 : 0] || x[0] || "");
 }
 const E = s => esc(sub(s));
@@ -68,7 +69,7 @@ function voiceOf(k) { return k === "me" ? (K.C.code === "fr" ? (hmasc() ? "antoi
 function A() {
   if (!K.P.adv || typeof K.P.adv !== "object") K.P.adv = {};
   const a = K.P.adv; a.v = a.v || 1;
-  ["done", "pos", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis"].forEach(k => { if (!a[k] || typeof a[k] !== "object" || Array.isArray(a[k])) a[k] = {}; });
+  ["done", "pos", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis", "solo"].forEach(k => { if (!a[k] || typeof a[k] !== "object" || Array.isArray(a[k])) a[k] = {}; });
   if (!Array.isArray(a.msgs)) a.msgs = []; if (!Array.isArray(a.log)) a.log = [];
   return a;
 }
@@ -83,6 +84,13 @@ function flag(f) { if (!f) return true; if (f[0] === "!") return !A().flags[f.sl
 function ST(s) { const a = A(); let x = a.pos[s.id]; if (!x || typeof x !== "object") x = a.pos[s.id] = { b: 0, n: 0, q: {}, ft: {}, lv: LV }; if (!x.q) x.q = {}; if (!x.ft) x.ft = {};
   if (x.lv !== LV) { if (!a.done[s.id]) { x.b = 0; x.n = 0; x.q = {}; x.ft = {}; } x.lv = LV; } /* scène réordonnée : une scène en cours reprend au début */
   return x; }
+/* conseillée après une leçon (s.from) : la scène reste jouable, mais l'accueil propose d'abord la leçon */
+function ready(s) { return !s.from || !!(K.P.L[s.from] || {}).done || isDone(s) || !!(A().pos[s.id] || {}).b; }
+/* Refaire sans aide : une nouvelle situation (étapes marquées solo) ou, à défaut, le dialogue à jouer ; ni traduction, ni phrase-clé, ni modèle. */
+let SOLO = false;
+function beatOn(s, b, x) { if (!x.solo) return !b.solo; return b.k === "end" || (s.beats.some(y => y.solo) ? !!b.solo : b.k === "intro" || b.k === "talk"); }
+const shown = (s, x) => s.beats.filter(b => beatOn(s, b, x));
+function step(s, x, d) { let i = x.b + d; while (s.beats[i] && !beatOn(s, s.beats[i], x)) i += d; return s.beats[i] ? i : -1; }
 g.advOn = () => !!(K.P && K.C && chs().length);
 /* scènes rattachées à une étape du trajet : les chapitres de la ville, sans le prologue ; pre = le prologue (scènes des leçons Pré-A1, avant le départ) */
 const isPre = s => !!(s.lesson && K.LESSONS[s.lesson] && K.LESSONS[s.lesson].kind === "pre");
@@ -345,14 +353,23 @@ function misEval(s, j, n, e) {
 /* ---------- écran d'une scène ---------- */
 let FICHE = null, TRS = true;
 function sayBtn(text, k, cls) { return '<button class="adv-say' + (cls ? " " + cls : "") + '" data-act="av-say" data-t="' + esc(sub(text)) + '" data-w="' + esc(voiceOf(k)) + '" aria-label="' + esc(X("Écouter", "Listen", "Dengarkan")) + '">' + ik("spk") + '</button>'; }
-function bubble(k, s, tr, extra) {
+function bubble(k, s, tr, extra, cls) {
   const me = k === "me";
-  return '<div class="adv-b' + (me ? " me" : "") + '"><span class="adv-av" aria-hidden="true">' + fig(k) + '</span><div class="adv-bb"><span class="adv-who">' + esc(who(k)) + '</span><b class="adv-s" lang="' + esc(K.C.lang) + '">' + E(s) + '</b>' +
-    (tr && TRS ? '<span class="adv-tr">' + esc(sub(tr)) + '</span>' : "") + (extra || "") + '</div>' + sayBtn(s, k) + '</div>';
+  return '<div class="adv-b' + (me ? " me" : "") + (cls ? " " + cls : "") + '"><span class="adv-av" aria-hidden="true">' + fig(k) + '</span><div class="adv-bb"><span class="adv-who">' + esc(who(k)) + '</span><b class="adv-s" lang="' + esc(K.C.lang) + '">' + E(s) + '</b>' +
+    (tr && TRS && !SOLO ? '<span class="adv-tr">' + esc(sub(tr)) + '</span>' : "") + (extra || "") + '</div>' + sayBtn(s, k) + '</div>';
+}
+function trBtn() {
+  if (SOLO || (K.C.code === "fr" && K.UIL === "fr")) return "";
+  return '<button class="btn sm" data-act="av-tr">' + ik(TRS ? "eyeoff" : "eye") + ' ' + esc(TRS ? X("Masquer la traduction", "Hide translation", "Sembunyikan terjemahan") : X("Traduction", "Translation", "Terjemahan")) + '</button>';
+}
+/* réplique à écouter d'abord : la traduction ne s'affiche que si on la demande */
+function heard(key, x, k, s, tr) {
+  const t = trl(tr); if (!t || SOLO || !TRS || (x.rv || {})[key]) return bubble(k, s, t);
+  return bubble(k, s, "", '<button class="linkbtn small adv-rev" data-act="av-rev" data-k="' + esc(key) + '">' + esc(lb("trOn")) + '</button>');
 }
 function phone(m) {
   return '<div class="adv-phone"><div class="adv-ph-h">' + ik("phone") + '<b>' + esc(who(m.from)) + '</b><span class="small muted">' + esc(X("Message", "Message", "Pesan")) + '</span></div>' +
-    '<div class="adv-ph-m"><b lang="' + esc(K.C.lang) + '">' + E(m.s) + '</b>' + (TRS ? '<span class="adv-tr">' + esc(trl(m.tr)) + '</span>' : "") + '</div>' + sayBtn(m.s, m.from, "ph") + '</div>';
+    '<div class="adv-ph-m"><b lang="' + esc(K.C.lang) + '">' + E(m.s) + '</b>' + (TRS && !SOLO && trl(m.tr) ? '<span class="adv-tr">' + esc(trl(m.tr)) + '</span>' : "") + '</div>' + sayBtn(m.s, m.from, "ph") + '</div>';
 }
 function learnHtml(s, b, id) {
   const p = ped(id), L = K.LESSONS[id] || {}, ws = words(s, Object.assign({}, b || {}, { lesson: id }));
@@ -371,7 +388,7 @@ function optsHtml(s, b, n, opts, key, target) {
   const x = ST(s), r = x.q[key] || { t: [] };
   return '<div class="opts adv-opts">' + opts.map((o, k) => {
     let c = "opt"; if (r.ok && r.k === k) c += " right"; else if ((r.t || []).includes(k)) c += " wrong";
-    const lab = target ? '<b lang="' + esc(K.C.lang) + '">' + E(o.s) + '</b>' + (r.ok || (r.t || []).includes(k) ? '<span class="adv-tr">' + esc(trl(o.tr)) + '</span>' : "") : esc(nar(o.t || o));
+    const lab = target ? '<b lang="' + esc(K.C.lang) + '">' + E(o.s) + '</b>' + (trl(o.tr) && !SOLO && (r.ok || (r.t || []).includes(k)) ? '<span class="adv-tr">' + esc(trl(o.tr)) + '</span>' : "") : esc(nar(o.t || o));
     return '<button class="' + c + '" data-act="av-pick" data-j="' + b.j + '" data-n="' + n + '" data-k="' + k + '"' + (r.ok || (r.t || []).includes(k) ? " disabled" : "") + '>' + lab + '</button>';
   }).join("") + '</div>';
 }
@@ -382,7 +399,7 @@ function talkHtml(s, b, x) {
   for (let n = 0; n <= Math.min(x.n, b.nodes.length - 1); n++) {
     const nd = b.nodes[n]; if (!nodeVisible(nd)) continue;
     const key = b.j + "." + n, r = x.q[key];
-    if (nd.who) { h += bubble(nd.who, nd.s, trl(nd.tr)); continue; }
+    if (nd.who) { h += nd.hide ? heard(key, x, nd.who, nd.s, nd.tr) : bubble(nd.who, nd.s, trl(nd.tr)); continue; }
     if (nd.me) { h += bubble("me", nd.me, trl(nd.tr)); continue; }
     if (nd.note) { h += '<div class="adv-note">' + esc(nar(nd.note)) + '</div>'; continue; }
     if (nd.opts) {
@@ -393,12 +410,16 @@ function talkHtml(s, b, x) {
         else if (nd.why) h += '<div class="fb ok adv-fb">' + esc(nar(nd.why)) + '</div>';
         const re = o.re || nd.re; if (re) h += bubble(re.who || nd.by, re.s, trl(re.tr));
       } else {
+        /* la personne réagit à ce qu'on vient de dire, puis on explique */
+        const bad = r && r.t && r.t.length ? nd.opts[r.t[r.t.length - 1]] : null;
+        if (bad && bad.re) h += bubble("me", bad.s, "", "", "try") + bubble(bad.re.who || nd.by, bad.re.s, trl(bad.re.tr), "", "huh");
         h += '<div class="adv-ask">' + (nd.pic ? '<div class="adv-pic" aria-hidden="true">' + (VG[nd.pic] ? vig(nd.pic, "adv-picv") : '<span>' + esc(nd.pic) + '</span>') + '</div>' : "") +
           '<p class="adv-q">' + esc(nar(nd.ask || ["Que réponds-tu ?", "What do you answer?", "Apa jawabanmu?"])) + '</p>' + optsHtml(s, b, n, nd.opts, key, true) +
           (r && r.t && r.t.length ? '<div class="fb ko adv-fb pop">' + esc(lastWhy(nd.opts, r)) + '</div>' : "") + '</div>';
       }
       continue;
     }
+    if (nd.free) { h += freeHtml(s, b, x, n, nd, key); continue; }
     if (nd.type) {
       const q = typeQ(nd), st = x.q[key] || (x.q[key] = { t: [], ok: false });
       if (st.ok) {
@@ -409,10 +430,58 @@ function talkHtml(s, b, x) {
   }
   return h;
 }
+/* ---------- production libre : l'élève écrit sa phrase, on vérifie que le message passe ----------
+   { free: consigne, by, need: [{ l: élément attendu, re: motif, n: nombre, hint, say: réaction }], bad: [{ re, why, say }],
+     soft: [{ re, no, raw, why }], model, tr, re: réponse finale }
+   need manquant = message incomplet : la personne le fait comprendre. soft = petite erreur : le message passe, on la signale.
+   bad = erreur qui change le sens, regardée seulement quand il manque un élément. Le texte écrit n'est jamais enregistré. */
+const fnorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/[\u00a0\u202f]/g, " ").replace(/[.,!?…;«»"“”()]+/g, " ").replace(/\s+/g, " ").trim();
+const fraw = t => String(t || "").toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/\s+/g, " ").trim();
+const fhits = (re, t) => (t.match(new RegExp(re, "g")) || []).length;
+const fkey = (s, key) => s.id + "/" + key;
+function freeMiss(nd, v) { const t = fnorm(v); return nd.need.map((y, i) => (fhits(y.re, t) >= (y.n || 1) ? -1 : i)).filter(i => i >= 0); }
+function freeSoft(nd, v) { return (nd.soft || []).filter(y => { const hit = fhits(y.re, y.raw ? fraw(v) : fnorm(v)) > 0; return y.no ? !hit : hit; }); }
+function freeHtml(s, b, x, n, nd, key) {
+  const st = x.q[key] || (x.q[key] = { t: [], ok: false }), d = MDRAFT[fkey(s, key)] || {}, re = nd.re;
+  if (st.ok) {
+    const own = d.v && !st.aid, so = own ? freeSoft(nd, d.v) : [];
+    return bubble("me", own ? d.v : nd.model, own ? "" : trl(nd.tr)) + (re ? bubble(re.who || nd.by, re.s, trl(re.tr)) : "") +
+      so.map(y => '<div class="fb ok adv-fb"><b>' + esc(X("Message compris. Petit détail : ", "Message understood. Small detail: ", "Pesan dipahami. Catatan kecil: ")) + '</b>' + esc(nar(y.why)) + '</div>').join("") +
+      (own ? '<div class="adv-cmp small">' + esc(lb("model")) + '<b lang="' + esc(K.C.lang) + '">' + E(nd.model) + '</b></div>' : '<span class="tag adv-aid">' + esc(lb("aided")) + '</span>');
+  }
+  const tries = (st.t || []).length, miss = tries ? st.t[tries - 1] : null, bad = tries && st.bad != null ? nd.bad[st.bad] : null, say = bad && bad.say || (miss && miss.length ? nd.need[miss[0]].say : null);
+  let h = "";
+  if (tries && d.v) h += bubble("me", d.v, "", "", "try") + (say ? bubble(nd.by, say.s, trl(say.tr), "", "huh") : "");
+  h += '<div class="adv-ask adv-free"><p class="adv-q">' + esc(nar(nd.free)) + '</p>';
+  if (!SOLO || tries) h += '<ul class="adv-need">' + nd.need.map((y, i) => '<li class="' + (tries && !miss.includes(i) ? "d" : "") + '">' + ik(tries && !miss.includes(i) ? "check" : "target") + ' ' + esc(nar(y.l)) + '</li>').join("") + '</ul>';
+  h += '<form class="typeit adv-type" onsubmit="return false"><input class="input advfree" data-key="' + esc(key) + '" lang="' + esc(K.C.lang) + '" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="400" aria-label="' + esc(nar(nd.free)) + '" value="' + esc(d.v || "") + '"><button class="btn primary" data-act="av-fsend" data-n="' + n + '" data-j="' + b.j + '">' + esc(X("Envoyer", "Send", "Kirim")) + '</button></form>';
+  if (tries) {
+    h += '<div class="fb ko adv-fb pop" role="status">' + esc(bad ? nar(bad.why) : tries > 1 || !miss.length ? nar(nd.need[miss[0]].hint) : X("Il manque un élément : ", "Something is missing: ", "Ada yang kurang: ") + miss.map(i => nar(nd.need[i].l)).join(", ") + ".") + '</div>';
+    if (bad && tries > 1 && miss.length) h += '<p class="small muted">' + esc(nar(nd.need[miss[0]].hint)) + '</p>';
+    if (tries > 1) h += st.mod ? '<div class="adv-cmp"><p class="small">' + esc(lb("model")) + '<b lang="' + esc(K.C.lang) + '">' + E(nd.model) + '</b></p><div class="row"><button class="btn sm" data-act="av-faid" data-n="' + n + '" data-j="' + b.j + '">' + esc(lb("goAid")) + '</button></div></div>'
+      : '<button class="linkbtn small" data-act="av-fmod" data-n="' + n + '" data-j="' + b.j + '">' + esc(lb("sol")) + '</button>';
+  }
+  return h + '</div>';
+}
+function freeSend(s, j, n, v) {
+  const x = ST(s), b = s.beats[j], nd = b.nodes[n], key = j + "." + n, st = x.q[key] || (x.q[key] = { t: [], ok: false });
+  if (st.ok || !String(v || "").trim()) return;
+  MDRAFT[fkey(s, key)] = { v: v.trim() };
+  const miss = freeMiss(nd, v), first = !st.t.length;
+  if (!miss.length) {
+    st.ok = true; delete st.bad; score(s, x, key, true, first);
+    const seq = [{ k: "me", s: v.trim() }]; if (nd.re) seq.push({ k: nd.re.who || nd.by, s: nd.re.s }); if (K.P.advAudio !== false) speakSeq(seq);
+    return;
+  }
+  if (first) { score(s, x, key, false, false); addMist("A|" + s.id + "|" + b.o + "|" + n); } else fx(false);
+  const t = fnorm(v), k = (nd.bad || []).findIndex(y => fhits(y.re, t)); if (k >= 0) st.bad = k; else delete st.bad;
+  st.t.push(miss);
+  const say = k >= 0 && nd.bad[k].say || nd.need[miss[0]].say; if (say && K.P.advAudio !== false) speakSeq([{ k: nd.by, s: say.s }]);
+}
 function typeQ(nd) { const acc = nd.a.map(sub); return [nar(nd.type), [acc[0]], 0, nar(nd.why) || ("→ " + acc[0]), { y: "T", a: acc }]; }
 function nodeDone(s, b, x, n) {
   const nd = b.nodes[n]; if (!nd || !nodeVisible(nd)) return true;
-  if (nd.opts || nd.type) { const r = x.q[b.j + "." + n]; return !!(r && r.ok); }
+  if (nd.opts || nd.type || nd.free) { const r = x.q[b.j + "." + n]; return !!(r && r.ok); }
   return true;
 }
 function beatDone(s, b, x) {
@@ -431,7 +500,7 @@ function beatHtml(s, b, x) {
   switch (b.k) {
     case "intro":
       return '<section class="adv-stage">' + (s.vig ? flat(s.vig, "adv-vig") : "") + '<span class="eyebrow">' + esc(nar(s.place)) + (s.day ? " · " + esc(nar(s.day)) : "") + '</span>' +
-        (b.t || []).map(p => '<p class="adv-nar">' + esc(nar(p)) + '</p>').join("") + (b.phone ? phone(b.phone) : "") + (s.key ? keyChip(s.key) : "") + '</section>';
+        (b.t || []).map(p => '<p class="adv-nar">' + esc(nar(p)) + '</p>').join("") + (b.phone ? phone(b.phone) : "") + (s.key && !SOLO ? keyChip(s.key) : "") + '</section>';
     case "meet": {
       A().met[b.who] = A().met[b.who] || Date.now(); const N = npc(b.who);
       return '<section class="adv-meet"><div class="adv-mfig">' + fig(b.who, "big") + '</div><div><span class="eyebrow">' + esc(nar(N.role)) + '</span><h2>' + esc(who(b.who)) + '</h2><p>' + esc(nar(N.bio)) + '</p>' +
@@ -442,13 +511,13 @@ function beatHtml(s, b, x) {
       const ls = lines(s, b), sit = L0 && (L0.dialogues ? (L0.dialogues[b.d || 0] || {}).sit : L0.story && L0.story.sit);
       return '<section class="adv-dlg"><div class="row between"><span class="eyebrow">' + esc(nar(b.t) || (sit ? sub(sit) : "")) + '</span><span class="row">' +
         '<button class="btn sm" data-act="av-playall">' + ik("play") + ' ' + esc(X("Tout écouter", "Play all", "Putar semua")) + '</button>' +
-        '<button class="btn sm" data-act="av-tr">' + ik(TRS ? "eyeoff" : "eye") + ' ' + esc(TRS ? X("Masquer la traduction", "Hide translation", "Sembunyikan terjemahan") : X("Traduction", "Translation", "Terjemahan")) + '</button></span></div>' +
+        trBtn() + '</span></div>' +
         ls.slice(0, x.n + 1).map(l => bubble(l.k, l.s, l.tr)).join("") +
         (x.n < ls.length - 1 ? '<p class="small muted adv-more">' + esc(X("Touche Suivant pour la réplique suivante.", "Tap Next for the next line.", "Tekan Lanjut untuk kalimat berikutnya.")) + ' ' + (x.n + 1) + ' / ' + ls.length + '</p>' : "") + '</section>';
     }
     case "check": {
       const key = b.j + ".0", r = x.q[key];
-      return '<section class="adv-ask card plain"><span class="eyebrow">' + esc(X("As-tu compris ?", "Did you understand?", "Sudah paham?")) + '</span><p class="adv-q">' + esc(nar(b.ask)) + '</p>' +
+      return '<section class="adv-ask card plain"><span class="eyebrow">' + esc(X("As-tu compris ?", "Did you understand?", "Sudah paham?")) + '</span>' + (b.say ? heard(key, x, b.say.who, b.say.s, b.say.tr) : "") + '<p class="adv-q">' + esc(nar(b.ask)) + '</p>' +
         '<div class="opts adv-opts">' + b.opts.map((o, k) => { let c = "opt"; if (r && r.ok && k === b.ok) c += " right"; else if (r && (r.t || []).includes(k)) c += " wrong";
           return '<button class="' + c + '" data-act="av-pick" data-j="' + b.j + '" data-n="0" data-k="' + k + '"' + (r && (r.ok || (r.t || []).includes(k)) ? " disabled" : "") + '>' + esc(nar(o)) + '</button>'; }).join("") + '</div>' +
         (r && r.ok ? '<div class="fb ok adv-fb pop">' + esc(nar(b.why) || X("Bien vu !", "Well spotted!", "Tepat!")) + '</div>' : r && r.t && r.t.length ? '<div class="fb ko adv-fb pop">' + esc(b.miss ? nar(b.miss) : X("Relis le dialogue : la réponse s'y trouve.", "Read the dialogue again: the answer is there.", "Baca lagi dialognya: jawabannya ada di sana.")) + '</div>' : "") + '</section>';
@@ -465,7 +534,7 @@ function beatHtml(s, b, x) {
     }
     case "talk":
       return '<section class="adv-dlg adv-talk">' + (b.t ? '<p class="adv-nar">' + esc(nar(b.t)) + '</p>' : "") + '<div class="row between"><span class="eyebrow">' + esc(X("À toi de jouer", "Your turn", "Giliranmu")) + '</span>' +
-        '<button class="btn sm" data-act="av-tr">' + ik(TRS ? "eyeoff" : "eye") + ' ' + esc(TRS ? X("Masquer la traduction", "Hide translation", "Sembunyikan terjemahan") : X("Traduction", "Translation", "Terjemahan")) + '</button></div>' + talkHtml(s, b, x) + '</section>';
+        trBtn() + '</div>' + talkHtml(s, b, x) + '</section>';
     case "seq": return seqHtml(s, b, x);
     case "mission": return misHtml(s, b, x);
     case "end": return endHtml(s, b);
@@ -474,19 +543,31 @@ function beatHtml(s, b, x) {
 }
 function itemCard(k) { const it = (ITEM[K.C.code] || {})[k]; if (!it) return ""; return '<div class="adv-item"><span class="adv-ic">' + ik(it.ic || "star") + '</span><span><b>' + esc(nar(it.n)) + '</b><span class="small muted">' + esc(nar(it.d)) + '</span></span></div>'; }
 function friendMini(k) { return '<button class="adv-fr" data-act="tab" data-v="friends"><span class="adv-av">' + fig(k) + '</span><b>' + esc(who(k)) + '</b><span class="small muted">' + esc(nar(npc(k).role)) + '</span></button>'; }
+function keepHtml(b) { return (b.keep || []).map(y => '<div class="adv-kp">' + sayBtn(y.s, "me") + '<span><b lang="' + esc(K.C.lang) + '">' + E(y.s) + '</b>' + (trl(y.tr) ? '<span class="adv-tr">' + esc(trl(y.tr)) + '</span>' : "") + '<span class="small muted">' + esc(nar(y.c)) + '</span></span></div>').join(""); }
+function soloEnd(s) {
+  const x = ST(s), ok = soloClean(x);
+  return '<section class="adv-end"><div class="adv-burst">' + ik(ok ? "star" : "review") + '</div><span class="eyebrow">' + esc(nar(s.title)) + '</span><h2>' + esc(ok ? X("Réussi sans aide", "Done without help", "Berhasil tanpa bantuan") : X("Scène refaite", "Scene replayed", "Adegan diulang")) + '</h2>' +
+    '<p class="adv-nar">' + esc(ok ? X("Tu as réutilisé la règle dans une nouvelle situation, sans traduction ni modèle. C'est noté dans ton journal.", "You reused the rule in a new situation, with no translation or model. It's noted in your journal.", "Kamu memakai aturan itu dalam situasi baru, tanpa terjemahan atau contoh. Ini dicatat di jurnalmu.") : X("La scène est finie. Les points difficiles t'attendent dans Réviser, et tu peux recommencer quand tu veux, sans rien perdre.", "You made it to the end. The tricky points are waiting in Review, and you can start again whenever you like, without losing anything.", "Kamu sampai ke akhir. Bagian yang sulit menunggumu di Ulangi, dan kamu bisa mengulang kapan saja tanpa kehilangan apa pun.")) + '</p>' +
+    '<div class="row"><button class="btn" data-act="av-solo" data-id="' + esc(s.id) + '">' + esc(X("Recommencer sans aide", "Try again without help", "Ulangi tanpa bantuan")) + '</button><button class="btn" data-act="tab" data-v="journal">' + esc(X("Voir le journal", "See the journal", "Lihat jurnal")) + '</button></div></section>';
+}
 function endHtml(s, b) {
+  if (ST(s).solo) return soloEnd(s);
   const all = scenes(), nx = all[all.indexOf(s) + 1];
   let h = '<section class="adv-end"><div class="adv-burst">' + ik("stamp") + '</div><span class="eyebrow">' + esc(X("Scène réussie", "Scene complete", "Adegan selesai")) + '</span><h2>' + esc(nar(s.title)) + '</h2>' +
     (b.t ? '<p class="adv-nar">' + esc(nar(b.t)) + '</p>' : "");
   if (b.stamp) h += '<div class="adv-stamp"><span>' + esc(X("Tampon d'aventure", "Adventure stamp", "Cap petualangan")) + '</span><b>' + esc(nar(b.stamp)) + '</b><i>' + esc(X("Chapitre", "Chapter", "Bab")) + ' ' + s.ch.n + '</i></div>';
   if ((b.friends || []).length) h += '<h3>' + esc(X("Nouveaux amis dans ton Carnet", "New friends in your notebook", "Teman baru di bukumu")) + '</h3><div class="adv-frs">' + b.friends.map(friendMini).join("") + '</div>';
   if ((b.items || []).length) h += '<h3>' + esc(X("Souvenir", "Keepsake", "Kenang-kenangan")) + '</h3>' + b.items.map(itemCard).join("");
+  if ((b.keep || []).length) h += '<h3>' + esc(X("Les phrases à garder", "Phrases to keep", "Kalimat untuk disimpan")) + '</h3>' + keepHtml(b);
   if (b.journal) h += '<div class="adv-jr"><span class="eyebrow">' + esc(X("Journal de voyage", "Travel journal", "Jurnal perjalanan")) + '</span><p>« ' + esc(nar(b.journal)) + ' »</p></div>';
   const ms = (b.msgs || []).filter(m => flag(m.if));
   if (ms.length) h += '<p class="small adv-newmsg">' + ik("mail") + ' ' + esc(X("Nouveau message de ", "New message from ", "Pesan baru dari ") + ms.map(m => who((MSG[K.C.code][m.id] || {}).from)).join(", ")) + '</p>';
   const lessons = lessonsOf(s).filter(id => K.C.lessonIds.includes(id) || (K.LESSONS[id] && K.LESSONS[id].kind === "pre"));
-  if (lessons.length) h += '<p class="small muted">' + esc(X("Leçon validée : ", "Lesson completed: ", "Pelajaran selesai: ")) + lessons.map(id => esc(itemTitle(id))).join(", ") + '</p>';
+  /* scène jouée ≠ leçon validée : on propose directement les questions qui valident la leçon */
+  if (lessons.length) h += '<div class="adv-les"><h3>' + esc(X("Et la leçon ?", "What about the lesson?", "Bagaimana dengan pelajarannya?")) + '</h3>' + lessons.map(id => { const d = (K.P.L[id] || {}).done, pre = K.LESSONS[id].kind === "pre";
+    return '<div class="row between"><span class="small">' + ik(d ? "check" : "book") + ' ' + esc(itemTitle(id)) + '</span>' + (d ? '<span class="tag">' + esc(X("Validée", "Passed", "Lulus")) + '</span>' : '<button class="btn sm" data-act="av-lesson" data-q="1" data-id="' + esc(id) + '">' + esc(X("Passer le bilan", "Take the check", "Ikuti evaluasi")) + '</button>') + '</div>'; }).join("") + '</div>';
   if (b.prov && g.PROV && PROV[b.prov]) h += '<p><button class="btn sm" data-act="openprov" data-k="' + esc(b.prov) + '">' + ik("map") + ' ' + esc(X("Découvrir ", "Discover ", "Jelajahi ") + PROV[b.prov].n) + '</button> <span class="small muted">' + esc(X("Visite de l'aventure : elle ne compte pas comme un lieu réellement visité.", "Story visit: it does not count as a place you really visited.", "Kunjungan cerita: tidak dihitung sebagai tempat yang benar-benar kamu kunjungi.")) + '</span></p>';
+  if (nx && !ready(nx) && s.ch !== nx.ch) h += '<div class="adv-next"><b>' + esc(X("Fin du chapitre", "End of the chapter", "Akhir bab")) + '</b><p class="small">' + esc(nar(s.ch.after)) + '</p></div>';
   if (!nx) h += '<div class="adv-next"><b>' + esc(X("Fin du chapitre", "End of the chapter", "Akhir bab")) + '</b><p class="small">' + esc(nar(s.ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p></div>';
   return h + '</section>';
 }
@@ -508,15 +589,17 @@ function phasesHtml(s, x) {
   return '<ol class="adv-phases" aria-label="' + esc(X("Plan de la scène", "Scene plan", "Rencana adegan")) + '">' + PH.map((p, i) => '<li class="' + (i < cur ? "d" : i === cur ? "c" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span>' + (i < cur ? ik("check") : i + 1) + '</span><em>' + esc(nar(p)) + '</em></li>').join("") + '</ol>';
 }
 function top(s, x) {
-  const bs = s.beats;
+  const bs = shown(s, x), bi = Math.max(0, bs.indexOf(s.beats[x.b]));
   return '<header class="adv-top"><button class="adv-x" data-act="av-close" aria-label="' + esc(X("Fermer", "Close", "Tutup")) + '">' + ik("cross") + '</button>' +
     '<div class="adv-tt"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + s.ch.n + " · " + nar(s.place)) + '</span></div>' +
     (lessonsOf(s).some(ped) ? '<button class="btn sm adv-fiche" data-act="av-fiche">' + ik("book") + ' ' + esc(lb("rule")) + '</button>' : "") + '</header>' +
-    '<div class="adv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + bs.length + '" aria-valuenow="' + (x.b + 1) + '" aria-label="' + esc(kl(bs[x.b].k)) + '"><i style="width:' + Math.round(100 * (x.b + 1) / bs.length) + '%"></i></div>' +
-    phasesHtml(s, x);
+    '<div class="adv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + bs.length + '" aria-valuenow="' + (bi + 1) + '" aria-label="' + esc(kl(bs[bi].k)) + '"><i style="width:' + Math.round(100 * (bi + 1) / bs.length) + '%"></i></div>' +
+    (x.solo ? '<p class="adv-solo"><span class="tag">' + esc(lb("free")) + '</span> <span class="small muted">' + esc(X("Ni traduction ni modèle. Ouvrir la règle reste possible, mais compte comme une aide.", "No translation, no model. You can still open the rule, but it counts as help.", "Tanpa terjemahan dan contoh. Aturan tetap bisa dibuka, tetapi dihitung sebagai bantuan.")) + '</span></p>' : phasesHtml(s, x));
 }
+/* la scène qui suit, si elle est à notre portée ; sinon, retour à l'accueil, qui propose la leçon à faire avant */
+function after(s, x) { if (x.solo) return null; const all = scenes(), nx = all[all.indexOf(s) + 1]; return nx && ready(nx) ? nx : null; }
 function goLabel(s, b, x) {
-  if (b.k === "end") { const all = scenes(), nx = all[all.indexOf(s) + 1]; return nx ? X("Scène suivante", "Next scene", "Adegan berikutnya") + " →" : X("Retour à l'aventure", "Back to the adventure", "Kembali ke petualangan"); }
+  if (b.k === "end") { const nx = after(s, x); return nx ? X("Scène suivante", "Next scene", "Adegan berikutnya") + " →" : X("Retour à l'aventure", "Back to the adventure", "Kembali ke petualangan"); }
   if (b.k === "listen" && x.n < lines(s, b).length - 1) return X("Suivant", "Next", "Lanjut") + " →";
   if (b.k === "talk" && !beatDone(s, b, x)) return X("Suivant", "Next", "Lanjut") + " →";
   if (b.k === "drill" && !beatDone(s, b, x)) return X("Exercice suivant", "Next exercise", "Latihan berikutnya") + " →";
@@ -551,24 +634,30 @@ g.advPlay = function () {
     return;
   }
   const x = ST(s); if (x.b >= s.beats.length) x.b = s.beats.length - 1;
+  SOLO = !!x.solo; if (!beatOn(s, s.beats[x.b], x)) x.b = Math.max(0, step(s, x, 1));
   const b = s.beats[x.b];
   if (b.k === "end") finish(s);
   const ok = canGo(s, b, x);
   $("#app").innerHTML = '<div class="adv notr" data-k="' + b.k + '">' + top(s, x) + '<div class="adv-body">' + beatHtml(s, b, x) + '</div>' +
-    '<div class="adv-foot"><div class="adv-foot-in">' + ((x.b > 0 || (b.k === "seq" && x.n > 0)) && b.k !== "end" ? '<button class="btn adv-back" data-act="av-prev" aria-label="' + esc(X("Étape précédente", "Previous step", "Langkah sebelumnya")) + '">←</button>' : "") +
+    '<div class="adv-foot"><div class="adv-foot-in">' + ((step(s, x, -1) >= 0 || (b.k === "seq" && x.n > 0)) && b.k !== "end" ? '<button class="btn adv-back" data-act="av-prev" aria-label="' + esc(X("Étape précédente", "Previous step", "Langkah sebelumnya")) + '">←</button>' : "") +
     '<button class="btn primary adv-go" id="advgo" data-act="av-next"' + (ok ? "" : " disabled") + '>' + esc(goLabel(s, b, x)) + '</button></div></div></div>' + ficheHtml(s);
   const inp = document.querySelector(".adv .kbxin"); if (inp && DEV() === "pc") try { inp.focus({ preventScroll: true }); } catch (e) { }
 };
 
 /* ---------- fin de scène : progressions linguistique, narrative et d'exploration ---------- */
+/* Jouer une scène ne valide pas la leçon : elle fait avancer l'histoire et envoie les mots dans Réviser.
+   La leçon est validée par son bilan ou son quiz. Exception : une mini-leçon Pré-A1 n'a pas d'autre bilan que les
+   exercices de sa scène. */
 function markLesson(id, s, x) {
   const L = K.LESSONS[id]; if (!L || L.stub) return;
-  const st = ls(id), keys = Object.keys(x.ft), n = keys.length, ok = keys.filter(k => x.ft[k]).length;
-  if (n) st.pct = Math.max(st.pct || 0, Math.round(100 * ok / n));
-  st.done = true; st.adv = s.id; srsAddLesson(id);
+  const st = ls(id); st.adv = s.id; st.scene = st.scene || Date.now(); srsAddLesson(id);
+  if (L.kind === "pre") { const ks = Object.keys(x.ft), n = ks.length; if (n) st.pct = Math.max(st.pct || 0, Math.round(100 * ks.filter(k => x.ft[k]).length / n)); st.done = true; }
 }
+/* « sans aide » : aucune erreur, aucune fiche ouverte, aucun modèle */
+function soloClean(x) { return !x.aid && !Object.keys(x.q).some(k => { const r = x.q[k]; return r && (r.aid || r.shown || r.aided || (Array.isArray(r.t) ? r.t.length : r.t)); }); }
 function finish(s) {
   const a = A(), x = ST(s), e = s.beats.find(b => b.k === "end") || {};
+  if (x.solo) { if (!x.sd) { x.sd = 1; if (soloClean(x)) { a.solo[s.id] = a.solo[s.id] || Date.now(); lessonsOf(s).forEach(id => K.soloScene(id)); burst(18); } save(); } return false; }
   if (a.done[s.id]) { if (x.vr) s.beats.forEach(b => { if (b.k === "mission" && MS(b.id)) { const r = a.mis[b.id] = a.mis[b.id] || {}; if (!r.vdone) { r.vdone = Date.now(); save(); } } }); return false; }
   a.done[s.id] = Date.now();
   lessonsOf(s).forEach(id => markLesson(id, s, x));
@@ -602,9 +691,10 @@ function advance(s) {
   }
   if (b.k === "drill") { const qs = drillQs(s, b); if (x.n < qs.length - 1) { x.n++; return; } }
   if (b.k === "seq" && x.n < SQSTEPS.length - 1) { x.n++; x.exs = 0; return; }
-  if (b.k === "end") { const all = scenes(), nx = all[all.indexOf(s) + 1]; go(nx ? { v: "adv", id: nx.id } : "home"); return "nav"; }
-  if (x.b < s.beats.length - 1) {
-    x.b++; x.n = 0; const nb = s.beats[x.b];
+  if (b.k === "end") { const nx = after(s, x); go(nx ? { v: "adv", id: nx.id } : "home"); return "nav"; }
+  const nb0 = step(s, x, 1);
+  if (nb0 >= 0) {
+    x.b = nb0; x.n = 0; const nb = s.beats[x.b];
     if (nb.k === "talk") { while (x.n < nb.nodes.length - 1 && !nodeVisible(nb.nodes[x.n])) x.n++; }
     const l = curLine(s, nb, x); if (l && K.P.advAudio !== false && (nb.k === "listen" || nb.k === "talk")) { hush(); speak(sub(l.s), voiceOf(l.k)); }
   }
@@ -619,7 +709,7 @@ function pick(s, j, n, k) {
   }
   const nd = b.nodes[n], o = nd.opts[k];
   if (o.ok) {
-    r.ok = true; r.k = k; score(s, x, key, true, !r.t.length); if (o.set) A().flags[o.set] = 1;
+    r.ok = true; r.k = k; score(s, x, key, true, !r.t.length); nd.opts.forEach(y => { if (y.set) delete A().flags[y.set]; }); if (o.set) A().flags[o.set] = 1;
     const re = o.re || nd.re, seq = [{ k: "me", s: o.s }]; if (re) seq.push({ k: re.who || nd.by, s: re.s });
     if (K.P.advAudio !== false) speakSeq(seq);
   } else { if (!r.t.length) { score(s, x, key, false, false); addMist("A|" + s.id + "|" + s.beats[j].o + "|" + n); } else fx(false); r.t.push(k); }
@@ -656,19 +746,24 @@ function handle(e) {
   const s = K.ROUTE.v === "adv" ? sceneById(K.ROUTE.id) : null;
   switch (a) {
     case "av-open": { const sc = sceneById(el.dataset.id); if (sc && unlocked(sc)) { FICHE = null; go({ v: "adv", id: sc.id }); } else toast(X("Termine d'abord la scène précédente. Les leçons, elles, restent libres dans le Programme.", "Finish the previous scene first. Lessons stay open in the Programme.", "Selesaikan dulu adegan sebelumnya. Pelajaran tetap terbuka di Program.")); return; }
-    case "av-variant": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc), mb = sc.beats.findIndex(b => b.k === "mission"); x.vr = 1; x.b = mb < 0 ? 0 : mb; x.n = 0; x.q = {}; x.ms = {}; go({ v: "adv", id: sc.id }); } return; }
-    case "av-replay": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc); x.b = 0; x.n = 0; x.q = {}; x.vr = 0; x.ms = {}; go({ v: "adv", id: sc.id }); } return; }
+    case "av-variant": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc); x.solo = 0; const mb = sc.beats.findIndex(b => b.k === "mission"); x.vr = 1; x.b = mb < 0 ? 0 : mb; x.n = 0; x.q = {}; x.ms = {}; go({ v: "adv", id: sc.id }); } return; }
+    case "av-replay": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc); x.b = 0; x.n = 0; x.q = {}; x.vr = 0; x.ms = {}; x.solo = 0; x.rv = {}; go({ v: "adv", id: sc.id }); } return; }
+    case "av-solo": { const sc = sceneById(el.dataset.id); if (sc && isDone(sc)) { const x = ST(sc); Object.assign(x, { b: 0, n: 0, q: {}, ms: {}, vr: 0, solo: 1, sd: 0, aid: 0 }); if (!beatOn(sc, sc.beats[0], x)) x.b = step(sc, x, 1); hush(); go({ v: "adv", id: sc.id }); if (s === sc) g.advPlay(); } return; }
+    case "av-rev": if (s) { const x = ST(s); (x.rv = x.rv || {})[el.dataset.k] = 1; } break;
+    case "av-fsend": { if (!s) return; const inp = document.querySelector(".advfree"); freeSend(s, +el.dataset.j, +el.dataset.n, inp ? inp.value : ""); save(); g.advPlay(); const f = document.querySelector(".advfree"); if (f) try { f.focus({ preventScroll: true }); const z = f.closest(".adv-free"); if (z) z.scrollIntoView({ block: "end" }); } catch (er) { } return; }
+    case "av-fmod": if (s) ST(s).q[el.dataset.j + "." + el.dataset.n].mod = 1; break;
+    case "av-faid": if (s) { const st = ST(s).q[el.dataset.j + "." + el.dataset.n]; st.ok = true; st.aid = 1; } break;
     case "av-say": hush(); speak(el.dataset.t, el.dataset.w); return;
     case "av-close": hush(); FICHE = null; go("home"); return;
     case "av-tr": TRS = !TRS; break;
-    case "av-fiche": FICHE = el.dataset.id || (s ? lessonsOf(s).filter(ped)[0] : null); break;
+    case "av-fiche": if (s && SOLO) ST(s).aid = 1; FICHE = el.dataset.id || (s ? lessonsOf(s).filter(ped)[0] : null); break;
     case "av-fichex": FICHE = null; break;
-    case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) { try { pathSelect(id); } catch (er) { } go({ v: "lesson", id }); } return; }
+    case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) { try { pathSelect(id); } catch (er) { } if (el.dataset.q) K.toBilan(id); go({ v: "lesson", id }); } return; }
     case "av-playall": { if (!s) return; const x = ST(s), b = s.beats[x.b], ls0 = lines(s, b); x.n = ls0.length - 1; speakSeq(ls0); break; }
     case "av-pick": if (s) pick(s, +el.dataset.j, +el.dataset.n, +el.dataset.k); break;
     case "av-next": { if (!s) return; hush();
       { const x = ST(s), b = s.beats[x.b]; if (b.k === "seq") { const step = SQSTEPS[Math.min(x.n, 5)]; if ((step === "B" || step === "D") && !sqResolved(sqState(x, b.j, step))) { const inp = document.querySelector(".advin"); sqType(s, b.j, step, inp ? inp.value : ""); save(); g.advPlay(); const f = document.querySelector(".advin"); if (f && !sqResolved(sqState(x, b.j, step))) try { f.focus({ preventScroll: true }); } catch (er) { } return; } } } const r = advance(s); save(); if (r === "nav") return; g.advPlay(); try { const ask = document.querySelector(".adv-body .adv-ask:last-child,.adv-body .adv-b:last-of-type"); if (ask && ST(s).b === ST(s).b) ask.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (er) { } return; }
-    case "av-prev": { if (!s) return; hush(); const x = ST(s); if (s.beats[x.b].k === "seq" && x.n > 0) { x.n--; save(); g.advPlay(); return; } if (x.b > 0) { x.b--; const pb = s.beats[x.b]; x.n = pb.k === "listen" ? lines(s, pb).length - 1 : pb.k === "talk" ? pb.nodes.length - 1 : pb.k === "seq" ? SQSTEPS.length - 1 : pb.k === "mission" ? x.n : pb.k === "drill" ? Math.max(0, drillQs(s, pb).length - 1) : 0; } save(); g.advPlay(); window.scrollTo(0, 0); return; }
+    case "av-prev": { if (!s) return; hush(); const x = ST(s); if (s.beats[x.b].k === "seq" && x.n > 0) { x.n--; save(); g.advPlay(); return; } if (step(s, x, -1) >= 0) { x.b = step(s, x, -1); const pb = s.beats[x.b]; x.n = pb.k === "listen" ? lines(s, pb).length - 1 : pb.k === "talk" ? pb.nodes.length - 1 : pb.k === "seq" ? SQSTEPS.length - 1 : pb.k === "mission" ? x.n : pb.k === "drill" ? Math.max(0, drillQs(s, pb).length - 1) : 0; } save(); g.advPlay(); window.scrollTo(0, 0); return; }
     case "av-msg": { const m = A().msgs.find(y => y.id === el.dataset.id); if (m) { m.r = 1; MSGO = m.id; save(); } render(); return; }
     case "av-msgx": MSGO = null; render(); return;
     case "av-reply": { const m = A().msgs.find(y => y.id === el.dataset.id), d = MSG[K.C.code][el.dataset.id]; if (!m || !d) return; const k = +el.dataset.k, o = d.reply[k];
@@ -701,8 +796,8 @@ document.addEventListener("input", e => {
 }, true);
 document.addEventListener("keydown", e => {
   if (!K.P || !K.C || K.ROUTE.v !== "adv") return;
-  if (e.key === "Enter" && e.target && e.target.classList && (e.target.classList.contains("advin") || e.target.classList.contains("advmin"))) {
-    e.preventDefault(); const b = e.target.classList.contains("advmin") ? e.target.parentNode.querySelector("[data-act=av-msend]") : document.getElementById("advgo"); if (b && !b.disabled) b.click(); return;
+  if (e.key === "Enter" && e.target && e.target.classList && /\b(advin|advmin|advfree)\b/.test(e.target.className)) {
+    e.preventDefault(); const b = !e.target.classList.contains("advin") ? e.target.parentNode.querySelector("[data-act]") : document.getElementById("advgo"); if (b && !b.disabled) b.click(); return;
   }
   if (e.key === "Escape" && SQMEMO != null) { SQMEMO = null; g.advPlay(); return; }
   if (e.key === "Escape") { if (FICHE) { FICHE = null; g.advPlay(); } else { hush(); go("home"); } return; }
@@ -720,6 +815,7 @@ g.advResolve = function (p) {
   if (b.k === "drill") { const q = drillQs(s, b)[+String(p[3]).replace("d", "")]; return q ? { q, lesson: b.lesson || s.lesson } : null; }
   const nd = b.nodes && b.nodes[+p[3]]; if (!nd) return null;
   const ctx = n => { for (let i = n - 1; i >= 0; i--) { const y = b.nodes[i]; if (y.who) return "« " + sub(y.s) + " » "; } return ""; };
+  if (nd.free) { const q = KBX.parse("R:" + (ctx(+p[3]) + nar(nd.free)).replace(/[|§]/g, " ") + "|" + sub(nd.model).replace(/\s*[.!?]+$/, "")); q[3] = nar(nd.need[0].hint); return { q, lesson: s.lesson }; }
   if (nd.type) { const q = typeQ(nd); q[0] = ctx(+p[3]) + q[0]; return { q, lesson: s.lesson }; }
   if (nd.opts) {
     const right = nd.opts.findIndex(o => o.ok === 1 || o.ok === true), kept = nd.opts.filter((o, i) => i === right || !o.ok);
@@ -774,18 +870,20 @@ g.advHome = function () {
   if (K.voyageMap && K.voyageMap()) m += K.voyageMap(); else if (K.voyageNext) m += K.voyageNext();
   /* la scène suit la ville où l'on est : prologue avant le départ, puis les chapitres de l'étape en cours */
   const stopCh = K.voyCurCh ? K.voyCurCh() : null, here = !cur || !stopCh || isPre(cur) || stopCh.includes(cur.ch.id);
-  if (cur && !here) m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("L'histoire", "The story", "Cerita")) + '</span><p class="small">' + esc(X("Les scènes de cette ville arrivent bientôt. En attendant, l'histoire continue dans chaque leçon.", "The scenes for this city are coming soon. Meanwhile, the story goes on in every lesson.", "Adegan untuk kota ini segera hadir. Sementara itu, ceritanya berlanjut di setiap pelajaran.")) + '</p></section>';
-  if (cur && here) {
+  const wait = cur && !ready(cur) && RT[K.C.code] ? cur : null, st0 = wait && RT[K.C.code].stops.find(y => (y.ch || []).includes(wait.ch.id));
+  if (wait) m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("La prochaine scène", "The next scene", "Adegan berikutnya")) + '</span><h3>' + esc(nar(cur.title)) + '</h3><p class="small">' + esc(X("Elle t'attend" + (st0 && !here ? " à l'étape " + st0.n : "") + ", après la leçon « " + itemTitle(cur.from) + " ». D'ici là, l'histoire continue dans chaque leçon.", "It's waiting for you" + (st0 && !here ? " at the " + st0.n + " stop" : "") + ", after the lesson “" + itemTitle(cur.from) + "”. Until then, the story goes on in every lesson.", "Adegan ini menunggumu" + (st0 && !here ? " di perhentian " + st0.n : "") + ", setelah pelajaran « " + itemTitle(cur.from) + " ». Sementara itu, ceritanya berlanjut di setiap pelajaran.")) + '</p><p><button class="linkbtn small" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(X("Jouer la scène quand même", "Play the scene anyway", "Tetap mainkan adegan ini")) + ' →</button></p></section>';
+  else if (cur && !here) m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("L'histoire", "The story", "Cerita")) + '</span><p class="small">' + esc(X("Les scènes de cette ville arrivent bientôt. En attendant, l'histoire continue dans chaque leçon.", "The scenes for this city are coming soon. Meanwhile, the story goes on in every lesson.", "Adegan untuk kota ini segera hadir. Sementara itu, ceritanya berlanjut di setiap pelajaran.")) + '</p></section>';
+  if (cur && here && !wait) {
     const x = a.pos[cur.id], started = !!(x && (x.b > 0 || x.n > 0)), L = K.LESSONS[cur.lesson];
-    const bi = x ? Math.min(x.b, cur.beats.length - 1) + 1 : 1, mi = cs.indexOf(cur) + 1;
+    const vis = shown(cur, x || {}), bi = x ? Math.max(0, vis.indexOf(cur.beats[Math.min(x.b, cur.beats.length - 1)])) + 1 : 1, mi = cs.indexOf(cur) + 1;
     m += '<section class="adv-resume adv-hero notr"><div class="adv-rv">' + flat(cur.vig, "adv-hflat") + '<span class="adv-cast">' + ["me"].concat(cur.npcs || []).slice(0, 3).map(k => fig(k)).join("") + '</span></div>' +
       '<div class="adv-rt"><span class="eyebrow">' + esc(isPre(cur) ? X("Prologue · avant le départ", "Prologue · before you leave", "Prolog · sebelum berangkat") : X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + X("Mission ", "Mission ", "Misi ") + mi + X(" sur ", " of ", " dari ") + cs.length) + '</span>' +
       '<h2>' + esc(nar(cur.title)) + '</h2><p class="adv-place">' + ik("pin") + ' ' + esc(nar(cur.place)) + '</p><p>' + esc(nar(cur.teaser)) + '</p>' +
       (cur.key ? keyChip(cur.key) : "") +
       (cur.goal || ped(cur.lesson) ? '<p class="small adv-obj">' + ik("target") + ' ' + esc(cur.goal ? nar(cur.goal) : pLoc(ped(cur.lesson).goal)) + '</p>' : "") +
-      '<button class="btn' + (K.voyageMap && K.voyageMap() || K.voyageNext && K.voyageNext() ? "" : " primary") + ' adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + cur.beats.length : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
+      '<button class="btn' + (K.voyageMap && K.voyageMap() || K.voyageNext && K.voyageNext() ? "" : " primary") + ' adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + vis.length : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
       '<span class="small muted adv-min">≈ ' + (cur.min || 15) + ' min' + (L ? " · " + esc(itemTitle(cur.lesson)) : "") + '</span></div></section>';
-  } else {
+  } else if (!cur) {
     const nx = nextItem();
     m += '<section class="adv-resume notr done"><div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre terminé", "Chapter complete", "Bab selesai")) + '</span><h2>' + esc(nar(ch.title)) + '</h2><p>' + esc(nar(ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p>' +
       (nx ? '<p class="small">' + esc(X("Le prochain chapitre est en cours d'écriture. En attendant, ton voyage continue dans le Programme : la leçon suivante reprend là où l'histoire s'arrête, avec les mêmes personnages.", "The next chapter is being written. Meanwhile, your journey continues in the Programme: the next lesson picks up where the story stops, with the same characters.", "Bab berikutnya sedang ditulis. Sementara itu, perjalananmu berlanjut di Program: pelajaran berikutnya melanjutkan cerita dengan tokoh-tokoh yang sama.")) + '</p><button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
@@ -888,6 +986,42 @@ g.advFriends = function () {
   });
   $("#app").innerHTML = h + '</div></div>' + msgSheet();
 };
+/* un souvenir du journal : qui était là, ce qui s'est dit, la leçon et sa règle, ce qui reste difficile, et refaire sans aide */
+function memPhrases(s) {
+  const e = s.beats.find(b => b.k === "end") || {}; if (e.keep) return keepHtml(e);
+  const out = [];
+  s.beats.forEach(b => { if (b.k === "talk" && !b.solo) b.nodes.forEach(nd => { const o = (nd.opts || []).find(z => z.ok === 1 || z.ok === true); if (o && /[a-zà-ÿ]{2}/i.test(o.s) && o.s.length > 5) out.push({ s: o.s, tr: o.tr, c: nd.ask }); }); });
+  if (!out.length && s.key) out.push({ s: s.key.s, tr: s.key.tr, c: s.goal || s.teaser });
+  return keepHtml({ keep: out.slice(0, 3) });
+}
+function memRule(id) {
+  const q = ped(id), d = (K.P.L[id] || {}).done;
+  return '<div class="adv-mrule"><b>' + esc(itemTitle(id)) + '</b>' + (d ? ' <span class="tag">' + esc(X("Leçon validée", "Lesson passed", "Pelajaran lulus")) + '</span>' : "") + (q ? '<p class="small">' + esc(pLoc(q.rule)) + '</p>' : "") +
+    '<button class="linkbtn small" data-act="av-lesson" data-id="' + esc(id) + '">' + esc(X("Revoir la règle dans la leçon", "See the rule in the lesson", "Lihat aturannya di pelajaran")) + '</button></div>';
+}
+function memHtml(s) {
+  const a = A(), e = s.beats.find(b => b.k === "end") || {}, people = (s.npcs || []).filter(k => npc(k)), les = lessonsOf(s).filter(id => K.LESSONS[id] && !K.LESSONS[id].stub);
+  const hard = (K.P.mist || []).filter(m => m.indexOf("A|" + s.id + "|") === 0).length, talk = s.beats.some(b => b.k === "talk");
+  return '<li><span class="adv-jv">' + vig(s.vig, "") + '</span><div><span class="eyebrow">' + esc(nar(s.day) + " · " + nar(s.place)) + '</span><h3>' + esc(nar(s.title)) + '</h3>' +
+    (a.solo[s.id] ? '<span class="tag adv-ms">' + ik("star") + ' ' + esc(X("Réussi sans aide", "Done without help", "Berhasil tanpa bantuan")) + '</span>' : "") +
+    '<p class="adv-jq">« ' + esc(nar(e.journal)) + ' »</p>' +
+    '<details class="adv-mem-d"><summary>' + esc(X("Ouvrir ce souvenir", "Open this memory", "Buka kenangan ini")) + '</summary>' +
+      (people.length ? '<h4>' + esc(X("Avec qui", "Who was there", "Bersama siapa")) + '</h4><div class="adv-frs">' + people.map(friendMini).join("") + '</div>' : "") +
+      '<h4>' + esc(X("Ce qui s'est dit", "What was said", "Yang dikatakan")) + '</h4>' + memPhrases(s) +
+      (les.length ? '<h4>' + esc(X("La leçon et sa règle", "The lesson and its rule", "Pelajaran dan aturannya")) + '</h4>' + les.map(memRule).join("") : "") +
+      (hard ? '<p class="small adv-mh">' + ik("review") + ' ' + esc(hard > 1 ? X(hard + " points de cette scène restent à revoir.", hard + " points from this scene are waiting for review.", hard + " bagian dari adegan ini perlu diulang.") : X("Un point de cette scène reste à revoir.", "One point from this scene is waiting for review.", "Satu bagian dari adegan ini perlu diulang.")) + ' <button class="linkbtn small" data-act="tab" data-v="review">' + esc(X("Le revoir", "Review it", "Ulangi")) + '</button></p>' : "") +
+    '</details><div class="row adv-mb">' + (talk ? '<button class="btn sm" data-act="av-solo" data-id="' + esc(s.id) + '">' + esc(X("Refaire sans aide", "Redo without help", "Ulangi tanpa bantuan")) + '</button>' : "") +
+    '<button class="linkbtn small" data-act="av-replay" data-id="' + esc(s.id) + '">' + esc(X("Rejouer la scène", "Replay the scene", "Main lagi")) + '</button></div></div></li>';
+}
+/* l'histoire continue dans les leçons : un souvenir court par leçon validée qui n'a pas de scène */
+function lessonMems() {
+  const seen = new Set(scenes().filter(isDone).flatMap(lessonsOf)), ids = (K.C.lessonIds || []).filter(id => (K.P.L[id] || {}).done && !seen.has(id) && K.LESSONS[id] && !K.LESSONS[id].stub);
+  if (!ids.length) return "";
+  return '<h2>' + esc(X("L'histoire dans les leçons", "The story in the lessons", "Cerita dalam pelajaran")) + '</h2><div class="adv-lmems">' + ids.map(id => {
+    const L = K.LESSONS[id], ep = L.story ? L.story.t : L.title, sit = L.story ? L.story.sit : L.goal, q = ped(id), ex = q && q.examples && q.examples[0], st = K.P.L[id];
+    return '<details class="adv-mem-d"><summary>' + esc(sub(ep || itemTitle(id))) + (st.solo ? ' <span class="tag adv-ms">' + ik("star") + ' ' + esc(X("Sans aide", "Without help", "Tanpa bantuan")) + '</span>' : "") + '</summary>' +
+      (sit ? '<p class="small">' + esc(sub(sit)) + '</p>' : "") + (ex ? keepHtml({ keep: [{ s: ex[0], tr: null, c: ex[1] }] }) : "") + memRule(id) + '</details>'; }).join("") + '</div>';
+}
 g.advJournal = function () {
   decor();
   const a = A(), its = Object.keys(a.items).filter(k => (ITEM[K.C.code] || {})[k]);
@@ -896,8 +1030,9 @@ g.advJournal = function () {
   const st = chs().filter(c => a.stamps[c.id]);
   if (st.length) h += '<div class="adv-stamps">' + st.map(c => '<div class="adv-stamp"><span>' + esc(X("Tampon d'aventure", "Adventure stamp", "Cap petualangan")) + '</span><b>' + esc(nar((c.scenes[c.scenes.length - 1].beats.find(b => b.k === "end") || {}).stamp || c.title)) + '</b><i>' + esc(X("Chapitre", "Chapter", "Bab")) + ' ' + c.n + '</i></div>').join("") + '</div>';
   const done = scenes().filter(isDone);
-  h += done.length ? '<ol class="adv-journal">' + done.map(s => { const e = s.beats.find(b => b.k === "end") || {}; return '<li><span class="adv-jv">' + vig(s.vig, "") + '</span><div><span class="eyebrow">' + esc(nar(s.day) + " · " + nar(s.place)) + ' · <span class="tag">' + esc(X("aventure", "story", "cerita")) + '</span></span><h3>' + esc(nar(s.title)) + '</h3><p>« ' + esc(nar(e.journal)) + ' »</p><button class="linkbtn small" data-act="av-replay" data-id="' + esc(s.id) + '">' + esc(X("Rejouer la scène", "Replay the scene", "Main lagi")) + '</button></div></li>'; }).join("") + '</ol>'
+  h += done.length ? '<ol class="adv-journal">' + done.map(memHtml).join("") + '</ol>'
     : '<p class="muted">' + esc(X("Le journal est vide : joue la première scène.", "The journal is empty: play the first scene.", "Jurnal masih kosong: mainkan adegan pertama.")) + '</p>';
+  h += lessonMems();
   h += '<h2>' + esc(X("Souvenirs", "Keepsakes", "Kenang-kenangan")) + '</h2>' + (its.length ? its.map(itemCard).join("") : '<p class="small muted">' + esc(X("Les objets gagnés dans l'aventure se rangent ici.", "Items earned in the story are kept here.", "Barang dari cerita disimpan di sini.")) + '</p>');
   $("#app").innerHTML = h + '</div></div>';
 };
@@ -916,6 +1051,7 @@ g.KBADV.peek = function () {
   if (b.k === "mission") { const L = misLines(s, b, x); if (x.n >= L.length) return null; return { t: "mission", n: x.n, v: L[x.n].model }; }
   if (b.k === "talk") { const nd = b.nodes[x.n], r = x.q[b.j + "." + x.n]; if (!nd || (r && r.ok)) return null;
     if (nd.opts) return { t: "pick", k: nd.opts.findIndex(o => o.ok === 1 || o.ok === true), wrong: nd.opts.findIndex(o => !o.ok) };
+    if (nd.free) return { t: "free", v: sub(nd.model), wrong: "…" };
     if (nd.type) return { t: "type", v: typeQ(nd)[4].a[0] }; }
   return null;
 };
@@ -923,7 +1059,7 @@ g.KBADV.peek = function () {
 g.advMerge = function (m, o) {
   if (!o || !o.adv) return; if (!m.adv) { m.adv = JSON.parse(JSON.stringify(o.adv)); return; }
   const x = m.adv, y = o.adv;
-  ["done", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis"].forEach(k => { x[k] = Object.assign({}, y[k] || {}, x[k] || {}); });
+  ["done", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis", "solo"].forEach(k => { x[k] = Object.assign({}, y[k] || {}, x[k] || {}); });
   x.msgs = x.msgs || []; (y.msgs || []).forEach(z => { if (!x.msgs.some(w => w.id === z.id)) x.msgs.push(z); });
   x.log = x.log || []; (y.log || []).forEach(z => { if (!x.log.some(w => w.s === z.s)) x.log.push(z); });
   x.pos = Object.assign({}, y.pos || {}, x.pos || {});

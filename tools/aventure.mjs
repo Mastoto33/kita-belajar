@@ -44,7 +44,10 @@ async function playStep(page, wrongFirst) {
       if (wrongFirst && pk.wrong >= 0) { await page.click(`.adv-opts .opt[data-k="${pk.wrong}"]`); await page.waitForTimeout(40); return 'wrong'; }
       await page.click(`.adv-opts .opt[data-k="${pk.k}"]`);
     } else if (pk.t === 'kbxpick') await page.click(`.adv [data-op=pick][data-k="${pk.k}"]`);
-    else if (pk.t === 'type') { await page.fill('.adv .kbxin', pk.v); await page.click('.adv [data-op=type]'); }
+    else if (pk.t === 'free') {
+      if (wrongFirst && pk.wrong) { await page.fill('.adv .advfree', pk.wrong); await page.click('.adv [data-act=av-fsend]'); await page.waitForTimeout(40); return 'wrong'; }
+      await page.fill('.adv .advfree', pk.v); await page.click('.adv [data-act=av-fsend]');
+    } else if (pk.t === 'type') { await page.fill('.adv .kbxin', pk.v); await page.click('.adv [data-op=type]'); }
     else if (pk.t === 'sqpick') {
       if (wrongFirst) { await page.click(`.adv [data-act=av-sqpick][data-k="${pk.wrong}"]`); await page.waitForTimeout(40); return 'wrong'; }
       await page.click(`.adv [data-act=av-sqpick][data-k="${pk.k}"]`);
@@ -132,10 +135,16 @@ async function scenario(course, device) {
     await page.click('.adv-play'); await page.waitForTimeout(500);
     check(/^#a\//.test(await hash()), 'scène ouverte');
     await shot('02-scene');
-    let guard = 0, wrongDone = {}, reloaded = false, ficheSeen = false, shotsTaken = {};
+    let guard = 0, wrongDone = {}, reloaded = false, ficheSeen = false, shotsTaken = {}, seenLater = 0, reacts = 0;
     for (; guard < 4000; guard++) {
       const h = await hash();
-      if (!/^#a\//.test(h)) break;
+      if (!/^#a\//.test(h)) {
+        // scène rattachée à une leçon pas encore faite : conseillée plus tard, mais jamais bloquée
+        const done = await page.evaluate(() => Object.keys(KB.P.adv.done).length);
+        if (done >= total) break;
+        if (!seenLater) { seenLater = 1; check(await page.locator('.adv-later').count() === 1, 'scène suivante annoncée après sa leçon, jouable quand même'); await shot('05-plus-tard'); }
+        await page.click('.adv-later [data-act=av-open]'); await page.waitForTimeout(300); continue;
+      }
       const sid = h.slice(3), b = await page.evaluate(() => { const s = KBADV.CH[KB.C.code].flatMap(c => c.scenes).find(x => x.id === KB.ROUTE.id); return s.beats[KB.P.adv.pos[s.id].b].k; });
       if (b === 'seq') await seqChecks(page, check, course, shot, shotsTaken);
       if (b === 'mission' && !shotsTaken.mission) { shotsTaken.mission = 1; await shot('03-mission'); }
@@ -158,15 +167,15 @@ async function scenario(course, device) {
       }
       const wantWrong = (b === 'talk' || b === 'seq') && !wrongDone[sid] && (await page.evaluate(() => (KBADV.peek() || {}).t)) !== 'sqtype';
       const r = await playStep(page, wantWrong);
-      if (r === 'wrong') { wrongDone[sid] = 1; check(await page.locator('.adv .fb.ko').count() >= 1, 'erreur expliquée (' + sid + ')'); }
+      if (r === 'wrong') { wrongDone[sid] = 1; if (await page.locator('.adv-b.huh').count()) { reacts++; if (reacts === 1) await shot('04-reaction'); } check(await page.locator('.adv .fb.ko').count() >= 1, 'erreur expliquée (' + sid + ')'); }
       if (r === 'stuck') { await shot('bloque'); throw new Error('écran bloqué : ' + sid + ' / ' + b); }
     }
     const st = await page.evaluate(() => ({ adv: KB.P.adv, L: KB.P.L, mist: KB.P.mist, srs: Object.keys(KB.P.srs).length, ids: KBADV.CH[KB.C.code].flatMap(c => c.scenes).map(s => s.lesson) }));
-    check(Object.keys(st.adv.done).length === total, 'chapitres 1 et 2 terminés : ' + total + ' scènes (séquences, mission comprises)');
+    check(Object.keys(st.adv.done).length === total, 'tous les chapitres terminés : ' + total + ' scènes (séquences, mission comprises)');
     check(Object.keys(st.adv.sqx).length === 4 && Object.keys(st.adv.mis).length === 1, 'les 4 séquences et la mission café enregistrées');
     check(Object.keys(st.adv.dict).length >= 8, 'dictionnaire alimenté (' + Object.keys(st.adv.dict).length + ' mots)');
     check(st.mist.some(x => x.startsWith('S|')), 'erreur de séquence envoyée dans Réviser');
-    st.ids = st.ids.filter(Boolean); check(st.ids.every(id => st.L[id] && st.L[id].done), 'leçons des scènes validées (' + st.ids.join(', ') + ')');
+    st.ids = st.ids.filter(Boolean); check(st.ids.every(id => st.L[id] && (/^P[IF]/.test(id) ? st.L[id].done : st.L[id].scene && !st.L[id].done)), 'scènes jouées : la leçon reste à valider par son bilan (' + st.ids.join(', ') + ')');
     check(st.srs > 0, 'mots des scènes ajoutés à Réviser');
     check(st.mist.some(x => x.startsWith('A|')), 'erreurs de l\'aventure envoyées dans Réviser');
     check(Object.keys(st.adv.friends).length >= 2 && Object.keys(st.adv.items).length >= 3 && Object.keys(st.adv.stamps).length >= 1, 'amis, souvenirs et tampon d\'aventure enregistrés');
@@ -210,6 +219,22 @@ async function scenario(course, device) {
     await page.locator('.adv-route li.d button').first().click(); await page.waitForTimeout(400);
     check(/^#a\//.test(await hash()), 'scène terminée rejouable');
     check(await page.evaluate(() => JSON.stringify(KB.P.L)) === before, 'rejouer ne modifie pas les leçons validées');
+    // chapitres à dialogues : réactions des personnages, puis la même situation refaite sans aide
+    check(reacts >= 1, 'les personnages réagissent aux erreurs (' + reacts + ')');
+    const solo = course === 'id' ? 'id3-kotatua' : 'fr3-rdv';
+    await page.evaluate(() => { location.hash = '#journal'; }); await page.waitForTimeout(400);
+    const mem = page.locator('.adv-journal li').filter({ has: page.locator(`[data-act=av-solo][data-id="${solo}"]`) });
+    await mem.locator('summary').click(); await page.waitForTimeout(100);
+    check(await mem.locator('.adv-fr').count() >= 1 && await mem.locator('.adv-kp').count() >= 2 && await mem.locator('.adv-mrule [data-act=av-lesson]').count() >= 1, 'souvenir : personnages, phrases en contexte, leçon et règle');
+    if (SHOTS) await mem.screenshot({ path: path.join(SHOTS, `${course}-${device}-10-souvenir.png`) });
+    await mem.locator('[data-act=av-solo]').click(); await page.waitForTimeout(300);
+    check(await page.locator('.adv-solo').count() === 1 && await page.locator('.adv-b .tr').count() === 0, 'sans aide : ni traduction ni modèle');
+    await shot('11-sans-aide');
+    for (let g = 0; g < 60 && /^#a\//.test(await hash()) && !(await page.evaluate(id => (KB.P.adv.solo || {})[id], solo)); g++) if (await playStep(page, false) === 'stuck') throw new Error('écran bloqué en « sans aide »');
+    check(await page.evaluate(id => !!(KB.P.adv.solo || {})[id], solo), 'situation différente réussie sans aide, enregistrée');
+    await shot('12-sans-aide-fin');
+    await page.evaluate(() => { location.hash = '#journal'; }); await page.waitForTimeout(400);
+    check(await page.locator('.adv-journal .adv-ms').count() === 1, 'journal : marque « réussi sans aide »');
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'pas de débordement horizontal');
     check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
     results.push({ name, ok: true, steps });
@@ -251,8 +276,10 @@ async function legacy(course) {
   } finally { await page.close(); }
 }
 
-for (const c of ['id', 'fr']) for (const d of ['telephone', 'pc']) await scenario(c, d);
-for (const c of ['id', 'fr']) await legacy(c);
+// une page isolée par scénario : ils tournent ensemble. ONLY=id, fr ou ancien : ne lance que ceux-là (mise au point)
+const ONLY = process.env.ONLY || '', DEV = process.env.DEVICE || ''; // DEVICE=telephone ou pc
+await Promise.all(['id', 'fr'].filter(c => !ONLY || ONLY === c).flatMap(c => ['telephone', 'pc'].filter(d => !DEV || d === DEV).map(d => scenario(c, d))));
+if (!ONLY || ONLY === 'ancien') await Promise.all(['id', 'fr'].map(c => legacy(c)));
 await browser.close(); server.close();
 let bad = 0;
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); if (!r.ok) bad++; }

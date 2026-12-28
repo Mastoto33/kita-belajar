@@ -32,7 +32,6 @@ G({id:"F43",num:43,unit:207,level:"A2",type:"g",title:"L'imparfait : décrire le
   ["@","Très jolie, avec des canaux. Paul disait que c'est « la Venise des Alpes ». Que c'était beau !","Very pretty, with canals. Paul was saying it's « the Venice of the Alps ». It was so beautiful!"],
   ["Mme Girard","Parfait. Notez tout : vous allez écrire la fiche du circuit la semaine prochaine.","Perfect. Write everything down: you're going to write the tour sheet next week."]]},
  comp:["À Annecy, il faisait…|froid|chaud|très mauvais","Il y avait…|presque personne|beaucoup de touristes|des concerts","Paul compare Annecy à…|Venise|Paris|Marseille"],
- bilan:["Je ___ (parler).|parlais|parlait","Nous ___ (faire).|faisions|faisons","Ils ___ (être).|étaient|étais","Il ___ (neiger).|neigeait|neigait","___ très calme.|C'était|Il faisait","___ beaucoup de monde.|Il y avait|C'était","___ belle ville !|Quelle|Quel","___ c'est beau !|Que|Quel","Comme il fait ___ !|froid|un froid","L'imparfait sert à…|décrire|raconter un événement"],
  culture:["Annecy","Annecy, in Haute-Savoie, is often called « the Venice of the Alps » for the canals that run through its old town. Its lake is known as one of the cleanest in Europe, and you can swim in it in summer."]});
 
 G({id:"F44",num:44,unit:207,level:"A2",type:"g",title:"L'imparfait des habitudes ; tout, toute, tous, toutes",en:"Past habits; tout",min:25,
@@ -65,7 +64,6 @@ G({id:"F44",num:44,unit:207,level:"A2",type:"g",title:"L'imparfait des habitudes
   ["@","Vous faisiez de la randonnée ?","Did you go hiking?"],
   ["Paul","Tous les jours ! Mon père se levait à cinq heures. Je détestais ça… Maintenant, c'est mon métier !","Every day! My father got up at five. I hated it… Now it's my job!"]]},
  comp:["À Yogyakarta, il faisait…|chaud toute l'année|froid en hiver|souvent froid","Le dimanche, le personnage allait…|à la plage|à la montagne|à l'école","Quand il était petit, Paul…|détestait la randonnée|adorait la randonnée|habitait à Lyon"],
- bilan:["Le dimanche, on ___ au marché.|allait|est allé","Chaque été, je ___ à la mer.|partais|suis parti","D'habitude, elle ___ du thé.|buvait|a bu","Quand j'___ petit…|étais|ai été","Avant, j'___ à Paris. Maintenant, j'habite à Lyon.|habitais|habite","Il a plu ___ la journée.|toute|tout","Je cours ___ les matins.|tous|toutes","Elle lit ___ le temps.|tout|toute","___ les semaines|toutes|tous","« d'habitude » =|usually|sometimes"],
  culture:["Les colonies de vacances","For generations, French children have spent part of their summer holidays at a « colonie de vacances » (colo): a holiday camp by the sea or in the mountains, with activities and group life. Many French adults have memories of it."]});
 
 G({id:"F45",num:45,unit:207,level:"A2",type:"g",title:"Imparfait ou passé composé ?",en:"Imparfait or passé composé?",min:25,
@@ -97,7 +95,6 @@ G({id:"F45",num:45,unit:207,level:"A2",type:"g",title:"Imparfait ou passé compo
   ["Le moniteur","Vous avez mal ? Vous pouvez marcher ?","Does it hurt? Can you walk?"],
   ["@","J'ai mal à la cheville, mais je peux marcher un peu. Le ski, c'est fini pour aujourd'hui !","My ankle hurts, but I can walk a little. Skiing's over for today!"]]},
  comp:["Quand c'est arrivé, il…|neigeait un peu|faisait beau|pleuvait fort","Le personnage est tombé parce qu'…|un enfant est passé devant|il y avait de la glace|Paul l'a poussé","Le personnage a mal…|à la cheville|au genou|à la tête"],
- bilan:["Il ___ quand je suis sorti.|pleuvait|a plu","Tout à coup, je ___.|suis tombé|tombais","Pendant que je ___, il lisait.|travaillais|ai travaillé","Le téléphone ___ pendant le dîner.|a sonné|sonnait","Quand j'étais petit, je ___ à la plage.|allais|suis allé","L'imparfait décrit…|le décor|l'événement","« Tout à coup » annonce…|un événement|une habitude","Qu'est-ce qui ___ passé ?|s'est|est","J'ai mal ___ dents.|aux|à les","J'ai ___ peur.|eu|été"],
  culture:["Chamonix et le ski","Chamonix, at the foot of Mont Blanc, hosted the first Winter Olympic Games in 1924. In French ski resorts, slopes are colour-coded by difficulty: green, blue, red and black."]});
 
 G({id:"F46",num:46,unit:207,level:"A2",type:"g",title:"Le conditionnel : politesse et conseils",en:"The conditional: polite requests and advice",min:25,
@@ -129,7 +126,6 @@ G({id:"F46",num:46,unit:207,level:"A2",type:"g",title:"Le conditionnel : polites
   ["La pharmacienne","Si ça ne va pas mieux dans deux jours, oui. En attendant, évitez de marcher.","If it isn't better in two days, yes. In the meantime, avoid walking."],
   ["@","D'accord. J'aurais aussi besoin de quelque chose pour la gorge, s'il vous plaît.","OK. I'd also need something for my throat, please."]]},
  comp:["La pharmacienne donne…|une crème et une bande|des comprimés|un sirop","Il faut mettre de la glace…|trois fois par jour|une fois par jour|le soir","Le personnage doit voir un médecin si…|ça ne va pas mieux dans deux jours|ça fait mal ce soir|il tombe encore"],
- bilan:["Je ___ un sirop, s'il vous plaît.|voudrais|veux","Vous ___ m'aider ?|pourriez|pourrez","J'___ un rendez-vous.|aimerais|aimais","Vous ___ une bande ?|auriez|aurez","Tu ___ te reposer.|devrais|devais","Vous devriez ___ un médecin.|voir|voyez","Évitez ___ marcher.|de|à","Plus poli :|Pourriez-vous répéter ?|Répétez !","Conditionnel : -ais, -ait, -iez… comme…|l'imparfait|le présent","« trois fois par jour » =|three times a day|three days a week"],
  culture:["Les pharmacies en France","Look for the green cross. French pharmacists give advice on small health problems and can tell you whether you need a doctor. At night and on Sundays, a « pharmacie de garde » stays open: its address is posted on the door of the others."]});
 
 G({id:"F47",num:47,unit:207,level:"A2",type:"g",title:"Le pronom y",en:"The pronoun y",min:25,
@@ -161,7 +157,6 @@ G({id:"F47",num:47,unit:207,level:"A2",type:"g",title:"Le pronom y",en:"The pron
   ["@","Pour nos clients, c'est possible aussi ?","Is it possible for our customers too?"],
   ["Paul","Oui, mais il faut y penser tôt : il faut réserver. Allez, on y va !","Yes, but you have to think about it early: you need to book. Come on, let's go!"]]},
  comp:["On monte à l'Aiguille du Midi…|en téléphérique|à pied|en train","Le sommet est à…|3 800 mètres|2 800 mètres|4 800 mètres","Pour les clients, il faut…|réserver tôt|venir en été|avoir un guide"],
- bilan:["Tu vas à Paris ? Oui, j'___ vais.|y|en","Il pense à son examen ? Oui, il ___ pense.|y|lui","Tu réponds à Léa ? Oui, je ___ réponds.|lui|y","Négatif : On y va.|On n'y va pas.|On y ne va pas.","« I've never been there » =|Je n'y suis jamais allé.|Je ne suis jamais allé y.","Je vais ___.|y aller|aller y","Impératif : Va à la gare ! →|Vas-y !|Va-y !","« On y va ! » =|Let's go!|We're going there tomorrow.","Y remplace un lieu introduit par…|à, en, dans, chez|de, du, des","Allons-___ !|y|en"],
  culture:["L'Aiguille du Midi","From Chamonix, a cable car climbs to the Aiguille du Midi at 3,842 metres, one of the highest cable car stations in Europe. At the top, a glass box called « Le Pas dans le Vide » hangs above a 1,000-metre drop, facing Mont Blanc."]});
 
 G({id:"F48",num:48,unit:207,level:"A2",type:"g",title:"Le pronom en",en:"The pronoun en",min:25,
@@ -193,7 +188,6 @@ G({id:"F48",num:48,unit:207,level:"A2",type:"g",title:"Le pronom en",en:"The pro
   ["Paul","Attention, c'est la tradition : si tu perds ton pain dans le fromage, tu dois chanter !","Careful, it's tradition: if you lose your bread in the cheese, you have to sing!"],
   ["@","Oh non… Encore du pain, s'il vous plaît. J'en ai déjà perdu deux morceaux !","Oh no… More bread, please. I've already lost two pieces!"]]},
  comp:["Pour la fondue, il faut…|deux portions minimum|une portion|trois portions","Dans la fondue, il y a…|trois fromages|deux fromages|un seul fromage","Si on perd son pain dans le fromage, on doit…|chanter|payer|partir"],
- bilan:["Tu veux du café ? Oui, j'___ veux.|en|le","Négatif : Il en boit.|Il n'en boit pas.|Il en ne boit pas.","Combien de frères tu as ? J'en ai ___.|un|un frère en","Il y ___ a deux.|en|y","Tu vas à Lyon ? Oui, j'___ vais.|y|en","Tu as besoin d'aide ? Oui, j'___ ai besoin.|en|y","Tu parles de ton voyage ? Oui, j'___ parle.|en|y","Je parle de Paul. →|Je parle de lui.|J'en parle.","« Il y en a » =|there are some|there is it","« Encore du pain » =|more bread|still bread"],
  culture:["La fondue savoyarde","Savoy fondue is melted cheese, usually beaufort, comté and emmental, with white wine, kept warm in a pot on the table. You dip cubes of bread into it with a long fork. It's a winter dish, shared between at least two people."]});
 
 G({id:"F49",num:49,unit:207,level:"A2",type:"m",review:true,title:"Révision de l'unité 7",en:"Unit 7 review: presenting a trip",min:30,
@@ -215,5 +209,4 @@ G({id:"F49",num:49,unit:207,level:"A2",type:"m",review:true,title:"Révision de 
   ["@","Il faut y aller ! Mais vous devriez réserver le téléphérique tôt. Et pour la fondue, il en faut deux portions minimum !","You have to go there! But you should book the cable car early. And for the fondue, you need two portions minimum!"],
   ["Mme Girard","Excellent travail. Le mois prochain, Paul vous emmène à Marseille.","Excellent work. Next month, Paul is taking you to Marseille."]]},
  comp:["Le premier jour du circuit, on visite…|Annecy|Chamonix|Lyon","Pour l'Aiguille du Midi, il faut…|réserver tôt|y aller en été|prendre un guide","Le mois prochain, le personnage va à…|Marseille|Bordeaux|Paris"],
- bilan:["Avant, je ___ à Paris.|vivais|ai vécu","Hier, je ___ à la piscine.|suis allé|allais","Je dormais quand le réveil ___.|a sonné|sonnait","___ belle surprise !|Quelle|Quel","Il a plu ___ la semaine.|toute|tous","Je ___ un rendez-vous, s'il vous plaît.|voudrais|veux","Tu devrais ___ un médecin.|voir|vois","On va à la montagne ? Oui, on ___ va.|y|en","Tu veux des fraises ? Oui, j'___ veux.|en|y","Il y en a ___.|trois|trois en"],
  culture:["Le mont Blanc","At about 4,805 metres, Mont Blanc is the highest mountain in the Alps and in Western Europe. It stands between France and Italy, and an 11.6 km road tunnel runs under it."]});
