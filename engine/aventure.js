@@ -485,7 +485,9 @@ function endHtml(s, b) {
   const ms = (b.msgs || []).filter(m => flag(m.if));
   if (ms.length) h += '<p class="small adv-newmsg">' + ik("mail") + ' ' + esc(X("Nouveau message de ", "New message from ", "Pesan baru dari ") + ms.map(m => who((MSG[K.C.code][m.id] || {}).from)).join(", ")) + '</p>';
   const lessons = lessonsOf(s).filter(id => K.C.lessonIds.includes(id) || (K.LESSONS[id] && K.LESSONS[id].kind === "pre"));
-  if (lessons.length) h += '<p class="small muted">' + esc(X("Leçon validée : ", "Lesson completed: ", "Pelajaran selesai: ")) + lessons.map(id => esc(itemTitle(id))).join(", ") + '</p>';
+  /* scène jouée ≠ leçon validée : on propose directement les questions qui valident la leçon */
+  if (lessons.length) h += '<div class="adv-les"><h3>' + esc(X("Et la leçon ?", "What about the lesson?", "Bagaimana dengan pelajarannya?")) + '</h3>' + lessons.map(id => { const d = (K.P.L[id] || {}).done, pre = K.LESSONS[id].kind === "pre";
+    return '<div class="row between"><span class="small">' + ik(d ? "check" : "book") + ' ' + esc(itemTitle(id)) + '</span>' + (d ? '<span class="tag">' + esc(X("Validée", "Passed", "Lulus")) + '</span>' : '<button class="btn sm" data-act="av-lesson" data-q="1" data-id="' + esc(id) + '">' + esc(X("Passer le bilan", "Take the check", "Ikuti evaluasi")) + '</button>') + '</div>'; }).join("") + '</div>';
   if (b.prov && g.PROV && PROV[b.prov]) h += '<p><button class="btn sm" data-act="openprov" data-k="' + esc(b.prov) + '">' + ik("map") + ' ' + esc(X("Découvrir ", "Discover ", "Jelajahi ") + PROV[b.prov].n) + '</button> <span class="small muted">' + esc(X("Visite de l'aventure : elle ne compte pas comme un lieu réellement visité.", "Story visit: it does not count as a place you really visited.", "Kunjungan cerita: tidak dihitung sebagai tempat yang benar-benar kamu kunjungi.")) + '</span></p>';
   if (!nx) h += '<div class="adv-next"><b>' + esc(X("Fin du chapitre", "End of the chapter", "Akhir bab")) + '</b><p class="small">' + esc(nar(s.ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p></div>';
   return h + '</section>';
@@ -561,11 +563,13 @@ g.advPlay = function () {
 };
 
 /* ---------- fin de scène : progressions linguistique, narrative et d'exploration ---------- */
+/* Jouer une scène ne valide pas la leçon : elle fait avancer l'histoire et envoie les mots dans Réviser.
+   La leçon est validée par son bilan ou son quiz. Exception : une mini-leçon Pré-A1 n'a pas d'autre bilan que les
+   exercices de sa scène. */
 function markLesson(id, s, x) {
   const L = K.LESSONS[id]; if (!L || L.stub) return;
-  const st = ls(id), keys = Object.keys(x.ft), n = keys.length, ok = keys.filter(k => x.ft[k]).length;
-  if (n) st.pct = Math.max(st.pct || 0, Math.round(100 * ok / n));
-  st.done = true; st.adv = s.id; srsAddLesson(id);
+  const st = ls(id); st.adv = s.id; st.scene = st.scene || Date.now(); srsAddLesson(id);
+  if (L.kind === "pre") { const ks = Object.keys(x.ft), n = ks.length; if (n) st.pct = Math.max(st.pct || 0, Math.round(100 * ks.filter(k => x.ft[k]).length / n)); st.done = true; }
 }
 function finish(s) {
   const a = A(), x = ST(s), e = s.beats.find(b => b.k === "end") || {};
@@ -663,7 +667,7 @@ function handle(e) {
     case "av-tr": TRS = !TRS; break;
     case "av-fiche": FICHE = el.dataset.id || (s ? lessonsOf(s).filter(ped)[0] : null); break;
     case "av-fichex": FICHE = null; break;
-    case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) { try { pathSelect(id); } catch (er) { } go({ v: "lesson", id }); } return; }
+    case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) { try { pathSelect(id); } catch (er) { } if (el.dataset.q) K.toBilan(id); go({ v: "lesson", id }); } return; }
     case "av-playall": { if (!s) return; const x = ST(s), b = s.beats[x.b], ls0 = lines(s, b); x.n = ls0.length - 1; speakSeq(ls0); break; }
     case "av-pick": if (s) pick(s, +el.dataset.j, +el.dataset.n, +el.dataset.k); break;
     case "av-next": { if (!s) return; hush();

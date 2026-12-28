@@ -166,7 +166,7 @@ async function scenario(course, device) {
     check(Object.keys(st.adv.sqx).length === 4 && Object.keys(st.adv.mis).length === 1, 'les 4 séquences et la mission café enregistrées');
     check(Object.keys(st.adv.dict).length >= 8, 'dictionnaire alimenté (' + Object.keys(st.adv.dict).length + ' mots)');
     check(st.mist.some(x => x.startsWith('S|')), 'erreur de séquence envoyée dans Réviser');
-    st.ids = st.ids.filter(Boolean); check(st.ids.every(id => st.L[id] && st.L[id].done), 'leçons des scènes validées (' + st.ids.join(', ') + ')');
+    st.ids = st.ids.filter(Boolean); check(st.ids.every(id => st.L[id] && (/^P[IF]/.test(id) ? st.L[id].done : st.L[id].scene && !st.L[id].done)), 'scènes jouées : la leçon reste à valider par son bilan (' + st.ids.join(', ') + ')');
     check(st.srs > 0, 'mots des scènes ajoutés à Réviser');
     check(st.mist.some(x => x.startsWith('A|')), 'erreurs de l\'aventure envoyées dans Réviser');
     check(Object.keys(st.adv.friends).length >= 2 && Object.keys(st.adv.items).length >= 3 && Object.keys(st.adv.stamps).length >= 1, 'amis, souvenirs et tampon d\'aventure enregistrés');
@@ -251,8 +251,10 @@ async function legacy(course) {
   } finally { await page.close(); }
 }
 
-for (const c of ['id', 'fr']) for (const d of ['telephone', 'pc']) await scenario(c, d);
-for (const c of ['id', 'fr']) await legacy(c);
+// une page isolée par scénario : ils tournent ensemble. ONLY=id, fr ou ancien : ne lance que ceux-là (mise au point)
+const ONLY = process.env.ONLY || '';
+await Promise.all(['id', 'fr'].filter(c => !ONLY || ONLY === c).flatMap(c => ['telephone', 'pc'].map(d => scenario(c, d))));
+if (!ONLY || ONLY === 'ancien') await Promise.all(['id', 'fr'].map(c => legacy(c)));
 await browser.close(); server.close();
 let bad = 0;
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); if (!r.ok) bad++; }

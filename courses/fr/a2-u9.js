@@ -32,7 +32,6 @@ G({id:"F57",num:57,unit:209,level:"A2",type:"g",title:"Situer dans le temps : il
   ["@","Il y a combien de spectacles pendant le festival ?","How many shows are there during the festival?"],
   ["Léa","Avec le Off, plus de mille ! Je viens ici depuis dix ans, et je n'ai jamais tout vu.","With the Off, more than a thousand! I've been coming here for ten years, and I've never seen everything."]]},
  comp:["Léa est arrivée…|il y a une heure|il y a trois heures|hier","Le spectacle commence…|dans vingt minutes|dans une heure|ce soir","Léa vient au festival depuis…|dix ans|quatre mois|un an"],
- bilan:["Je suis parti ___ deux heures.|il y a|dans","On arrive ___ cinq minutes.|dans|il y a","J'habite ici ___ un an.|depuis|pendant","J'ai travaillé ___ trois heures.|pendant|depuis","Ça fait un an ___ j'apprends le français.|que|depuis","« I've been waiting for an hour » =|J'attends depuis une heure.|J'ai attendu depuis une heure.","___ quand tu es là ?|Depuis|Pendant","___ le concert, il a plu.|Pendant|Depuis","Depuis + action qui continue → verbe au…|présent|passé composé","« Ça fait plaisir ! » =|So nice!|It makes pleasure."],
  culture:["Avignon et le Palais des papes","In the 14th century, the popes lived in Avignon for nearly seventy years and built the Palais des Papes, the largest Gothic palace in Europe. Every July, its Cour d'honneur becomes the main stage of the Festival d'Avignon."]});
 
 G({id:"F58",num:58,unit:209,level:"A2",type:"g",title:"Celui-ci, celle-là ; le mien, le tien",en:"Demonstrative and possessive pronouns",min:25,
@@ -64,7 +63,6 @@ G({id:"F58",num:58,unit:209,level:"A2",type:"g",title:"Celui-ci, celle-là ; le 
   ["Léa","C'est le tien. Le mien est rouge. Tiens, ton porte-monnaie est tombé !","It's yours. Mine is red. Here, your purse fell!"],
   ["@","Oh, merci ! Heureusement que tu es là.","Oh, thanks! Luckily you're here."]]},
  comp:["Léa préfère les olives…|aux herbes de Provence|à l'ail|noires","Le savon pour la mère du personnage est…|à la lavande|à l'huile d'olive|au citron","Le sac de Léa est…|rouge|bleu|vert"],
- bilan:["Ce pull ? Je prends ___.|celui-ci|celle-ci","Ces chaussures ? ___ sont belles.|Celles-là|Ceux-là","C'est le livre de Paul ? Non, c'est ___ de Léa.|celui|celle","La dame ? C'est ___ qui parle.|celle|celui","Mon sac → …|le mien|la mienne","Ta voiture → …|la tienne|le tien","Les clés de Léa → …|les siennes|les leurs","Notre maison → …|la nôtre|le nôtre","Leurs enfants → …|les leurs|les leur","« Heureusement » =|luckily|unfortunately"],
  culture:["Le savon de Marseille","Real Marseille soap is cooked in a cauldron with vegetable oils, traditionally olive oil, and has no added perfume or colour. The cube is stamped with the maker's name and the percentage of oil, often 72 %."]});
 
 G({id:"F59",num:59,unit:209,level:"A2",type:"g",title:"Structurer un récit",en:"Structuring a story",min:25,
@@ -97,7 +95,6 @@ G({id:"F59",num:59,unit:209,level:"A2",type:"g",title:"Structurer un récit",en:
   ["@","« Finalement, il est parti à l'hôpital de Saint-Rémy. En quinze mois à Arles, il avait peint environ deux cents tableaux. »","« Finally, he went to the hospital in Saint-Rémy. In fifteen months in Arles, he had painted about two hundred pictures. »"],
   ["Léa","Bravo, c'est clair et vivant. Les clients vont adorer !","Well done, it's clear and lively. The customers will love it!"]]},
  comp:["Van Gogh est arrivé à Arles en…|1888|1890|1900","Van Gogh et Gauguin…|se disputaient souvent|ne se parlaient jamais|habitaient à Paris","À la fin, Van Gogh est parti…|à l'hôpital de Saint-Rémy|à Paris|en Hollande"],
- bilan:["Pour commencer :|Au début|Finalement","Pour finir :|Enfin|Ensuite","Un événement soudain :|Tout à coup|D'habitude","Il ___ beau ce jour-là.|faisait|a fait","Un soir, il ___ malade.|est tombé|tombait","Ils ___ souvent.|se disputaient|se sont disputés","Il s'est coupé ___ oreille.|l'|son","J'ai fini ___ une heure.|en|pendant","Il a vécu là ___ un an.|pendant|en","« Il avait peint » est…|le plus-que-parfait|le passé composé"],
  culture:["Van Gogh à Arles","Vincent van Gogh lived in Arles from February 1888 to May 1889. There he painted some of his most famous works: the Sunflowers, the Yellow House, the Café Terrace at Night. Today, a walking trail leads you to the places he painted."]});
 
 G({id:"F60",num:60,unit:209,level:"A2",type:"g",title:"Exprimer ses sentiments et ses souhaits",en:"Expressing feelings and wishes",min:25,
@@ -130,7 +127,6 @@ G({id:"F60",num:60,unit:209,level:"A2",type:"g",title:"Exprimer ses sentiments e
   ["Léa","Tu sais quoi ? J'ai hâte de venir te voir en Indonésie, un jour !","You know what? I can't wait to come and see you in Indonesia, one day!"],
   ["@","Promis, je t'emmènerai voir le lever du soleil à Borobudur !","Promise, I'll take you to see the sunrise at Borobudur!"]]},
  comp:["Léa est triste parce qu'elle…|rentre à Paris demain|n'aime pas la lavande|est fatiguée","Le personnage a peur de…|ne pas trouver de travail|prendre l'avion|rentrer en Indonésie","Léa a hâte de…|aller en Indonésie|rentrer à Paris|voir Mme Girard"],
- bilan:["Je suis heureux ___ être là.|d'|à","Elle est ___ de partir.|triste|tristement","J'ai ___ d'une glace.|envie|besoin à","J'ai peur ___ tomber.|de|à","J'ai ___ de partir en vacances !|hâte|vite","J'espère qu'il ___ beau demain.|fera|faire","« I miss Léa » =|Léa me manque.|Je manque Léa.","« We like Lyon » =|Lyon nous plaît.|Nous plaisons Lyon.","Ne ___ inquiète pas !|t'|te","« de mieux en mieux » =|better and better|more and more"],
  culture:["La lavande de Provence","On the Valensole plateau, lavender fields bloom from mid-June to mid-July. Much of it is lavandin, a hybrid grown for its oil, used in soaps and perfumes. The fields are private farmland: admire them from the edge."]});
 
 G({id:"F61",num:61,unit:209,level:"A2",type:"g",title:"Donner des consignes : l'impératif et les pronoms",en:"Giving instructions: imperative and pronouns",min:25,
@@ -162,7 +158,6 @@ G({id:"F61",num:61,unit:209,level:"A2",type:"g",title:"Donner des consignes : l'
   ["@","Oh là là, l'eau est tellement turquoise ! On peut se baigner ?","Wow, the water is so turquoise! Can we swim?"],
   ["Paul","Oui, mais pas ici. Attendez-moi : on s'arrêtera sur la petite plage. Ne vous inquiétez pas !","Yes, but not here. Wait for me: we'll stop at the little beach. Don't worry!"]]},
  comp:["Paul met le téléphone…|dans le sac étanche|dans sa poche|dans le canoë","Il faut aller…|tout droit|à gauche|à droite","On pourra se baigner…|sur la petite plage|ici|au lac"],
- bilan:["Ferme ton sac ! →|Ferme-le !|Le ferme !","Attendez ___ !|-moi|-me","Dépêche-___ !|toi|te","Négatif : Prends-le !|Ne le prends pas !|Ne prends-le pas !","Ne ___ inquiétez pas !|vous|vous-","Parle à Léa ! →|Parle-lui !|Lui parle !","Va à la plage ! →|Vas-y !|Va-y !","« Donne-le-moi » =|Give it to me|Give me it to him","« tout droit » =|straight on|on the right","Ne vous approchez pas ___ rochers.|des|les"],
  culture:["Les gorges du Verdon","The Verdon river has cut one of the deepest canyons in Europe, with cliffs up to 700 metres high. At its end lies the turquoise Lake of Sainte-Croix. The colour comes from fine minerals and algae in the water."]});
 
 G({id:"F62",num:62,unit:209,level:"A2",type:"g",title:"Écrire un e-mail formel",en:"Writing a formal e-mail",min:25,
@@ -194,7 +189,6 @@ G({id:"F62",num:62,unit:209,level:"A2",type:"g",title:"Écrire un e-mail formel"
   ["Mme Girard","Parfait. Une petite chose : avec une cliente qu'on ne connaît pas, on écrit « Madame, » seul, jamais « Chère Madame ».","Perfect. One small thing: to a customer you don't know, you write « Madame, » alone, never « Chère Madame »."],
   ["@","Merci, je le note. Je l'envoie maintenant ?","Thank you, I'll note it. Shall I send it now?"]]},
  comp:["Mme Dupuis a écrit le…|3 septembre|13 septembre|3 octobre","Les prix sont…|en pièce jointe|dans le texte|sur le site","Avec une cliente inconnue, on écrit…|« Madame, »|« Chère Madame, »|« Salut, »"],
- bilan:["À un client inconnu :|Monsieur,|Cher Monsieur,","Je vous ___ pour votre message.|remercie|remercier","___ votre demande,…|Suite à|Après","Vous trouverez le devis ___.|ci-joint|ci-joindre","Pourriez-vous me ___ vos dates ?|confirmer|confirmez","Je reste à votre ___.|disposition|disponible","Fin standard :|Cordialement|Bisous","À une amie :|Bises !|Salutations distinguées.","PJ =|pièce jointe|pour joindre","Dans un e-mail formel, on utilise…|vous|tu"],
  culture:["Le courriel","In France, the official French word for e-mail is « courriel », recommended since 2003, but everyday French mostly says « mail » or « e-mail ». In professional messages, « Cordialement » is by far the most common closing."]});
 
 G({id:"F63",num:63,unit:209,level:"A2",type:"m",review:true,title:"Révision de l'unité 9",en:"Unit 9 review: a letter to the family",min:30,
@@ -214,5 +208,4 @@ G({id:"F63",num:63,unit:209,level:"A2",type:"m",review:true,title:"Révision de 
   ["@","« Vous me manquez beaucoup, mais j'ai envie de rester ici encore un peu. Ne vous inquiétez pas pour moi ! »","« I miss you a lot, but I want to stay here a little longer. Don't worry about me! »"],
   ["@","« Dans un mois, mon stage sera fini. J'ai hâte de connaître la suite. Je vous embrasse fort. »","« In a month, my internship will be over. I can't wait to find out what's next. Big hugs. »"]]},
  comp:["Le personnage est en France depuis…|neuf mois|un an|deux mois","Le savon à la lavande est pour…|sa mère|son père|Léa","Le stage sera fini…|dans un mois|dans un an|demain"],
- bilan:["Il est parti ___ une heure.|il y a|depuis","Je t'attends ___ midi !|depuis|pendant","On part ___ trois jours.|dans|il y a","Ces livres ? Je prends ___.|ceux-ci|celles-ci","C'est ton stylo ? Oui, c'est ___.|le mien|la mienne","Je suis content ___ venir.|de|à","Tu ___ manques.|me|m'en","Donne-___ ! (à moi)|moi|me","Ne ___ inquiète pas !|t'|toi","Fin d'une lettre à la famille :|Je vous embrasse fort.|Cordialement."],
  culture:["Écrire à la main","Even in the age of e-mail, many French people still send handwritten postcards from their holidays, and cards for the New Year: in France you can send your « meilleurs vœux » until the end of January."]});

@@ -370,10 +370,10 @@ async function progression() {
     await page.waitForTimeout(150); await P(() => document.getElementById('next').click()); await page.waitForTimeout(400);
     const r = await P(() => { const st = KB.P.L.FA1, n = window.LESSONS.FA1.bilan.length; return { done: !!st.done, pct: st.pct, exp: Math.round(100 * (n - 1) / n), state: KB.lessonState('FA1'), srs: Object.keys(KB.P.srs).filter(k => k.startsWith('FA1#')).length, words: window.LESSONS.FA1.words.length }; });
     check(r.done && r.pct === r.exp, 'bilan réussi : leçon terminée, score du premier coup enregistré (' + r.pct + ' %)');
-    check(r.state === (r.pct >= 80 ? 'master' : 'done'), 'état « maîtrisée » seulement à partir de 80 %');
+    check(r.state === 'done', 'bilan réussi le jour même : leçon validée, pas encore « sans aide » (il faut la réussir un autre jour)');
     check(r.srs === r.words, 'mots ajoutés à Réviser à l\'achèvement (' + r.srs + ')');
     await go('me');
-    check(/maîtrisée/.test(await page.innerText('#app')), 'Carnet : en cours, terminées et maîtrisées affichées');
+    check(/validée/.test(await page.innerText('#app')) && /sans aide/.test(await page.innerText('#app')), 'Carnet : leçons validées et réutilisées sans aide affichées');
     // Une sauvegarde par langue : l'indonésien démarre vierge, le français garde sa progression
     await switchTo('id');
     const idp = await P(() => ({ course: KB.P.course, fa1: !!KB.P.L.FA1, xp: KB.P.xp, n: Object.keys(KB.DB.profiles).length }));
@@ -648,9 +648,10 @@ async function memo(course, device, ui = 0) {
   } finally { await page.close(); }
 }
 
-// ONLY=memo, ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
+// ONLY=parcours, ONLY=ancien, ONLY=memo, ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
 const ONLY = process.env.ONLY || '';
-if (!ONLY) { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
+if (!ONLY || ONLY === 'parcours') for (const device of Object.keys(VIEWPORTS)) await Promise.all(['id', 'fr'].map(course => scenario(course, device)));
+if (!ONLY || ONLY === 'ancien') await legacy();
 if (!ONLY || ONLY === 'exercices') await exercices();
 if (!ONLY || ONLY === 'progression') await progression();
 if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();

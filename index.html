@@ -82,6 +82,8 @@ b,strong{font-weight:600}
 .box{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--sand)}
 .box.blue{background:var(--accent-soft)} .box.yellow{background:var(--sand)} .box.red{background:var(--red-soft)} .box.green{background:var(--green-soft)} .box.outline{border:1px solid var(--line);background:var(--card)}
 .box h3{font-size:16px}
+details.why{margin-top:6px;font-size:14px} details.why>summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center} details.why>summary::before{content:"›";margin-right:8px;transition:transform .2s} details.why[open]>summary::before{transform:rotate(90deg)}
+.why-b{padding:6px 0 2px;line-height:1.5} .sheet .why-b{max-height:34vh;overflow:auto} .sheet-in .why-b b{display:inline;font:inherit;font-weight:700;color:inherit} .sheet-in .why-b b::before{content:none} .why-h{margin:0;font-size:14px;color:var(--muted)}
 ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.between{justify-content:space-between}
@@ -1754,6 +1756,7 @@ a.btn{text-decoration:none}
 <script src="engine/exercices.js"></script>
 <script src="engine/parcours.js"></script>
 <script src="engine/pedagogie.js"></script>
+<script src="engine/explications.js"></script>
 <script src="engine/aventure.js"></script>
 <script src="engine/reviser.js"></script>
 <script src="engine/memo.js"></script>
@@ -1781,7 +1784,6 @@ a.btn{text-decoration:none}
 <script src="courses/fr/local-fr-u207.js"></script>
 <script src="courses/fr/local-fr-u208.js"></script>
 <script src="courses/fr/local-fr-u209.js"></script>
-<script src="courses/fr/local-fr-u210.js"></script>
 <script src="courses/fr/local-fr-u210.js"></script>
 <script src="app.js"></script>
 </body>

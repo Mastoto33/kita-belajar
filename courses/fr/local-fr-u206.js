@@ -30,9 +30,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Negatives in the passé composé", "La négation au passé composé"],
     [["steps", 2, "rule"], "In the passé composé, <b>ne… plus, ne… jamais, ne… rien, ne… pas encore</b> go around the <b>auxiliary</b>: <b>je n'ai rien mangé</b>, <b>elle n'est jamais venue</b>. One exception: <b>personne</b> comes <b>after the participle</b>: <b>je n'ai vu personne</b>.", "Au passé composé, <b>ne… plus, ne… jamais, ne… rien, ne… pas encore</b> se placent autour de l'<b>auxiliaire</b> : <b>je n'ai rien mangé</b>, <b>elle n'est jamais venue</b>. Une exception : <b>personne</b> se place <b>après le participe</b> : <b>je n'ai vu personne</b>."],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 6, 0], "« I've never seen Lyon » =", "Phrase correcte (jamais, voir Lyon) :"],
-    [["bilan", 7, 0], "« I saw nobody » =", "Phrase correcte (personne, voir) :"],
-    [["bilan", 9, 0], "« not yet » =", "Le contraire de « déjà » ="],
     [["culture", 1], "Lyon sits where two rivers meet, the Rhône and the Saône. Founded by the Romans as Lugdunum, it was the capital of the Gauls. Today it is famous for its food, its silk history, its Renaissance old town (a UNESCO World Heritage site) and the Fête des Lumières in December.", "Lyon se trouve au confluent de deux cours d'eau, le Rhône et la Saône. Fondée par les Romains sous le nom de Lugdunum, elle était la capitale des Gaules. Elle est aujourd'hui célèbre pour sa gastronomie, son histoire de la soie, son vieux quartier Renaissance (inscrit au patrimoine mondial de l'UNESCO) et la Fête des Lumières en décembre."],
     [["x2", 0, 0], "« I didn't see anybody » =", "Phrase correcte (personne, voir) :"],
     [["x2", 1, 0], "« She has never come » =", "Phrase correcte (jamais, venir) :"],
@@ -93,12 +90,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Negatives and questions", "La négation et les questions"],
     [["steps", 2, "rule"], "<b>Ne</b> goes before the reflexive pronoun and <b>pas</b> after the auxiliary: <b>je ne me suis pas levé</b>. To ask: <b>Tu t'es bien reposé ?</b> or <b>À quelle heure est-ce que tu t'es couché ?</b>", "<b>Ne</b> se place avant le pronom réfléchi et <b>pas</b> après l'auxiliaire : <b>je ne me suis pas levé</b>. Pour demander : <b>Tu t'es bien reposé ?</b> ou <b>À quelle heure est-ce que tu t'es couché ?</b>"],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 8, 1, 0], "You have a tired air", "Tu possèdes un air fatigué"],
-    [["bilan", 8, 1, 1], "You look tired", "Tu sembles fatigué"],
-    [["bilan", 8, 3], "→ You look tired", "→ Tu sembles fatigué"],
-    [["bilan", 9, 1, 0], "to be bored", "trouver le temps long"],
-    [["bilan", 9, 1, 1], "to be annoyed", "être agacé"],
-    [["bilan", 9, 3], "→ to be bored", "→ trouver le temps long"],
     [["culture", 1], "Lyon has turned the banks of the Saône into long paths for walking and cycling, with gardens and works of art along the water. At weekends, people come to walk, run or have a picnic by the river.", "Lyon a transformé les berges de la Saône en longues promenades pour marcher et faire du vélo, avec des jardins et des œuvres d'art au bord de l'eau. Le week-end, on vient s'y promener, courir ou pique-niquer au bord de la rivière."]
   ],
   "F39": [
@@ -155,7 +146,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "In the past, with an infinitive, in the imperative", "Au passé, avec un infinitif, à l'impératif"],
     [["steps", 2, "rule"], "Lui and leur take the same places as le, la, les: before avoir in the passé composé (<b>je lui ai dit</b>, with no agreement), before the infinitive (<b>je vais leur répondre</b>), around ne… pas (<b>je ne lui ai pas parlé</b>), and after an affirmative imperative (<b>Explique-lui !</b>).", "Lui et leur prennent les mêmes places que le, la, les : avant avoir au passé composé (<b>je lui ai dit</b>, sans accord), avant l'infinitif (<b>je vais leur répondre</b>), à l'intérieur de ne… pas (<b>je ne lui ai pas parlé</b>), et après un impératif affirmatif (<b>Explique-lui !</b>)."],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 4, 0], "« I answered him » =", "Phrase correcte (répondre à lui, passé composé) :"],
     [["culture", 1], "A bouchon is a small traditional Lyon restaurant with checked tablecloths and hearty dishes: quenelles, saucisson brioché, cervelle de canut (a fresh cheese with herbs). The label « Les Bouchons Lyonnais » helps you find authentic ones.", "Un bouchon est un petit restaurant lyonnais traditionnel, avec des nappes à carreaux et des plats copieux : quenelles, saucisson brioché, cervelle de canut (un fromage frais aux herbes). Le label « Les Bouchons Lyonnais » aide à trouver les authentiques."],
     [["x2", 0, 0], "« I told her » =", "Phrase correcte (dire à elle, passé composé) :"]
   ],

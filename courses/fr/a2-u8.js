@@ -31,7 +31,6 @@ G({id:"F50",num:50,unit:208,level:"A2",type:"g",title:"Le futur simple",en:"The 
   ["@","Avec plaisir ! Qu'est-ce qu'elle préparera ?","With pleasure! What will she make?"],
   ["Paul","Une bouillabaisse, évidemment. Tu ne l'oublieras jamais !","A bouillabaisse, obviously. You'll never forget it!"]]},
  comp:["Demain, ils visiteront…|le Panier|les calanques|Notre-Dame de la Garde","Selon la météo, il y aura…|du vent|de la pluie|de la neige","Samedi, la mère de Paul préparera…|une bouillabaisse|une fondue|des quenelles"],
- bilan:["Je ___ (visiter).|visiterai|visiterais","Nous ___ (prendre).|prendrons|prenderons","Être → je…|serai|étrai","Faire → il…|fera|faira","Aller → nous…|irons|allerons","Venir → tu…|viendras|veniras","Il y ___ du vent.|aura|a eu","Une promesse :|Je reviendrai.|Je revenais.","« après-demain » =|the day after tomorrow|the day before yesterday","Tu ___, c'est beau.|verras|voiras"],
  culture:["Le Vieux-Port de Marseille","Marseille was founded around 600 BC by Greek sailors from Phocaea, who called it Massalia: it is the oldest city in France. The Old Port, where it all began, is still the heart of the city, with its fish market every morning."]});
 
 G({id:"F51",num:51,unit:208,level:"A2",type:"g",title:"Le superlatif",en:"The superlative",min:25,
@@ -63,7 +62,6 @@ G({id:"F51",num:51,unit:208,level:"A2",type:"g",title:"Le superlatif",en:"The su
   ["@","Je le noterai pour les clients. Quel est le quartier le moins cher pour dormir ?","I'll note it for the customers. Which is the cheapest area to stay in?"],
   ["Paul","Près de la gare. Mais le plus agréable, c'est le Vieux-Port.","Near the station. But the nicest is the Old Port."]]},
  comp:["La Bonne Mère est…|le monument le plus visité de Marseille|le plus vieux quartier|une prison","Le meilleur moment pour venir, c'est…|le soir|le matin|à midi","Le quartier le moins cher pour dormir est…|près de la gare|le Vieux-Port|le Panier"],
- bilan:["C'est la ville la ___ grande.|plus|plus de","Le plus beau ___ France.|de|en","C'est ___ moins cher.|le|la","bon → le…|meilleur|plus bon","bien → le…|mieux|meilleur","C'est la ___ saison.|meilleure|mieux","C'est ___.|le monument le plus visité|le plus monument visité","___ est le meilleur restaurant ?|Quel|Quelle","Ce sont les plages les ___ calmes.|plus|plus de","C'est lui qui parle le ___.|mieux|meilleur"],
  culture:["Notre-Dame de la Garde","High on a hill above the city, this 19th-century basilica is crowned by a huge golden statue of the Virgin and Child. The Marseillais call it « la Bonne Mère » (the Good Mother) and say she watches over sailors and fishermen."]});
 
 G({id:"F52",num:52,unit:208,level:"A2",type:"g",title:"Les pronoms relatifs qui et que",en:"Relative pronouns qui and que",min:25,
@@ -97,7 +95,6 @@ G({id:"F52",num:52,unit:208,level:"A2",type:"g",title:"Les pronoms relatifs qui 
   ["@","C'est le meilleur plat que j'ai mangé en France ! Et c'est vous qui m'apprendrez la recette ?","It's the best dish I've eaten in France! And will you be the one to teach me the recipe?"],
   ["Mme Moreau","Avec plaisir ! Mais c'est le pêcheur qui fait la moitié du travail.","With pleasure! But it's the fisherman who does half the work."]]},
  comp:["Les poissons viennent…|du port, ce matin|du supermarché|d'Italie","La mère de Paul connaît le pêcheur depuis…|trente ans|trois ans|toujours","La rouille, on la met…|sur le pain grillé|dans la soupe|sur le poisson"],
- bilan:["Un ami ___ habite ici.|qui|que","Le plat ___ je préfère.|que|qui","Un pêcheur ___ elle connaît.|qu'|qui","Une soupe ___ sent bon.|qui|que","Après qui, on trouve…|un verbe|un sujet","Après que, on trouve…|un sujet et un verbe|un verbe seul","C'est Léa ___ chante.|qui|que","C'est ce livre ___ je lis.|que|qui","Qui devant une voyelle :|qui arrive|qu'arrive","« Je la connais depuis dix ans » : le verbe est au…|présent|passé composé"],
  culture:["La bouillabaisse","Bouillabaisse began as a fishermen's dish, made with the rockfish they could not sell. It is served in two parts: first the broth, with toasted bread and rouille, then the fish. Some restaurants in Marseille follow a charter to protect the authentic recipe."]});
 
 G({id:"F53",num:53,unit:208,level:"A2",type:"g",title:"Donner son avis : cause et conséquence",en:"Giving your opinion: cause and consequence",min:25,
@@ -130,7 +127,6 @@ G({id:"F53",num:53,unit:208,level:"A2",type:"g",title:"Donner son avis : cause e
   ["@","J'en suis {sûr|sûre} ! Mais je dois dire que le football français est plus rapide.","I'm sure of it! But I have to say French football is faster."],
   ["Paul","Là, tu as raison. Bon, on est d'accord sur une chose, donc : allez l'OM !","There, you're right. Well, we agree on one thing, then: come on OM!"]]},
  comp:["Pour le personnage, le stade est…|un peu trop bruyant|trop calme|trop petit","Pour Paul, c'est le meilleur stade parce que…|les supporters chantent tout le match|il est neuf|il est près du port","Le personnage pense que le football français est…|plus rapide|plus lent|moins bon"],
- bilan:["Qu'est-ce que tu en ___ ?|penses|pense de","Je trouve ___ c'est cher.|que|de","À mon ___, c'est trop loin.|avis|idée","Tu as ___ : c'est vrai.|raison|tort","Pas du ___ !|tout|rien","Je reste ici ___ il pleut.|parce qu'|donc","___ il pleut, je reste ici.|Comme|Parce que","Il pleut, ___ je reste ici.|donc|car","Le vol est en retard ___ la neige.|à cause de|grâce à","« Ah bon ? » exprime…|la surprise|l'accord"],
  culture:["L'Olympique de Marseille","The OM is one of France's most passionate football clubs. In 1993 it became the first, and still the only, French club to win the UEFA Champions League. Its stadium, the Vélodrome, holds more than 65,000 fans."]});
 
 G({id:"F54",num:54,unit:208,level:"A2",type:"g",title:"Où, et les verbes suivis de à ou de",en:"Où, and verbs followed by à or de",min:25,
@@ -162,7 +158,6 @@ G({id:"F54",num:54,unit:208,level:"A2",type:"g",title:"Où, et les verbes suivis
   ["Le capitaine","Et attention : ici, il est interdit de jeter des déchets dans l'eau !","And careful: here, it's forbidden to throw rubbish into the water!"],
   ["@","Bien sûr. J'ai appris à respecter la nature quand j'étais {petit|petite}.","Of course. I learnt to respect nature when I was little."]]},
  comp:["Pour aller à En-Vau, on peut y aller…|à pied ou en bateau|en voiture|en bus","En été, le massif est parfois…|fermé|gratuit|plein de magasins","Le personnage compare les calanques à…|Raja Ampat|Bali|Yogyakarta"],
- bilan:["C'est la ville ___ je suis né.|où|que","C'est une plage ___ est calme.|qui|où","Le jour ___ il est venu…|où|que","N'oublie pas ___ fermer la porte.|de|à","J'apprends ___ conduire.|à|de","Je sais ___ cuisiner.|—|à","Il a arrêté ___ fumer.|de|à","Elle commence ___ comprendre.|à|de","Il est interdit ___ fumer ici.|de|à","J'ai réussi ___ trouver la calanque.|à|de"],
  culture:["Le parc national des Calanques","Created in 2012 between Marseille and Cassis, it was the first national park in Europe to combine land, sea and the edge of a big city. In summer, access to the hills can be closed on days of high fire risk: check before you go."]});
 
 G({id:"F55",num:55,unit:208,level:"A2",type:"g",title:"Faire une réclamation ; ne… que",en:"Making a complaint; ne… que",min:25,
@@ -194,7 +189,6 @@ G({id:"F55",num:55,unit:208,level:"A2",type:"g",title:"Faire une réclamation ; 
   ["Le réceptionniste","Il ne me reste qu'une chambre, avec vue sur la mer. Je vous la donne, sans supplément.","I only have one room left, with a sea view. I'll give it to you, at no extra charge."],
   ["@","C'est parfait, merci beaucoup ! Vous êtes très gentil.","That's perfect, thank you very much! You're very kind."]]},
  comp:["Dans la chambre, …|la climatisation ne marche pas|la télévision ne marche pas|il fait froid","Le technicien viendra…|demain matin|ce soir|dans une heure","La nouvelle chambre a…|une vue sur la mer|un supplément|deux lits"],
- bilan:["Excusez-moi de vous ___.|déranger|dérangez","Le chauffage ne ___ pas.|marche|va","___, la chambre est sale.|En plus|En moins","___-il possible de partir plus tard ?|Serait|Sera","Je voudrais être ___.|remboursé|rembourser","Il ne viendra ___ lundi.|que|pas","Je n'ai ___ cinq euros.|que|pas que","« seulement » =|ne… que|ne… plus","sans ___|supplément|de supplément","Vous êtes très ___ ! (à une femme)|gentille|gentil"],
  culture:["Le Panier","The Panier is the oldest district of Marseille, built on the site of the Greek town. Its steep, narrow streets are full of colourful houses, small shops and street art. At its top stands La Vieille Charité, a former 17th-century almshouse that is now a cultural centre."]});
 
 G({id:"F56",num:56,unit:208,level:"A2",type:"m",review:true,title:"Révision de l'unité 8",en:"Unit 8 review: a voice message",min:30,
@@ -215,5 +209,4 @@ G({id:"F56",num:56,unit:208,level:"A2",type:"m",review:true,title:"Révision de 
   ["@","Le mois prochain, nous irons en Provence. Tu viendras avec nous au Festival d'Avignon ?","Next month, we'll go to Provence. Will you come with us to the Avignon Festival?"],
   ["Léa","(Message reçu.) Évidemment ! J'arriverai le 10 juillet, et je réserverai les places de théâtre !","(Message received.) Of course! I'll arrive on 10 July, and I'll book the theatre seats!"]]},
  comp:["Pour le personnage, Marseille est…|la ville la plus vivante|la ville la plus calme|la plus grande ville","Dans les calanques, il y a…|la mer et les falaises|beaucoup de magasins|un grand port","Léa arrivera…|le 10 juillet|le 10 juin|demain"],
- bilan:["Demain, il ___ beau.|fera|faira","Nous ___ à Avignon.|irons|allerons","C'est le quartier le ___ cher.|moins|moins de","C'est la ___ saison.|meilleure|mieux","Un ami ___ habite à Marseille.|qui|que","La ville ___ je suis né.|où|que","C'est Paul ___ conduit.|qui|que","___ il fait beau, on sort.|Comme|Donc","J'apprends ___ nager.|à|de","Je n'ai ___ une heure.|qu'|que pas"],
  culture:["Le Festival d'Avignon","Founded in 1947 by the actor and director Jean Vilar, the Avignon Festival takes place every July. Plays are performed in the courtyard of the Palais des Papes and in dozens of venues around the town, and the « Off » festival adds well over a thousand shows."]});

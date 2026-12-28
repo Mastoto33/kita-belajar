@@ -356,3 +356,9 @@
 .adv-phases em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){.adv-phases{display:flex;justify-content:space-between}.adv-phases li:not(.c) em{display:none}.adv-phases li.c{flex:1;justify-content:center}}
 .adv-page>.notr{display:flex;flex-direction:column;gap:14px}
+
+/* fin de scène : la leçon reste à valider par son bilan */
+.adv-les{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.adv-les h3{margin:0}
+.adv-les .row{gap:10px;flex-wrap:nowrap}
+.adv-les .btn{flex:none}

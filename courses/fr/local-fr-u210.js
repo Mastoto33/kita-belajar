@@ -28,13 +28,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 1, "ex", 1], "Choose.", "Choisissez."],
     [["steps", 2, "rule"], "<b>Si</b> drops its i only before <b>il</b> and <b>ils</b>: <b>s'il pleut</b>, <b>s'ils viennent</b>. Before every other word, it stays: <b>si elle vient</b>, <b>si on part</b>, <b>si un client appelle</b>.", "<b>Si</b> perd son i seulement devant <b>il</b> et <b>ils</b> : <b>s'il pleut</b>, <b>s'ils viennent</b>. Devant tous les autres mots, il reste : <b>si elle vient</b>, <b>si on part</b>, <b>si un client appelle</b>."],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 6, 0], "« J'ai raté mon train » =", "« J'ai raté mon train » veut dire…"],
-    [["bilan", 6, 1, 0], "I caught my train.", "Je suis monté dans mon train à l'heure."],
-    [["bilan", 6, 1, 1], "I missed my train.", "Mon train est parti sans moi."],
-    [["bilan", 6, 3], "→ I missed my train.", "→ Mon train est parti sans moi."],
-    [["bilan", 7, 1, 0], "upside down", "dans le sens contraire, la tête en bas"],
-    [["bilan", 7, 1, 1], "on the right side", "dans le bon sens"],
-    [["bilan", 7, 3], "→ upside down", "→ dans le sens contraire, la tête en bas"],
     [["culture", 1], "Bordeaux was nicknamed the « Port of the Moon » because the Garonne curves like a crescent there. Its 18th-century centre is a UNESCO World Heritage site. In front of the Place de la Bourse, the water mirror, about 3,450 m², alternates a thin layer of water and mist.", "Bordeaux est surnommée le « port de la Lune », car la Garonne y forme un croissant. Son centre du XVIIIe siècle est inscrit au patrimoine mondial de l'UNESCO. Devant la place de la Bourse, le miroir d'eau, d'environ 3 450 m², alterne une fine pellicule d'eau et un brouillard."]
   ],
   "F65": [
@@ -62,9 +55,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Where to put the adverb", "La place de l'adverbe"],
     [["steps", 2, "rule"], "The adverb usually goes <b>after the verb</b>: <b>Il parle couramment.</b> In the passé composé, short adverbs (<b>bien, mal, déjà, vraiment, beaucoup, trop</b>) go between the auxiliary and the participle: <b>J'ai bien dormi. J'ai vraiment aimé.</b> Long -ment adverbs usually go after the participle: <b>Il a parlé lentement.</b>", "L'adverbe se place en général <b>après le verbe</b> : <b>Il parle couramment.</b> Au passé composé, les adverbes courts (<b>bien, mal, déjà, vraiment, beaucoup, trop</b>) se placent entre l'auxiliaire et le participe : <b>J'ai bien dormi. J'ai vraiment aimé.</b> Les adverbes longs en -ment se placent en général après le participe : <b>Il a parlé lentement.</b>"],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 8, 1, 0], "never", "jamais"],
-    [["bilan", 8, 1, 1], "gladly", "avec plaisir"],
-    [["bilan", 8, 3], "→ gladly", "→ avec plaisir"],
     [["culture", 1], "The Bordeaux region has several thousand wine estates, often called « châteaux » even when they are simple farms. The medieval village of Saint-Émilion, a UNESCO site, has a church carved into the rock. During a tasting, spitting is perfectly polite, and you can always ask for grape juice instead.", "La région de Bordeaux compte plusieurs milliers de domaines viticoles, souvent appelés « châteaux » même quand ce sont de simples fermes. Le village médiéval de Saint-Émilion, inscrit à l'UNESCO, possède une église creusée dans la roche. Pendant une dégustation, recracher est tout à fait poli, et on peut toujours demander du jus de raisin à la place."],
     [["x2", 0, 0], "« I slept well » =", "Phrase correcte (bien dormir, passé composé) :"],
     [["x2", 1, 0], "« We really liked it » =", "Phrase correcte (vraiment aimer, passé composé) :"],
@@ -127,12 +117,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Formal questions", "Les questions formelles"],
     [["steps", 2, "rule"], "In an interview, questions are often formal, with <b>inversion</b>: verb + hyphen + subject pronoun. <b>Avez-vous déjà travaillé en équipe ?</b> <b>Pourquoi voulez-vous ce poste ?</b> <b>Quelles sont vos qualités ?</b> Between two vowels, add <b>-t-</b>: <b>A-t-il de l'expérience ?</b> Everyday equivalent: <b>Vous avez déjà travaillé en équipe ?</b>", "En entretien, les questions sont souvent formelles, avec l'<b>inversion</b> : verbe + trait d'union + pronom sujet. <b>Avez-vous déjà travaillé en équipe ?</b> <b>Pourquoi voulez-vous ce poste ?</b> <b>Quelles sont vos qualités ?</b> Entre deux voyelles, on ajoute <b>-t-</b> : <b>A-t-il de l'expérience ?</b> Équivalent courant : <b>Vous avez déjà travaillé en équipe ?</b>"],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 0, 0], "« I've already seen it » =", "Phrase correcte (déjà voir, passé composé, avec le pronom) :"],
-    [["bilan", 1, 0], "« I've never been there » =", "Phrase correcte (jamais, aller là-bas, passé composé) :"],
-    [["bilan", 2, 0], "Je n'ai ___ fini. (not yet)", "Je n'ai ___ fini. (le contraire de déjà)"],
-    [["bilan", 8, 1, 0], "a strength", "une qualité principale"],
-    [["bilan", 8, 1, 1], "a weakness", "un défaut, un point à améliorer"],
-    [["bilan", 8, 3], "→ a strength", "→ une qualité principale"],
     [["culture", 1], "The two main work contracts are the CDI (permanent) and the CDD (fixed-term). An internship (« stage ») of more than two months must be paid. Job interviews are fairly formal: use vous, be on time and bring a one-page CV.", "Les deux principaux contrats de travail sont le CDI (à durée indéterminée) et le CDD (à durée déterminée). Un stage de plus de deux mois doit être payé. Les entretiens d'embauche sont assez formels : dites vous, soyez à l'heure et apportez un CV d'une page."],
     [["x0", 0, 0], "« I've already visited Lyon » =", "Phrase correcte (déjà visiter Lyon, passé composé) :"],
     [["x0", 1, 0], "« I've never worked in sales » =", "Phrase correcte (jamais travailler dans la vente) :"],
@@ -163,9 +147,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Pronouns change; the past (B1 preview)", "Les pronoms changent ; le passé (aperçu du B1)"],
     [["steps", 2, "rule"], "Think about <b>who is speaking</b>: Mme Girard says to {N} « <b>Ton</b> projet est excellent » → {N} reports: <b>Elle dit que mon projet est excellent.</b> <b>B1 preview:</b> when the reporting verb is in the <b>past</b> (elle a dit que…), the present becomes <b>imparfait</b> and the future becomes <b>conditional</b>: <b>Elle a dit que mon projet était excellent. Elle a dit qu'elle m'appellerait.</b> For now, just recognise it.", "Pensez à <b>qui parle</b> : Mme Girard dit à {N} « <b>Ton</b> projet est excellent » → {N} rapporte : <b>Elle dit que mon projet est excellent.</b> <b>Aperçu du B1 :</b> quand le verbe introducteur est au <b>passé</b> (elle a dit que…), le présent devient <b>imparfait</b> et le futur devient <b>conditionnel</b> : <b>Elle a dit que mon projet était excellent. Elle a dit qu'elle m'appellerait.</b> Pour l'instant, il suffit de le reconnaître."],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 8, 1, 0], "I can't take it any more!", "Je suis épuisé, c'est trop !"],
-    [["bilan", 8, 1, 1], "I can't do it.", "Je n'arrive pas à le faire."],
-    [["bilan", 8, 3], "→ I can't take it any more!", "→ Je suis épuisé, c'est trop !"],
     [["culture", 1], "Non-EU citizens who want to work in France after studies or an internship must change their residence permit, now mostly online on the ANEF website. Since 1 January 2026, a minimum level of French is required for long-term permits: A2 for a multi-year card, B1 for the 10-year resident card, B2 for citizenship.", "Les ressortissants hors Union européenne qui veulent travailler en France après des études ou un stage doivent changer de titre de séjour, aujourd'hui surtout en ligne sur le site de l'ANEF. Depuis le 1er janvier 2026, un niveau minimum de français est exigé pour les titres de longue durée : A2 pour une carte pluriannuelle, B1 pour la carte de résident de 10 ans, B2 pour la naturalisation."]
   ],
   "F69": [
@@ -190,7 +171,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 1, "en"], "Showing your tenses and not getting stuck", "Montrer ses temps et ne pas rester bloqué"],
     [["steps", 1, "rule"], "Examiners value variety: use one <b>passé composé</b> (je suis allé), one <b>imparfait</b> (il faisait chaud), one <b>futur</b> or <b>conditionnel</b> (j'aimerais y retourner), and connectors (<b>d'abord, ensuite, parce que, mais, donc</b>). If you're stuck: <b>Pardon, vous pouvez répéter ?</b> <b>Comment dit-on… ?</b> <b>Je ne connais pas le mot, c'est une chose pour…</b> Keep talking: communication counts more than perfection.", "Les examinateurs apprécient la variété : employez un <b>passé composé</b> (je suis allé), un <b>imparfait</b> (il faisait chaud), un <b>futur</b> ou un <b>conditionnel</b> (j'aimerais y retourner), et des connecteurs (<b>d'abord, ensuite, parce que, mais, donc</b>). Si vous êtes bloqué : <b>Pardon, vous pouvez répéter ?</b> <b>Comment dit-on… ?</b> <b>Je ne connais pas le mot, c'est une chose pour…</b> Continuez à parler : la communication compte plus que la perfection."],
     [["steps", 1, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 6, 0], "___ dit-on « hiking » en français ?", "___ dit-on « … » en français ? (pour demander un mot)"],
     [["culture", 1], "The DELF is run by France Éducation international and taken in an Alliance Française or an approved exam centre; in Indonesia, the IFI (Institut français d'Indonésie) organises it. A DELF diploma never expires. You can practise with official sample papers available online.", "Le DELF est géré par France Éducation international et se passe dans une Alliance française ou un centre d'examen agréé ; en Indonésie, c'est l'IFI (Institut français d'Indonésie) qui l'organise. Un diplôme du DELF est valable à vie. On peut s'entraîner avec les sujets d'exemple officiels disponibles en ligne."]
   ],
   "F70": [
