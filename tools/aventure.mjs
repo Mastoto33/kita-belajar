@@ -40,7 +40,8 @@ async function open(device, errs) {
 async function playStep(page, wrongFirst) {
   const pk = await page.evaluate(() => KBADV.peek());
   if (pk) {
-    if (pk.t === 'pick') {
+    if (pk.t === 'hi') await page.click(`.adv [data-act=av-hi][data-k="${wrongFirst ? pk.wrong : pk.k}"]`);
+    else if (pk.t === 'pick') {
       if (wrongFirst && pk.wrong >= 0) { await page.click(`.adv-opts .opt[data-k="${pk.wrong}"]`); await page.waitForTimeout(40); return 'wrong'; }
       await page.click(`.adv-opts .opt[data-k="${pk.k}"]`);
     } else if (pk.t === 'kbxpick') await page.click(`.adv [data-op=pick][data-k="${pk.k}"]`);
@@ -112,11 +113,15 @@ async function scenario(course, device) {
     await page.fill('#wname', 'Test');
     await page.click(`[data-act=wcourse][data-c=${course}]`); await page.waitForTimeout(300);
     await page.click('[data-act=wgo]'); await page.waitForTimeout(900);
+    // premier échange (détaillé dans tools/carnet.mjs) : ici, la bonne réponse puis l'accueil
+    check(await hash() === '#debut', 'nouveau profil : premier échange proposé');
+    await page.click('#advgo'); await page.click(`[data-act=pro-pick][data-k="${await page.evaluate(() => KBADV.CD[KB.C.code].prologue.ok)}"]`); await page.waitForTimeout(100);
+    await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(500);
     check(await page.locator('.adv-resume').count() === 1, 'accueil = écran Aventure avec une seule action principale');
     check(await page.locator('[data-act=tab][data-v=home] .tlab').first().innerText() === 'Mon voyage', 'onglet « Mon voyage » (Aventure et Programme réunis)');
-    check(await page.locator('.vstart .vsc').count() === 2, 'Mon voyage : choix du départ (Pré-A1 ou A1)');
-    check(await page.locator('.vhome .vpan.cur .vgo').count() === 1 && await page.locator('.vhow').count() === 1, 'Mon voyage : étape en cours + explication du cheminement');
-    check(await page.locator('.vtile .vmapsvg').count() === 1, 'petite carte du trajet à la place du village');
+    check(await page.locator('#app .btn.primary').count() === 1, 'Mon voyage : une seule action principale');
+    check(await page.locator('.halso [data-v=start]').count() === 1 && await page.locator('.adv-recall').count() === 1, 'Mon voyage : rappel du premier échange, point de départ modifiable');
+    check(await page.locator('.vtile .vmapsvg').count() === 1 && await page.locator('.village, .vh').count() === 0, 'petite carte du trajet, aucun village');
     await page.evaluate(() => { location.hash = '#trip'; }); await page.waitForTimeout(500);
     check(await page.locator('.trip .vmapsvg .vpin').count() >= 6, 'page Mon trajet : carte et étapes');
     await page.click('.trip .vpin >> nth=2 >> circle >> nth=-1'); await page.waitForTimeout(300);
@@ -131,11 +136,10 @@ async function scenario(course, device) {
     check(await page.locator('.adv-route li.lock').count() >= 3, 'scènes suivantes verrouillées (histoire), cours libres');
     await shot('01-aventure');
     const total = await page.evaluate(() => KBADV.CH[KB.C.code].reduce((n, c) => n + c.scenes.length, 0));
-    check(await page.locator('.adv-key').count() + await page.locator('.adv-stats .adv-stat').count() >= 2, 'accueil V2 : lieu illustré, mission, compteurs (dictionnaire, révisions)');
     await page.click('.adv-play'); await page.waitForTimeout(500);
     check(/^#a\//.test(await hash()), 'scène ouverte');
     await shot('02-scene');
-    let guard = 0, wrongDone = {}, reloaded = false, ficheSeen = false, shotsTaken = {}, seenLater = 0, reacts = 0;
+    let guard = 0, wrongDone = {}, reloaded = false, ficheSeen = false, shotsTaken = {}, seenLater = 0, reacts = 0, trans = 0;
     for (; guard < 4000; guard++) {
       const h = await hash();
       if (!/^#a\//.test(h)) {
@@ -145,6 +149,7 @@ async function scenario(course, device) {
         if (!seenLater) { seenLater = 1; check(await page.locator('.adv-later').count() === 1, 'scène suivante annoncée après sa leçon, jouable quand même'); await shot('05-plus-tard'); }
         await page.click('.adv-later [data-act=av-open]'); await page.waitForTimeout(300); continue;
       }
+      if (await page.locator('.adv-trs').count()) { trans++; if (trans === 1) { await shot('03-transition'); await page.click('.adv-trs [data-act=av-stopx], .adv-trs #advgo >> nth=0'); } else await page.click('.adv-trs #advgo'); await page.waitForTimeout(80); continue; }
       const sid = h.slice(3), b = await page.evaluate(() => { const s = KBADV.CH[KB.C.code].flatMap(c => c.scenes).find(x => x.id === KB.ROUTE.id); return s.beats[KB.P.adv.pos[s.id].b].k; });
       if (b === 'seq') await seqChecks(page, check, course, shot, shotsTaken);
       if (b === 'mission' && !shotsTaken.mission) { shotsTaken.mission = 1; await shot('03-mission'); }
@@ -170,6 +175,7 @@ async function scenario(course, device) {
       if (r === 'wrong') { wrongDone[sid] = 1; if (await page.locator('.adv-b.huh').count()) { reacts++; if (reacts === 1) await shot('04-reaction'); } check(await page.locator('.adv .fb.ko').count() >= 1, 'erreur expliquée (' + sid + ')'); }
       if (r === 'stuck') { await shot('bloque'); throw new Error('écran bloqué : ' + sid + ' / ' + b); }
     }
+    check(trans >= 1, 'transitions entre les villes (' + trans + ')');
     const st = await page.evaluate(() => ({ adv: KB.P.adv, L: KB.P.L, mist: KB.P.mist, srs: Object.keys(KB.P.srs).length, ids: KBADV.CH[KB.C.code].flatMap(c => c.scenes).map(s => s.lesson) }));
     check(Object.keys(st.adv.done).length === total, 'tous les chapitres terminés : ' + total + ' scènes (séquences, mission comprises)');
     check(Object.keys(st.adv.sqx).length === 4 && Object.keys(st.adv.mis).length === 1, 'les 4 séquences et la mission café enregistrées');
@@ -193,21 +199,25 @@ async function scenario(course, device) {
     await page.click('.adv-msheet [data-act=av-msgx]');
     // Carnet
     await page.evaluate(() => { location.hash = 'me'; }); await page.waitForTimeout(500);
-    check(await page.locator('.adv-cc').count() >= 3 && await page.locator('.adv-mapc .vtile').count() === 1, 'Carnet : rappel du trajet (vers Mon trajet), dictionnaire, amis, journal');
+    check(await page.locator('.cn-tabs .cn-t').count() === 5 && await page.locator('.cn-page').count() === 1, 'Carnet : cinq onglets, le journal d\'abord');
     await page.evaluate(() => { location.hash = '#trip'; }); await page.waitForTimeout(500);
     check(await page.locator('.trip .vpin.cur').count() === 1 && await page.locator('.trip .vpin.lock').count() >= 4, 'Mon trajet : étape en cours, villes à débloquer');
     await page.goBack(); await page.waitForTimeout(400);
     await shot('07-carnet');
     await page.evaluate(() => { location.hash = 'friends'; }); await page.waitForTimeout(500);
-    check(await page.locator('.adv-fcard').count() >= 2 && await page.locator('.adv-mem li').count() >= 2, 'Amis : portraits, présentation, souvenirs communs');
+    await page.click(`.cn-people [data-to="amis/${course === 'id' ? 'dewi' : 'lea'}"]`); await page.waitForTimeout(300);
+    check(await page.locator('.cn-people .cn-ev').count() >= 2 && await page.locator('.adv-fcard .adv-mem li').count() >= 1, 'ancienne adresse #friends → Rencontres : portraits, présentation, souvenirs communs');
     await shot('08-amis');
     await page.evaluate(() => { location.hash = 'journal'; }); await page.waitForTimeout(500);
-    check(await page.locator('.adv-journal li').count() === total && await page.locator('.adv-stamp').count() >= 1, 'Journal : une page par scène, tampon d\'aventure');
-    check(/fictive|story visits|kunjungan cerita/.test(await page.innerText('body')), 'visites fictives distinguées des lieux réellement visités');
+    check(await page.locator('.cn-side .cn-ev').count() === total + 1, 'ancienne adresse #journal : une page par scène, plus le premier échange');
+    check(/Tes vrais voyages se notent/.test(await page.innerText('body')), 'visites fictives distinguées des lieux réellement visités');
     await shot('09-journal');
     await page.evaluate(() => { location.hash = 'dico'; }); await page.waitForTimeout(400);
-    check(await page.locator('.adv-dh').count() >= 2 && await page.locator('.adv-words .adv-w').count() >= 8, 'Dictionnaire : mots rangés par lieu');
+    check(await page.locator('.cn-tabs .cn-t.on').innerText() === 'Phrases' && await page.locator('.adv-dh').count() >= 2 && await page.locator('.adv-words .adv-w').count() >= 8, 'Dictionnaire : mots rangés par lieu');
     await shot('10-dico');
+    await page.evaluate(() => { location.hash = 'bilan'; }); await page.waitForTimeout(400);
+    check(await page.locator('.adv-stamp').count() >= 1 && await page.locator('.cefr .cf').count() >= 3 && await page.locator('[data-v=been]').count() >= 1, 'Mes progrès : niveaux, tampons, lieux visités');
+    await shot('10-progres');
     // Réviser et Programme
     await page.evaluate(() => { location.hash = 'review'; }); await page.waitForTimeout(500);
     check(await page.$('.rv-tiles') !== null, 'Réviser affiché après une scène');
@@ -222,10 +232,9 @@ async function scenario(course, device) {
     // chapitres à dialogues : réactions des personnages, puis la même situation refaite sans aide
     check(reacts >= 1, 'les personnages réagissent aux erreurs (' + reacts + ')');
     const solo = course === 'id' ? 'id3-kotatua' : 'fr3-rdv';
-    await page.evaluate(() => { location.hash = '#journal'; }); await page.waitForTimeout(400);
-    const mem = page.locator('.adv-journal li').filter({ has: page.locator(`[data-act=av-solo][data-id="${solo}"]`) });
-    await mem.locator('summary').click(); await page.waitForTimeout(100);
-    check(await mem.locator('.adv-fr').count() >= 1 && await mem.locator('.adv-kp').count() >= 2 && await mem.locator('.adv-mrule [data-act=av-lesson]').count() >= 1, 'souvenir : personnages, phrases en contexte, leçon et règle');
+    await page.evaluate(id => { location.hash = '#me/page/' + id; }, solo); await page.waitForTimeout(400);
+    const mem = page.locator('.cn-page');
+    check(await mem.locator('.cn-chip').count() >= 1 && await mem.locator('.adv-kp').count() >= 2 && await mem.locator('[data-act=av-lesson]').count() >= 1, 'page du Carnet : personnages, phrases en contexte, leçon et règle');
     if (SHOTS) await mem.screenshot({ path: path.join(SHOTS, `${course}-${device}-10-souvenir.png`) });
     await mem.locator('[data-act=av-solo]').click(); await page.waitForTimeout(300);
     check(await page.locator('.adv-solo').count() === 1 && await page.locator('.adv-b .tr').count() === 0, 'sans aide : ni traduction ni modèle');
@@ -233,8 +242,8 @@ async function scenario(course, device) {
     for (let g = 0; g < 60 && /^#a\//.test(await hash()) && !(await page.evaluate(id => (KB.P.adv.solo || {})[id], solo)); g++) if (await playStep(page, false) === 'stuck') throw new Error('écran bloqué en « sans aide »');
     check(await page.evaluate(id => !!(KB.P.adv.solo || {})[id], solo), 'situation différente réussie sans aide, enregistrée');
     await shot('12-sans-aide-fin');
-    await page.evaluate(() => { location.hash = '#journal'; }); await page.waitForTimeout(400);
-    check(await page.locator('.adv-journal .adv-ms').count() === 1, 'journal : marque « réussi sans aide »');
+    await page.evaluate(id => { location.hash = '#me/page/' + id; }, solo); await page.waitForTimeout(400);
+    check(await page.locator('.cn-page .adv-ms').count() === 1, 'journal : marque « réussi sans aide »');
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'pas de débordement horizontal');
     check(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' (' + errs[0] + ')' : ''));
     results.push({ name, ok: true, steps });
@@ -262,7 +271,9 @@ async function legacy(course) {
     const p = await page.evaluate(() => KB.P);
     check(p.L[id] && p.L[id].done && p.xp === 420 && p.badges.first && p.srs[id + '#0'] && p.stat.perfect === 1, 'ancien profil : leçons, XP, badges, révisions conservés');
     check(await page.evaluate(() => KB.P.adv && Object.keys(KB.P.adv.done).length === 0), 'ancien profil : l\'aventure démarre au début');
-    await page.click('.adv-play'); await page.waitForTimeout(500);
+    // elle suit déjà des leçons : l'action principale est sa leçon suivante, l'histoire reste proposée à côté
+    check(await page.locator('.adv-resume .adv-play[data-act=open]').count() === 1 && await page.locator('.adv-later').count() === 1, 'ancien profil : pas de premier échange imposé, sa leçon suivante d\'abord');
+    await page.click('.adv-later [data-act=av-open]'); await page.waitForTimeout(500);
     let g = 0; for (; g < 400; g++) { if (!/^#a\//.test(await page.evaluate(() => location.hash))) break; if (await playStep(page, false) === 'stuck') throw new Error('écran bloqué'); if (await page.evaluate(() => Object.keys(KB.P.adv.done).length) >= 1) break; }
     check(await page.evaluate(() => Object.keys(KB.P.adv.done).length) === 1, 'ancien profil : première scène jouée');
     check(await page.evaluate(id => KB.P.L[id].done && KB.P.L[id].best === 9, id), 'ancien profil : validation historique intacte');
