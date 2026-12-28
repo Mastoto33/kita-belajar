@@ -201,7 +201,7 @@ async function scenario(course, device) {
     await shot('10-dico');
     // Réviser et Programme
     await page.evaluate(() => { location.hash = 'review'; }); await page.waitForTimeout(500);
-    check(/erreur|mistake|kesalahan/i.test(await page.innerText('body')), 'Réviser affiché avec les erreurs');
+    check(await page.$('.rv-tiles') !== null, 'Réviser affiché après une scène');
     await page.evaluate(() => { location.hash = 'path'; }); await page.waitForTimeout(600);
     check(await page.locator('.lvl-head').count() >= 3, 'Programme classique toujours accessible');
     // rejouer une scène terminée : possible, sans toucher aux validations

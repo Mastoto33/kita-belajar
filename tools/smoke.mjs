@@ -171,7 +171,7 @@ async function scenario(course, device) {
       check(await page.evaluate(() => KB.P.xp) === xp, 'français A2 : aucun XP de fin accordé');
     }
 
-    for (const [route, label, must] of [['review', 'Réviser', /Révision du vocabulaire/], ['memo', 'Mémo', /Mémo/], ['me', 'Carnet', /Mon carnet|MON CARNET/i], ['map', 'Découvrir', /Découvrir|DÉCOUVRIR/i]]) {
+    for (const [route, label, must] of [['review', 'Réviser', /Ta dose du jour|Ou choisis ce que tu veux travailler/], ['memo', 'Mémo', /Mémo/], ['me', 'Carnet', /Mon carnet|MON CARNET/i], ['map', 'Découvrir', /Découvrir|DÉCOUVRIR/i]]) {
       await go(route);
       check(must.test(await text()), label + ' affiché');
       await shot('04-' + route);
@@ -285,13 +285,13 @@ async function exercices() {
     check(['L|FA1|x0|0', 'L|FA1|x0|1', 'L|FA1|x0|4'].every(r => st.mist.includes(r)), 'erreurs envoyées dans Réviser > Mes erreurs');
     // Mes erreurs : rejouer une question tapée et une association
     await page.evaluate(() => { KB.P.mist = ['L|FA1|x0|1', 'L|FA1|x0|4']; });
-    await go('review'); await page.click('[data-act=mistgo]'); await page.waitForTimeout(300);
+    await go('review'); await page.click('[data-rv=tile][data-k=mist]'); await page.waitForTimeout(300);
     for (let k = 0; k < 2; k++) {
       if (await page.$('.kbxin')) { await page.fill('.kbxin', "m'appelle"); await page.click('[data-op=type]'); }
       else for (const [l, r] of [['bonjour', 'hello'], ['merci', 'thank you'], ['au revoir', 'goodbye']]) { await clickText('[data-op=left]', l); await clickText('[data-op=right]', r); }
       await page.waitForTimeout(150);
-      check(/Betul|Bravo|✅/.test(await text()), 'Mes erreurs : question ' + (k + 1) + ' rejouée avec le bon type d\'exercice');
-      await page.click('[data-act=mistnext]'); await page.waitForTimeout(150);
+      check(/Oui\s!|Yes!|Betul!/.test(await text()), 'Mes erreurs : question ' + (k + 1) + ' rejouée avec le bon type d\'exercice');
+      await page.click('[data-rv=next]'); await page.waitForTimeout(150);
     }
     check((await page.evaluate(() => KB.P.mist.length)) === 0, 'Mes erreurs : questions corrigées retirées');
     // Personnage : sans compagnon, Ayu (héroïne de l'aventure française) au féminin ; avec une compagne, son prénom au féminin

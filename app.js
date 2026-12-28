@@ -234,7 +234,7 @@ function mergeProfile(x,y){
   if(!m.place&&o.place)m.place=o.place;else if(m.place&&o.place&&!m.place.res&&o.place.res)m.place.res=o.place.res;
   m.xp=mx(m.xp,o.xp)||0;m.stat=m.stat||{};Object.keys(o.stat||{}).forEach(k=>{if(typeof o.stat[k]==="number")m.stat[k]=mx(m.stat[k],o.stat[k]);});
   ["onbDone","seenProv"].forEach(f=>{if(o[f])m[f]=o[f];});
-  if(window.advMerge)advMerge(m,o);
+  if(window.advMerge)advMerge(m,o);if(window.revMerge)revMerge(m,o);
   Object.keys(o).forEach(k=>{if(m[k]===undefined)m[k]=o[k];});
   return fixProfile(m);}
 function fixProfile(p){
@@ -557,8 +557,12 @@ function srsKnow(id,i,known){
   if(!known&&c.b>=2){c.b=1;c.d=today;}
 }
 function srsWord(k){const p=k.split("#"),L=LESSONS[p[0]];return L&&L.words&&L.words[+p[1]]?{k,id:p[0],w:L.words[+p[1]]}:null;}
-function srsDue(){const today=dkey();return Object.keys(P.srs).filter(k=>P.srs[k].d<=today&&srsWord(k)).sort((a,b)=>P.srs[a].d<P.srs[b].d?-1:P.srs[a].d>P.srs[b].d?1:P.srs[a].b-P.srs[b].b);}
-function srsCounts(){const c=[0,0,0,0];Object.keys(P.srs).forEach(k=>{if(!srsWord(k))return;const b=P.srs[k].b;c[b===0?0:b<=2?1:b<=4?2:3]++;});return c;}
+/* mot proposé en révision : leçon terminée, ou mot déjà travaillé. Les mots ajoutés autrefois à la simple ouverture
+   d'une leçon restent dans P.srs, de côté, jusqu'à ce que la leçon soit terminée. */
+function srsLive(k){if(!srsWord(k))return false;const c=P.srs[k],st=P.L[k.split("#")[0]];return !!(st&&st.done||c.b||c.n||c.x);}
+/* cartes restantes dans la dose du jour (engine/reviser.js) */
+function revLeft(){return P&&C&&window.KBREV&&KBREV.left?KBREV.left():0;}
+function srsCounts(){const c=[0,0,0,0];Object.keys(P.srs).forEach(k=>{if(!srsLive(k))return;const b=P.srs[k].b;c[b===0?0:b<=2?1:b<=4?2:3]++;});return c;}
 function wordsLearned(){return Object.keys(P.srs).filter(k=>P.srs[k].b>=2&&srsWord(k)).length;}
 function addMist(ref){if(!P.mist.includes(ref)){P.mist.push(ref);if(P.mist.length>150)P.mist.shift();}}
 function qResolve(ref){
@@ -686,7 +690,7 @@ function subOf(v){return ({friends:"journal",dico:"journal",been:"me",adv:"home"
 const LABEL={start:"Par où commencer ?",placement:"Test de niveau",home:"Mon voyage",trip:"Mon trajet",adv:"Aventure",friends:"Amis",journal:"Journal de voyage",dico:"Dictionnaire",path:"Programme",review:"Réviser",stats:"Statistiques",classes:"Cours avec un prof",map:"Découvrir",settings:"Réglages",memo:"Mémo",culture:"Pop-culture & actualités",music:"Musique",trends:"Tendances",spots:"Bonnes adresses",carte:"Carte",prep:"Avant de partir",catalog:"À goûter, à voir",itins:"Itinéraires",favs:"Mes favoris",been:"Carnet de voyage",provinces:"Régions",facts:"Chiffres",game:"Jeu",history:"Histoire",figures:"Figures",quiz:"Quiz",me:"Mon carnet",search:"Recherche"};
 function tabs(){
   const map=tabRoutes(),cur=tabOf(ROUTE.v),plat=PLAT(),dev=DEV(),sv=subOf(ROUTE.v),base=t.tabsBase||t.tabs;
-  const due=P?srsDue().length+mistValid().length:0,badge="review",dot=due?'<span class="dotn">'+(due>99?"99+":due)+'</span>':"";
+  const badge="review",dot=revLeft()?'<span class="dotn soft" role="img" aria-label="'+esc(pTxt("dose du jour à faire","today's dose to do","porsi hari ini menunggu"))+'"></span>':"";
   const lab=(r,i)=>plat?NAVL[r][dev==="pc"?0:1]:base[i][1];
   let h='<button class="side-brand" data-act="tab" data-v="home" aria-label="Accueil">'+logo()+'<span class="wm">kita<span>belajar</span></span></button>';
   /* Découvrir : en second plan, sous les 4 entrées (ordinateur et tablette ; sur téléphone, carte depuis Mon voyage) */
@@ -1721,18 +1725,16 @@ function heroRender(){let b=document.getElementById("herobox");if(!b){b=document
    PC et tablette : le voyage (village) et le mot du jour dans une colonne à droite. Téléphone : une seule colonne courte. */
 function unitOfItem(id){return (C.units||[]).find(u=>(u.items||[]).some(i=>i.id===id));}
 function homePlat(){
-  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),due=srsDue().length,mist=mistValid().length,nx=nextItem(),dev=DEV(),left=Math.max(0,g-d.xp);
+  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),due=revLeft(),nx=nextItem(),dev=DEV(),left=Math.max(0,g-d.xp);
   let m='<div class="hello"><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted">'+esc(left?"Encore "+left+" XP pour ton objectif du jour.":"Objectif du jour atteint, bravo !")+'</p></div></div>'+starterBox();
   if(!P.hero&&!P.heroLater&&P.onbDone)m+='<div class="hinv"><span class="hinv-f" style="color:var(--ink)">'+heroFig({s:1,c:"var(--accent)"})+'</span><span class="t"><b>Choisis ton compagnon de voyage</b><span class="small muted">Un personnage à qui tu donnes un prénom : il avance de ville en ville avec toi.</span><span class="row"><button class="btn primary sm" data-act="heroopen">Le créer</button><button class="linkbtn small" data-act="herolater">Plus tard</button></span></span></div>';
-  {const rv0=due+mist;if(rv0>=10)m+='<button class="hrev" data-act="tab" data-v="review"><span class="eyebrow">À faire d\'abord</span><b>Réviser '+rv0+' cartes</b><span class="small muted">Tes mots et tes erreurs t\'attendent : 10 minutes avant la leçon du jour.</span></button>';}
   if(nx){const started=itemStarted(nx),L=LESSONS[nx.id],u=unitOfItem(nx.id),ls=u?u.items.filter(i=>i.type==="lesson"):[],dn=ls.filter(itemDone).length;
     const stn=P.L[nx.id],nst=L&&L.kind==="jalan"?jSteps().length:0,sd=stn&&nst?Math.min(nst,(stn.seen||[]).length):0;
     m+='<section class="hcont"><span class="eyebrow">'+esc((started?"Continuer":"Commencer")+(u?" · "+(u.label||"")+(u.name?" · "+u.name:""):""))+'</span><h2>'+esc(L?pathLessonInfo(L)[0]:itemTitle(nx.id))+'</h2>'+(L&&L.sub?'<p>'+esc(L.sub)+'</p>':"")+
       (started&&nst?'<div class="hsteps" aria-label="'+sd+' / '+nst+'">'+[...Array(nst)].map((_,i)=>'<i class="'+(i<sd?"d":"")+'"></i>').join("")+'</div>':"")+
       '<button class="btn hgo" data-act="open" data-id="'+nx.id+'">'+esc(started?"Reprendre la leçon":"Commencer la leçon")+'</button>'+(dev==="pc"?'<span class="hkey">≈ '+((L&&L.min)||(C.code==="fr"?25:30))+' min · touche Entrée</span>':"")+
       (ls.length?'<div class="hunit"><span class="hu-h" style="color:var(--bg)">'+heroFig(P.hero)+'</span><span class="hu-t"><b>'+esc(heroName())+'</b> · '+esc(u.name||"")+'</span><span class="hdots">'+ls.map(i=>'<i class="'+(itemDone(i)?"d":i.id===nx.id?"c":"")+'"></i>').join("")+'</span><span class="hu-n">'+dn+'/'+ls.length+'</span></div>':"")+'</section>';}
-  const rv=due+mist;
-  m+='<div class="htiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">Réviser</span><b>'+(rv?rv+" à revoir":"Tout est à jour")+'</b><span class="small muted">'+(rv?(due?due+" mot"+(due>1?"s":""):"")+(due&&mist?" · ":"")+(mist?mist+" erreur"+(mist>1?"s":""):""):"Reviens demain")+'</span></button>'+
+  m+='<div class="htiles"><button class="htile notr" data-act="tab" data-v="review"><span class="eyebrow">'+esc(pTxt("Réviser","Review","Mengulang"))+'</span><b>'+esc(KBREV.label())+'</b><span class="small muted">'+esc(due?pTxt("Ta dose du jour","Today's dose","Porsi hari ini"):pTxt("Reviens demain","Come back tomorrow","Kembali besok"))+'</span></button>'+
     '<div class="htile"><span class="eyebrow">Aujourd\'hui</span><div class="row"><div class="ring sm" style="--p:'+pct+'" role="img" aria-label="'+pct+'%"><div>'+pct+'%</div></div><span><b>'+d.xp+' / '+g+' XP</b><span class="small muted">'+ik("flame")+' '+s.cur+' jour'+(s.cur>1?"s":"")+'</span></span></div></div></div>';
   if(dev==="tel")m+='<div class="hvil">'+(voyageTile()||village())+'</div>';
   m+=alsoLearn()+voyageDiscover();
@@ -1880,17 +1882,16 @@ function homeDiscover3(){const dd=new Date().getDate(),F=CATALOG.map((x,i)=>[x,i
   return '<div class="row between"><h2>À découvrir cette semaine</h2><button class="linkbtn" data-act="tab" data-v="map">Tout voir →</button></div><div class="catgrid disc3">'+catCard(a[0],a[1])+catCard(b[0],b[1])+catCard(c[0],c[1])+'</div>';}
 function home(){
   if(PLAT())return homePlat();
-  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=srsDue().length,mist=mistValid().length,nx=nextItem();
+  const d=day(),g=P.goal,pct=Math.min(100,Math.round(100*d.xp/g)),s=streakInfo(),lv=levelOf(P.xp),due=revLeft(),nx=nextItem();
   let h=topbar()+
   '<div class="hello"><button class="avbtn" data-act="tab" data-v="me" aria-label="'+esc(t.meTitle)+'">'+avatarHtml()+'</button><div><h1>'+esc(greet()[0]+(P.name?", "+P.name:""))+'</h1><p class="muted small">'+esc(greet()[1])+'</p></div></div>'+(PLAT()?village()+starterBox():'<div class="scenewrap">'+scene()+'</div>')+
   '<h2>'+esc(t.todo)+'</h2><div class="stack">';
   if(nx){const started=itemStarted(nx);
     const L=LESSONS[nx.id],stn=P.L[nx.id],nst=L?(L.kind==="recap"?3:L.kind==="test"?4:L.kind==="jalan"?jSteps().length:8):0,pc=stn&&nst?Math.round(100*(stn.seen||[]).length/nst):0;
     h+='<button class="todo main" data-act="open" data-id="'+nx.id+'">'+logo("wmark")+'<span class="ico">'+itemEmoji(nx.id)+'</span><span class="t"><b>'+esc(itemTitle(nx.id))+'</b><span class="small muted">'+esc(L&&L.sub||"")+'</span>'+(started&&nst?'<span class="meter mini"><i style="width:'+pc+'%"></i></span>':"")+'</span><span class="go">'+esc(started?t.cont:t.start)+' →</span></button>';}
-  h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revDue(due))+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
+  h+=due?'<button class="todo" data-act="tab" data-v="review"><span class="ico">🔁</span><span class="t"><b>'+esc(KBREV.label())+'</b><span class="small muted">'+esc(t.revSub)+'</span></span><span class="go">→</span></button>'
      :'<div class="todo ok"><span class="ico">🔁</span><span class="t"><b>'+esc(t.revNone)+'</b><span class="small muted">'+esc(t.revNoneSub)+'</span></span><span class="go">✓</span></div>';
-  if(mist)h+='<button class="todo" data-act="tab" data-v="review"><span class="ico">🩹</span><span class="t"><b>'+esc(t.mistN(mist))+'</b><span class="small muted">'+esc(t.mistSub)+'</span></span><span class="go">→</span></button>';
-  if(!due&&!mist&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
+  if(!due&&d.xp>=g)h+='<p class="muted center">'+esc(t.allDone)+'</p>';
   h+='</div>';
   const goalBox='<div class="card plain"><div class="goal"><div class="ring" style="--p:'+pct+'" role="img" aria-label="'+esc(t.dayGoal)+' '+pct+'%"><div>'+pct+'%</div></div>'+
    '<div class="stack" style="gap:4px"><span class="eyebrow">'+esc(t.dayGoal)+'</span><h3>'+esc(t.xpToday(d.xp,g))+'</h3><p class="small muted">'+(d.xp>=g?t.goalDone:t.goalLeft(g-d.xp))+'</p>'+
@@ -2788,96 +2789,11 @@ function finishRun(key){
 }
 
 /* =====================================================================
-   17. Réviser : vocabulaire (révision espacée) et carnet d'erreurs
+   17. Réviser : page et séances dans engine/reviser.js
    ===================================================================== */
-function review(){
-  if(RS)return RS.kind==="srs"?srsSession():mistSession();
-  const due=srsDue(),cnt=srsCounts(),tot=cnt.reduce((a,b)=>a+b,0),mist=mistValid();
-  const cols=["var(--line)","var(--yellow)","var(--accent)","var(--green)"];
-  let h=topbar()+hero("",PLAT()?"Réviser":C.name,esc(t.revTitle),"h1")+belajarNav("review")+
-    '<div class="card plain"><p class="muted small">'+esc(t.revIntro)+'</p>'+
-    (tot?'<div class="srsbar">'+cnt.map((c,i)=>'<i style="width:'+(100*c/tot)+'%;background:'+cols[i]+'"></i>').join("")+'</div><div class="legend">'+cnt.map((c,i)=>'<span><i style="background:'+cols[i]+'"></i>'+esc(t.boxes[i])+' '+c+'</span>').join("")+'</div>':'<p>'+esc(t.revEmpty)+'</p>')+
-    '<div class="stack">'+(due.length?'<button class="btn primary block" data-act="srsgo">'+esc(t.revStart(Math.min(due.length,20)))+'</button>':'<div class="box green empty">'+vig("rest")+'<b>'+esc(t.revNone)+'</b><span class="small">'+esc(t.revNoneSub)+'</span></div>')+
-    (tot>=4?'<button class="btn block" data-act="srsfree">'+esc(t.freeStart)+'</button>':"")+'</div></div>'+
-    '<h2>🩹 '+esc(t.mistTitle)+'</h2><div class="card plain"><p class="muted small">'+esc(t.mistIntro)+'</p>'+
-    (mist.length?'<p><b>'+esc(t.mistN(mist.length))+'</b></p><button class="btn primary block" data-act="mistgo">'+esc(t.mistStart(mist.length))+'</button>':'<div class="box green"><b>'+esc(t.mistEmpty)+'</b></div>')+'</div>';
-  $("#app").innerHTML=h;
-}
-function srsStart(free){
-  let keys;
-  if(free){keys=shuffle(Object.keys(P.srs).filter(k=>srsWord(k))).slice(0,10);}
-  else keys=srsDue().slice(0,20);
-  if(!keys.length)return;
-  RS={kind:"srs",free:!!free,queue:keys.map(k=>({k,retry:false})),i:0,ok:0,n:0,cur:null};prepCard();render();
-}
-function prepCard(){
-  const it=RS.queue[RS.i];if(!it){RS.cur=null;return;}
-  const W=srsWord(it.k),c=P.srs[it.k],b=c?c.b:0;
-  let type=b<=1?"rec":b<=3?(Math.random()<.5?"rec":"prod"):(["type","type","ear","prod"])[Math.floor(Math.random()*4)];
-  if(type==="ear"&&!voice())type="prod";
-  const field=type==="prod"?1:2,pool=C.allWords.filter(x=>x.k!==it.k&&x.w[field]!==W.w[field]);
-  const opts=[W.w[field]];shuffle(pool).some(x=>{if(!opts.includes(x.w[field]))opts.push(x.w[field]);return opts.length>=4;});
-  RS.cur={W,type,opts:shuffle(opts),right:W.w[field],ans:null,typed:""};
-  if(type==="ear")setTimeout(()=>speak(W.w[1]),250);
-}
-function srsSession(){
-  const total=RS.queue.length;
-  if(!RS.cur){
-    const h=topbar()+'<div class="card"><span class="eyebrow">🔁 '+esc(t.revTitle)+'</span><div class="badge"><span class="medal">'+(RS.ok===RS.n?"🏆":"🌟")+'</span><div><h2>'+esc(t.revDoneH)+'</h2><p class="muted">'+esc(t.revDoneP(RS.ok,RS.n))+'</p></div></div>'+
-      '<div class="row"><button class="btn primary sm" data-act="rshome">'+esc(t.backHome)+'</button>'+(srsDue().length?'<button class="btn sm" data-act="srsgo">'+esc(t.revStart(Math.min(srsDue().length,20)))+'</button>':"")+'</div></div>';
-    $("#app").innerHTML=h;return;
-  }
-  const c=RS.cur,w=c.W.w,q=c.type==="rec"?t.qMeaning:c.type==="prod"?t.qWord:t.qEar;
-  let h=topbar()+'<div class="progressline"><button class="linkbtn" data-act="rsend" aria-label="Stop">✕</button><div class="meter green"><i style="width:'+Math.round(100*RS.i/total)+'%"></i></div><span class="small muted">'+(RS.i+1)+'/'+total+'</span></div>'+
-    '<div class="card'+NT()+'"><span class="eyebrow">'+esc(q)+'</span>';
-  if(c.type==="rec")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word">'+esc(w[1])+'</span>'+sayBtn(w[1],t.hear)+'</div>';
-  else if(c.type==="prod")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:24px">'+esc(w[2])+'</span></div>';
-  else if(c.type==="type")h+='<div class="rcard"><span class="emoji">'+w[0]+'</span><span class="word" style="font-size:22px">'+esc(w[2])+'</span></div>';
-  else h+='<div class="rcard"><span class="emoji">🎧</span><button class="btn primary" data-act="say" data-t="'+esc(w[1])+'">'+esc(t.play)+'</button></div>';
-  if(c.type==="type"){
-    h+=c.ans==null?'<form class="typeit" data-act="noop" onsubmit="return false"><input class="input" id="typein" autocomplete="off" autocapitalize="off" spellcheck="false" lang="'+C.lang+'" placeholder="'+esc(t.typeIt)+'" value="'+esc(c.typed)+'"><button class="btn primary" data-act="typecheck">'+esc(t.checkIt)+'</button></form><p class="small muted">'+esc(t.typeHint)+'</p>':
-      '<div class="typed '+(c.ok?"ok":"ko")+'">'+esc(c.typed||"—")+'</div>';
-  }else
-  h+='<div class="opts">'+c.opts.map((o,i)=>{let cl="opt";if(c.ans!=null){if(o===c.right)cl+=" right";else if(i===c.ans)cl+=" wrong";}
-    return '<button class="'+cl+'" data-act="srsans" data-i="'+i+'"'+(c.ans!=null?" disabled":"")+'>'+esc(o)+'</button>';}).join("")+'</div>';
-  if(c.ans!=null){const ok=c.type==="type"?c.ok:c.opts[c.ans]===c.right;
-    h+='<div class="fb '+(ok?"ok":"ko")+' pop">'+(ok?"✅ ":"❌ ")+'<b>'+esc(w[1])+'</b> = '+esc(w[2])+(w[3]?' <span class="muted">· '+esc(t.w3)+esc(w[3])+'</span>':"")+'</div>'+
-      (c.type==="type"&&c.near?'<p class="small">'+esc(t.almost)+'<b>'+esc(w[1])+'</b></p>':"")+
-      '<div class="row between">'+sayBtn(w[1],t.hear)+(c.type==="type"&&!c.ok?'<button class="btn sm" data-act="typeok">'+esc(t.countOk)+'</button>':"")+'<button class="btn primary" data-act="srsnext">'+esc(t.nextQ)+'</button></div>';}
-  h+='</div>';
-  $("#app").innerHTML=h;
-  const ti=$("#typein");if(ti){ti.focus();ti.addEventListener("input",()=>{c.typed=ti.value;});ti.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();typeCheck();}});}
-}
+function review(){KBREV.view();}
 function norm(x){return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
 function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const tmp=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=tmp;}}return d[n];}
-function typeCheck(){
-  const c=RS.cur;if(!c||c.ans!=null)return;const ti=$("#typein");c.typed=(ti?ti.value:c.typed).trim();if(!c.typed)return;
-  const m=wordMatch(c.typed,c.W.w[1]);c.ok=m.ok;c.near=m.near;srsAnswer(c.ok?0:1,true);render();
-}
-function srsAnswer(i,typed){
-  const c=RS.cur;if(c.ans!=null)return;c.ans=i;const ok=typed?c.ok:c.opts[i]===c.right,it=RS.queue[RS.i],card=P.srs[it.k],today=dkey();fx(ok);
-  rec(ok);P.stat.rev=(P.stat.rev||0)+1;if(!it.retry){RS.n++;if(ok)RS.ok++;}
-  if(ok){gain(it.retry?1:3);if(!RS.free&&!it.retry&&card){card.b=Math.min(card.b+1,7);card.d=addDays(today,INTERVALS[card.b]);card.n++;}}
-  else{if(card){card.b=1;card.d=today;card.x++;}if(!it.retry)RS.queue.push({k:it.k,retry:true});}
-  if(c.type!=="ear")speak(c.W.w[1]);
-}
-function mistStart(){const list=shuffle(mistValid()).slice(0,10);if(!list.length)return;RS={kind:"mist",queue:list,i:0,ok:0,n:0,ans:null};render();}
-function mistSession(){
-  const total=RS.queue.length,ref=RS.queue[RS.i];
-  if(!ref){$("#app").innerHTML=topbar()+'<div class="card"><span class="eyebrow">🩹 '+esc(t.mistTitle)+'</span><div class="badge"><span class="medal">'+(RS.ok===RS.n?"🏆":"🌟")+'</span><div><h2>'+esc(t.revDoneH)+'</h2><p class="muted">'+esc(t.revDoneP(RS.ok,RS.n))+'</p></div></div><div class="row"><button class="btn primary sm" data-act="rshome">'+esc(t.backHome)+'</button></div></div>';return;}
-  const x=qResolve(ref),q=x.q,seed=ref,order=q[1].length>2?perm(q[1].length,seed):q[1].map((_,k)=>k),a=RS.ans;
-  let h=topbar()+'<div class="progressline"><button class="linkbtn" data-act="rsend" aria-label="Stop">✕</button><div class="meter"><i style="width:'+Math.round(100*RS.i/total)+'%"></i></div><span class="small muted">'+(RS.i+1)+'/'+total+'</span></div>'+
-    '<div class="card'+NT()+'"><span class="eyebrow">🩹 '+esc(t.mistTitle)+(LESSONS[x.lesson]?' · '+esc(x.lesson):"")+'</span>'+
-    (x.audio?'<div class="row"><button class="btn sm primary" data-act="say" data-t="'+esc(x.audio)+'">'+esc(t.play)+'</button></div>':"")+
-    (kbxOn(q)?'<div class="qt">'+esc(q[0]||t.listenQ||"Écoute, puis réponds.")+'</div>'+(a==null?KBX.html(q,RS.ka||(RS.ka={t:[],ok:false}),"mist",kbxT(),{order:q[1].length>2?order:null,lang:C.lang}):
-      q[4].y==="E"?'<div class="row"><button class="btn sm" data-act="say" data-t="'+esc(q[4].s)+'">'+esc(t.play)+'</button></div>':""):
-    '<div class="qt">'+esc(q[0])+'</div><div class="opts">'+order.map(k=>{let c="opt";if(a!=null){if(k===q[2])c+=" right";else if(k===a)c+=" wrong";}
-      return '<button class="'+c+'" data-act="mistans" data-k="'+k+'"'+(a!=null?" disabled":"")+'>'+esc(q[1][k])+'</button>';}).join("")+'</div>');
-  if(a!=null){const ok=a===q[2],wx=kbxOn(q)&&!ok&&RS.ka&&RS.ka.wx;
-    h+='<div class="fb '+(ok?"ok":"ko")+' pop">'+(ok?t.right:"❌ "+(wx?esc(wx)+" ":"")+esc(t.answer)+"<b>"+esc(q[1][q[2]])+"</b>. ")+esc(q[3])+(ok&&kbxOn(q)?" "+KBX.accentNote(q,RS.ka,kbxT()):"")+'</div><div class="row between">'+
-      (LESSONS[x.lesson]?'<button class="btn sm" data-act="open" data-id="'+x.lesson+'">'+esc(t.reviewLesson+x.lesson)+'</button>':"<span></span>")+'<button class="btn primary" data-act="mistnext">'+esc(t.nextQ)+'</button></div>';}
-  $("#app").innerHTML=h+'</div>';
-}
 
 /* =====================================================================
    18. Statistiques
@@ -3401,9 +3317,7 @@ document.addEventListener("click",async e=>{
       break;}
     case "kbx":{const key=el.dataset.key||"",op=el.dataset.op,k=el.dataset.p!=null?+el.dataset.p:+el.dataset.k;
       const inp=op==="type"?document.querySelector('.kbxin[data-key="'+key+'"]'):null,typed=inp?inp.value:"";
-      if(key==="mist"){if(RS.ans!=null)return;const ref=RS.queue[RS.i],x=qResolve(ref);RS.ka=RS.ka||{t:[],ok:false};
-        const res=KBX.act(x.q,RS.ka,op,k,typed);if(!res)break;RS.ans=res==="ok"?x.q[2]:-1;RS.n++;const ok=res==="ok";rec(ok);fx(ok);
-        if(ok){RS.ok++;P.mist=P.mist.filter(r=>r!==ref);P.stat.fixed=(P.stat.fixed||0)+1;gain(5);}break;}
+      if(key==="rv"){KBREV.kbx(op,k,typed);break;}
       const [sec,qi]=key.split("|"),ix=+qi,q=LESSONS[ROUTE.id][sec][ix],kid=sec+ix,r=st.ans[kid]||(st.ans[kid]={t:[],ok:false});
       const before=r.t.length,res=KBX.act(q,r,op,k,typed);
       if(res==="ok"){qGain(kid,r.t.length?5:10);rec(true);fx(true);if(!el.closest(".qflow.done"))st.sheet={sec,i:ix};}
@@ -3457,19 +3371,6 @@ document.addEventListener("click",async e=>{
       else{if(tt.sub)return;tt.ans[i]=+el.dataset.k;}break;}
     case "tsub":{const tt=tstate(ROUTE.id);if(Object.keys(tt.ans).length<tt.pick.length)return;tt.sub=true;finishRun(ROUTE.id);window.scrollTo(0,0);break;}
     case "tnew":newRun(ROUTE.id);window.scrollTo(0,0);break;
-    /* révisions */
-    case "srsgo":srsStart(false);window.scrollTo(0,0);return;
-    case "srsfree":srsStart(true);window.scrollTo(0,0);return;
-    case "srsans":srsAnswer(i);break;
-    case "typecheck":e.preventDefault();typeCheck();return;
-    case "typeok":{const c=RS.cur,it=RS.queue[RS.i],card=P.srs[it.k];if(c&&!c.ok){c.ok=true;RS.ok++;if(it.retry===false&&card){card.b=Math.min((card.b||1)+1,7);card.d=addDays(dkey(),INTERVALS[card.b]);}RS.queue=RS.queue.filter((x,k)=>!(k>RS.i&&x.k===it.k&&x.retry));gain(3);}break;}
-    case "srsnext":RS.i++;prepCard();window.scrollTo(0,0);break;
-    case "mistgo":mistStart();window.scrollTo(0,0);return;
-    case "mistans":{if(RS.ans!=null)return;const ref=RS.queue[RS.i],x=qResolve(ref),k=+el.dataset.k;RS.ans=k;RS.n++;const ok=k===x.q[2];rec(ok);fx(ok);
-      if(ok){RS.ok++;P.mist=P.mist.filter(r=>r!==ref);P.stat.fixed=(P.stat.fixed||0)+1;gain(5);}break;}
-    case "mistnext":RS.i++;RS.ans=null;RS.ka=null;window.scrollTo(0,0);break;
-    case "rsend":RS=null;window.scrollTo(0,0);break;
-    case "rshome":RS=null;go("home");return;
     /* réglages */
     case "goal":P.goal=+el.dataset.g;{const d=day();d.goal=d.xp>=P.goal;}break;
     case "theme":DB.theme=el.dataset.th;applyTheme();break;
@@ -3537,9 +3438,11 @@ async function boot(){
 }
 /* Aventure (engine/aventure.js) : on lui transmet l'état et les fonctions dont elle a besoin. */
 if(window.KBADV&&KBADV.make)KBADV.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},set ROUTE(v){ROUTE=v;},get LESSONS(){return LESSONS;},
-  voyageNext,voyageMap,voyageTile,voyageDiscover,voyCurCh,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,srsDue,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
+  voyageNext,voyageMap,voyageTile,voyageDiscover,voyCurCh,esc,$,pTxt,pLoc,heroName,heroMasc,heroFig,ik,vig,speak,hush,gain,rec,fx,addMist,pinXY,srsAddLesson,ls,burst,toast,go,render,save,ensureLesson,itemTitle,pathSelect,nextItem,greet,day,revLeft,mistValid,village,DEV,sayaNav,kbxT,VG,IK});
+if(window.KBREV&&KBREV.make)KBREV.make({get P(){return P;},get C(){return C;},get LESSONS(){return LESSONS;},get RS(){return RS;},set RS(v){RS=v;},
+  esc,$,pTxt,ik,vig,speak,hush,gain,rec,fx,burst,render,save,day,dkey,addDays,INTERVALS,srsWord,srsLive,mistValid,qResolve,wordMatch,voice,hf,dnum,perm,shuffle,topbar,kbxT,nextItem,itemTitle});
 if(window.KBMEMO)KBMEMO.make({get P(){return P;},get C(){return C;},get UIL(){return UIL;},get ROUTE(){return ROUTE;},get LESSONS(){return LESSONS;},
   esc,$,ik,pTxt,pLoc,hf,gTable,gNote,go,render,save,norm,loadUnit,curCefr,levelExists,pUnitLevel,pathUnitTitle,pathLessonInfo,dnum,DEV});
-window.KB={get DB(){return DB;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile,lessonState,switchCourse};
+window.KB={get DB(){return DB;},get RS(){return RS;},get P(){return P;},get C(){return C;},get ROUTE(){return ROUTE;},go,render,save,hero,migrateProfile,lessonState,switchCourse};
 boot();
 })();

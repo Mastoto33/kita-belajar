@@ -33,6 +33,8 @@ jobs:
         run: node tools/aventure.mjs shots
       - name: Leçon en séances (pilote, une leçon jouée en entier par langue)
         run: node tools/seance.mjs shots
+      - name: Réviser (dose du jour, six aspects, deux langues)
+        run: node tools/reviser.mjs shots
       - name: Captures en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4
