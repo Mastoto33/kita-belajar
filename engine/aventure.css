@@ -165,7 +165,19 @@
 .adv-journal{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .adv-journal li{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .adv-journal h3{margin:2px 0}
-.adv-journal p{margin:2px 0 6px;font-style:italic}
+.adv-journal p.adv-jq{margin:2px 0 6px;font-style:italic}
+.adv-journal li>div{flex:1;min-width:0}
+.adv-mem-d>summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adv-mem-d>summary::after{content:"+";margin-left:auto;color:var(--muted);font-weight:700}
+.adv-mem-d[open]>summary::after{content:"–"}
+.adv-mem-d>summary::-webkit-details-marker{display:none}
+.adv-mem-d h4{margin:12px 0 6px}
+.adv-mem-d .adv-kp{margin-bottom:8px}
+.adv-mrule{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:0 0 10px}
+.adv-mrule p{margin:4px 0}
+.adv-mb{gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.adv-ms svg{width:13px;height:13px;vertical-align:-2px}
+.adv-lmems>.adv-mem-d{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 14px;margin-bottom:8px}
 .adv-jv{flex:none;width:96px}
 .adv-fsheet .seg{flex-wrap:wrap}
 .adv-msheet .adv-phone{max-width:none}
@@ -181,6 +193,9 @@
   .adv-meet .adv-chips{justify-content:center}
   .adv-bb{max-width:72%}
   .adv-jv{width:70px}
+  .adv-journal li{display:block}
+  .adv-journal li>.adv-jv{float:left;margin:0 12px 4px 0}
+  .adv-mem-d,.adv-mb{clear:both}
   .adv-fhead{flex-direction:column;align-items:center;text-align:center}
 }
 
@@ -356,3 +371,25 @@
 .adv-phases em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){.adv-phases{display:flex;justify-content:space-between}.adv-phases li:not(.c) em{display:none}.adv-phases li.c{flex:1;justify-content:center}}
 .adv-page>.notr{display:flex;flex-direction:column;gap:14px}
+
+/* fin de scène : la leçon reste à valider par son bilan */
+.adv-les{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.adv-les h3{margin:0}
+.adv-les .row{gap:10px;flex-wrap:nowrap}
+.adv-les .btn{flex:none}
+
+/* production libre, réactions des personnages, mode sans aide */
+.adv-need{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.adv-need li{display:flex;align-items:center;gap:5px}
+.adv-need .ik{width:15px;height:15px}
+.adv-need .d{color:var(--ink)}
+.adv-free .btn.primary{min-height:52px}
+.adv-free{scroll-margin-bottom:110px}
+.adv-b.try{opacity:.65}
+.adv-b.huh .adv-av{animation:advhuh .5s ease 1}
+@keyframes advhuh{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.adv-b.huh .adv-av{animation:none}}
+.adv-rev{align-self:flex-start;padding:2px 0}
+.adv-solo{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adv-kp{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px}
+.adv-kp>span{display:flex;flex-direction:column;gap:2px}

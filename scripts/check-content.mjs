@@ -14,6 +14,7 @@ const errors = [], warnings = [];
 const err = (where, msg) => errors.push(where + ' : ' + msg);
 const warn = (where, msg) => warnings.push(where + ' : ' + msg);
 const str = s => typeof s === 'string' && s.trim().length > 0;
+await import('../engine/explications.js'); const KBWHY = globalThis.KBWHY; // règle associée à chaque question
 const Qual = {}; const quality = (crit, id) => (Qual[crit] = Qual[crit] || []).push(id.replace(/^\w+ /, ''));
 
 // Une question = [énoncé, [options], index de la bonne réponse, explication]
@@ -92,6 +93,31 @@ function checkGram(id, L) {
   checkWords(id, L.words, 3);
 }
 
+// Un bilan ne doit pas se réussir en touchant toujours la même place : on rejoue l'ordre d'affichage de l'appli
+// (KBX.order).
+await import('../engine/exercices.js'); const KBX = globalThis.KBX;
+function checkGuess(w, L) {
+  const sec = L.kind === 'gram' ? 'bilan' : 'quiz', qs = L[sec] || [];
+  const need = Math.ceil(qs.length * (L.review ? .7 : .8)), pos = {};
+  qs.forEach((q, i) => {
+    const y = (q[4] && q[4].y) || ''; if (y !== '' && y !== 'E') return;
+    const o = KBX.order(L.id, qs, i), p = o ? o.indexOf(q[2]) : q[2];
+    pos[p] = (pos[p] || 0) + 1;
+  });
+  for (const [p, n] of Object.entries(pos)) if (n >= need) err(w, 'bilan réussi en choisissant toujours la réponse n° ' + (+p + 1) + ' (' + n + ' / ' + qs.length + ')');
+}
+// Bilans écrits à part (courses/fr/bilan-uNNN.js) : production obligatoire, explications en trois langues, règle existante
+function checkBal(w, L, LS) {
+  const prod = L.bilan.filter(q => ['T', 'X', 'R'].includes(q[4].y)).length;
+  if (prod < 3) err(w, 'bilan : ' + prod + ' production(s), il en faut au moins 3');
+  if (!L.bilan.some(q => q[4].y === 'E')) err(w, 'bilan : aucune question d\'écoute');
+  L.bilan.forEach((q, i) => {
+    const p = q[5]; if (!p || !Array.isArray(p.w) || p.w.length !== 3 || !p.w.every(str)) return err(w + ' bilan ' + (i + 1), 'explication à écrire en français, anglais et indonésien');
+    const M = LS[p.l || L.id]; if (!M || !M.steps[p.s]) err(w + ' bilan ' + (i + 1), 'renvoi vers une étape qui n\'existe pas : ' + (p.l || L.id) + '.' + p.s);
+    if (q[1].length === 2) err(w + ' bilan ' + (i + 1), 'deux options seulement');
+  });
+}
+
 const COURSES = loadCourses();
 const total = {};
 for (const lang of ['id', 'fr']) {
@@ -114,6 +140,9 @@ for (const lang of ['id', 'fr']) {
     if (L.kind === 'jalan') checkJalan(w, L);
     else if (L.kind === 'gram') checkGram(w, L);
     else err(w, 'format inconnu « ' + L.kind + ' »');
+    checkGuess(w, L);
+    if (L.bal) checkBal(w, L, LS); else if (L.kind === 'gram' && L.level === 'A2') err(w, 'bilan A2 absent de courses/fr/bilan-uNNN.js');
+    if (L.kind === 'gram' && !L.bal) (L.bilan || []).forEach((q, i) => { const r = KBWHY.ref(L, 'bilan', i, q); if (!r || !LS[r.l] || !LS[r.l].steps[r.s]) err(w + ' bilan ' + (i + 1), 'aucune règle associée (table A1 d\'engine/explications.js)'); });
   }
   for (const u of inLevels) if (!used.has(u)) err(lang + ' unité ' + u, 'listée dans un niveau mais sans aucune leçon');
   // Référentiel des points de langue (docs/format-lecon.md §6)

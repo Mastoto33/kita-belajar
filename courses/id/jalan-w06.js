@@ -136,7 +136,7 @@ J({num:40,unit:106,level:"A2",title:"Ulasan untuk Pak Harjo",emoji:"⭐",
  goal:"Avant de partir, Lucas écrit un avis en ligne sur le homestay. L'écrit adore meN-.",
  dialogues:[{ico:"💻",title:"Menulis ulasan",sit:"Lucas tape son avis ; Dewi relit par-dessus son épaule.",lines:[
   ["Lucas","lucas","« Kami menginap tiga malam di rumah joglo Pak Harjo. »","« Nous avons passé trois nuits dans la maison joglo de M. Harjo. »"],
-  ["Lucas","lucas","« Pak Harjo menjemput kami di stasiun dan membawa koper kami. »","« M. Harjo est venu nous chercher à la gare et a porté nos valises. »"],
+  ["Lucas","lucas","« Pak Harjo menjemput kami di Prawirotaman dan membawa koper kami. »","« M. Harjo est venu nous chercher à Prawirotaman et a porté nos valises. »"],
   ["Lucas","lucas","« Setiap pagi, Bu Harjo memasak sarapan yang enak. »","« Chaque matin, Mme Harjo préparait un délicieux petit déjeuner. »"],
   ["Dewi","dewi","Bagus! Tapi kamu menulis « Kami makan gudeg ». Bukan « memakan »?","Bien ! Mais tu as écrit « Kami makan gudeg ». Pas « memakan » ?"],
   ["Lucas","lucas","Aku pikir « makan » dan « minum » tidak pakai me-.","Je pensais que « makan » et « minum » ne prennent pas me-."],

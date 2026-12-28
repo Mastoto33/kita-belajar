@@ -53,6 +53,9 @@ async function scenario(course, device) {
     check(/Explications en (anglais|français)/.test(await text()), 'aperçu : langue des explications annoncée');
     await shot('00-choix-langue');
     await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    // premier échange (tools/carnet.mjs le joue en entier) : ici, on le passe par « Accéder au programme »
+    check((await page.evaluate(() => location.hash)) === '#debut', 'nouveau profil : premier échange proposé');
+    await page.click('.kb-exits [data-v=path]'); await page.waitForTimeout(300); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(400);
     check(await page.$('[data-act=tab][data-v=review]') !== null, 'accueil affiché après le choix du cours');
     // Ce scénario teste la vue classique des leçons ; le lecteur en séances (pilote) a son propre test : tools/seance.mjs.
     await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); });
@@ -247,6 +250,7 @@ async function exercices() {
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
     await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
     await page.fill('#wname', 'Test'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); }); // vue classique : le lecteur en séances est testé par seance.mjs
     await go('l/FA1');
     check(await page.evaluate(() => !!(window.LESSONS.FA1 && window.LESSONS.FA1.steps)), 'leçon FA1 chargée');
     await page.evaluate(D => { window.LESSONS.FA1.x0 = D.map(KBX.parse); }, DEMO);
@@ -346,6 +350,7 @@ async function progression() {
     await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
     await page.click('[data-act=uilang] >> nth=0'); await page.click('[data-act=guest]');
     await page.fill('#wname', 'Prog'); await page.click('[data-act=wcourse][data-c=fr]'); await page.click('[data-act=wgo]'); await page.waitForTimeout(800);
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); }); // vue classique : le lecteur en séances est testé par seance.mjs
     await go('l/FA1'); await page.waitForFunction(() => window.LESSONS.FA1 && !window.LESSONS.FA1.stub);
     check(await P(() => KB.lessonState('FA1')) === 'new', 'leçon jamais ouverte : état « nouvelle »');
     check(await P(() => !Object.keys(KB.P.srs).some(k => k.startsWith('FA1#'))), 'ouvrir une leçon n\'ajoute aucun mot à Réviser');
@@ -370,10 +375,10 @@ async function progression() {
     await page.waitForTimeout(150); await P(() => document.getElementById('next').click()); await page.waitForTimeout(400);
     const r = await P(() => { const st = KB.P.L.FA1, n = window.LESSONS.FA1.bilan.length; return { done: !!st.done, pct: st.pct, exp: Math.round(100 * (n - 1) / n), state: KB.lessonState('FA1'), srs: Object.keys(KB.P.srs).filter(k => k.startsWith('FA1#')).length, words: window.LESSONS.FA1.words.length }; });
     check(r.done && r.pct === r.exp, 'bilan réussi : leçon terminée, score du premier coup enregistré (' + r.pct + ' %)');
-    check(r.state === (r.pct >= 80 ? 'master' : 'done'), 'état « maîtrisée » seulement à partir de 80 %');
+    check(r.state === 'done', 'bilan réussi le jour même : leçon validée, pas encore « sans aide » (il faut la réussir un autre jour)');
     check(r.srs === r.words, 'mots ajoutés à Réviser à l\'achèvement (' + r.srs + ')');
-    await go('me');
-    check(/maîtrisée/.test(await page.innerText('#app')), 'Carnet : en cours, terminées et maîtrisées affichées');
+    await go('bilan');
+    check(/validée/.test(await page.innerText('#app')) && /sans aide/.test(await page.innerText('#app')), 'Mes progrès : leçons validées et réutilisées sans aide affichées');
     // Une sauvegarde par langue : l'indonésien démarre vierge, le français garde sa progression
     await switchTo('id');
     const idp = await P(() => ({ course: KB.P.course, fa1: !!KB.P.L.FA1, xp: KB.P.xp, n: Object.keys(KB.DB.profiles).length }));
@@ -417,7 +422,9 @@ async function frenchIndonesian() {
     await page.fill('#wname','Test');
     await page.click('[data-act=wcourse][data-c=fr]');
     await page.click('[data-act=wgo]');
+    await page.click('.kb-exits [data-v=path]');await page.evaluate(() => { location.hash = '#home'; }); // premier échange passé
     await page.waitForSelector('.adv-resume');
+    await page.evaluate(() => { KB.P.sxOff = 1; KB.save(); }); // vue classique : le lecteur en séances est testé par seance.mjs
     for(const id of ['FA1','FA2','FA3','FA4','FA5','FA6']){
       await page.evaluate(id=>{location.hash='l/'+id;},id);
       await page.waitForFunction(id=>window.KB?.ROUTE.id===id&&!window.LESSONS[id]?.stub&&document.querySelector('.kbped-goal'),id);
@@ -450,6 +457,7 @@ async function prePassport(course) {
     await page.fill('#wname','Test voyage');
     await page.click('[data-act=wcourse][data-c='+course+']');
     await page.click('[data-act=wgo]');
+    await page.click('.kb-exits [data-v=path]');await page.evaluate(() => { location.hash = '#home'; }); // premier échange passé
     await page.waitForSelector('.adv-resume');
     await go('path');
     check(await page.locator('.lesson[data-id='+first+']').count()===1,'ancien parcours A1 reste le point de départ');
@@ -488,15 +496,15 @@ async function prePassport(course) {
     await go('path');await page.waitForSelector('#unit-'+preN+'.open');
     check(await page.locator('#unit-'+preN+' .lesson[data-id='+id+']').getAttribute('class').then(x=>x.includes('done')),'progression Pré-A1 affichée');
     check(await page.locator('#unit-'+preN+' .lesson.cur').first().getAttribute('data-id').then(x=>x===id.slice(0,-1)+'2'),'prochaine leçon Pré-A1 recommandée');
-    await go('me');
-    check(await page.locator('.kb-trip-pre').innerText().then(x=>x.includes('1/5')),'Carnet : préparation séparée du passeport');
+    await go('bilan');
+    check(await page.locator('.kb-trip-pre').innerText().then(x=>x.includes('1/5')),'Mes progrès : préparation séparée du passeport');
     check(await page.locator('.kb-trip [role=progressbar]').getAttribute('aria-valuenow')==='0','Pré-A1 ne crée pas de ville fictive');
     await page.click('[data-act=trippre]');
     await page.waitForTimeout(200);
-    check(await page.locator('#unit-'+preN+'.open').count()===1,'lien Carnet → Pré-A1');
+    check(await page.locator('#unit-'+preN+'.open').count()===1,'lien Mes progrès → Pré-A1');
     // Simule une unité déjà accomplie par un ancien profil : pas de nouvelle donnée de progression.
     await page.evaluate(first=>{const u=window.LESSONS[first].unit;for(const L of Object.values(window.LESSONS))if(L.unit===u)KB.P.L[L.id]={done:true};},first);
-    await go('me');
+    await go('bilan');
     check(await page.locator('.kb-trip [role=progressbar]').getAttribute('aria-valuenow')==='1','ancien profil : tampon dérivé des validations');
     check(await page.locator('.kb-stamp').count()===1,'tampon lié à une région');
     await page.locator('.kb-stamp').click();
@@ -658,15 +666,16 @@ async function memo(course, device, ui = 0) {
   } finally { await page.close(); }
 }
 
-// ONLY=memo, ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
+// ONLY=parcours, ONLY=ancien, ONLY=memo, ONLY=carte, ONLY=exercices, ONLY=progression, ONLY=fr-id ou ONLY=pre : ne lance que ce scénario (mise au point)
 const ONLY = process.env.ONLY || '';
-if (!ONLY) { for (const course of ['id', 'fr']) for (const device of Object.keys(VIEWPORTS)) await scenario(course, device); await legacy(); }
-if (!ONLY || ONLY === 'exercices') await exercices();
-if (!ONLY || ONLY === 'progression') await progression();
-if (!ONLY || ONLY === 'fr-id') await frenchIndonesian();
-if (!ONLY || ONLY === 'pre') for (const course of ['id', 'fr']) await prePassport(course);
-if (!ONLY || ONLY === 'memo') for (const d of [...Object.keys(VIEWPORTS), 1]) await Promise.all(d === 1 ? [memo('id', 'telephone', 1), memo('fr', 'telephone', 2)] : [memo('id', d), memo('fr', d)]);
-if (!ONLY || ONLY === 'carte') for (const course of ['id', 'fr']) for (const device of ['telephone', 'pc']) await carte(course, device);
+const DV = Object.keys(VIEWPORTS), jobs = [], job = (k, ...f) => { if (!ONLY || ONLY === k) jobs.push(...f); };
+job('parcours', ...DV.flatMap(d => ['id', 'fr'].map(c => () => scenario(c, d))));
+job('ancien', legacy); job('exercices', exercices); job('progression', progression); job('fr-id', frenchIndonesian);
+job('pre', () => prePassport('id'), () => prePassport('fr'));
+job('memo', ...DV.flatMap(d => [() => memo('id', d), () => memo('fr', d)]), () => memo('id', 'telephone', 1), () => memo('fr', 'telephone', 2));
+job('carte', ...['id', 'fr'].flatMap(c => ['telephone', 'pc'].map(d => () => carte(c, d))));
+// une page isolée par scénario : trois à la fois
+await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close(); server.close();
 
 for (const r of results) { console.log((r.ok ? 'OK    ' : 'ÉCHEC ') + r.name); r.steps.forEach(s => console.log('   ' + s)); }

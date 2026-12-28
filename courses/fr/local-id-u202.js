@@ -32,7 +32,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["steps",2,"ex",1],"Choose the right answer.","Pilih jawaban yang tepat."],
     [["steps",2,"table",0,1],"English","Bahasa Indonesia"],
     [["story","lines",0,2],"Do you like cooking, {N}?","Kamu suka memasak, {N}?"],
-    [["story","lines",1,2],"Yes, I love it! I cook Indonesian food: nasi goreng, rendang…","Ya, suka sekali! Saya memasak makanan Indonesia: nasi goreng, rendang…"],
+    [["story","lines",1,2],"Yes, I love it! I cook Indonesian food: nasi goreng, gado-gado…","Ya, suka sekali! Saya memasak makanan Indonesia: nasi goreng, gado-gado…"],
     [["story","lines",2,2],"Yum! I'm a bad cook. I work a lot.","Enak! Saya tidak pandai memasak. Saya banyak bekerja."],
     [["story","lines",3,2],"Where do you work?","Kamu bekerja di mana?"],
     [["story","lines",4,2],"In an agency. I draw posters. And you, do you speak English?","Di sebuah agensi. Saya menggambar poster. Kamu, bisa bahasa Inggris?"],

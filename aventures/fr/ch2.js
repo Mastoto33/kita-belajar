@@ -1,14 +1,14 @@
-/* Aventure française · Chapitre 2 « Premier jour à Paris » (pilote V2).
+/* Aventure française · Chapitre 2 « Première sortie à Paris » (pilote V2).
    Données seulement. Les séquences FR01, FR03 et FR04 (aventures/fr/seq.js) portent la théorie et les exercices.
    Narration : [français, anglais, indonésien]. Traductions des répliques : [—, anglais, indonésien].
    Les textes indonésiens sont à faire relire par une locutrice native. */
 KBADV.add({
 course: "fr", id: "fr-c2",
-title: ["Premier jour à Paris", "First day in Paris", "Hari pertama di Paris"],
+title: ["Première sortie à Paris", "First outing in Paris", "Jalan-jalan pertama di Paris"],
 city: { k: "paris", n: "Paris", lon: 2.35, lat: 48.86, prov: "FR-IDF" },
-after: ["{N} sait se présenter, commander et payer. Le week-end prochain, Léa l'emmène à Lyon, chez ses parents : le chapitre 3 est en cours d'écriture.",
-  "{N} can introduce {himself|herself}, order and pay. Next weekend, Léa takes {N} to Lyon, to her parents: chapter 3 is being written.",
-  "{N} bisa memperkenalkan diri, memesan, dan membayar. Akhir pekan depan, Léa mengajaknya ke Lyon, ke rumah orang tuanya: bab 3 sedang ditulis."],
+after: ["{N} sait se présenter, commander et payer. Un message de Hugo attend : et si on allait un jour à Rouen ?",
+  "{N} can introduce {himself|herself}, order and pay. A message from Hugo is waiting: how about a trip to Rouen one day?",
+  "{N} bisa memperkenalkan diri, memesan, dan membayar. Ada pesan dari Hugo: bagaimana kalau kapan-kapan pergi ke Rouen?"],
 alias: {},
 npcs: {
   lucas: { n: "Lucas", voice: "antoine", look: { s: 0, c: "#2B4A9B" },
@@ -50,7 +50,7 @@ scenes: [
         { s: "Je t'appelles {N}.", ok: 0, why: ["Je va avec m'appelle.", "Je goes with m'appelle.", "Je berpasangan dengan m'appelle."] },
         { s: "Tu t'appelles {N}.", ok: 0, why: ["Tu t'appelles parle de l'autre personne. Pour toi : je m'appelle.", "Tu t'appelles is about the other person. For yourself: je m'appelle.", "Tu t'appelles untuk orang lain. Untuk dirimu: je m'appelle."] }] }] },
     { k: "end", friends: ["lucas"], xp: 20,
-      journal: ["Au café, un Lyonnais qui apprend l'indonésien ! On a parlé dans les deux langues. Je m'appelle {N} : facile.", "At the café, a guy from Lyon who's learning Indonesian! We talked in both languages. Je m'appelle {N}: easy.", "Di kafe, ada orang Lyon yang belajar bahasa Indonesia! Kami bicara dalam dua bahasa. Je m'appelle {N}: mudah."] }
+      journal: ["Au café, un Lyonnais qui apprend l'indonésien ! On a parlé dans les deux langues. Moi : « Je m'appelle {N}. »", "At the café, a guy from Lyon who's learning Indonesian! We talked in both languages. Me: “Je m'appelle {N}.”", "Di kafe, ada orang Lyon yang belajar bahasa Indonesia! Kami bicara dalam dua bahasa. Saya: « Je m'appelle {N}. »"] }
   ] },
 /* ---------- 2. Commander (FR03) ---------- */
 { id: "fr2-commande", vig: "immeuble", npcs: ["serveur", "lucas"], min: 12,
@@ -70,7 +70,7 @@ scenes: [
         { s: "Je veux un thé sans sucre.", tr: ["", "I want a tea without sugar.", "Saya mau teh tanpa gula."], ok: 2, why: ["Compris, mais je veux est plus direct et peut sembler trop sec au café.", "Understood, but je veux is more direct and can sound too blunt in a café.", "Dimengerti, tapi je veux lebih langsung dan bisa terdengar terlalu tegas di kafe."] },
         { s: "Je voudrais une thé sans sucre.", ok: 0, why: ["Thé va avec un : un thé.", "Thé goes with un: un thé.", "Gunakan un sebelum thé."] }] }] },
     { k: "end", xp: 20,
-      journal: ["Je voudrais, s'il vous plaît : deux mots magiques. Le serveur m'a même souri.", "Je voudrais, s'il vous plaît: two magic words. The waiter even smiled at me.", "Je voudrais, s'il vous plaît: dua kata ajaib. Pelayan bahkan tersenyum."] }
+      journal: ["« Je voudrais » et « s'il vous plaît » : au café, ces deux formules changent tout.", "“Je voudrais” and “s'il vous plaît”: in a café, these two phrases change everything.", "« Je voudrais » dan « s'il vous plaît »: di kafe, dua ungkapan ini sangat berpengaruh."] }
   ] },
 /* ---------- 3. La librairie (FR04) ---------- */
 { id: "fr2-livre", vig: "immeuble", npcs: ["vendeuse"], min: 12,
@@ -94,7 +94,7 @@ scenes: [
         { s: "20 €", ok: 0, why: ["Vingt vaut 20. Ici : douze.", "Vingt is 20. Here: douze.", "Vingt = 20. Di sini: douze."] }] },
       { me: "Merci, au revoir !", tr: ["", "Thank you, goodbye!", "Terima kasih, sampai jumpa!"] }] },
     { k: "end", items: ["livre"], xp: 30,
-      journal: ["Douze euros, pas deux, pas vingt : j'ai bien compté. Mon premier livre acheté en français.", "Twelve euros, not two, not twenty: I counted right. My first book bought in French.", "Dua belas euro, bukan dua, bukan dua puluh: saya menghitung dengan benar. Buku pertama yang saya beli dalam bahasa Prancis."] }
+      journal: ["Douze euros, pas deux, pas vingt. Mon premier livre acheté en français.", "Twelve euros, not two, not twenty. My first book bought in French.", "Dua belas euro, bukan dua, bukan dua puluh. Buku pertama yang saya beli dalam bahasa Prancis."] }
   ] },
 /* ---------- 4. Mission finale (facultative) ---------- */
 { id: "fr2-mission", vig: "immeuble", npcs: ["lucas", "serveur"], min: 10, optional: 1,
@@ -104,9 +104,9 @@ scenes: [
   goal: ["Te présenter, chercher un lieu, commander et demander un prix.", "Introduce yourself, find a place, order and ask a price.", "Memperkenalkan diri, mencari tempat, memesan, dan menanyakan harga."],
   beats: [
     { k: "mission", id: "FRM1" },
-    { k: "end", stamp: ["Premier jour à Paris", "Premier jour à Paris", "Premier jour à Paris"], xp: 30,
-      t: ["Fin du premier jour. Le soir, Léa propose un week-end à Lyon, chez ses parents. {N} sort déjà son carnet.", "End of the first day. In the evening, Léa suggests a weekend in Lyon, at her parents'. {N} already takes out a notebook.", "Hari pertama selesai. Malamnya, Léa mengajak akhir pekan di Lyon, di rumah orang tuanya. {N} langsung membuka buku catatan."],
-      journal: ["Deuxième jour, et je me débrouille {seul|seule} au café. Prochaine étape : Lyon !", "Day two, and I'm managing on my own at the café. Next stop: Lyon!", "Hari kedua, dan saya sudah bisa sendiri di kafe. Berikutnya: Lyon!"] }
+    { k: "end", stamp: ["Première sortie", "Première sortie", "Première sortie"], xp: 30,
+      t: ["Ta première sortie en autonomie est réussie. Le soir, un message de Hugo : « La Normandie, tu connais ? » Lyon, la ville de Lucas, ce sera pour plus tard.", "Your first outing on your own is done. In the evening, a message from Hugo: “Do you know Normandy?” Lyon, Lucas's city, will be for later.", "Jalan-jalan pertamamu sendiri sudah selesai. Malamnya ada pesan dari Hugo: « Kamu tahu Normandia? » Lyon, kota asal Lucas, nanti saja."],
+      journal: ["Deuxième jour à Paris, première sortie en autonomie. Hugo me parle déjà de la Normandie !", "Day two in Paris, first outing on my own. Hugo is already telling me about Normandy!", "Hari kedua di Paris, jalan-jalan pertama sendiri. Hugo sudah bercerita tentang Normandia!"] }
   ] }
 ]
 });

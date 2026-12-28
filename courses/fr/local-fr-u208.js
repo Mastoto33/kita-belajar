@@ -29,9 +29,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Near future or futur simple?", "Futur proche ou futur simple ?"],
     [["steps", 2, "rule"], "Both talk about the future. <b>Aller + infinitive</b> (je vais partir) is very common in speech, for something close and decided. The <b>futur simple</b> (je partirai) is used for plans further away, forecasts, promises and in writing. Useful time words: demain, après-demain, la semaine prochaine, dans deux jours, l'année prochaine.", "Les deux parlent de l'avenir. <b>Aller + infinitif</b> (je vais partir) est très courant à l'oral, pour une chose proche et décidée. Le <b>futur simple</b> (je partirai) s'emploie pour des projets plus lointains, des prévisions, des promesses et à l'écrit. Repères de temps utiles : demain, après-demain, la semaine prochaine, dans deux jours, l'année prochaine."],
     [["steps", 2, "ex", 1], "Choose the most natural sentence.", "Choisissez la phrase la plus naturelle."],
-    [["bilan", 8, 1, 0], "the day before yesterday", "le jour avant hier"],
-    [["bilan", 8, 1, 1], "the day after tomorrow", "le jour après demain"],
-    [["bilan", 8, 3], "→ the day after tomorrow", "→ le jour après demain"],
     [["culture", 1], "Marseille was founded around 600 BC by Greek sailors from Phocaea, who called it Massalia: it is the oldest city in France. The Old Port, where it all began, is still the heart of the city, with its fish market every morning.", "Marseille a été fondée vers 600 av. J.-C. par des marins grecs venus de Phocée, qui l'ont appelée Massalia : c'est la plus ancienne ville de France. Le Vieux-Port, où tout a commencé, reste le cœur de la ville, avec son marché aux poissons chaque matin."],
     [["x2", 2, 0], "« The day after tomorrow » =", "« Le jour après demain » ="]
   ],

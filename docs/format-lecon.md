@@ -28,6 +28,12 @@ Une leçon est **validée à 80 %** au bilan. En dessous, l'élève peut la refa
 Types de leçon : `g` grammaire, `v` vocabulaire, `m` mission (mise en situation), `r` révision.
 Chaque unité compte des leçons `g` et `v`, et se termine par une mission ou une révision.
 
+### Lecture en trois séances
+
+Découvrir (situation, dialogue, l'essentiel de la règle, compréhension), Comprendre (mots, règles, exemples, pièges),
+Retenir (exercices, production, bilan). Unités concernées : `SX_PILOT` dans `app.js` (indonésien 101 à 103, français 201 à 210).
+`node tools/seance.mjs` affiche tous les écrans de ces leçons ; `ONLY=ecrans` pour ce seul contrôle.
+
 ## 3. Champs d'une leçon
 
 | Champ | Rôle |
@@ -73,6 +79,30 @@ Un accent oublié est **accepté mais signalé** (« Bonne réponse. Attention �
 Une mauvaise réponse prévue (`~`) affiche son explication ; sinon l'appli affiche la bonne réponse et l'explication générale (`§`).
 
 **Pas de gabarit** `{…}` dans les questions : Réviser les affiche hors de la leçon.
+
+### 4 bis. Bilans A2 : `courses/fr/bilan-uNNN.js`
+
+Les 35 bilans A2 sont écrits à part, avec une explication par langue d'interface :
+
+```
+B("F36",`
+0 T:Je ne mange ___ de viande.|plus|pas
+fr  explication en français
+en  explanation in English
+id  penjelasan dalam bahasa Indonesia
+`)
+```
+
+- le nombre en tête renvoie à l'étape de la règle (`F36.0` pour l'étape d'une autre leçon, dans les révisions) ;
+- au moins 3 productions (`T:`, `R:`, `X:`) et une écoute (`E:`) par bilan ;
+- une réponse donnée toujours à la même place ne doit jamais valider un bilan : `KBX.order` équilibre l'affichage
+  et `scripts/check-content.mjs` bloque tout bilan ou quiz prévisible, dans les deux langues.
+
+**Explications.** `engine/explications.js` complète les corrections courtes : phrase entière, réplique du dialogue qui
+contient la réponse, puis règle de l'étape concernée. Une explication écrite à la main est toujours prioritaire.
+
+**Trois niveaux de réussite.** Scène jouée (`st.scene`), leçon validée par son bilan (`st.done`, jour dans `st.v`),
+notion réutilisée sans aide un autre jour (`st.solo`). Les leçons validées avant cette version gardent leur état.
 
 ## 5. Critères de qualité d'une leçon
 

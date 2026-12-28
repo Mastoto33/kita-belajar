@@ -22,7 +22,7 @@ G({num:19,unit:204,type:"g",title:"Les verbes en -ir et en -re au présent",en:"
    note:["À noter","Prendre is used for transport and food: prendre le train, prendre un café. Apprendre and comprendre work the same way."],
    ex:["Conjuguez","Choose.",[
     "J'___ le bus.|attends|attend|attendons","Nous ___ le train.|prenons|prendons|prennons","Ils ___ un café.|prennent|prendent|prenent","Vous ___ au téléphone ?|répondez|répondons|répondre","Elle ___ le français.|apprend|apprends|apprennent"]]}],
- story:{t:"Le départ pour la Normandie",sit:"Gare Saint-Lazare. {N} et Léa partent pour le week-end.",lines:[
+ story:{t:"Le départ pour la Normandie",sit:"Jeudi matin, gare Saint-Lazare. {N} et Léa partent quatre jours en Normandie.",lines:[
   ["Léa","Le train part à quelle heure ?","What time does the train leave?"],
   ["@","À 9 h 10. On attend sur le quai 22.","At 9:10. We wait on platform 22."],
   ["Léa","Tu prends un café ?","Are you having a coffee?"],
@@ -55,7 +55,7 @@ G({num:20,unit:204,type:"g",title:"Pouvoir, vouloir, devoir",en:"Can, want, must
    note:["Attention","« Je veux » to a waiter or a shop assistant sounds rude. Always say je voudrais."],
    ex:["Le plus poli","Choose the most polite sentence.",[
     "Au café :|Je voudrais un thé, s'il vous plaît.|Je veux un thé.|Un thé !","Tu ne comprends pas :|Vous pourriez répéter, s'il vous plaît ?|Répétez !|Quoi ?","Tu veux entrer :|Est-ce que je peux entrer ?|J'entre.|Je veux entrer.","À un ami :|Tu pourrais m'aider ?|Aide-moi !|Vous aidez ?"]]}],
- story:{t:"Au Mont-Saint-Michel",sit:"Léa et {N} arrivent devant le Mont-Saint-Michel.",lines:[
+ story:{t:"Au Mont-Saint-Michel",sit:"Vendredi. Léa et {N} arrivent devant le Mont-Saint-Michel.",lines:[
   ["@","Waouh ! On peut monter à l'abbaye ?","Wow! Can we go up to the abbey?"],
   ["Léa","Oui, mais on doit acheter des billets. Je voudrais deux billets, s'il vous plaît.","Yes, but we have to buy tickets. Two tickets, please."],
   ["L'agent","Voilà. Attention : à 18 h, vous devez être sur la digue. La marée monte vite !","Here you are. Careful: at 6 pm, you must be on the causeway. The tide comes in fast!"],
@@ -88,7 +88,7 @@ G({num:21,unit:204,type:"g",title:"Les verbes pronominaux au présent",en:"Refle
    table:[["Affirmatif","Négatif"],["Je me lève tôt.","Je ne me lève pas tôt."],["Il s'habille.","Il ne s'habille pas."],["Nous nous dépêchons.","Nous ne nous dépêchons pas."]],
    ex:["Négatif","Choose.",[
     "Je me couche tard.|Je ne me couche pas tard.|Je me ne couche pas tard.|Je ne couche me pas tard.","Elle se lève.|Elle ne se lève pas.|Elle se ne lève pas.|Elle ne lève se pas.","Nous nous promenons.|Nous ne nous promenons pas.|Nous nous ne promenons pas.|Ne nous promenons pas nous.","Tu te dépêches ?|Tu ne te dépêches pas ?|Tu te ne dépêches pas ?|Tu ne dépêches te pas ?"]]}],
- story:{t:"Le matin à Étretat",sit:"Au gîte, à Étretat. Léa frappe à la porte de {N}.",lines:[
+ story:{t:"Le matin à Étretat",sit:"Samedi matin, au gîte, à Étretat. Léa frappe à la porte de {N}.",lines:[
   ["Léa","{N} ! Tu te lèves ? Il est huit heures !","{N}! Are you getting up? It's eight o'clock!"],
   ["@","Mmm… Le samedi, je ne me lève pas tôt…","Mmm… On Saturdays I don't get up early…"],
   ["Léa","Dépêche-toi ! On se promène sur la falaise ce matin.","Hurry up! We're walking on the cliff this morning."],
@@ -120,9 +120,9 @@ G({num:22,unit:204,type:"g",title:"Les pronoms toniques et la comparaison",en:"S
    table:[["Normal","Comparatif","Exemple"],["bon (adjectif)","meilleur(e)","Ce cidre est meilleur que la bière."],["bien (adverbe)","mieux","Tu parles mieux français que moi !"],["mauvais","plus mauvais / pire","Le temps est pire qu'hier."]],
    ex:["Meilleur ou mieux ?","Choose.",[
     "Ce camembert est ___ que l'autre.|meilleur|mieux|plus bon","Elle chante ___ que moi.|mieux|meilleure|plus bien","Cette crêpe est ___.|meilleure|meilleur|mieux","Tu cuisines ___ que Léa.|mieux|meilleur|plus bon","« Plus bon » est…|incorrect|correct"]]}],
- story:{t:"Cidre ou café ?",sit:"Dans une crêperie de Honfleur, le soir.",lines:[
+ story:{t:"Cidre ou café ?",sit:"Samedi soir, dans une crêperie de Honfleur.",lines:[
   ["Léa","Moi, je prends une galette et un cidre. Et toi ?","I'll have a galette and a cider. And you?"],
-  ["@","Moi aussi ! Le cidre est meilleur que la bière ?","Me too! Is cider better than beer?"],
+  ["@","Une galette pour moi aussi ! Et un jus de pomme. Le cidre est meilleur que la bière ?","A galette for me too! And an apple juice. Is cider better than beer?"],
   ["Léa","Pour moi, oui ! Il est plus doux et moins fort.","For me, yes! It's sweeter and less strong."],
   ["@","Tu parles mieux de la Normandie que de Paris !","You talk about Normandy better than about Paris!"],
   ["Léa","Ha ! Mes grands-parents habitent ici. Chez eux, c'est le paradis.","Ha! My grandparents live here. At their place, it's paradise."],
@@ -153,7 +153,7 @@ G({num:23,unit:204,type:"v",title:"La routine, les loisirs et la météo",en:"Ro
    note:["À noter","Au printemps (spring) is the only season with au; the others take en."],
    ex:["Complétez","Choose.",[
     "Il ___ beau aujourd'hui.|fait|est|a","Il ___ : prends ton parapluie !|pleut|fait pluie|est pluie","___ hiver, il neige.|En|Au|À","___ printemps, il y a des fleurs.|Au|En|À","Il y a ___ vent.|du|de la|le"]]}],
- story:{t:"La météo du dimanche",sit:"Dimanche, à Étretat. Léa regarde son téléphone.",lines:[
+ story:{t:"La météo du dimanche",sit:"Dimanche, dernier jour à Étretat. Léa regarde son téléphone.",lines:[
   ["Léa","Oh non, il pleut ! Et il y a du vent.","Oh no, it's raining! And it's windy."],
   ["@","En Normandie, il pleut souvent ?","Does it often rain in Normandy?"],
   ["Léa","Parfois… Mais en été, il fait souvent beau.","Sometimes… But in summer, it's often nice."],
@@ -174,7 +174,7 @@ G({num:24,unit:204,type:"m",title:"Mission : organiser un week-end",en:"Mission:
    table:[["Pour…","On dit…"],["proposer","On pourrait aller à la plage. / Ça te dit de visiter Rouen ?"],["accepter","Avec plaisir ! / Bonne idée ! / D'accord."],["refuser","Désolé, je ne peux pas : je dois travailler."],["fixer l'heure","On se retrouve à quelle heure ? — À 10 h."],["fixer le lieu","On se retrouve où ? — Devant la gare."]],
    ex:["Que dire ?","Choose.",[
     "Pour proposer :|Ça te dit d'aller à Rouen ?|Je vais à Rouen.|Rouen, c'est grand.","Pour accepter :|Avec plaisir !|Désolé, je ne peux pas.|À quelle heure ?","Pour refuser :|Désolé, je dois travailler.|Bonne idée !|D'accord !","Pour le lieu :|On se retrouve où ?|On se retrouve quand ?|On se retrouve comment ?","Pour l'heure :|À quelle heure ?|Où ça ?|Pourquoi ?"]]}],
- story:{t:"Le week-end prochain",sit:"Retour à Paris. {N} appelle Hugo pour préparer le prochain week-end.",lines:[
+ story:{t:"Le week-end prochain",sit:"De retour à Paris, le jeudi suivant. {N} appelle Hugo pour préparer le week-end.",lines:[
   ["@","Salut Hugo ! Ça te dit d'aller à Rouen samedi ?","Hi Hugo! Do you fancy going to Rouen on Saturday?"],
   ["Hugo","Samedi ? Désolé, je ne peux pas : je dois travailler. Mais dimanche, avec plaisir !","Saturday? Sorry, I can't: I have to work. But Sunday, with pleasure!"],
   ["@","D'accord, dimanche. On prend le train de 9 h ?","OK, Sunday. Shall we take the 9 o'clock train?"],

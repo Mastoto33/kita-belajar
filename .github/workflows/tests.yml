@@ -31,10 +31,14 @@ jobs:
         run: node tools/smoke.mjs shots
       - name: Aventure (chapitre 1 joué en entier, deux langues, nouveau et ancien profil)
         run: node tools/aventure.mjs shots
+      - name: Premier échange, fil de l'aventure et Carnet (deux langues, téléphone et PC)
+        run: node tools/carnet.mjs shots
       - name: Leçon en séances (pilote, une leçon jouée en entier par langue)
         run: node tools/seance.mjs shots
       - name: Réviser (dose du jour, six aspects, deux langues)
         run: node tools/reviser.mjs shots
+      - name: Bilans A2 (35 bilans, explications, trois niveaux de réussite)
+        run: node tools/bilans.mjs shots
       - name: Captures en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4

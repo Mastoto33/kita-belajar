@@ -114,9 +114,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Giving advice", "Donner un conseil"],
     [["steps", 2, "rule"], "To give advice: <b>tu devrais</b> / <b>vous devriez</b> + infinitive (you should). Or <b>À ta place, je…</b> / <b>À votre place, je…</b> + conditional (If I were you, I…). <b>Éviter de</b> + infinitive = to avoid doing. To ask for advice: <b>Est-ce que je devrais… ?</b>", "Pour conseiller : <b>tu devrais</b> / <b>vous devriez</b> + infinitif. Ou <b>À ta place, je…</b> / <b>À votre place, je…</b> + conditionnel. <b>Éviter de</b> + infinitif = faire en sorte de ne pas faire. Pour demander conseil : <b>Est-ce que je devrais… ?</b>"],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 9, 1, 0], "three days a week", "trois jours par semaine"],
-    [["bilan", 9, 1, 1], "three times a day", "matin, midi et soir"],
-    [["bilan", 9, 3], "→ three times a day", "→ matin, midi et soir"],
     [["culture", 1], "Look for the green cross. French pharmacists give advice on small health problems and can tell you whether you need a doctor. At night and on Sundays, a « pharmacie de garde » stays open: its address is posted on the door of the others.", "Cherchez la croix verte. Les pharmaciens français conseillent pour les petits problèmes de santé et peuvent vous dire s'il faut voir un médecin. La nuit et le dimanche, une « pharmacie de garde » reste ouverte : son adresse est affichée sur la porte des autres."],
     [["x2", 3, 0], "« Should I…? » :", "Pour demander conseil :"]
   ],
@@ -145,11 +142,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Where y goes", "La place de y"],
     [["steps", 2, "rule"], "In the negative: <b>je n'y vais pas</b>. In the passé composé, before the auxiliary: <b>j'y suis allé</b>, <b>je n'y suis jamais allé</b>. With an infinitive, before it: <b>je vais y aller</b>. In the affirmative imperative, after the verb: <b>Allons-y !</b> <b>Vas-y !</b> (the -s comes back before y).", "À la forme négative : <b>je n'y vais pas</b>. Au passé composé, avant l'auxiliaire : <b>j'y suis allé</b>, <b>je n'y suis jamais allé</b>. Avec un infinitif, juste avant lui : <b>je vais y aller</b>. À l'impératif affirmatif, après le verbe : <b>Allons-y !</b> <b>Vas-y !</b> (le -s revient devant y)."],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 4, 0], "« I've never been there » =", "Phrase correcte (jamais, aller là-bas, passé composé) :"],
-    [["bilan", 7, 0], "« On y va ! » =", "« On y va ! » sert à…"],
-    [["bilan", 7, 1, 0], "Let's go!", "proposer de partir maintenant"],
-    [["bilan", 7, 1, 1], "We're going there tomorrow.", "annoncer un départ pour demain"],
-    [["bilan", 7, 3], "→ Let's go!", "→ proposer de partir maintenant"],
     [["culture", 1], "From Chamonix, a cable car climbs to the Aiguille du Midi at 3,842 metres, one of the highest cable car stations in Europe. At the top, a glass box called « Le Pas dans le Vide » hangs above a 1,000-metre drop, facing Mont Blanc.", "De Chamonix, un téléphérique monte à l'Aiguille du Midi, à 3 842 mètres, l'une des plus hautes gares de téléphérique d'Europe. Au sommet, une cage de verre appelée « Le Pas dans le Vide » est suspendue au-dessus de 1 000 mètres de vide, face au mont Blanc."],
     [["x2", 1, 0], "« I've never been there » =", "Phrase correcte (jamais, aller là-bas, passé composé) :"]
   ],
@@ -178,12 +170,6 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["steps", 2, "en"], "Y or en?", "Y ou en ?"],
     [["steps", 2, "rule"], "<b>Y</b> replaces <b>à</b> + a place or a thing (j'y vais, j'y pense). <b>En</b> replaces <b>de</b> + a thing, a quantity, or a place you come from (j'en veux, j'en ai deux, j'en viens). Verbs with <b>de</b> take en: <b>parler de, avoir besoin de</b>: <b>J'en ai besoin.</b> For a person, keep <b>de lui, d'elle</b>: <b>je parle de Paul → je parle de lui</b>.", "<b>Y</b> remplace <b>à</b> + un lieu ou une chose (j'y vais, j'y pense). <b>En</b> remplace <b>de</b> + une chose, une quantité, ou le lieu d'où l'on vient (j'en veux, j'en ai deux, j'en viens). Les verbes avec <b>de</b> prennent en : <b>parler de, avoir besoin de</b> : <b>J'en ai besoin.</b> Pour une personne, on garde <b>de lui, d'elle</b> : <b>je parle de Paul → je parle de lui</b>."],
     [["steps", 2, "ex", 1], "Choose.", "Choisissez."],
-    [["bilan", 8, 1, 0], "there are some", "il existe une certaine quantité"],
-    [["bilan", 8, 1, 1], "there is it", "c'est là"],
-    [["bilan", 8, 3], "→ there are some", "→ il existe une certaine quantité"],
-    [["bilan", 9, 1, 0], "still bread", "toujours le même pain"],
-    [["bilan", 9, 1, 1], "more bread", "une nouvelle quantité de pain"],
-    [["bilan", 9, 3], "→ more bread", "→ une nouvelle quantité de pain"],
     [["culture", 1], "Savoy fondue is melted cheese, usually beaufort, comté and emmental, with white wine, kept warm in a pot on the table. You dip cubes of bread into it with a long fork. It's a winter dish, shared between at least two people.", "La fondue savoyarde, c'est du fromage fondu, en général beaufort, comté et emmental, avec du vin blanc, gardé chaud dans un caquelon sur la table. On y trempe des cubes de pain avec une longue fourchette. C'est un plat d'hiver, qu'on partage à deux au moins."]
   ],
   "F49": [

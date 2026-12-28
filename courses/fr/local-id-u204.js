@@ -3,6 +3,7 @@
    Si un texte source change, la leçon reste en anglais (aucune traduction partielle). À faire relire par un locuteur. */
 window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
   "FA19": [
+    [["story","sit"],"Jeudi matin, gare Saint-Lazare. {N} et Léa partent quatre jours en Normandie.","Kamis pagi, stasiun Saint-Lazare. {N} dan Léa berangkat ke Normandia selama empat hari."],
     [["en"],"-ir and -re verbs","Kata kerja -ir dan -re"],
     [["goal"],"I can use the main -ir and -re verbs: finir, choisir, partir, sortir, attendre, prendre.","Saya bisa memakai kata kerja -ir dan -re yang utama: finir, choisir, partir, sortir, attendre, prendre."],
     [["words",0,2],"to finish","menyelesaikan"],
@@ -39,6 +40,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["culture",1],"Honfleur is a small harbour town in Normandy, two hours from Paris by train and bus. Its old wooden houses around the port inspired many Impressionist painters.","Honfleur adalah kota pelabuhan kecil di Normandia, dua jam dari Paris dengan kereta dan bus. Rumah-rumah kayu tuanya di sekitar pelabuhan mengilhami banyak pelukis impresionis."]
   ],
   "FA20": [
+    [["story","sit"],"Vendredi. Léa et {N} arrivent devant le Mont-Saint-Michel.","Hari Jumat. Léa dan {N} tiba di depan Mont-Saint-Michel."],
     [["en"],"Can, want, must","Bisa, mau, harus"],
     [["goal"],"I can say what I can do, what I want to do and what I must do, and ask politely.","Saya bisa mengatakan apa yang bisa, mau, dan harus saya lakukan, serta meminta dengan sopan."],
     [["words",0,2],"can, to be able to","bisa, dapat"],
@@ -74,6 +76,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["culture",1],"This rocky island crowned with an abbey sits in a bay with some of the strongest tides in Europe. It's one of the most visited places in France, on the border between Normandy and Brittany.","Pulau karang yang dimahkotai biara ini terletak di teluk dengan pasang surut terkuat di Eropa. Tempat ini salah satu yang paling banyak dikunjungi di Prancis, di perbatasan antara Normandia dan Bretagne."]
   ],
   "FA21": [
+    [["story","sit"],"Samedi matin, au gîte, à Étretat. Léa frappe à la porte de {N}.","Sabtu pagi, di penginapan di Étretat. Léa mengetuk pintu kamar {N}."],
     [["en"],"Reflexive verbs","Kata kerja refleksif"],
     [["goal"],"I can describe my daily routine with reflexive verbs: se lever, se laver, s'habiller…","Saya bisa menggambarkan rutinitas harian saya dengan kata kerja refleksif: se lever, se laver, s'habiller…"],
     [["words",0,2],"to wake up","bangun (dari tidur)"],
@@ -110,6 +113,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["culture",1],"Étretat is famous for its white chalk cliffs and natural arches over the sea. The painter Claude Monet painted them more than fifty times.","Étretat terkenal dengan tebing kapur putihnya dan lengkungan-lengkungan alami di atas laut. Pelukis Claude Monet melukisnya lebih dari lima puluh kali."]
   ],
   "FA22": [
+    [["story","sit"],"Samedi soir, dans une crêperie de Honfleur.","Sabtu malam, di sebuah crêperie di Honfleur."],
     [["en"],"Stress pronouns & comparing","Kata ganti penegas dan membandingkan"],
     [["goal"],"I can use moi, toi, lui… and compare people and things with plus, moins, aussi.","Saya bisa memakai moi, toi, lui… dan membandingkan orang serta benda dengan plus, moins, aussi."],
     [["words",0,2],"me / you","saya / kamu"],
@@ -136,7 +140,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["steps",2,"rule"],"Never say « plus bon ». <b>Bon</b> becomes <b>meilleur</b> (adjective, agrees: meilleure, meilleurs). <b>Bien</b> becomes <b>mieux</b> (adverb, doesn't change).","Jangan pernah mengatakan « plus bon ». <b>Bon</b> menjadi <b>meilleur</b> (kata sifat, menyesuaikan: meilleure, meilleurs). <b>Bien</b> menjadi <b>mieux</b> (kata keterangan, tidak berubah)."],
     [["steps",2,"ex",1],"Choose.","Pilih."],
     [["story","lines",0,2],"I'll have a galette and a cider. And you?","Saya pesan galette dan sari apel. Kamu?"],
-    [["story","lines",1,2],"Me too! Is cider better than beer?","Saya juga! Sari apel lebih enak daripada bir?"],
+    [["story","lines",1,2],"A galette for me too! And an apple juice. Is cider better than beer?","Saya juga mau galette! Dan jus apel. Apakah cidre lebih enak daripada bir?"],
     [["story","lines",2,2],"For me, yes! It's sweeter and less strong.","Menurut saya, ya! Lebih manis dan tidak sekuat bir."],
     [["story","lines",3,2],"You talk about Normandy better than about Paris!","Kamu bercerita tentang Normandia lebih baik daripada tentang Paris!"],
     [["story","lines",4,2],"Ha! My grandparents live here. At their place, it's paradise.","Ha! Kakek-nenek saya tinggal di sini. Di rumah mereka, rasanya seperti surga."],
@@ -145,6 +149,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["culture",1],"Normandy is the land of apples: cider, Calvados (apple brandy) and the famous camembert cheese, made in the village of the same name since the 18th century.","Normandia adalah negeri apel: sari apel (cidre), Calvados (minuman keras dari apel), dan keju camembert yang terkenal, dibuat di desa bernama sama sejak abad ke-18."]
   ],
   "FA23": [
+    [["story","sit"],"Dimanche, dernier jour à Étretat. Léa regarde son téléphone.","Hari Minggu, hari terakhir di Étretat. Léa melihat ponselnya."],
     [["en"],"Routine, hobbies & weather","Rutinitas, hobi, dan cuaca"],
     [["goal"],"I can talk about my week, my hobbies and the weather.","Saya bisa bercerita tentang minggu saya, hobi saya, dan cuaca."],
     [["words",0,2],"always","selalu"],
@@ -181,6 +186,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["culture",1],"The French joke that in Brittany and Normandy « il fait beau plusieurs fois par jour »: the weather changes very fast, so it's also sunny several times a day!","Orang Prancis bercanda bahwa di Bretagne dan Normandia « il fait beau plusieurs fois par jour »: cuacanya berubah sangat cepat, jadi matahari juga bersinar beberapa kali sehari!"]
   ],
   "FA24": [
+    [["story","sit"],"De retour à Paris, le jeudi suivant. {N} appelle Hugo pour préparer le week-end.","Kembali di Paris, hari Kamis berikutnya. {N} menelepon Hugo untuk merencanakan akhir pekan."],
     [["en"],"Mission: planning a weekend","Misi: merencanakan akhir pekan"],
     [["goal"],"I can plan a weekend with a friend: suggest, accept or refuse, set a time and place. And I check units 1 to 4.","Saya bisa merencanakan akhir pekan dengan teman: mengusulkan, menerima atau menolak, menentukan jam dan tempat. Dan saya mengecek unit 1 sampai 4."],
     [["words",0,2],"we could…","kita bisa…"],

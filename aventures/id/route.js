@@ -3,7 +3,7 @@
    Une étape se débloque quand on commence son premier chapitre ; les étapes sans chapitre sont « à venir ». */
 KBADV.route({ course: "id",
   stops: [
-    { k: "jakarta", u: [101, 102, 103], n: "Jakarta", lon: 106.85, lat: -6.2, prov: "ID-JK", ch: ["id-c1", "id-c2"],
+    { k: "jakarta", u: [101, 102, 103], n: "Jakarta", lon: 106.85, lat: -6.2, prov: "ID-JK", ch: ["id-c1", "id-c2", "id-c3"],
       t: ["Arriver, se loger, se présenter, commander, payer.", "Arrive, find a room, introduce yourself, order, pay.", "Tiba, mencari kamar, memperkenalkan diri, memesan, membayar."] },
     { k: "bandung", lp: "b", u: [104], n: "Bandung", lon: 107.61, lat: -6.91, prov: "ID-JB", ch: [],
       t: ["Le week-end chez la famille de Dewi : se repérer dans le temps.", "A weekend with Dewi's family: talking about time.", "Akhir pekan bersama keluarga Dewi: membicarakan waktu."] },

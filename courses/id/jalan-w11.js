@@ -4,8 +4,8 @@
 const J=o=>{o.kind="jalan";o.id="J"+o.num;LESSONS[o.id]=o;};
 
 J({num:71,unit:111,level:"B1",title:"Ternyata kapalnya batal",emoji:"⛴️",
- goal:"Bienvenue au B1 ! Lucas part seul vers Lombok, mais le bateau ne part pas. Comprendre une annonce, réagir à un imprévu.",
- dialogues:[{ico:"⚓",title:"Di Pelabuhan Padang Bai",sit:"Le port de l'est de Bali, 8 h. Un haut-parleur grésille.",lines:[
+ goal:"Bienvenue au B1 ! Quelques mois ont passé. Lucas a quitté Jakarta pour explorer l'est du pays, seul cette fois. Il repasse par Bali pour rejoindre Lombok, mais le bateau ne part pas. Comprendre une annonce, réagir à un imprévu.",
+ dialogues:[{ico:"⚓",title:"Di Pelabuhan Padang Bai",sit:"Quelques mois après son retour à Jakarta. Le port de Padang Bai, dans l'est de Bali, 8 h. Un haut-parleur grésille.",lines:[
   ["Pengumuman","other","Perhatian, perhatian. Karena cuaca buruk dan ombak tinggi, semua kapal cepat ke Lombok dan Gili hari ini dibatalkan.","Attention, attention. En raison du mauvais temps et de la forte houle, tous les bateaux rapides vers Lombok et les Gili sont annulés aujourd'hui."],
   ["Lucas","lucas","Permisi, Pak. Tadi pengumumannya bilang apa? Saya kurang jelas.","Excusez-moi, monsieur. Qu'a dit l'annonce ? Je n'ai pas bien compris."],
   ["Petugas","other","Kapal cepat batal, Mas. Ombaknya sampai tiga meter.","Les bateaux rapides sont annulés. Les vagues font jusqu'à trois mètres."],

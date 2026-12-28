@@ -69,7 +69,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["story","lines",0,2],"Right, shall we do the shopping? What do we buy?","Nah, kita belanja, yuk? Kita beli apa?"],
     [["story","lines",1,2],"Bread, cheese, jam and vegetables.","Roti, keju, selai, dan sayuran."],
     [["story","lines",2,2],"And meat?","Dan daging?"],
-    [["story","lines",3,2],"No, I don't eat meat. I'm vegetarian.","Tidak, saya tidak makan daging. Saya vegetarian."],
+    [["story","lines",3,2],"No, I don't eat meat. But I love fish!","Tidak, saya tidak makan daging. Tapi saya suka sekali ikan!"],
     [["story","lines",4,2],"Oh, OK! Eggs then?","Oh, oke! Kalau begitu telur?"],
     [["story","lines",5,2],"Yes. And water: we haven't got any water!","Ya. Dan air: kita tidak punya air!"],
     [["story","lines",6,2],"And afterwards, what are you doing?","Dan sesudah itu, kamu mau apa?"],
@@ -184,7 +184,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["story","lines",1,2],"Meet at Saint-Lazare station at a quarter past nine.","Kita bertemu di stasiun Saint-Lazare pukul sembilan lewat seperempat."],
     [["story","lines",2,2],"The station is opposite the square, next to the bank.","Stasiunnya di seberang alun-alun, di sebelah bank."],
     [["story","lines",3,2],"Can you buy bread and a kilo of apples? I'll bring a bottle of water and some cheese.","Kamu bisa beli roti dan satu kilo apel? Saya bawa sebotol air dan keju."],
-    [["story","lines",4,2],"Great! Saturday 3 June, 9:15, at the station. See you Saturday!","Asyik! Sabtu 3 Juni, pukul 9.15, di stasiun. Sampai Sabtu!"],
+    [["story","lines",4,2],"Great! Saturday 3 February, 9:15, at the station. See you Saturday!","Asyik! Sabtu 3 Februari, pukul 9.15, di stasiun. Sampai Sabtu!"],
     [["culture",1],"France's national day, 14 July, marks the storming of the Bastille in 1789. There's a military parade on the Champs-Élysées in the morning and fireworks over the Eiffel Tower at night.","Hari nasional Prancis, 14 Juli, memperingati penyerbuan Penjara Bastille pada tahun 1789. Ada parade militer di Champs-Élysées pada pagi hari dan kembang api di atas Menara Eiffel pada malam hari."]
   ],
   "FA18": [
@@ -207,7 +207,7 @@ window.KB_FR_ID=Object.assign(window.KB_FR_ID||{},{
     [["story","lines",1,2],"Go straight on, then take the second street on the right. It's on the square.","Jalan lurus, lalu ambil jalan kedua di sebelah kanan. Pasarnya di alun-alun."],
     [["story","lines",2,2],"Thank you!","Terima kasih!"],
     [["story","lines",3,2],"Hello! What can I get you?","Selamat pagi! Mau apa?"],
-    [["story","lines",4,2],"Hello! I'd like a kilo of apples and some strawberries, please.","Selamat pagi! Saya ingin satu kilo apel dan stroberi, tolong."],
+    [["story","lines",4,2],"Hello! I'd like a kilo of apples and some pears, please.","Selamat pagi! Saya mau satu kilo apel dan beberapa buah pir."],
     [["story","lines",5,2],"Here you are. Anything else?","Ini dia. Ada lagi?"],
     [["story","lines",6,2],"That's all, thanks. How much is it?","Itu saja, terima kasih. Berapa semuanya?"],
     [["story","lines",7,2],"Six euros forty.","Enam euro empat puluh."],

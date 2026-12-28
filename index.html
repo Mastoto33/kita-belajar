@@ -82,6 +82,8 @@ b,strong{font-weight:600}
 .box{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--sand)}
 .box.blue{background:var(--accent-soft)} .box.yellow{background:var(--sand)} .box.red{background:var(--red-soft)} .box.green{background:var(--green-soft)} .box.outline{border:1px solid var(--line);background:var(--card)}
 .box h3{font-size:16px}
+details.why{margin-top:6px;font-size:14px} details.why>summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center} details.why>summary::before{content:"›";margin-right:8px;transition:transform .2s} details.why[open]>summary::before{transform:rotate(90deg)}
+.why-b{padding:6px 0 2px;line-height:1.5} .sheet .why-b{max-height:34vh;overflow:auto} .sheet-in .why-b b{display:inline;font:inherit;font-weight:700;color:inherit} .sheet-in .why-b b::before{content:none} .why-h{margin:0;font-size:14px;color:var(--muted)}
 ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.between{justify-content:space-between}
@@ -150,6 +152,7 @@ ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 @keyframes fbin{0%{opacity:.4;transform:translateY(2px)}100%{opacity:1;transform:none}}
 
 /* ================= Parcours ================= */
+.lvl-part{margin:22px 0 0;font-family:var(--display);font-weight:700;font-size:17px}
 .lvl-head{margin-top:12px;display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
 .meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
@@ -417,60 +420,6 @@ button.todo:hover,.pickc:hover{border-color:var(--ink)}
 .todo.main .logo.wmark .ldot{fill:var(--bg)}
 .todo.main .t,.todo.main .ico{position:relative}
 [data-theme="dark"] .todo.main .go{color:#131211}
-.village{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 10px 12px;margin:10px 0 6px;color:var(--ink)}
-.village svg{display:block;width:100%;height:auto;overflow:visible}
-.village .vdeco{opacity:.55}.village .vsun{stroke:#D9932B;fill:none;stroke-width:1.5;stroke-linecap:round}
-.village .vnight{fill:#1F2A44;opacity:.07}.village .vstar circle{fill:currentColor;opacity:.45}.village .vmoon{fill:none;stroke:currentColor;stroke-width:1.4;opacity:.8}
-.village .vwin{fill:none;stroke:currentColor;stroke-width:1.1}.village .vwin.lit{fill:#E8B23A;stroke:#B9831A}
-.village .vflag .r{fill:#C8102E}.village .vflag .b{fill:#2B4A9B}.village .vflag .w{fill:var(--card);stroke:currentColor;stroke-width:.6}
-.village .vhint{margin:8px 2px 0}.village .vfill{fill:var(--card)}.village .vbag{fill:var(--accent)}.village .vh{cursor:pointer}.village .vh:hover g,.village .vh:focus-visible g{color:var(--accent)}
-.village .vh:focus{outline:none}.village .vh:focus-visible{outline:2px solid var(--accent)}
-.village .vbar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 2px 8px}
-.village .vbar>div:first-child{display:flex;flex-direction:column;gap:1px}.village .vpct{font-family:Outfit,Inter,sans-serif;font-size:26px;line-height:1.05}
-.village .vchips{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end}.village .vchips span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.village .vchips .ik{width:15px;height:15px}
-/* village animé : nuages, oiseaux, soleil, fumée du volcan, arbres au vent, maisons qui sortent de terre, Lucas/Ayu qui marche */
-.village .vcloud path{fill:var(--card);stroke:currentColor;stroke-width:1.1;opacity:.5}
-.village .vbirds path{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;opacity:.55}
-.village .vsmoke circle{opacity:0;transform-box:fill-box;transform-origin:50% 50%;fill:var(--card);vector-effect:non-scaling-stroke;stroke-width:1}
-.village .vsway{transform-box:fill-box;transform-origin:50% 100%}
-.village .vpop,.village .vbob,.village .vwalk{transform-box:fill-box;transform-origin:50% 100%}
-.village .vrays{transform-box:fill-box;transform-origin:50% 50%}
-.village .vbirds{transform:translate(-40px,40px)}
-@media (prefers-reduced-motion:no-preference){
- .village .vcloud{animation:vdrift 60s linear infinite}
- .village .vcloud.c2{animation-duration:85s;animation-delay:-40s}
- .village .vcloud.c3{animation-duration:110s;animation-delay:-70s}
- .village .vbirds{animation:vfly 26s linear infinite;animation-delay:-6s}
- .village .vbirds path{animation:vflap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
- .village .vrays{animation:vspin 40s linear infinite}
- .village .vsun circle{animation:vglow 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
- .village .vsway{animation:vsway 4.5s ease-in-out infinite alternate}
- .village .vsway:nth-of-type(2n){animation-duration:5.5s;animation-delay:-2s}
- .village .vsmoke circle{animation:vsmoke 6s ease-out infinite}
- .village .vsmoke circle:nth-child(2){animation-delay:-2s}.village .vsmoke circle:nth-child(3){animation-delay:-4s}
- .village .vstar circle{animation:vtwinkle 3s ease-in-out infinite alternate}
- .village .vwin.lit{animation:vflick 2.6s ease-in-out infinite alternate}
- .village .vflag .r,.village .vflag .w,.village .vflag .b{animation:vwave 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
- .village .vbob{animation:vbob 2.4s ease-in-out infinite}
- .village.intro .vpop{animation:vpop .7s cubic-bezier(.3,1.5,.5,1) both}
- .village.intro .vwalk{animation:vwalk 1.8s ease-out both}
- .village.intro .meter i{animation:vgrow 1.2s .3s ease-out both;transform-origin:0 50%}
-}
-@keyframes vdrift{from{transform:translateX(-120px)}to{transform:translateX(420px)}}
-@keyframes vfly{from{transform:translate(-40px,40px)}50%{transform:translate(180px,22px)}to{transform:translate(420px,34px)}}
-@keyframes vflap{from{transform:scaleY(1)}to{transform:scaleY(-.4)}}
-@keyframes vspin{to{transform:rotate(360deg)}}
-@keyframes vglow{from{transform:scale(1)}to{transform:scale(1.12)}}
-@keyframes vsway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
-@keyframes vsmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.5}100%{opacity:0;transform:translate(14px,-30px) scale(2.4)}}
-@keyframes vtwinkle{from{opacity:.15}to{opacity:.8}}
-@keyframes vflick{from{opacity:1}to{opacity:.65}}
-@keyframes vwave{from{transform:skewY(-6deg)}to{transform:skewY(6deg)}}
-@keyframes vbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
-@keyframes vpop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes vwalk{from{transform:translateX(-60px);opacity:0}30%{opacity:1}to{transform:translateX(0)}}
-@keyframes vgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .wotd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
 .wotd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
 .wrow{display:flex;align-items:center;gap:12px}
@@ -954,7 +903,6 @@ img.avatar.ph{object-fit:cover;padding:0}
 :root[data-theme="dark"] .logo .kn{stroke:#9A9389}:root[data-theme="dark"] .ki-sky{fill:#3B2220}:root[data-theme="dark"] .ki-mnt{fill:#C4443E}:root[data-theme="dark"] .ki-frm{stroke:#C4443E}:root[data-theme="dark"] .ki-lin{stroke:#3B2220}:root[data-theme="dark"] .kf-sky{fill:#1B2440}:root[data-theme="dark"] .kf-city{fill:#4A6BC4}:root[data-theme="dark"] .kf-frm{stroke:#4A6BC4}
 .brandhero .logo{animation:archin .7s var(--spring) both}@keyframes archin{from{opacity:0;transform:translateY(8px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.brandhero .logo{animation:none}}
-.village svg{max-height:380px}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gbtn .gg{width:18px;height:18px;flex:none}
 .fl{width:30px;height:20px;border-radius:4px;flex:none;display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px var(--line)}.fl.sm{width:18px;height:12px;border-radius:2px;margin-right:6px}
 .cflag .fl{width:22px;height:15px}
@@ -1170,7 +1118,6 @@ img.avatar.ph{object-fit:cover;padding:0}
 [data-dev=pc] body.has-tabs .app{max-width:1120px;padding:28px 40px 56px}
 [data-dev=pc] body.has-tabs .app>.subnav:not(.sub2){display:none}
 [data-dev=pc] body.has-tabs .app>.subnav.keep{display:flex}
-.mevil .village{margin:0}
 [data-dev=pc] .app.read{max-width:820px!important}
 [data-dev=pc] .in-lesson .app{max-width:720px}
 [data-dev=pc] p,[data-dev=pc] .wotd p{max-width:75ch}
@@ -1204,17 +1151,12 @@ img.avatar.ph{object-fit:cover;padding:0}
 [data-dev=pc] .hcont .hgo{align-self:flex-start;min-height:46px;font-size:15.5px;padding:0 24px}
 .hkey{font-size:13px;color:color-mix(in srgb,var(--bg) 60%,transparent)}
 [data-theme="dark"] .hcont .hgo{color:#131211}
-.hvil .village{background:none;border:0;padding:0;margin:4px 0 0;color:color-mix(in srgb,var(--bg) 80%,transparent)}
-.hvil .village .vbar,.hvil .village .meter,.hvil .village .vhint{display:none}
-.hvil .village svg{max-height:110px}
 .hmain .todo{min-height:64px}
 .hmain .todo .ico .ik{width:22px;height:22px}
 .hprof{display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:10px 2px;min-height:48px;font-size:15px;color:var(--ink);text-align:left}
 .hprof .go{color:var(--muted);font-size:20px}
-.hside .village{margin:0}
 .hgoal{display:flex;flex-direction:row;gap:14px;align-items:center}
 .hgoal .ring>div{width:46px;height:46px;font-size:14px}
-.hside .vbar{flex-wrap:wrap;row-gap:8px}
 .hgoal .ring{width:56px;height:56px;flex:none}
 .hgoal>div:last-child{display:flex;flex-direction:column}
 .hside-prof{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -1247,7 +1189,6 @@ img.avatar.ph{object-fit:cover;padding:0}
 .spfiche{border-color:var(--ink);animation:rise .3s var(--ease) both}
 .spfiche h3{font:600 20px var(--display);margin:0}
 /* Profil : le kampung */
-.mevil .village{margin:0}
 /* À goûter : grandes vignettes d'entrée */
 .cathome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 [data-dev=tab] .cathome{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1684,7 +1625,7 @@ a.btn{text-decoration:none}
 .chstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}
 .chstats div{display:flex;flex-direction:column;align-items:center}.chstats b{font:600 19px var(--display);color:#fff}.chstats span{font-size:11.5px;color:rgba(255,255,255,.78)}
 .cefr{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-.cf{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center}.cf b{font-size:14px}.cf .meter{margin:0}
+.cf{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center}.cf b{font-size:14px}.cf .meter{margin:0}
 .cf.cur b{color:var(--accent)}.cf.off{opacity:.55}
 .cando{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .cando li{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}.cando .ik{width:16px;height:16px;color:var(--green,#2F8F6B);flex:none;margin-top:2px}
@@ -1739,6 +1680,7 @@ a.btn{text-decoration:none}
 <link rel="stylesheet" href="engine/seance.css">
 <link rel="stylesheet" href="engine/reviser.css">
 <link rel="stylesheet" href="engine/memo.css">
+<link rel="stylesheet" href="engine/carnet.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kbtri" x1="0" x2="1" y1="0" y2="0"><stop offset=".333" stop-color="#2B4A9B"/><stop offset=".333" stop-color="#FFFFFF"/><stop offset=".667" stop-color="#FFFFFF"/><stop offset=".667" stop-color="#C8323C"/></linearGradient></defs></svg>
@@ -1754,7 +1696,11 @@ a.btn{text-decoration:none}
 <script src="engine/exercices.js"></script>
 <script src="engine/parcours.js"></script>
 <script src="engine/pedagogie.js"></script>
+<script src="engine/explications.js"></script>
+<script src="engine/trait.js"></script>
 <script src="engine/aventure.js"></script>
+<script src="engine/prologue.js"></script>
+<script src="engine/carnet.js"></script>
 <script src="engine/reviser.js"></script>
 <script src="engine/memo.js"></script>
 <script src="courses/id/memo.js"></script>
@@ -1764,15 +1710,21 @@ a.btn{text-decoration:none}
 <script src="aventures/fr/ch1.js"></script>
 <script src="aventures/id/ch2.js"></script>
 <script src="aventures/fr/ch2.js"></script>
+<script src="aventures/id/ch3.js"></script>
+<script src="aventures/fr/ch3.js"></script>
+<script src="aventures/fr/ch4.js"></script>
 <script src="aventures/id/seq.js"></script>
 <script src="aventures/fr/seq.js"></script>
 <script src="aventures/id/route.js"></script>
 <script src="aventures/fr/route.js"></script>
+<script src="aventures/id/carnet.js"></script>
+<script src="aventures/fr/carnet.js"></script>
 <script src="courses/fr/local-id-u201.js"></script>
 <script src="courses/fr/local-id-u202.js"></script>
 <script src="courses/fr/local-id-u203.js"></script>
 <script src="courses/fr/local-id-u204.js"></script>
 <script src="courses/fr/local-id-u205.js"></script>
+<script src="courses/fr/local-id-u206.js"></script>
 <script src="courses/fr/local-fr-u201.js"></script>
 <script src="courses/fr/local-fr-u202.js"></script>
 <script src="courses/fr/local-fr-u203.js"></script>
@@ -1782,7 +1734,6 @@ a.btn{text-decoration:none}
 <script src="courses/fr/local-fr-u207.js"></script>
 <script src="courses/fr/local-fr-u208.js"></script>
 <script src="courses/fr/local-fr-u209.js"></script>
-<script src="courses/fr/local-fr-u210.js"></script>
 <script src="courses/fr/local-fr-u210.js"></script>
 <script src="app.js"></script>
 </body>

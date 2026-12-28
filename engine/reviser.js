@@ -19,7 +19,7 @@ g.revMerge = function (m, o) {
 
 const KBREV = g.KBREV = { DOSE, NEWMAX };
 KBREV.make = function (K) {
-const { esc, $, pTxt, ik, vig, speak, hush, gain, rec, fx, burst, render, save, day, dkey, addDays, INTERVALS, srsWord, srsLive, mistValid, qResolve, wordMatch, voice, hf, dnum, perm, shuffle, topbar, kbxT, nextItem, itemTitle } = K;
+const { esc, $, pTxt, ik, vig, speak, hush, gain, rec, fx, burst, render, save, day, dkey, addDays, INTERVALS, srsWord, srsLive, mistValid, qResolve, wordMatch, voice, hf, dnum, perm, shuffle, topbar, kbxT, nextItem, itemTitle, whyTxt, whyRule } = K;
 const X = pTxt;
 
 /* ---------- textes et dessins des six aspects ---------- */
@@ -42,7 +42,7 @@ const ill = (k, c) => '<svg class="rv-ill ' + (c || "") + '" viewBox="0 0 96 60"
 const lang = () => ' lang="' + esc(K.C.lang) + '"';
 
 /* ---------- réserve de cartes : seulement les leçons terminées ---------- */
-function done() { return K.C.lessonIds.filter(id => { const s = K.P.L[id], L = K.LESSONS[id]; return s && s.done && L && !L.stub; }); }
+function done() { return K.C.lessonIds.filter(id => { const s = K.P.L[id], L = K.LESSONS[id]; return s && (s.done || s.scene) && L && !L.stub; }); }
 function gramLessons() { const S = new Set(); ((g.POINTS || {})[K.C.code] || []).forEach(p => { if (p.cat === "gram" || p.cat === "conj") p.by.forEach(x => S.add(x)); }); return S; }
 function lines(L) { /* [texte, traduction, réplique de qui] */
   if (L.story) return (L.story.lines || []).map(l => [hf(l[1]), hf(l[2]), l[0]]);
@@ -164,10 +164,10 @@ function prep() {
     c.type = b <= 1 ? "rec" : b <= 3 ? (Math.random() < .5 ? "rec" : "prod") : ["type", "type", "ear", "prod"][Math.floor(Math.random() * 4)]; if (c.type === "ear" && !voice()) c.type = "prod";
     if (x.f) c.type = "meet";
     const f = c.type === "prod" ? 1 : 2, o = [w[f]]; /* fausses réponses : d'abord des mots déjà rencontrés, jamais un synonyme (même traduction) */
-    const cand = shuffle(K.C.allWords.slice()).filter(y => y.k !== x.k && y.w[1] !== w[1] && y.w[2] !== w[2]), met = y => { const st = K.P.L[y.k.split("#")[0]]; return st && st.done; };
+    const cand = shuffle(K.C.allWords.slice()).filter(y => y.k !== x.k && y.w[1] !== w[1] && y.w[2] !== w[2]), met = y => { const st = K.P.L[y.k.split("#")[0]]; return st && (st.done || st.scene); };
     cand.filter(met).concat(cand.filter(y => !met(y))).some(y => { if (y.w[f] && !o.includes(y.w[f])) o.push(y.w[f]); return o.length >= 4; });
     const s = shuffle(o); c.q = ["", s, s.indexOf(w[f]), ""];
-  } else if (x.s === "mist" || x.s === "gram") { const r = qResolve(x.k); c.q = r.q; c.lesson = r.lesson; c.audio = r.audio; c.hf = 1;
+  } else if (x.s === "mist" || x.s === "gram") { const r = qResolve(x.k); c.q = r.q; c.lesson = r.lesson; c.audio = r.audio; c.hf = 1; if (p[0] === "L") { c.sec = p[2]; c.i = +p[3]; }
     /* consigne de l'exercice d'origine (« Choisis l'article. »…) */
     const m = /^L\|([^|]+)\|x(\d)\|/.exec(x.k), S = m && K.LESSONS[m[1]] && K.LESSONS[m[1]].steps, e = S && S[+m[2]] && S[+m[2]].ex; if (e) c.ask = [e[0], e[1]].filter(z => typeof z === "string" && z).map((z, i, a) => i < a.length - 1 && !/[.?!:…]\s*$/.test(z) ? z + "." : z).join(" "); }
   else if (x.s === "read") { c.q = L.comp[+p[2]]; c.dlg = lines(L); c.hf = 1; }
@@ -235,9 +235,10 @@ function body(c) {
 }
 function feedback(c) {
   if (c.ans == null) return "";
-  const w = c.w, right = w ? w[1] + " = " + w[2] : hf(c.q[1][c.q[2]]), why = c.hf ? hf(c.q[3] || "").replace(/^→\s*/, "") : "";
-  const L = K.LESSONS[c.lesson];
+  const w = c.w, right = w ? w[1] + " = " + w[2] : hf(c.q[1][c.q[2]]), L = K.LESSONS[c.lesson],
+    why = c.hf ? (c.sec ? whyTxt(c.q, c.sec, c.i, L) : hf(c.q[3] || "")).replace(/^→\s*/, "") : "";
   return '<div class="fb ' + (c.good ? "ok" : "rv-soft") + ' pop"><b>' + esc(c.good ? X("Oui !", "Yes!", "Betul!") : X("Pas encore. Ça reviendra demain.", "Not yet. It will come back tomorrow.", "Belum. Ini akan kembali besok.")) + '</b> ' + ((!c.good || w || c.q[4]) ? esc(right) + (why && why !== right ? ". " : "") : "") + (why && why !== right ? esc(why) : "") + (w && c.near ? " " + esc(X("Attention à l'orthographe.", "Mind the spelling.", "Perhatikan ejaannya.")) : "") + '</div>' +
+    (c.sec && L ? whyRule(c.q, c.sec, c.i, L, true) : "") +
     (!c.good && !w && L ? '<button class="linkbtn small" data-act="open" data-id="' + esc(c.lesson) + '">' + esc(X("Revoir la leçon ", "Go back to lesson ", "Buka lagi pelajaran ") + (dnum(L) || "")) + '</button>' : "");
 }
 function session() {

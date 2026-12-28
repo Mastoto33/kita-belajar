@@ -120,8 +120,44 @@ async function scenario(course, id) {
   await page.close();
 }
 
-await scenario('id', 'J2');
-await scenario('fr', 'FA7');
+// Toutes les leçons lues en séances : chaque écran s'affiche, sans débordement, texte manquant ni erreur.
+async function scan(course, lang, units) {
+  const name = 'tous les écrans · cours ' + course + ', interface ' + lang + ', unités ' + units.join(', '), errs = [], steps = [];
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.route(u => !u.href.startsWith(BASE), r => r.abort());
+  page.on('pageerror', e => errs.push(e.message));
+  try {
+    await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+    await page.click('[data-act=uilang] >> nth=' + ['fr', 'en', 'id'].indexOf(lang)); await page.waitForTimeout(200);
+    await page.click('[data-act=guest]'); await page.waitForTimeout(200);
+    await page.fill('#wname', 'Test'); await page.click(`[data-act=wcourse][data-c=${course}]`); await page.waitForTimeout(200);
+    await page.click('[data-act=wgo]'); await page.waitForTimeout(700);
+    const ids = await page.evaluate(us => Object.values(LESSONS).filter(l => us.includes(l.unit) && (l.kind === 'jalan' || l.kind === 'gram')).map(l => l.id), units);
+    let n = 0; const bad = [];
+    for (const id of ids) {
+      await page.evaluate(id => { location.hash = '#l/' + id; }, id);
+      await page.waitForFunction(id => KB.ROUTE.id === id && document.querySelector('.sx') && !LESSONS[id].stub, id, { timeout: 5000 });
+      const r = await page.evaluate(id => { const out = [], seen = [{}, {}, {}], st = KB.P.L[id]; let k = 0;
+        for (; k < 120; k++) { st.sx = { p: k, re: 0, note: -1, fl: [] }; KB.render(); if (KB.P.L[id].sx.p !== k) break;
+          const el = document.querySelector('.sx'), t = el.innerText, z = seen[+el.dataset.s];
+          if (el.querySelector('.sx-dlg')) z.dlg = 1; if (el.querySelector('.sx-q')) z.q = 1; z.n = (z.n || 0) + 1;
+          if (document.documentElement.scrollWidth > innerWidth + 2) out.push(id + ' écran ' + k + ' déborde (' + [...el.querySelectorAll('*')].filter(n => n.getBoundingClientRect().right > innerWidth + 2).slice(0, 4).map(n => n.tagName + '.' + n.className + ':' + n.textContent.slice(0, 40)).join(' > ') + ')'); if (/undefined|\[object|NaN|\{N\}/.test(t)) out.push(id + ' écran ' + k + ' texte manquant'); }
+        if (!seen[0].dlg || !(seen[1].n > 1) || !seen[2].q) out.push(id + ' : une séance est incomplète');
+        return { n: k, out }; }, id);
+      n += r.n; bad.push(...r.out);
+    }
+    steps.push((bad.length ? '✗ ' : '✓ ') + ids.length + ' leçons, ' + n + ' écrans affichés' + (bad.length ? ' : ' + bad.slice(0, 12).join(' ; ') : ''));
+    if (errs.length) steps.push('✗ erreurs JS : ' + errs.slice(0, 3).join(' | '));
+    results.push({ name, ok: !bad.length && !errs.length && ids.length > 0, steps, err: bad.length + ' anomalie(s)' });
+  } catch (e) { results.push({ name, ok: false, steps, err: e.message + ' ' + errs.join(' | ') }); }
+  await page.close();
+}
+
+const ONLY = process.env.ONLY || ''; // ONLY=ecrans : seulement l'affichage de toutes les leçons
+let jobs = [() => scenario('id', 'J2'), () => scenario('fr', 'FA7'), () => scenario('id', 'J15'), () => scenario('fr', 'F36'),
+  () => scan('id', 'fr', [101, 102, 103]), () => scan('id', 'en', [101, 102, 103]), () => scan('fr', 'fr', [201, 202, 203, 204, 205]), () => scan('fr', 'fr', [206, 207, 208, 209, 210]), () => scan('fr', 'id', [201, 206])];
+if (ONLY === 'ecrans') jobs = jobs.slice(4);
+await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close(); server.close();
 let ok = true;
 for (const r of results) { console.log((r.ok ? '✅ ' : '❌ ') + r.name); r.steps.forEach(s => console.log('   ' + s)); if (!r.ok) { ok = false; console.log('   → ' + r.err); } }
