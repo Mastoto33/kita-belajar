@@ -28,6 +28,12 @@ Une leçon est **validée à 80 %** au bilan. En dessous, l'élève peut la refa
 Types de leçon : `g` grammaire, `v` vocabulaire, `m` mission (mise en situation), `r` révision.
 Chaque unité compte des leçons `g` et `v`, et se termine par une mission ou une révision.
 
+### Lecture en trois séances
+
+Découvrir (situation, dialogue, l'essentiel de la règle, compréhension), Comprendre (mots, règles, exemples, pièges),
+Retenir (exercices, production, bilan). Unités concernées : `SX_PILOT` dans `app.js` (indonésien 101 à 103, français 201 à 210).
+`node tools/seance.mjs` affiche tous les écrans de ces leçons ; `ONLY=ecrans` pour ce seul contrôle.
+
 ## 3. Champs d'une leçon
 
 | Champ | Rôle |

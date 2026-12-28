@@ -66,6 +66,21 @@ Nœuds de `talk` : `{who,s,tr}` (réplique d'un personnage), `{me}` (le héros d
 expliqué, `2` juste mais avec un autre ton ; `re` = réaction, `set` = drapeau), `{type, a, why, re}`
 (phrase à écrire). Tout nœud accepte `if:"drapeau"` ou `if:"!drapeau"`.
 
+### Conséquences, réponses libres et « sans aide »
+
+- Une option fausse peut porter `re: { who?, s, tr }` : le personnage réagit à ce qu'il a compris (« Tanpa aku? »), puis
+  l'explication s'affiche. On recommence sans pénalité.
+- `hide: 1` sur une réplique : la traduction n'apparaît qu'à la demande. `check` accepte `say: { who, s, tr }` (question sur une réplique) et `pre: 1` (posée avant la règle).
+- Réponse libre : `{ free, by, need: [{ l, re, n, hint, say }], bad: [{ re, why, say }], soft: [{ re, no, raw, why }], model, tr, re }`.
+  `need` = ce que le message doit contenir (expressions régulières sur le texte sans accents ni ponctuation), `bad` = erreurs prévues avec
+  leur réaction, `soft` = détail signalé sans pénalité. 1re erreur : ce qui manque ; 2e : indice et modèle. Le texte tapé n'est jamais enregistré.
+- Temps marqués `solo: 1` : joués seulement par « Refaire sans aide » (journal du Carnet), dans une situation différente. Sans temps `solo`,
+  la scène reprend son introduction et son dialogue. Réussite notée dans `P.adv.solo[scène]` et `P.L[leçon].solo`.
+- `from: "FA24"` sur une scène : conseillée après cette leçon, jamais bloquée.
+- `keep: [{ s, tr, c }]` sur `end` : phrases gardées dans le journal, avec leur contexte.
+
+Trois réussites distinctes : scène jouée (`P.L[id].scene`), leçon validée par son bilan (`done`), réutilisée sans aide (`solo`).
+
 ## Ajouter un chapitre
 
 1. Créer `aventures/<langue>/chN.js` (données seules) et l'ajouter dans `index.html` (après le chapitre
@@ -101,4 +116,4 @@ expliqué, `2` juste mais avec un autre ton ; `re` = réaction, `set` = drapeau)
 - La carte suit le Programme (même ordre des villes que les leçons), pour que l'histoire et les cours avancent ensemble.
 - Lucas (indonésien) : Jakarta (arrivée, kos de Bu Sari, sa fille Ayu) → Bandung (famille de Dewi) → Yogyakarta → Bromo et Ijen → Surabaya → Bali. Accueilli au départ, il finit par guider (agence Teman Jalan en B1).
 - Ayu (français) : Paris (arrivée, colocation avec Léa) → Normandie → Lyon (stage à l'agence) → Alpes → Marseille → Provence → Bordeaux (entretien, DELF A2).
-- Seuls les chapitres 1 et 2 de chaque langue sont écrits.
+- Écrits : indonésien, chapitres 1 à 3 (Jakarta) ; français, chapitres 1 à 4 (Paris, puis Rouen raconté au retour). Les autres villes n'ont que leurs leçons.

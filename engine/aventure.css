@@ -384,6 +384,7 @@
 .adv-need .ik{width:15px;height:15px}
 .adv-need .d{color:var(--ink)}
 .adv-free .btn.primary{min-height:52px}
+.adv-free{scroll-margin-bottom:110px}
 .adv-b.try{opacity:.65}
 .adv-b.huh .adv-av{animation:advhuh .5s ease 1}
 @keyframes advhuh{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}

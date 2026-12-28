@@ -750,7 +750,7 @@ function handle(e) {
     case "av-replay": { const sc = sceneById(el.dataset.id); if (sc) { const x = ST(sc); x.b = 0; x.n = 0; x.q = {}; x.vr = 0; x.ms = {}; x.solo = 0; x.rv = {}; go({ v: "adv", id: sc.id }); } return; }
     case "av-solo": { const sc = sceneById(el.dataset.id); if (sc && isDone(sc)) { const x = ST(sc); Object.assign(x, { b: 0, n: 0, q: {}, ms: {}, vr: 0, solo: 1, sd: 0, aid: 0 }); if (!beatOn(sc, sc.beats[0], x)) x.b = step(sc, x, 1); hush(); go({ v: "adv", id: sc.id }); if (s === sc) g.advPlay(); } return; }
     case "av-rev": if (s) { const x = ST(s); (x.rv = x.rv || {})[el.dataset.k] = 1; } break;
-    case "av-fsend": { if (!s) return; const inp = document.querySelector(".advfree"); freeSend(s, +el.dataset.j, +el.dataset.n, inp ? inp.value : ""); save(); g.advPlay(); const f = document.querySelector(".advfree"); if (f) try { f.focus({ preventScroll: true }); } catch (er) { } return; }
+    case "av-fsend": { if (!s) return; const inp = document.querySelector(".advfree"); freeSend(s, +el.dataset.j, +el.dataset.n, inp ? inp.value : ""); save(); g.advPlay(); const f = document.querySelector(".advfree"); if (f) try { f.focus({ preventScroll: true }); const z = f.closest(".adv-free"); if (z) z.scrollIntoView({ block: "end" }); } catch (er) { } return; }
     case "av-fmod": if (s) ST(s).q[el.dataset.j + "." + el.dataset.n].mod = 1; break;
     case "av-faid": if (s) { const st = ST(s).q[el.dataset.j + "." + el.dataset.n]; st.ok = true; st.aid = 1; } break;
     case "av-say": hush(); speak(el.dataset.t, el.dataset.w); return;
