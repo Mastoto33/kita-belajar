@@ -108,8 +108,8 @@ Trois réussites distinctes : scène jouée (`P.L[id].scene`), leçon validée p
 ## Phrase-clé, dictionnaire, carte
 
 - `key: { s, tr }` sur une scène : la phrase que la scène fait acquérir, affichée sur l'accueil et à l'ouverture.
-- `P.adv.dict[mot] = { tr, sq, sc, t }` : mots collectés, rangés par lieu (route `#dico`).
-- `KBADV.route({ course, stops: [{ k, n, lon, lat, prov, ch: [ids de chapitres], t }] })` dans `aventures/<code>/route.js` : villes de l'histoire sur la carte du Carnet (visitée, en cours, à débloquer, bientôt). Ce sont des étapes fictives, distinctes des lieux réellement visités.
+- `P.adv.dict[mot] = { tr, sq, sc, t }` : mots collectés, rangés par lieu (`#me/phrases/mots`, ancienne route `#dico`).
+- `KBADV.route({ course, stops: [{ k, n, lon, lat, prov, ch: [ids de chapitres], t }] })` dans `aventures/<code>/route.js` : villes de l'histoire sur la carte de Mon trajet (visitée, en cours, à débloquer, bientôt). Ce sont des étapes fictives, distinctes des lieux réellement visités.
 
 ## Fil de l'histoire
 

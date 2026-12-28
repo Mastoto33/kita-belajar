@@ -1,7 +1,7 @@
 # Kita Belajar — guide de reprise (Claude, ChatGPT et autres contributeurs)
 
 ## Objectif
-Apprentissage du français et du bahasa Indonesia, avec théorie structurée, pratique, immersion culturelle et progression ludique. Préserver le récit de Lucas/Ayu, l'identité visuelle, les cartes, le carnet, les révisions espacées et le village. Ne pas remplacer le moteur ni les contenus existants dans une refonte globale.
+Apprentissage du français et du bahasa Indonesia, avec théorie structurée, pratique, immersion culturelle et progression ludique. Préserver le récit de Lucas/Ayu, l'identité visuelle, les cartes, le carnet, les révisions espacées. Ne pas remplacer le moteur ni les contenus existants dans une refonte globale.
 
 ## Collaboration sûre
 - Relire les derniers commits et PR avant tout travail. Une branche distincte par chantier, aucune écriture directe sur main ; PR brouillon, tests puis validation explicite du propriétaire avant fusion.

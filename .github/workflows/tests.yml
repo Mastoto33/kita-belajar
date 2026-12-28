@@ -31,6 +31,8 @@ jobs:
         run: node tools/smoke.mjs shots
       - name: Aventure (chapitre 1 joué en entier, deux langues, nouveau et ancien profil)
         run: node tools/aventure.mjs shots
+      - name: Premier échange, fil de l'aventure et Carnet (deux langues, téléphone et PC)
+        run: node tools/carnet.mjs shots
       - name: Leçon en séances (pilote, une leçon jouée en entier par langue)
         run: node tools/seance.mjs shots
       - name: Réviser (dose du jour, six aspects, deux langues)
