@@ -177,8 +177,8 @@ window.KB_FR_FR=Object.assign(window.KB_FR_FR||{},{
     [["culture", 1], "To rent a flat in France, you usually need a file (le dossier) with payslips and a guarantor. Many students and young workers use Visale, a free guarantee from Action Logement. Furnished studios are popular with newcomers.", "Pour louer un appartement en France, il faut en général un dossier avec des fiches de paie et un garant. Beaucoup d'étudiants et de jeunes actifs utilisent Visale, une garantie gratuite d'Action Logement. Les studios meublés plaisent aux nouveaux arrivants."]
   ],
   "F42": [
-    [["en"], "Unit 6 review: telling about your first week", "Révision de l'unité 6 : raconter sa première semaine"],
-    [["goal"], "I can tell an old friend about my first week in a new city. And I check the whole unit.", "Je peux raconter à un vieil ami ma première semaine dans une nouvelle ville. Et je fais le point sur toute l'unité."],
+    [["en"], "Unit 6 review: telling about your first weeks", "Révision de l'unité 6 : raconter ses premières semaines"],
+    [["goal"], "I can tell an old friend about my first weeks in a new city. And I check the whole unit.", "Je peux raconter à un vieil ami mes premières semaines dans une nouvelle ville. Et je fais le point sur toute l'unité."],
     [["cando", 0], "Tell about my week with avoir, être and reflexive verbs", "Raconter ma semaine avec avoir, être et les verbes pronominaux"],
     [["cando", 1], "Use le, la, les, lui, leur and negatives", "Employer le, la, les, lui, leur et les négations"],
     [["cando", 2], "Compare two cities", "Comparer deux villes"],

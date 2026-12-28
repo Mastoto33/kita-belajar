@@ -29,10 +29,10 @@ G({num:25,unit:205,type:"g",title:"Le passé composé avec avoir",en:"Passé com
   ["Léa","Et qu'est-ce que vous avez visité ?","And what did you visit?"],
   ["@","On a visité la cathédrale, et on a vu le Gros-Horloge.","We visited the cathedral, and we saw the Gros-Horloge."],
   ["Léa","Vous avez mangé où ?","Where did you eat?"],
-  ["@","Dans une crêperie. J'ai bu du cidre, mais Hugo n'a pas aimé.","In a crêperie. I drank cider, but Hugo didn't like it."],
+  ["@","Dans une crêperie. Hugo a bu du cidre, mais il n'a pas aimé. Moi, j'ai bu du jus de pomme.","In a crêperie. Hugo drank cider, but he didn't like it. I drank apple juice."],
   ["Léa","Et il a plu ?","And did it rain?"],
   ["@","Non, il a fait beau ! J'ai pris mon parapluie pour rien.","No, the weather was nice! I took my umbrella for nothing."]]},
- comp:["Ils ont pris le train de…|10 h 30|9 h|10 h 15","À la crêperie, le personnage a bu…|du cidre|du café|de l'eau","À Rouen, dimanche…|il a fait beau|il a plu|il a neigé"],
+ comp:["Ils ont pris le train de…|10 h 30|9 h|10 h 15","À la crêperie, le personnage a bu…|du jus de pomme|du cidre|de l'eau","À Rouen, dimanche…|il a fait beau|il a plu|il a neigé"],
  bilan:["Nous ___ mangé.|avons|sommes","Ils ___ fini.|ont|sont","Participe de « faire » :|fait|faisé","Participe de « prendre » :|pris|prendu","Participe de « voir » :|vu|voyé","Participe de « boire » :|bu|buvé","Négatif : J'ai dormi.|Je n'ai pas dormi.|Je n'ai dormi pas.","___, j'ai visité le musée.|Hier|Demain","Tu ___ vu Léa ?|as|es","« La semaine dernière » =|last week|next week"],
  culture:["Le Gros-Horloge","In Rouen's old town, a gilded astronomical clock stands over the street on a Renaissance arch. Its mechanism, from the late 14th century, is one of the oldest in France. Rouen is also known for its half-timbered houses."]});
 
@@ -58,7 +58,7 @@ G({num:26,unit:205,type:"g",title:"Le passé composé avec être",en:"Passé com
    table:[["Affirmatif","Négatif"],["Il est sorti.","Il n'est pas sorti."],["Elle est venue.","Elle n'est pas venue."],["Nous sommes restés.","Nous ne sommes pas restés."]],
    ex:["Négation et questions","Choose.",[
     "Négatif : Il est parti.|Il n'est pas parti.|Il est ne pas parti.|Il n'est parti pas.","Négatif : Elles sont venues.|Elles ne sont pas venues.|Elles ne sont venues pas.|Elles sont pas venues ne.","Pour demander l'heure d'arrivée :|Vous êtes arrivés quand ?|Vous avez arrivé quand ?|Vous arrivés quand ?","Tu es ___ où samedi ?|allé|aller|allez"]]}],
- story:{t:"Le retour en train",sit:"Dimanche soir. Hugo et {N} rentrent de Rouen. Léa appelle.",lines:[
+ story:{t:"Le retour en train",sit:"Retour en arrière : dimanche soir. Hugo et {N} rentrent de Rouen. Léa appelle.",lines:[
   ["Léa","Allô ? Vous êtes où ? Vous êtes rentrés ?","Hello? Where are you? Are you back?"],
   ["@","Oui, nous sommes arrivés à la gare Saint-Lazare à 20 h.","Yes, we arrived at Saint-Lazare station at 8 pm."],
   ["Léa","Vous êtes partis de Rouen à quelle heure ?","What time did you leave Rouen?"],
@@ -84,25 +84,25 @@ G({num:27,unit:205,type:"g",title:"Venir de, être en train de",en:"Just done, d
     "Je ___ d'arriver.|viens|vient|venons","Ils ___ de partir.|viennent|vienent|venez","Le film vient ___ commencer.|de|à|d'","Elle vient ___ appeler.|d'|de|à","« I've just eaten » =|Je viens de manger.|Je vais manger.|Je suis en train de manger.","Nous ___ de rentrer.|venons|venez|viennent"]]},
   {t:"L'action en cours : être en train de",en:"An action in progress",
    rule:"To stress that an action is <b>happening right now</b>: <b>être</b> in the present + <b>en train de</b> + infinitive. Most of the time the simple present is enough: <b>je mange</b> = I eat / I'm eating.",
-   table:[["Français","English"],["Je suis en train de défaire ma valise.","I'm unpacking my suitcase (right now)."],["Léa est en train de dessiner.","Léa is drawing (right now)."],["Nous sommes en train de manger.","We're eating (right now)."],["Tu es en train de travailler ?","Are you working right now?"]],
+   table:[["Français","English"],["Je suis en train de défaire mon sac.","I'm unpacking my bag (right now)."],["Léa est en train de dessiner.","Léa is drawing (right now)."],["Nous sommes en train de manger.","We're eating (right now)."],["Tu es en train de travailler ?","Are you working right now?"]],
    note:["À noter","Don't use en train de for habits. Not « je suis en train de travailler le lundi », but: je travaille le lundi."],
    ex:["Être en train de","Choose.",[
     "Chut ! Le bébé ___ en train de dormir.|est|a|va","Nous sommes en train ___ manger.|de|à|d'","Ils ___ en train de jouer.|sont|ont|vont","Pour une habitude :|Je travaille le lundi.|Je suis en train de travailler le lundi.|Je viens de travailler le lundi.","« She's reading right now » =|Elle est en train de lire.|Elle vient de lire.|Elle va lire."]]},
   {t:"Juste avant, maintenant, juste après",en:"Just before, now, just after",
    rule:"Three structures with an infinitive place an action around now: <b>venir de</b> (just done), <b>être en train de</b> (in progress) and <b>aller</b> (going to do, seen in unit 3).",
-   table:[["Moment","Structure","Exemple"],["juste avant","venir de + infinitif","Je viens de rentrer."],["maintenant","être en train de + infinitif","Je suis en train de défaire ma valise."],["juste après","aller + infinitif","Je vais prendre une douche."]],
+   table:[["Moment","Structure","Exemple"],["juste avant","venir de + infinitif","Je viens de rentrer."],["maintenant","être en train de + infinitif","Je suis en train de défaire mon sac."],["juste après","aller + infinitif","Je vais prendre une douche."]],
    ex:["Avant, maintenant, après","Choose.",[
     "Le train est parti il y a une minute : il ___ partir.|vient de|va|est en train de","Dans cinq minutes, je ___ sortir.|vais|viens de|suis en train de","En ce moment, elle ___ cuisiner.|est en train de|vient de|va de","Négatif : Je vais sortir.|Je ne vais pas sortir.|Je vais sortir pas.|Je ne vais sortir pas.","Hugo ___ d'envoyer un message.|vient|va|est"]]}],
  story:{t:"Un message de Hugo",sit:"Lundi soir. {N} reçoit un message de Hugo.",lines:[
   ["Hugo","Salut ! Tu es où ? Je viens de finir mon travail.","Hi! Where are you? I've just finished work."],
-  ["@","Je suis à la maison. Je suis en train de défaire ma valise.","I'm at home. I'm unpacking my suitcase."],
+  ["@","Je suis à la maison. Je suis en train de défaire mon sac.","I'm at home. I'm unpacking my bag."],
   ["Hugo","Encore ? Mais nous sommes rentrés hier !","Still? But we got back yesterday!"],
-  ["@","Oui, mais je viens de rentrer du travail, moi aussi.","Yes, but I've just come back from work too."],
+  ["@","Oui, mais je viens de rentrer des cours !","Yes, but I've just come back from class!"],
   ["Hugo","Et Léa ?","And Léa?"],
   ["@","Elle est en train de dessiner. Elle vient de finir une affiche pour un café.","She's drawing. She's just finished a poster for a café."],
   ["Hugo","On va manger une pizza ce soir ?","Shall we go and have a pizza tonight?"],
   ["@","Bonne idée ! On arrive dans vingt minutes.","Good idea! We'll be there in twenty minutes."]]},
- comp:["Hugo vient de…|finir son travail|rentrer de Rouen|manger","Maintenant, le personnage est en train de…|défaire sa valise|dessiner|manger une pizza","Ce soir, ils vont…|manger une pizza|aller à Rouen|travailler"],
+ comp:["Hugo vient de…|finir son travail|rentrer de Rouen|manger","Maintenant, le personnage est en train de…|défaire son sac|dessiner|manger une pizza","Ce soir, ils vont…|manger une pizza|aller à Rouen|travailler"],
  bilan:["Je ___ de manger.|viens|vais","Ils ___ d'arriver.|viennent|vont","Elle vient ___ partir.|de|à","Nous ___ en train de travailler.|sommes|avons","« I've just arrived » =|Je viens d'arriver.|Je vais arriver.","Action en cours :|Je suis en train de lire.|Je viens de lire.","Futur proche :|Je vais sortir.|Je viens de sortir.","Venir, avec vous :|venez|venons","Pour une habitude :|Je cours le dimanche.|Je suis en train de courir le dimanche."],
  culture:["L'apéro","In France, friends often meet for an « apéro » before dinner, around 7 pm: a drink and a few snacks. « On se fait un apéro ? » is a very common invitation."]});
 

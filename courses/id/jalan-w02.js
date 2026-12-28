@@ -4,7 +4,7 @@
 const J=o=>{o.kind="jalan";o.id="J"+o.num;LESSONS[o.id]=o;};
 
 J({num:8,unit:102,level:"A1",title:"Kami atau kita?",emoji:"🍳",
- goal:"Premier petit déjeuner à la pension. Lucas rencontre Raka, l'autre locataire.",
+ goal:"Au petit déjeuner, Lucas croise enfin Raka, l'autre locataire de la pension. Et Raka prépare une sortie pour ce soir.",
  dialogues:[{ico:"☕",title:"Sarapan di kos",sit:"La cuisine commune, 7 h 30.",lines:[
   ["Raka","raka","Pagi, Bro! Aku Raka.","Salut, mec ! Moi, c'est Raka."],
   ["Lucas","lucas","Pagi! Aku Lucas. Kamu tinggal di sini juga?","Salut ! Moi, c'est Lucas. Tu habites ici aussi ?"],
@@ -200,7 +200,7 @@ J({num:14,unit:102,level:"A1",review:true,title:"Ulangan 2",emoji:"🔁",
  goal:"Deuxième révision : les pronoms, la possession, les grands nombres et les verbes de modalité.",
  dialogues:[{ico:"✉️",title:"Pesan untuk Chloé",sit:"Lucas écrit à sa petite sœur, en indonésien pour s'entraîner.",lines:[
   ["Lucas","lucas","Halo, Chloé! Aku tinggal di sebuah kos di Jakarta.","Salut, Chloé ! J'habite dans une pension à Jakarta."],
-  ["Lucas","lucas","Sewanya dua juta sebulan, termasuk listrik.","Le loyer est de deux millions par mois, électricité comprise."],
+  ["Lucas","lucas","Sewanya satu juta tujuh ratus lima puluh ribu sebulan, termasuk listrik.","Le loyer est d'un million sept cent cinquante mille par mois, électricité comprise."],
   ["Lucas","lucas","Pemilik kos namanya Bu Sari. Dia baik sekali.","La propriétaire s'appelle Bu Sari. Elle est très gentille."],
   ["Lucas","lucas","Anaknya tiga. Yang bungsu masih kuliah.","Elle a trois enfants. La plus jeune est encore à la fac."],
   ["Lucas","lucas","Temanku Raka bekerja sebagai programmer.","Mon ami Raka travaille comme développeur."],

@@ -43,7 +43,7 @@ G({num:1,unit:201,type:"g",title:"Saluer et se présenter",en:"Greetings & intro
   ["@","Bonjour ! Oui, je m'appelle {N}. Et toi ?","Hello! Yes, my name is {N}. And you?"],
   ["Léa","Moi, c'est Léa. Enchantée !","I'm Léa. Nice to meet you!"],
   ["@","{Enchanté|Enchantée}, Léa !","Nice to meet you, Léa!"],
-  ["M. Petit","Bonjour mesdames… Bonjour !","Hello ladies… Hello!"],
+  ["M. Petit","Bonjour, Léa ! Et bonjour… ?","Hello, Léa! And hello…?"],
   ["Léa","Bonjour, monsieur Petit ! C'est notre voisin.","Hello, Mr Petit! He's our neighbour."],
   ["@","Bonjour, monsieur. Je m'appelle {N}.","Hello, sir. My name is {N}."],
   ["M. Petit","Enchanté, {N}. Bienvenue à Paris ! Bonne soirée !","Nice to meet you, {N}. Welcome to Paris! Have a nice evening!"],
@@ -81,7 +81,7 @@ G({num:2,unit:201,type:"g",title:"Les pronoms sujets et le verbe être",en:"Subj
    note:["À noter","Être de + city: je suis de Yogyakarta, elle est de Paris."],
    ex:["Répondez","Choose the right answer.",[
     "Tu es fatigué ?|Oui, je suis fatigué.|Oui, tu es fatigué.|Oui, il est fatigué.","Vous êtes français ? (à une personne)|Non, je suis belge.|Non, vous êtes belge.|Non, ils sont belges.","Vous êtes ensemble ? (à deux personnes)|Oui, nous sommes ensemble.|Oui, vous êtes ensemble.|Oui, je suis ensemble.","Elle est d'où ?|Elle est de Bandung.|Je suis de Bandung.|Tu es de Bandung.","Ils sont étudiants ?|Oui, ils sont étudiants.|Oui, nous sommes étudiants.|Oui, il est étudiants."]]}],
- story:{t:"Au contrôle des passeports",sit:"{N} arrive à l'aéroport de Roissy-Charles-de-Gaulle.",lines:[
+ story:{t:"Au contrôle des passeports",sit:"Retour en arrière : quelques heures plus tôt, {N} arrive à l'aéroport de Roissy-Charles-de-Gaulle.",lines:[
   ["L'agent","Bonjour, {monsieur|madame}. Vous êtes touriste ?","Hello. Are you a tourist?"],
   ["@","Bonjour. Non, je suis {étudiant|étudiante}.","Hello. No, I'm a student."],
   ["L'agent","Vous êtes d'où ?","Where are you from?"],
@@ -226,7 +226,7 @@ G({num:6,unit:201,type:"m",title:"Mission : remplir une fiche à l'hôtel",en:"M
    table:[["Français","English"],["J'ai une réservation au nom de…","I have a booking under the name…"],["Pour deux nuits.","For two nights."],["Ça s'écrit comment ?","How do you spell it?"],["Vous avez une pièce d'identité ?","Do you have an ID?"],["Voici mon passeport.","Here's my passport."],["Signez ici, s'il vous plaît.","Sign here, please."]],
    ex:["Que dire ?","What do you say?",[
     "Tu arrives à l'hôtel :|Bonjour, j'ai une réservation.|Salut, j'ai faim.|Au revoir, monsieur.","On te demande ton passeport :|Voici mon passeport.|Je m'appelle passeport.|Je n'ai pas faim.","« Pour combien de nuits ? »|Pour deux nuits.|J'ai deux ans.|Deux téléphones.","« Ça s'écrit comment ? »|D, E, W, I.|Très bien, merci.|Je suis étudiante."]]}],
- story:{t:"À la réception",sit:"Avant d'avoir sa chambre en colocation, {N} passe deux nuits à l'hôtel.",lines:[
+ story:{t:"À la réception",sit:"Surprise : la chambre de {N} n'est pas encore repeinte. {Il|Elle} passe deux nuits dans un petit hôtel du quartier.",lines:[
   ["Le réceptionniste","Bonsoir, {monsieur|madame} !","Good evening!"],
   ["@","Bonsoir. J'ai une réservation au nom de {N}.","Good evening. I have a booking under the name {N}."],
   ["Le réceptionniste","Ça s'écrit comment ?","How do you spell it?"],

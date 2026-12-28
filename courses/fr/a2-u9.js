@@ -202,7 +202,7 @@ G({id:"F63",num:63,unit:209,level:"A2",type:"m",review:true,title:"Révision de 
    ex:["Révision","Choose.",[
     "Je suis rentré ___ deux jours.|il y a|depuis|dans","J'habite ici ___ neuf mois.|depuis|pendant|il y a","Ce savon ? ___ à la lavande est pour toi.|Celui|Celle|Ceux","Mes parents ___.|me manquent|me manque|je manque","Ne vous ___ pas !|inquiétez|inquiétez-vous|inquiéter","J'ai ___ de vous voir !|hâte|vite|envie à"]]}],
  story:{t:"Une lettre à Yogyakarta",sit:"Dimanche soir, dans le studio. {N} lit sa lettre à voix haute, pour s'entraîner, avant de l'envoyer à ses parents.",lines:[
-  ["@","« Chers Papa et Maman, je suis en France depuis neuf mois. Je suis {rentré|rentrée} de Provence il y a deux jours. »","« Dear Dad and Mum, I've been in France for nine months. I came back from Provence two days ago. »"],
+  ["@","« Chers Papa et Maman, je suis en France depuis neuf mois. Je suis {rentré|rentrée} de Provence il y a deux mois. »","« Dear Dad and Mum, I've been in France for nine months. I came back from Provence two months ago. »"],
   ["@","« D'abord, j'ai vu Léa à Avignon. Ensuite, nous sommes {allés|allées} au marché d'Aix. Je vous ai acheté du savon : celui à la lavande est pour toi, Maman. »","« First, I saw Léa in Avignon. Then we went to the market in Aix. I bought you some soap: the lavender one is for you, Mum. »"],
   ["@","« Pendant le voyage, Paul nous a {emmenés|emmenées} en canoë. L'eau était turquoise, comme à Raja Ampat. »","« During the trip, Paul took us canoeing. The water was turquoise, like in Raja Ampat. »"],
   ["@","« Vous me manquez beaucoup, mais j'ai envie de rester ici encore un peu. Ne vous inquiétez pas pour moi ! »","« I miss you a lot, but I want to stay here a little longer. Don't worry about me! »"],

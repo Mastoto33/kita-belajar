@@ -92,10 +92,10 @@ G({id:"F38",num:38,unit:206,level:"A2",type:"g",title:"Les verbes pronominaux au
   ["@","À une heure du matin. J'ai regardé une série en français.","At one in the morning. I watched a series in French."],
   ["Paul","Et ce matin ?","And this morning?"],
   ["@","Je me suis {réveillé|réveillée} à six heures et demie, je me suis {douché|douchée} et je me suis {dépêché|dépêchée} pour prendre le métro.","I woke up at half past six, I showered and I hurried to catch the metro."],
-  ["Paul","Tu ne t'es pas {reposé|reposée} ce week-end ?","Didn't you rest this weekend?"],
-  ["@","Non ! Samedi, je me suis {promené|promenée} dans tout Lyon. Et toi ?","No! On Saturday I walked all over Lyon. And you?"],
+  ["Paul","Tu ne t'es pas {reposé|reposée} hier après le travail ?","Didn't you rest after work yesterday?"],
+  ["@","Non ! Hier soir, je me suis {promené|promenée} dans tout Lyon. Et toi ?","No! Yesterday evening I walked all over Lyon. And you?"],
   ["Paul","Moi, je me suis levé à cinq heures, comme toujours, et je me suis promené avec mon chien au bord de la Saône. Je ne me suis pas ennuyé !","I got up at five, as always, and walked my dog along the Saône. I wasn't bored!"]]},
- comp:["Hier soir, le personnage s'est couché à…|une heure du matin|six heures et demie|cinq heures","Samedi, le personnage…|s'est promené dans Lyon|s'est reposé|s'est levé à 5 h","Paul s'est promené avec…|son chien|Léa|Mme Girard"],
+ comp:["Hier soir, le personnage s'est couché à…|une heure du matin|six heures et demie|cinq heures","Après le travail, le personnage…|s'est promené dans Lyon|s'est reposé|s'est levé à 5 h","Paul s'est promené avec…|son chien|Léa|Mme Girard"],
  culture:["Les rives de Saône","Lyon has turned the banks of the Saône into long paths for walking and cycling, with gardens and works of art along the water. At weekends, people come to walk, run or have a picnic by the river."]});
 
 G({id:"F39",num:39,unit:206,level:"A2",type:"g",title:"Les pronoms le, la, l', les",en:"Direct object pronouns: le, la, les",min:25,
@@ -194,8 +194,8 @@ G({id:"F41",num:41,unit:206,level:"A2",type:"g",title:"Comparer des quantités e
  comp:["Le studio le plus grand est à…|la Croix-Rousse|la Guillotière|Fourvière","Le studio de la Guillotière coûte…|520 €|600 €|450 €","Il faut appeler vite parce que…|les bons studios partent en un jour|le propriétaire part ce soir|le prix va augmenter"],
  culture:["Se loger à Lyon","To rent a flat in France, you usually need a file (le dossier) with payslips and a guarantor. Many students and young workers use Visale, a free guarantee from Action Logement. Furnished studios are popular with newcomers."]});
 
-G({id:"F42",num:42,unit:206,level:"A2",type:"m",review:true,title:"Révision de l'unité 6",en:"Unit 6 review: telling about your first week",min:30,
- goal:"I can tell an old friend about my first week in a new city. And I check the whole unit.",
+G({id:"F42",num:42,unit:206,level:"A2",type:"m",review:true,title:"Révision de l'unité 6",en:"Unit 6 review: telling about your first weeks",min:30,
+ goal:"I can tell an old friend about my first weeks in a new city. And I check the whole unit.",
  cando:["Tell about my week with avoir, être and reflexive verbs","Use le, la, les, lui, leur and negatives","Compare two cities"],
  words:[["signer","to sign","see-NYAY"],["le bail","lease","luh BAY"],["le devis","quote","luh duh-VEE"],["envoyer","to send","ahn-vwa-YAY"],["Quelle surprise !","What a surprise!","kel sür-PREEZ"],["du monde","people (a lot of people)","dü MOND"]],
  steps:[
@@ -205,7 +205,7 @@ G({id:"F42",num:42,unit:206,level:"A2",type:"m",review:true,title:"Révision de 
    ex:["Révision","Choose.",[
     "J'ai arrêté le café : je ne bois ___ de café.|plus|jamais|rien","Hier, je me ___ levé à 6 h.|suis|ai|me","Le studio ? Je ___ ai visité hier.|l'|lui|le","Les clients ? Je ___ envoie un devis.|leur|les|lui","Lyon a ___ restaurants que Paris ? (=)|autant de|aussi|autant que","En France, ___ mange tard.|on|nous|ils"]]}],
  story:{t:"Des nouvelles de Lyon",sit:"Dimanche. {N} appelle Antoine, son ancien voisin à Paris.",lines:[
-  ["Antoine","Allô ! Quelle surprise ! Alors, cette première semaine à Lyon ?","Hello! What a surprise! So, this first week in Lyon?"],
+  ["Antoine","Allô ! Quelle surprise ! Alors, ces deux premières semaines à Lyon ?","Hello! What a surprise! So, these first two weeks in Lyon?"],
   ["@","Super ! J'ai trouvé un studio à la Guillotière. Je l'ai visité mardi et j'ai signé le bail hier.","Great! I found a studio in la Guillotière. I visited it on Tuesday and signed the lease yesterday."],
   ["Antoine","Bravo ! Et tu connais du monde ?","Well done! And do you know people?"],
   ["@","Oui ! Ma patronne est sympa, et mon collègue Paul m'a fait visiter la ville. On mange ensemble tous les midis.","Yes! My boss is nice, and my colleague Paul showed me round the city. We have lunch together every day."],

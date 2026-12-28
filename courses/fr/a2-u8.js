@@ -149,7 +149,7 @@ G({id:"F54",num:54,unit:208,level:"A2",type:"g",title:"Où, et les verbes suivis
    table:[["Construction","Exemples"],["verbe + à","Je commence à nager. Il apprend à plonger. J'ai réussi à monter."],["verbe + de","J'essaie de nager. J'oublie de manger."],["verbe sans préposition","J'aime nager. Je veux plonger. Je sais nager."]],
    ex:["À, de ou rien ?","Choose.",[
     "J'apprends ___ nager.|à|de|—","Elle a réussi ___ monter en haut.|à|de|—","Je sais ___ nager.|—|à|de","Il commence ___ pleuvoir.|à|de|—","Nous voulons ___ visiter les calanques.|—|à|de"]]}],
- story:{t:"En bateau",sit:"Un petit bateau de touristes, entre les falaises blanches et l'eau turquoise.",lines:[
+ story:{t:"En bateau",sit:"Le mistral est tombé, le bateau peut enfin sortir. Entre les falaises blanches, l'eau est turquoise.",lines:[
   ["Le capitaine","À droite, c'est la calanque d'En-Vau, l'endroit où l'eau est la plus belle.","On the right is the En-Vau calanque, the place where the water is the most beautiful."],
   ["@","On peut y aller en voiture ?","Can you get there by car?"],
   ["Le capitaine","Non, il n'y a pas de route. On y va à pied ou en bateau. Et en été, quand il fait très sec, le massif est parfois fermé : n'oubliez pas de vérifier avant de partir.","No, there's no road. You go on foot or by boat. And in summer, when it's very dry, the hills are sometimes closed: don't forget to check before you go."],

@@ -4,8 +4,8 @@
 const J=o=>{o.kind="jalan";o.id="J"+o.num;LESSONS[o.id]=o;};
 
 J({num:22,unit:104,level:"A1",title:"Jam berapa?",emoji:"🕖",
- goal:"Dewi invite Lucas à Bandung. Ils choisissent un train sur l'appli. Attention au « setengah » !",
- dialogues:[{ico:"📲",title:"Pesan tiket",sit:"Au café, Dewi ouvre l'appli des trains.",lines:[
+ goal:"Dewi et Lucas préparent un week-end à Bandung. Ils comparent les horaires des trains. Attention au « setengah » !",
+ dialogues:[{ico:"📲",title:"Pesan tiket",sit:"Au café, Dewi regarde les horaires sur l'appli. Le billet n'est pas encore acheté.",lines:[
   ["Dewi","dewi","Kita naik kereta cepat ke Bandung, ya. Kamu bisa jam berapa?","On prend le train rapide pour Bandung. Tu peux à quelle heure ?"],
   ["Lucas","lucas","Pagi saja. Jam tujuh bisa?","Le matin plutôt. Sept heures, ça va ?"],
   ["Dewi","dewi","Ada kereta jam tujuh lewat sepuluh dan jam setengah delapan.","Il y a un train à sept heures dix et un à sept heures et demie."],
@@ -34,17 +34,17 @@ J({num:22,unit:104,level:"A1",title:"Jam berapa?",emoji:"🕖",
  cando:["Dire et demander l'heure","Ne plus tomber dans le piège de setengah","Parler d'une durée"]});
 
 J({num:23,unit:104,level:"A1",title:"Hari Sabtu, tanggal empat belas",emoji:"📅",
- goal:"Pourquoi Bandung ? La mère de Dewi fête son anniversaire. Jours, dates et mois.",
+ goal:"Le week-end à Bandung a une date : l'anniversaire de la mère de Dewi. Et le train du matin devient un train du soir. Jours, dates et mois.",
  dialogues:[{ico:"🎂",title:"Undangan",sit:"Au téléphone, le lundi soir.",lines:[
   ["Dewi","dewi","Lucas, hari Sabtu ini ibuku ulang tahun.","Lucas, ce samedi, c'est l'anniversaire de ma mère."],
   ["Lucas","lucas","Hari Sabtu tanggal berapa?","Samedi, c'est le combien ?"],
   ["Dewi","dewi","Tanggal empat belas Desember.","Le quatorze décembre."],
   ["Lucas","lucas","Umur ibumu berapa?","Ta mère a quel âge ?"],
-  ["Dewi","dewi","Lima puluh lima tahun. Kamu mau ikut ke Bandung?","Cinquante-cinq ans. Tu veux venir à Bandung ?"],
+  ["Dewi","dewi","Lima puluh lima tahun. Kamu mau ikut akhir pekan ini?","Cinquante-cinq ans. Tu veux venir ce week-end ?"],
   ["Lucas","lucas","Mau sekali! Kita berangkat hari apa?","Avec plaisir ! On part quel jour ?"],
   ["Dewi","dewi","Hari Jumat sore, pulang hari Minggu.","Vendredi après-midi, retour dimanche."],
   ["Lucas","lucas","Tapi hari Jumat aku kerja sampai jam lima.","Mais vendredi, je travaille jusqu'à cinq heures."],
-  ["Dewi","dewi","Tidak apa-apa. Kita naik kereta yang malam.","Pas de souci. On prendra le train du soir."]]}],
+  ["Dewi","dewi","Tidak apa-apa. Kita naik kereta malam saja, yang jam tujuh.","Pas de souci. On prendra plutôt le train du soir, celui de sept heures."]]}],
  notes:[
   {l:0,t:"Les jours",h:"<div class='tbl'><b>Senin</b><span>lundi</span><b>Selasa</b><span>mardi</span><b>Rabu</b><span>mercredi</span><b>Kamis</b><span>jeudi</span><b>Jumat</b><span>vendredi</span><b>Sabtu</b><span>samedi</span><b>Minggu</b><span>dimanche</span></div><p>On met souvent <b>hari</b> devant : <i>hari Senin</i>. <i>hari Sabtu ini</i> = ce samedi. <b>ulang tahun</b> = anniversaire (« retour de l'année »).</p>"},
   {l:1,t:"Tanggal berapa ?",h:"<p><b>tanggal</b> = la date. <i>Tanggal berapa?</i> = le combien ? L'ordre : <i>hari Sabtu, tanggal 14 Desember 2026</i>. À l'écrit : <i>14/12/2026</i>, comme en France.</p>"},

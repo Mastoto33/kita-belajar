@@ -119,13 +119,13 @@ G({id:"F67",num:67,unit:210,level:"A2",type:"g",title:"Parler de son expérience
     "Version formelle de « Vous parlez anglais ? » :|Parlez-vous anglais ?|Vous parlez-vous anglais ?|Parlez vous anglais ?","Version formelle de « Il a de l'expérience ? » :|A-t-il de l'expérience ?|A-il de l'expérience ?|Il a-t-il de l'expérience ?","« Tell me about your background » =|Parlez-moi de votre parcours.|Parlez-me de votre parcours.|Me parlez de votre parcours."]]}],
  story:{t:"Dans le bureau",sit:"De retour à Lyon, le bureau de Mme Girard. La porte est fermée.",lines:[
   ["Mme Girard","{N}, j'ai lu votre projet. Parlez-moi de votre expérience.","{N}, I've read your project. Tell me about your experience."],
-  ["@","Ça fait six mois que je travaille ici. J'ai déjà organisé trois circuits et j'ai accompagné un groupe à Bordeaux.","I've been working here for six months. I've already organised three tours and I accompanied a group to Bordeaux."],
+  ["@","Ça fait sept mois que je travaille ici. J'ai déjà organisé trois circuits et j'ai accompagné un groupe à Bordeaux.","I've been working here for seven months. I've already organised three tours and I accompanied a group to Bordeaux."],
   ["Mme Girard","Et avant, qu'avez-vous fait ?","And before, what did you do?"],
   ["@","En Indonésie, j'ai travaillé deux ans dans un hôtel à Yogyakarta. Je parle indonésien, javanais, anglais et maintenant français.","In Indonesia, I worked for two years in a hotel in Yogyakarta. I speak Indonesian, Javanese, English and now French."],
   ["Mme Girard","Quels sont vos points forts ? Et vos points faibles ?","What are your strengths? And your weaknesses?"],
   ["@","Je suis {organisé|organisée} et j'aime le contact avec les clients. Mon point faible : je n'ai pas encore beaucoup d'expérience dans la vente.","I'm organised and I like contact with customers. My weakness: I don't have much experience in sales yet."],
   ["Mme Girard","C'est honnête. Je vous donnerai ma réponse vendredi.","That's honest. I'll give you my answer on Friday."]]},
- comp:["Le personnage travaille à l'agence depuis…|six mois|deux ans|deux mois","Avant, il ou elle a travaillé…|dans un hôtel à Yogyakarta|dans un restaurant|dans une école","Son point faible :|peu d'expérience dans la vente|les langues|les retards"],
+ comp:["Le personnage travaille à l'agence depuis…|sept mois|deux ans|deux mois","Avant, il ou elle a travaillé…|dans un hôtel à Yogyakarta|dans un restaurant|dans une école","Son point faible :|peu d'expérience dans la vente|les langues|les retards"],
  culture:["Le travail en France","The two main work contracts are the CDI (permanent) and the CDD (fixed-term). An internship (« stage ») of more than two months must be paid. Job interviews are fairly formal: use vous, be on time and bring a one-page CV."]});
 
 G({id:"F68",num:68,unit:210,level:"A2",type:"g",title:"Rapporter des paroles",en:"Reporting what someone says",min:25,
@@ -176,7 +176,7 @@ G({id:"F69",num:69,unit:210,level:"A2",type:"m",title:"Mission : l'oral du DELF 
     "Je n'ai pas compris la question :|Pardon, vous pouvez répéter ?|Quoi ?|Je ne sais pas.","Pour parler du passé avec un décor :|Il faisait très chaud.|Il fera très chaud.|Il fait très chaud demain.","Pour demander poliment :|Pourriez-vous m'aider ?|Aide-moi !|Tu m'aides ?","Pour finir le jeu de rôle :|Merci beaucoup, bonne journée !|Bon, salut.|C'est fini ?"]]}],
  story:{t:"L'oral blanc",sit:"À l'agence, après le travail. Paul joue l'examinateur pour préparer {N} au DELF A2.",lines:[
   ["Paul","Première partie : présentez-vous. Parlez de vous, de votre famille, de vos loisirs.","Part one: introduce yourself. Talk about yourself, your family, your hobbies."],
-  ["@","Je m'appelle {N}, j'ai vingt-huit ans, je viens de Yogyakarta. J'ai un frère et une sœur. J'adore la randonnée et la cuisine.","My name is {N}, I'm 28, I'm from Yogyakarta. I have a brother and a sister. I love hiking and cooking."],
+  ["@","Je m'appelle {N}, j'ai vingt-huit ans, je viens de Yogyakarta. J'ai un petit frère. J'adore la randonnée et la cuisine.","My name is {N}, I'm 28, I'm from Yogyakarta. I have a little brother. I love hiking and cooking."],
   ["Paul","Deuxième partie : parlez d'un voyage qui vous a plu.","Part two: talk about a trip you enjoyed."],
   ["@","Cet été, je suis {allé|allée} en Provence. Il faisait très chaud. D'abord, j'ai vu le festival d'Avignon, ensuite j'ai fait du canoë dans le Verdon. J'aimerais y retourner.","This summer, I went to Provence. It was very hot. First, I saw the Avignon festival, then I went canoeing in the Verdon. I'd like to go back."],
   ["Paul","Parfait. Troisième partie, jeu de rôle : vous êtes au restaurant, votre plat est froid. Je suis le serveur.","Perfect. Part three, role play: you're in a restaurant, your dish is cold. I'm the waiter."],

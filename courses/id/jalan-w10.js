@@ -36,7 +36,7 @@ J({num:64,unit:110,level:"A2",title:"Ogoh-ogoh dibakar",emoji:"👹",
 
 J({num:65,unit:110,level:"A2",title:"Sudah saya pesan",emoji:"🏖️",
  goal:"Lucas organise une journée à Amed. Le passif à la 1re et 2e personne : « ce que j'ai fait ».",
- dialogues:[{ico:"🐠",title:"Persiapan ke Amed",sit:"Lucas au téléphone avec Raka, qui le rejoint à Bali.",lines:[
+ dialogues:[{ico:"🐠",title:"Persiapan ke Amed",sit:"Lucas est à Bali. Au téléphone, Raka, rentré à Jakarta, prépare son retour sur l'île.",lines:[
   ["Raka","raka","Lucas, homestay di Amed udah lo pesen?","Lucas, le homestay à Amed, tu l'as réservé ?"],
   ["Lucas","lucas","Sudah saya pesan kemarin. Dua malam, dekat pantai.","Je l'ai réservé hier. Deux nuits, près de la plage."],
   ["Raka","raka","Mantap. Alat snorkeling gimana?","Top. Et le matériel de snorkeling ?"],
