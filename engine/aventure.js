@@ -31,11 +31,14 @@ function seq(o) { (SEQ[o.course] = SEQ[o.course] || {})[o.id] = o; }
 function mission(o) { (MIS[o.course] = MIS[o.course] || {})[o.id] = o; }
 const RT = {};
 function route(o) { RT[o.course] = o; }
-g.KBADV = { add, seq, mission, route, CH, NPC, ITEM, MSG, SEQ, MIS, RT };
+/* prologue, pages du Carnet et transitions entre les villes (aventures/<langue>/carnet.js, format dans docs/carnet.md) */
+const CD = {};
+function carnet(o) { CD[o.course] = o; }
+g.KBADV = { add, seq, mission, route, carnet, CD, CH, NPC, ITEM, MSG, SEQ, MIS, RT };
 
 /* app.js est une fonction fermée : elle transmet ici, au démarrage, l'état (accesseurs) et les fonctions utiles. */
 g.KBADV.make = function (K) {
-const { esc, $, pTxt, pLoc, heroName, heroMasc, heroFig, ik, vig, speak, hush, gain, rec, fx, addMist, srsAddLesson, ls, burst, toast, go, render, save, ensureLesson, itemTitle, pathSelect, nextItem, greet, day, revLeft, mistValid, village, DEV, sayaNav, kbxT, VG, IK } = K;
+const { esc, $, pTxt, pLoc, heroName, heroMasc, heroFig, ik, vig, speak, hush, gain, rec, fx, addMist, srsAddLesson, ls, burst, toast, go, render, save, ensureLesson, itemTitle, pathSelect, nextItem, greet, day, revLeft, mistValid, DEV, kbxT, VG, IK } = K;
 
 
 /* ---------- textes ---------- */
@@ -58,7 +61,7 @@ const E = s => esc(sub(s));
 /* ---------- personnages ---------- */
 function npc(k) { return (NPC[K.C.code] || {})[k] || { n: k }; }
 function look(k) {
-  if (k === "me") return K.P.hero && K.P.hero.s != null ? K.P.hero : (K.C.code === "fr" ? { s: 1, c: "#C8102E" } : { s: 0, c: "#2B4A9B" });
+  if (k === "me") return K.heroLook();
   return npc(k).look || { s: 0, c: "#6F6A62" };
 }
 function fig(k, cls) { return heroFig(look(k), cls); }
@@ -69,7 +72,7 @@ function voiceOf(k) { return k === "me" ? (K.C.code === "fr" ? (hmasc() ? "antoi
 function A() {
   if (!K.P.adv || typeof K.P.adv !== "object") K.P.adv = {};
   const a = K.P.adv; a.v = a.v || 1;
-  ["done", "pos", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis", "solo"].forEach(k => { if (!a[k] || typeof a[k] !== "object" || Array.isArray(a[k])) a[k] = {}; });
+  ["done", "pos", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis", "solo", "trs", "tips", "album", "fav"].forEach(k => { if (!a[k] || typeof a[k] !== "object" || Array.isArray(a[k])) a[k] = {}; });
   if (!Array.isArray(a.msgs)) a.msgs = []; if (!Array.isArray(a.log)) a.log = [];
   return a;
 }
@@ -100,6 +103,26 @@ g.advStopScenes = function (chIds, pre) {
   return list.map(s => ({ id: s.id, title: nar(s.title), place: nar(s.place), done: isDone(s), open: unlocked(s), optional: !!s.optional }));
 };
 g.advScene = id => !!(K.P && K.C && sceneById(id));
+
+/* ---------- le fil entre l'histoire, les leçons et le Carnet ---------- */
+const cd = () => CD[K.C.code] || {};
+/* enseigne d'un comptoir (décor) : le nom du personnage qui le tient */
+const sign = k => ({ ibu: "BU TINI", serveur: "CAFÉ", vendeuse: "LIBRAIRIE" })[k] || (K.C.code === "fr" ? "CAFÉ" : "WARUNG");
+/* le premier échange (engine/prologue.js) : { st: "open" | "done" | "skip", n: écran, … } ; absent sur les anciens profils */
+const pro = () => A().pro || null;
+const proDone = () => !!(pro() && pro().st === "done");
+const pageOf = id => { const c = cd(); return c.prologue && c.prologue.id === id ? c.prologue : (c.pages || {})[id] || null; };
+/* la leçon qui explique l'échange : celle de la scène, sinon celle indiquée par sa page */
+function usefulLesson(s) { const id = s.lesson || lessonsOf(s)[0] || (pageOf(s.id) || {}).lesson; return id && K.LESSONS[id] ? id : null; }
+/* le soir de la veille du départ, relié au message du matin : seulement si le prologue a été joué */
+function evening(s) { const e = cd().evening; return e && s && e.scene === s.id && proDone() && !SOLO ? e : null; }
+/* le dernier moment vécu : { id, place, past } (scène terminée, sinon prologue) */
+function lastLived() {
+  const a = A(), l = a.log.filter(y => sceneById(y.s) && isDone(sceneById(y.s))).sort((p, q) => p.t - q.t).pop();
+  if (l) { const s = sceneById(l.s), pg = pageOf(s.id); return { id: s.id, title: s.title, place: s.place, past: pg && pg.past || s.teaser }; }
+  const dn = scenes().filter(isDone).pop(), pg = dn && pageOf(dn.id); if (dn) return { id: dn.id, title: dn.title, place: dn.place, past: pg && pg.past || dn.teaser };
+  const p = cd().prologue; return proDone() && p ? { id: p.id, title: p.title, place: p.place, past: p.past, pro: 1 } : null;
+}
 
 /* ---------- contenus lus dans les leçons existantes ---------- */
 const lessonsOf = s => [...new Set([s.lesson].concat(s.beats.map(b => b.lesson)).filter(Boolean))];
@@ -138,6 +161,7 @@ function decor() {
       immeuble: '<circle class="sun" cx="20" cy="14" r="6"/><path d="M0 64h120"/><path d="M34 64V20h52v44"/><path d="M30 20h60l-4-6H34z"/><path d="M42 28h8v8h-8zM56 28h8v8h-8zM70 28h8v8h-8zM42 42h8v8h-8zM70 42h8v8h-8z"/><path d="M56 64V46q4-4 8 0v18"/><path d="M40 37h12M68 37h12"/><path d="M100 64V50h10v14M98 50h14"/>'
     });
     Object.assign(IK, {
+      search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
       ticket: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
       key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>',
       stamp: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/><path d="M9.5 12l1.8 1.8L15 10"/>',
@@ -394,10 +418,15 @@ function optsHtml(s, b, n, opts, key, target) {
 }
 function lastWhy(opts, r) { const k = (r.t || [])[r.t.length - 1]; const o = opts[k]; return o && o.why ? nar(o.why) : X("Pas tout à fait. Essaie une autre réponse.", "Not quite. Try another answer.", "Belum tepat. Coba jawaban lain."); }
 function nodeVisible(nd) { return flag(nd.if); }
+/* réplique d'une étape de dialogue ; le soir de la veille, le personnage ne se présente pas une seconde fois */
+function nodeAt(s, b, n) {
+  const nd = b.nodes[n], ev = nd && nd.who && !n ? evening(s) : null, ph = ev && ev.msg && (s.beats.find(y => y.phone) || {}).phone;
+  return ph && ph.s === nd.s ? Object.assign({}, nd, ev.msg) : nd;
+}
 function talkHtml(s, b, x) {
   let h = '';
   for (let n = 0; n <= Math.min(x.n, b.nodes.length - 1); n++) {
-    const nd = b.nodes[n]; if (!nodeVisible(nd)) continue;
+    const nd = nodeAt(s, b, n); if (!nodeVisible(nd)) continue;
     const key = b.j + "." + n, r = x.q[key];
     if (nd.who) { h += nd.hide ? heard(key, x, nd.who, nd.s, nd.tr) : bubble(nd.who, nd.s, trl(nd.tr)); continue; }
     if (nd.me) { h += bubble("me", nd.me, trl(nd.tr)); continue; }
@@ -498,9 +527,15 @@ function beatDone(s, b, x) {
 function beatHtml(s, b, x) {
   const L0 = K.LESSONS[b.lesson || s.lesson];
   switch (b.k) {
-    case "intro":
+    case "intro": {
+      const ev = b.phone ? evening(s) : null, hi = x.q.hi || {}, ph = b.phone && ev && ev.msg ? Object.assign({}, b.phone, ev.msg) : b.phone;
+      if (ev) return '<section class="adv-stage">' + (s.vig ? flat(s.vig, "adv-vig") : "") + '<span class="eyebrow">' + esc(nar(s.place)) + (s.day ? " · " + esc(nar(s.day)) : "") + '</span>' +
+        ev.t.map(p => '<p class="adv-nar">' + esc(nar(p)) + '</p>').join("") + '<div class="adv-ask"><p class="adv-q">' + esc(nar(ev.ask)) + '</p>' +
+        (hi.ok ? bubble("me", ev.opts[ev.ok], trl(ev.tr)) + '<div class="fb ok adv-fb">' + esc(nar(ev.why)) + '</div>'
+          : '<div class="opts adv-opts">' + ev.opts.map((o, k) => '<button class="opt' + ((hi.t || []).includes(k) ? " wrong" : "") + '" data-act="av-hi" data-k="' + k + '"' + ((hi.t || []).includes(k) ? " disabled" : "") + '><b lang="' + esc(K.C.lang) + '">' + E(o) + '</b></button>').join("") + '</div>' + ((hi.t || []).length ? '<div class="fb ko adv-fb pop" role="status">' + esc(nar(ev.miss)) + '</div>' : "")) + '</div>' +
+        (hi.ok ? phone(ph) : "") + '</section>';
       return '<section class="adv-stage">' + (s.vig ? flat(s.vig, "adv-vig") : "") + '<span class="eyebrow">' + esc(nar(s.place)) + (s.day ? " · " + esc(nar(s.day)) : "") + '</span>' +
-        (b.t || []).map(p => '<p class="adv-nar">' + esc(nar(p)) + '</p>').join("") + (b.phone ? phone(b.phone) : "") + (s.key && !SOLO ? keyChip(s.key) : "") + '</section>';
+        (b.t || []).map(p => '<p class="adv-nar">' + esc(nar(p)) + '</p>').join("") + (b.phone ? phone(b.phone) : "") + (s.key && !SOLO ? keyChip(s.key) : "") + '</section>'; }
     case "meet": {
       A().met[b.who] = A().met[b.who] || Date.now(); const N = npc(b.who);
       return '<section class="adv-meet"><div class="adv-mfig">' + fig(b.who, "big") + '</div><div><span class="eyebrow">' + esc(nar(N.role)) + '</span><h2>' + esc(who(b.who)) + '</h2><p>' + esc(nar(N.bio)) + '</p>' +
@@ -520,7 +555,7 @@ function beatHtml(s, b, x) {
       return '<section class="adv-ask card plain"><span class="eyebrow">' + esc(X("As-tu compris ?", "Did you understand?", "Sudah paham?")) + '</span>' + (b.say ? heard(key, x, b.say.who, b.say.s, b.say.tr) : "") + '<p class="adv-q">' + esc(nar(b.ask)) + '</p>' +
         '<div class="opts adv-opts">' + b.opts.map((o, k) => { let c = "opt"; if (r && r.ok && k === b.ok) c += " right"; else if (r && (r.t || []).includes(k)) c += " wrong";
           return '<button class="' + c + '" data-act="av-pick" data-j="' + b.j + '" data-n="0" data-k="' + k + '"' + (r && (r.ok || (r.t || []).includes(k)) ? " disabled" : "") + '>' + esc(nar(o)) + '</button>'; }).join("") + '</div>' +
-        (r && r.ok ? '<div class="fb ok adv-fb pop">' + esc(nar(b.why) || X("Bien vu !", "Well spotted!", "Tepat!")) + '</div>' : r && r.t && r.t.length ? '<div class="fb ko adv-fb pop">' + esc(b.miss ? nar(b.miss) : X("Relis le dialogue : la réponse s'y trouve.", "Read the dialogue again: the answer is there.", "Baca lagi dialognya: jawabannya ada di sana.")) + '</div>' : "") + '</section>';
+        (r && r.ok ? '<div class="fb ok adv-fb pop">' + esc(nar(evening(s) && evening(s).checkWhy || b.why) || X("Bien vu !", "Well spotted!", "Tepat!")) + '</div>' : r && r.t && r.t.length ? '<div class="fb ko adv-fb pop">' + esc(b.miss ? nar(b.miss) : X("Relis le dialogue : la réponse s'y trouve.", "Read the dialogue again: the answer is there.", "Baca lagi dialognya: jawabannya ada di sana.")) + '</div>' : "") + '</section>';
     }
     case "learn": { const a = A(); words(s, Object.assign({}, b, { lesson: b.lesson || s.lesson })).forEach(w => { if (w.s && !a.dict[w.s]) a.dict[w.s] = { tr: w.tr, sc: s.id, t: Date.now() }; }); }
       return (b.t ? '<p class="adv-nar">' + esc(nar(b.t)) + '</p>' : "") + learnHtml(s, b, b.lesson || s.lesson);
@@ -542,13 +577,24 @@ function beatHtml(s, b, x) {
   return "";
 }
 function itemCard(k) { const it = (ITEM[K.C.code] || {})[k]; if (!it) return ""; return '<div class="adv-item"><span class="adv-ic">' + ik(it.ic || "star") + '</span><span><b>' + esc(nar(it.n)) + '</b><span class="small muted">' + esc(nar(it.d)) + '</span></span></div>'; }
-function friendMini(k) { return '<button class="adv-fr" data-act="tab" data-v="friends"><span class="adv-av">' + fig(k) + '</span><b>' + esc(who(k)) + '</b><span class="small muted">' + esc(nar(npc(k).role)) + '</span></button>'; }
+function friendMini(k) { return '<button class="adv-fr" data-act="cn-go" data-to="amis/' + esc(k) + '"><span class="adv-av">' + fig(k) + '</span><b>' + esc(who(k)) + '</b><span class="small muted">' + esc(nar(npc(k).role)) + '</span></button>'; }
 function keepHtml(b) { return (b.keep || []).map(y => '<div class="adv-kp">' + sayBtn(y.s, "me") + '<span><b lang="' + esc(K.C.lang) + '">' + E(y.s) + '</b>' + (trl(y.tr) ? '<span class="adv-tr">' + esc(trl(y.tr)) + '</span>' : "") + '<span class="small muted">' + esc(nar(y.c)) + '</span></span></div>').join(""); }
 function soloEnd(s) {
   const x = ST(s), ok = soloClean(x);
   return '<section class="adv-end"><div class="adv-burst">' + ik(ok ? "star" : "review") + '</div><span class="eyebrow">' + esc(nar(s.title)) + '</span><h2>' + esc(ok ? X("Réussi sans aide", "Done without help", "Berhasil tanpa bantuan") : X("Scène refaite", "Scene replayed", "Adegan diulang")) + '</h2>' +
     '<p class="adv-nar">' + esc(ok ? X("Tu as réutilisé la règle dans une nouvelle situation, sans traduction ni modèle. C'est noté dans ton journal.", "You reused the rule in a new situation, with no translation or model. It's noted in your journal.", "Kamu memakai aturan itu dalam situasi baru, tanpa terjemahan atau contoh. Ini dicatat di jurnalmu.") : X("La scène est finie. Les points difficiles t'attendent dans Réviser, et tu peux recommencer quand tu veux, sans rien perdre.", "You made it to the end. The tricky points are waiting in Review, and you can start again whenever you like, without losing anything.", "Kamu sampai ke akhir. Bagian yang sulit menunggumu di Ulangi, dan kamu bisa mengulang kapan saja tanpa kehilangan apa pun.")) + '</p>' +
-    '<div class="row"><button class="btn" data-act="av-solo" data-id="' + esc(s.id) + '">' + esc(X("Recommencer sans aide", "Try again without help", "Ulangi tanpa bantuan")) + '</button><button class="btn" data-act="tab" data-v="journal">' + esc(X("Voir le journal", "See the journal", "Lihat jurnal")) + '</button></div></section>';
+    '<div class="row"><button class="btn" data-act="av-solo" data-id="' + esc(s.id) + '">' + esc(X("Recommencer sans aide", "Try again without help", "Ulangi tanpa bantuan")) + '</button><button class="btn" data-act="cn-go" data-to="page/' + esc(s.id) + '">' + esc(X("Voir la page du carnet", "See the notebook page", "Lihat halaman buku")) + '</button></div></section>';
+}
+/* un accès présenté au moment où il sert, une seule fois chacun : le Carnet après la première scène, Réviser après une erreur, le Mémo ensuite */
+function tipHtml(s) {
+  const a = A(), mist = (K.P.mist || []).length, T = {
+    carnet: { ok: true, ic: "book", t: ["Cette conversation est dans ton carnet. Tu peux la relire, y ajouter une note et réessayer la phrase ailleurs.", "This conversation is in your notebook. You can read it again, add a note and try the phrase somewhere else.", "Percakapan ini ada di bukumu. Kamu bisa membacanya lagi, menambahkan catatan, dan mencoba kalimatnya di situasi lain."], b: ["Ouvrir mon carnet", "Open my notebook", "Buka bukuku"], at: 'data-act="cn-go" data-to="page/' + esc(s.id) + '"' },
+    review: { ok: mist > 0, ic: "review", t: ["Un point t'a résisté. Il t'attend dans Réviser, qui entretient ce que tu apprends.", "One point gave you trouble. It's waiting in Review, which keeps what you learn fresh.", "Ada bagian yang sulit. Bagian itu menunggumu di Ulangi, tempat menjaga yang sudah kamu pelajari."], b: ["Voir Réviser", "See Review", "Lihat Ulangi"], at: 'data-act="tab" data-v="review"' },
+    memo: { ok: lessonsOf(s).some(ped), ic: "target", t: ["Une règle à retrouver plus tard ? Le Mémo les range toutes au même endroit.", "Need a rule again later? The Memo keeps them all in one place.", "Mau melihat aturannya lagi nanti? Semua aturan ada di Memo."], b: ["Ouvrir le Mémo", "Open the Memo", "Buka Memo"], at: 'data-act="tab" data-v="memo"' }
+  };
+  let k = Object.keys(T).find(y => a.tips[y] === s.id);
+  if (!k && !Object.keys(a.tips).some(y => a.tips[y] === s.id)) { k = Object.keys(T).find(y => !a.tips[y] && T[y].ok); if (k) a.tips[k] = s.id; }
+  return k ? '<div class="adv-tip"><span>' + ik(T[k].ic) + '</span><p>' + esc(nar(T[k].t)) + '</p><button class="btn sm" ' + T[k].at + '>' + esc(nar(T[k].b)) + '</button></div>' : "";
 }
 function endHtml(s, b) {
   if (ST(s).solo) return soloEnd(s);
@@ -567,6 +613,7 @@ function endHtml(s, b) {
   if (lessons.length) h += '<div class="adv-les"><h3>' + esc(X("Et la leçon ?", "What about the lesson?", "Bagaimana dengan pelajarannya?")) + '</h3>' + lessons.map(id => { const d = (K.P.L[id] || {}).done, pre = K.LESSONS[id].kind === "pre";
     return '<div class="row between"><span class="small">' + ik(d ? "check" : "book") + ' ' + esc(itemTitle(id)) + '</span>' + (d ? '<span class="tag">' + esc(X("Validée", "Passed", "Lulus")) + '</span>' : '<button class="btn sm" data-act="av-lesson" data-q="1" data-id="' + esc(id) + '">' + esc(X("Passer le bilan", "Take the check", "Ikuti evaluasi")) + '</button>') + '</div>'; }).join("") + '</div>';
   if (b.prov && g.PROV && PROV[b.prov]) h += '<p><button class="btn sm" data-act="openprov" data-k="' + esc(b.prov) + '">' + ik("map") + ' ' + esc(X("Découvrir ", "Discover ", "Jelajahi ") + PROV[b.prov].n) + '</button> <span class="small muted">' + esc(X("Visite de l'aventure : elle ne compte pas comme un lieu réellement visité.", "Story visit: it does not count as a place you really visited.", "Kunjungan cerita: tidak dihitung sebagai tempat yang benar-benar kamu kunjungi.")) + '</span></p>';
+  h += tipHtml(s);
   if (nx && !ready(nx) && s.ch !== nx.ch) h += '<div class="adv-next"><b>' + esc(X("Fin du chapitre", "End of the chapter", "Akhir bab")) + '</b><p class="small">' + esc(nar(s.ch.after)) + '</p></div>';
   if (!nx) h += '<div class="adv-next"><b>' + esc(X("Fin du chapitre", "End of the chapter", "Akhir bab")) + '</b><p class="small">' + esc(nar(s.ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p></div>';
   return h + '</section>';
@@ -594,7 +641,11 @@ function top(s, x) {
     '<div class="adv-tt"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + s.ch.n + " · " + nar(s.place)) + '</span></div>' +
     (lessonsOf(s).some(ped) ? '<button class="btn sm adv-fiche" data-act="av-fiche">' + ik("book") + ' ' + esc(lb("rule")) + '</button>' : "") + '</header>' +
     '<div class="adv-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + bs.length + '" aria-valuenow="' + (bi + 1) + '" aria-label="' + esc(kl(bs[bi].k)) + '"><i style="width:' + Math.round(100 * (bi + 1) / bs.length) + '%"></i></div>' +
-    (x.solo ? '<p class="adv-solo"><span class="tag">' + esc(lb("free")) + '</span> <span class="small muted">' + esc(X("Ni traduction ni modèle. Ouvrir la règle reste possible, mais compte comme une aide.", "No translation, no model. You can still open the rule, but it counts as help.", "Tanpa terjemahan dan contoh. Aturan tetap bisa dibuka, tetapi dihitung sebagai bantuan.")) + '</span></p>' : phasesHtml(s, x));
+    (x.solo ? '<p class="adv-solo"><span class="tag">' + esc(lb("free")) + '</span> <span class="small muted">' + esc(X("Ni traduction ni modèle. Ouvrir la règle reste possible, mais compte comme une aide.", "No translation, no model. You can still open the rule, but it counts as help.", "Tanpa terjemahan dan contoh. Aturan tetap bisa dibuka, tetapi dihitung sebagai bantuan.")) + '</span></p>' : phasesHtml(s, x)) + usefulHtml(s, x);
+}
+function usefulHtml(s, x) {
+  const id = usefulLesson(s); if (!id || s.beats[x.b].k === "end") return "";
+  return '<p class="adv-use"><button class="linkbtn small" data-act="av-lesson" data-id="' + esc(id) + '" data-ret="a">' + ik("book") + ' <span>' + esc(X("Leçon utile : ", "Useful lesson: ", "Pelajaran yang membantu: ")) + '<b>' + esc(K.lessonTitle(id)) + '</b></span></button></p>';
 }
 /* la scène qui suit, si elle est à notre portée ; sinon, retour à l'accueil, qui propose la leçon à faire avant */
 function after(s, x) { if (x.solo) return null; const all = scenes(), nx = all[all.indexOf(s) + 1]; return nx && ready(nx) ? nx : null; }
@@ -608,6 +659,7 @@ function goLabel(s, b, x) {
   return X("Continuer", "Continue", "Lanjut") + " →";
 }
 function canGo(s, b, x) {
+  if (b.k === "intro" && b.phone && evening(s)) return !!(x.q.hi || {}).ok;
   if (b.k === "check") return beatDone(s, b, x);
   if (b.k === "drill") { const qs = drillQs(s, b), i = Math.min(x.n, qs.length - 1); return !qs.length || !!(x.q["d" + b.j + "." + i] || {}).ok; }
   if (b.k === "talk") return nodeDone(s, b, x, x.n);
@@ -623,6 +675,16 @@ function ficheHtml(s) {
     (ids.length > 1 ? '<div class="seg">' + ids.map(k => '<button class="btn sm' + (k === id ? " on" : "") + '" data-act="av-fiche" data-id="' + k + '">' + esc(itemTitle(k)) + '</button>').join("") + '</div>' : "") +
     learnHtml(s, b, id) + '<p class="small muted">' + esc(X("Ta progression dans la scène est gardée.", "Your progress in the scene is kept.", "Kemajuanmu di adegan ini tetap tersimpan.")) + ' <button class="linkbtn" data-act="tab" data-v="memo">' + esc(X("Ouvrir le Mémo", "Open the Memo", "Buka Memo")) + '</button></p></section>';
 }
+/* ---------- transition courte à chaque changement de ville : le dernier événement, puis la nouvelle situation ---------- */
+let TRN = 0;
+function sceneTrans(s) { const T = ((cd().trans || {}).scenes || {})[s.id], x = ST(s); return T && !A().trs["a:" + s.id] && !isDone(s) && !x.solo && !x.b && !x.n ? T : null; }
+function transHtml(T) {
+  const n = TRN, city = n ? T.to : T.from;
+  return '<div class="adv notr adv-trs" data-k="trans"><section class="kb-trans">' + g.KBTRAIT({ fr: K.C.code === "fr", theme: n ? T.theme : "depart", hero: fig("me") }) +
+    '<div class="kb-tcity" aria-hidden="true"><b class="' + (n ? "" : "on") + '">' + esc(T.from) + '</b><i></i><b class="' + (n ? "on" : "") + '">' + esc(T.to) + '</b></div>' +
+    '<div class="kb-tt" role="status"><span class="eyebrow">' + esc(city) + '</span><p>' + esc(nar(n ? T.b : T.a)) + '</p></div>' +
+    '<div class="row kb-tb"><button class="btn primary" id="advgo" data-act="av-tnext">' + esc(X("Continuer", "Continue", "Lanjut")) + ' →</button>' + (n ? "" : '<button class="linkbtn" data-act="av-tnext" data-skip="1">' + esc(X("Passer", "Skip", "Lewati")) + '</button>') + '</div></section></div>';
+}
 g.advPlay = function () {
   decor();
   const s = sceneById(K.ROUTE.id);
@@ -633,6 +695,8 @@ g.advPlay = function () {
     Promise.all(need.map(ensureLesson)).then(() => { if (K.ROUTE.v === "adv" && K.ROUTE.id === s.id) render(); }).catch(() => toast(X("Scène indisponible hors connexion pour l'instant.", "Scene unavailable offline for now.", "Adegan belum tersedia tanpa koneksi.")));
     return;
   }
+  { const T = sceneTrans(s); if (T) { $("#app").innerHTML = transHtml(T); return; } }
+  if (A().ret) delete A().ret;
   const x = ST(s); if (x.b >= s.beats.length) x.b = s.beats.length - 1;
   SOLO = !!x.solo; if (!beatOn(s, s.beats[x.b], x)) x.b = Math.max(0, step(s, x, 1));
   const b = s.beats[x.b];
@@ -677,7 +741,7 @@ function finish(s) {
 function speakSeq(arr) { hush(); let i = 0; const nx = () => { if (i >= arr.length) return; const l = arr[i++]; speak(sub(l.s), voiceOf(l.k), null, nx); }; nx(); }
 function curLine(s, b, x) {
   if (b.k === "listen") { const l = lines(s, b)[x.n]; return l || null; }
-  if (b.k === "talk") { const nd = b.nodes[x.n]; if (nd && nodeVisible(nd)) { if (nd.who) return { k: nd.who, s: nd.s }; if (nd.me) return { k: "me", s: nd.me }; } }
+  if (b.k === "talk") { const nd = nodeAt(s, b, x.n); if (nd && nodeVisible(nd)) { if (nd.who) return { k: nd.who, s: nd.s }; if (nd.me) return { k: "me", s: nd.me }; } }
   return null;
 }
 function advance(s) {
@@ -758,7 +822,16 @@ function handle(e) {
     case "av-tr": TRS = !TRS; break;
     case "av-fiche": if (s && SOLO) ST(s).aid = 1; FICHE = el.dataset.id || (s ? lessonsOf(s).filter(ped)[0] : null); break;
     case "av-fichex": FICHE = null; break;
-    case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) { try { pathSelect(id); } catch (er) { } if (el.dataset.q) K.toBilan(id); go({ v: "lesson", id }); } return; }
+    case "av-lesson": { const id = el.dataset.id; FICHE = null; if (K.LESSONS[id]) {
+      /* on sait d'où l'on vient : la leçon affiche un bouton de retour, et la place dans le dialogue est gardée */
+      const R = K.ROUTE, L0 = el.closest(".adv-les");
+      if (s && !L0) { if (ST(s).solo) ST(s).aid = 1; A().ret = { l: id, v: "adv", id: s.id }; } else if (R.v === "me" || R.v === "debut") A().ret = { l: id, v: R.v, id: R.id || "" }; else delete A().ret;
+      hush(); save(); try { pathSelect(id); } catch (er) { } if (el.dataset.q) K.toBilan(id); go({ v: "lesson", id }); } return; }
+    case "av-back": { const b = A().ret; delete A().ret; save(); if (b && (b.v !== "adv" || sceneById(b.id))) go({ v: b.v, id: b.id }); else go("home"); return; }
+    case "av-hi": { const ev = s && evening(s), k = +el.dataset.k; if (!ev) return; const x = ST(s), h = x.q.hi || (x.q.hi = { t: [], ok: false }); if (h.ok || h.t.includes(k)) return;
+      if (k === ev.ok) { h.ok = true; fx(true); if (K.P.advAudio !== false) speakSeq([{ k: "me", s: ev.opts[k] }]); } else { h.t.push(k); fx(false); } break; }
+    case "av-tnext": { const T = s && sceneTrans(s); if (T) { if (el.dataset.skip || TRN > 0) { A().trs["a:" + s.id] = Date.now(); TRN = 0; } else TRN = 1; } break; }
+    case "av-stopx": { A().trs["s:" + el.dataset.k] = Date.now(); save(); if (el.dataset.id) { pathSelect(el.dataset.id); go({ v: "lesson", id: el.dataset.id }); } else render(); return; }
     case "av-playall": { if (!s) return; const x = ST(s), b = s.beats[x.b], ls0 = lines(s, b); x.n = ls0.length - 1; speakSeq(ls0); break; }
     case "av-pick": if (s) pick(s, +el.dataset.j, +el.dataset.n, +el.dataset.k); break;
     case "av-next": { if (!s) return; hush();
@@ -782,8 +855,6 @@ function handle(e) {
     case "av-sqreview": hush(); go("review"); return;
     case "av-msend": { if (!s) return; const inp = document.querySelector('.advmin[data-n="' + el.dataset.n + '"]'); misSend(s, +el.dataset.j, +el.dataset.n, inp ? inp.value : ""); break; }
     case "av-meval": if (s) misEval(s, +el.dataset.j, +el.dataset.n, +el.dataset.e); break;
-    case "av-friend": FRO = el.dataset.k; render(); return;
-    case "av-friendx": FRO = null; render(); return;
   }
   save(); if (K.ROUTE.v === "adv") g.advPlay(); else render();
 }
@@ -826,7 +897,7 @@ g.advResolve = function (p) {
 };
 
 /* ---------- écran Aventure (accueil) ---------- */
-let MSGO = null, FRO = null;
+let MSGO = null;
 function msgsHtml(limit) {
   const a = A(), list = a.msgs.slice().reverse().slice(0, limit || 9); if (!list.length) return "";
   return '<section class="card plain adv-inbox"><div class="row between"><h3>' + ik("mail") + ' ' + esc(X("Messages", "Messages", "Pesan")) + '</h3>' +
@@ -847,11 +918,6 @@ function msgSheet() {
 function keyChip(k) {
   return '<button class="adv-key" data-act="av-say" data-t="' + esc(k.s) + '" data-w="me"><span class="eyebrow">' + ik("key") + ' ' + esc(X("Phrase-clé", "Key phrase", "Kalimat kunci")) + '</span><b lang="' + esc(K.C.lang) + '">' + esc(sub(k.s)) + '</b>' + (trl(k.tr) ? '<span class="small muted">' + esc(trl(k.tr)) + '</span>' : "") + '</button>';
 }
-function statTiles(due) {
-  const n = Object.keys(A().dict).length;
-  return '<div class="adv-stats"><button class="adv-stat" data-act="tab" data-v="dico"><b>' + n + '</b><span>' + esc(X("mots dans ton dictionnaire", "words in your dictionary", "kata di kamusmu")) + '</span></button>' +
-    '<button class="adv-stat" data-act="tab" data-v="review"><b>' + (due || "✓") + '</b><span>' + esc(X(due > 1 ? "cartes pour aujourd'hui" : due ? "carte pour aujourd'hui" : "révision à jour", due ? "cards for today" : "review up to date", due ? "kartu untuk hari ini" : "ulangan beres")) + '</span></button></div>';
-}
 /* une variante de mission s'ouvre après une révision faite depuis la mission */
 function variantScene() {
   const a = A(), rev = (K.P.stat && K.P.stat.rev) || 0;
@@ -862,36 +928,53 @@ function variantCard() {
   const b = s.beats.find(y => y.k === "mission"), m = MS(b.id);
   return '<section class="card plain adv-varc notr"><span class="eyebrow">' + ik("star") + ' ' + esc(X("Nouvelle variante", "New variant", "Variasi baru")) + '</span><h3>' + esc(help(m.variant.title || m.title)) + '</h3><p class="small muted">' + esc(X("Tu as révisé : rejoue la mission dans une autre situation.", "You've reviewed: replay the mission in another situation.", "Kamu sudah mengulang: mainkan misi ini dalam situasi lain.")) + '</p><button class="btn" data-act="av-variant" data-id="' + esc(s.id) + '">' + esc(X("Jouer la variante", "Play the variant", "Mainkan variasi")) + '</button></section>';
 }
+/* arrivée dans une nouvelle ville du Programme : deux phrases, que l'on peut passer ; jamais quand on a sauté des leçons */
+function stopTrans(nx) {
+  const r = RT[K.C.code], T = (cd().trans || {}).stops; if (!r || !T || !nx || !K.stopOfItem) return null;
+  const i = K.stopOfItem(nx.id); if (i == null || i < 1) return null;
+  const st = r.stops[i], d = T[st.k]; if (!d || A().trs["s:" + st.k]) return null;
+  const st0 = K.stopLessons(i); if (st0.done || !K.prevDone(nx.id)) return null;
+  return { d, st, id: nx.id };
+}
+/* ce que l'accueil propose d'abord : la scène en cours, ou la leçon quand la scène attend, ou quand on apprend surtout par le Programme */
+function homeFocus() {
+  const cur = current(), nx = nextItem(), a = A(); if (!cur) return { cur: null, nx, scene: false };
+  const x = a.pos[cur.id], started = !!(x && (x.b > 0 || x.n > 0 || Object.keys(x.q || {}).length)), stopCh = K.voyCurCh ? K.voyCurCh() : null;
+  const here = !stopCh || isPre(cur) || stopCh.includes(cur.ch.id), wait = !ready(cur);
+  const ord = (K.C.order || []).map(o => o.id), gap = nx ? ord.indexOf(nx.id) - ord.indexOf(usefulLesson(cur)) : 0;
+  const free = !Object.keys(a.done).length && !proDone() && Object.keys(K.P.L || {}).some(id => K.P.L[id] && (K.P.L[id].done || (K.P.L[id].seen || []).length));
+  return { cur, nx, started, wait, here, scene: started || (!wait && here && !(nx && (free || gap > 5))) };
+}
 g.advHome = function () {
   decor();
-  const a = A(), cur = current(), all = scenes(), d = day(), goal = K.P.goal, pct = Math.min(100, Math.round(100 * d.xp / goal)), due = revLeft(), dev = DEV();
-  const ch = cur ? cur.ch : chs()[chs().length - 1], cs = ch.scenes, dn = cs.filter(isDone).length;
-  let m = '<div class="hello"><div><h1>' + esc(greet()[0] + (K.P.name ? ", " + K.P.name : "")) + '</h1><p class="muted">' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</p></div></div>';
-  if (K.voyageMap && K.voyageMap()) m += K.voyageMap(); else if (K.voyageNext) m += K.voyageNext();
-  /* la scène suit la ville où l'on est : prologue avant le départ, puis les chapitres de l'étape en cours */
-  const stopCh = K.voyCurCh ? K.voyCurCh() : null, here = !cur || !stopCh || isPre(cur) || stopCh.includes(cur.ch.id);
-  const wait = cur && !ready(cur) && RT[K.C.code] ? cur : null, st0 = wait && RT[K.C.code].stops.find(y => (y.ch || []).includes(wait.ch.id));
-  if (wait) m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("La prochaine scène", "The next scene", "Adegan berikutnya")) + '</span><h3>' + esc(nar(cur.title)) + '</h3><p class="small">' + esc(X("Elle t'attend" + (st0 && !here ? " à l'étape " + st0.n : "") + ", après la leçon « " + itemTitle(cur.from) + " ». D'ici là, l'histoire continue dans chaque leçon.", "It's waiting for you" + (st0 && !here ? " at the " + st0.n + " stop" : "") + ", after the lesson “" + itemTitle(cur.from) + "”. Until then, the story goes on in every lesson.", "Adegan ini menunggumu" + (st0 && !here ? " di perhentian " + st0.n : "") + ", setelah pelajaran « " + itemTitle(cur.from) + " ». Sementara itu, ceritanya berlanjut di setiap pelajaran.")) + '</p><p><button class="linkbtn small" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(X("Jouer la scène quand même", "Play the scene anyway", "Tetap mainkan adegan ini")) + ' →</button></p></section>';
-  else if (cur && !here) m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("L'histoire", "The story", "Cerita")) + '</span><p class="small">' + esc(X("Les scènes de cette ville arrivent bientôt. En attendant, l'histoire continue dans chaque leçon.", "The scenes for this city are coming soon. Meanwhile, the story goes on in every lesson.", "Adegan untuk kota ini segera hadir. Sementara itu, ceritanya berlanjut di setiap pelajaran.")) + '</p></section>';
-  if (cur && here && !wait) {
-    const x = a.pos[cur.id], started = !!(x && (x.b > 0 || x.n > 0)), L = K.LESSONS[cur.lesson];
-    const vis = shown(cur, x || {}), bi = x ? Math.max(0, vis.indexOf(cur.beats[Math.min(x.b, cur.beats.length - 1)])) + 1 : 1, mi = cs.indexOf(cur) + 1;
-    m += '<section class="adv-resume adv-hero notr"><div class="adv-rv">' + flat(cur.vig, "adv-hflat") + '<span class="adv-cast">' + ["me"].concat(cur.npcs || []).slice(0, 3).map(k => fig(k)).join("") + '</span></div>' +
-      '<div class="adv-rt"><span class="eyebrow">' + esc(isPre(cur) ? X("Prologue · avant le départ", "Prologue · before you leave", "Prolog · sebelum berangkat") : X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + X("Mission ", "Mission ", "Misi ") + mi + X(" sur ", " of ", " dari ") + cs.length) + '</span>' +
-      '<h2>' + esc(nar(cur.title)) + '</h2><p class="adv-place">' + ik("pin") + ' ' + esc(nar(cur.place)) + '</p><p>' + esc(nar(cur.teaser)) + '</p>' +
-      (cur.key ? keyChip(cur.key) : "") +
-      (cur.goal || ped(cur.lesson) ? '<p class="small adv-obj">' + ik("target") + ' ' + esc(cur.goal ? nar(cur.goal) : pLoc(ped(cur.lesson).goal)) + '</p>' : "") +
-      '<button class="btn' + (K.voyageMap && K.voyageMap() || K.voyageNext && K.voyageNext() ? "" : " primary") + ' adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + vis.length : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
-      '<span class="small muted adv-min">≈ ' + (cur.min || 15) + ' min' + (L ? " · " + esc(itemTitle(cur.lesson)) : "") + '</span></div></section>';
-  } else if (!cur) {
-    const nx = nextItem();
-    m += '<section class="adv-resume notr done"><div class="adv-rt"><span class="eyebrow">' + esc(X("Chapitre terminé", "Chapter complete", "Bab selesai")) + '</span><h2>' + esc(nar(ch.title)) + '</h2><p>' + esc(nar(ch.after) || X("La suite de l'histoire arrive bientôt.", "The story continues soon.", "Ceritanya segera berlanjut.")) + '</p>' +
-      (nx ? '<p class="small">' + esc(X("Le prochain chapitre est en cours d'écriture. En attendant, ton voyage continue dans le Programme : la leçon suivante reprend là où l'histoire s'arrête, avec les mêmes personnages.", "The next chapter is being written. Meanwhile, your journey continues in the Programme: the next lesson picks up where the story stops, with the same characters.", "Bab berikutnya sedang ditulis. Sementara itu, perjalananmu berlanjut di Program: pelajaran berikutnya melanjutkan cerita dengan tokoh-tokoh yang sama.")) + '</p><button class="btn primary adv-play" data-act="open" data-id="' + esc(nx.id) + '">' + esc(X("Continuer avec la leçon : ", "Continue with the lesson: ", "Lanjut ke pelajaran: ") + itemTitle(nx.id)) + '</button>' : "") + '</div></section>';
-  }
-  const pre = K.C.code === "id" ? "PI" : "PF", pre1 = K.LESSONS[pre + "1"];
-  if (pre1 && !K.voyageMap && !Object.keys(a.done).length && !(K.P.L[pre + "1"] || {}).done)
-    m += '<section class="card plain adv-zero notr"><span class="eyebrow">' + esc(X("Tu pars de zéro ?", "Starting from zero?", "Mulai dari nol?")) + '</span><p>' + esc(X("Avant la première scène, trois mini-leçons pour lire et prononcer les sons de base.", "Before the first scene, three mini-lessons to read and pronounce the basic sounds.", "Sebelum adegan pertama, tiga pelajaran singkat untuk membaca dan mengucapkan bunyi dasar.")) + '</p><button class="btn" data-act="open" data-id="' + pre + '1">' + esc(X("Commencer par les sons", "Start with the sounds", "Mulai dengan bunyi")) + '</button></section>';
-  m += variantCard() + statTiles(due) + msgsHtml(3);
+  const f = homeFocus(), cur = f.cur, nx = f.nx, d = day(), goal = K.P.goal, pct = Math.min(100, Math.round(100 * d.xp / goal)), due = revLeft(), dev = DEV();
+  const ch = cur ? cur.ch : chs()[chs().length - 1], cs = ch.scenes, dn = cs.filter(isDone).length, last = lastLived();
+  const L = nx && K.lessonLine(nx), tr = !f.started && stopTrans(nx), fr = K.C.code === "fr";
+  const art = (theme, npcs) => '<div class="adv-rv">' + g.KBTRAIT({ fr, theme, hero: fig("me"), ami: npcs && npcs[0] ? fig(npcs[0]) : "", sign: sign(npcs && npcs[0]) }) + '</div>';
+  const back = last ? '<button class="linkbtn small" data-act="cn-go" data-to="page/' + esc(last.id) + '">' + ik("book") + ' ' + esc(X("Relire ce souvenir", "Read this memory again", "Baca lagi kenangan ini")) + '</button>' : "";
+  let m = '<div class="hello"><div><h1>' + esc(greet()[0] + (K.P.name ? ", " + K.P.name : "")) + '</h1></div></div>';
+  if (f.scene) {
+    const x = A().pos[cur.id] || {}, vis = shown(cur, x), bi = Math.max(0, vis.indexOf(cur.beats[Math.min(x.b || 0, cur.beats.length - 1)])) + 1, pg = pageOf(cur.id) || {}, les = usefulLesson(cur), hi = last && last.pro;
+    m += '<section class="adv-resume adv-now notr">' + art(pg.theme, [pg.npc || (cur.npcs || [])[0]]) + '<div class="adv-rt"><span class="eyebrow">' + esc((f.started ? X("Reprendre l'aventure", "Resume the story", "Lanjutkan cerita") : X("La suite de l'aventure", "The story continues", "Lanjutan cerita")) + " · " + nar(cur.place)) + '</span>' +
+      (last ? '<p class="adv-recall">' + esc(nar(last.past)) + '</p>' : "") + '<h2>' + esc(nar(cur.title)) + '</h2>' + (hi ? "" : '<p class="muted">' + esc(nar(cur.teaser)) + '</p>') +
+      '<button class="btn primary adv-play" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(f.started ? X("Reprendre", "Resume", "Lanjutkan") + " · " + X("étape ", "step ", "langkah ") + bi + X(" sur ", " of ", " dari ") + vis.length : hi ? X("Répondre à ", "Reply to ", "Balas ") + who(pg.npc) : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + '</button>' +
+      '<div class="adv-links">' + back + (les ? '<button class="linkbtn small" data-act="av-lesson" data-id="' + esc(les) + '">' + esc(X("Leçon utile : ", "Useful lesson: ", "Pelajaran yang membantu: ") + K.lessonTitle(les)) + '</button>' : "") + '</div></div></section>';
+    if (nx) m += '<button class="hrow adv-alt notr" data-act="open" data-id="' + esc(nx.id) + '"><span class="ico">' + ik("book") + '</span><span class="t"><b>' + esc(X("Ou une leçon du Programme", "Or a Programme lesson", "Atau pelajaran dari Program")) + '</b><span class="small muted">' + esc(L.t) + '</span></span><span class="go">›</span></button>';
+  } else if (nx) {
+    m += '<section class="adv-resume adv-now notr' + (cur ? "" : " done") + '">' + art(tr ? tr.d.theme : last && (pageOf(last.id) || {}).theme || "road", tr ? [] : [last && (pageOf(last.id) || {}).npc].filter(Boolean)) + '<div class="adv-rt">' +
+      (tr ? '<span class="eyebrow">' + esc(X("Prochaine ville · ", "Next city · ", "Kota berikutnya · ") + tr.st.n) + '</span><div class="kb-stopt"><p>' + esc(nar(tr.d.a)) + '</p><p>' + esc(nar(tr.d.b)) + '</p></div>'
+        : '<span class="eyebrow">' + esc((L.started ? X("Reprendre ta leçon", "Resume your lesson", "Lanjutkan pelajaranmu") : X("Ta prochaine leçon", "Your next lesson", "Pelajaran berikutnya")) + (L.stop ? " · " + L.stop : "")) + '</span>' + (last ? '<p class="adv-recall">' + esc(nar(last.pro ? cd().prologue.journal : last.past)) + '</p>' : "")) +
+      '<h2>' + esc(L.t) + '</h2>' + (L.ep ? '<p class="muted">' + esc(L.ep) + '</p>' : "") +
+      '<button class="btn primary adv-play" data-act="' + (tr ? 'av-stopx" data-k="' + esc(tr.st.k) + '"' : 'open"') + ' data-id="' + esc(nx.id) + '">' + esc(L.started ? X("Continuer", "Continue", "Lanjutkan") : X("Commencer", "Start", "Mulai")) + '</button>' +
+      '<div class="adv-links">' + (tr ? '<button class="linkbtn small" data-act="av-stopx" data-k="' + esc(tr.st.k) + '">' + esc(X("Passer", "Skip", "Lewati")) + '</button>' : back) + '</div></div></section>';
+    if (cur) {
+      const st0 = f.wait && RT[K.C.code] ? RT[K.C.code].stops.find(y => (y.ch || []).includes(cur.ch.id)) : null, at = st0 && !f.here;
+      m += '<section class="card plain adv-later notr"><span class="eyebrow">' + esc(X("La prochaine scène", "The next scene", "Adegan berikutnya")) + '</span><h3>' + esc(nar(cur.title)) + '</h3><p class="small">' +
+        esc(f.wait ? X("Elle t'attend" + (at ? " à l'étape " + st0.n : "") + ", après la leçon « " + K.lessonTitle(cur.from) + " ».", "It's waiting for you" + (at ? " at the " + st0.n + " stop" : "") + ", after the lesson “" + K.lessonTitle(cur.from) + "”.", "Adegan ini menunggumu" + (at ? " di perhentian " + st0.n : "") + ", setelah pelajaran « " + K.lessonTitle(cur.from) + " ».") : nar(cur.teaser)) +
+        '</p><p><button class="linkbtn small" data-act="av-open" data-id="' + esc(cur.id) + '">' + esc(f.wait ? X("Jouer la scène quand même", "Play the scene anyway", "Tetap mainkan adegan ini") : X("Jouer la scène", "Play the scene", "Mainkan adegan")) + ' →</button></p></section>';
+    } else m += '<p class="small muted notr">' + esc(nar(ch.after)) + '</p>';
+  } else m += '<section class="adv-resume done notr"><div class="adv-rt"><h2>' + esc(X("Tu as tout parcouru", "You've completed everything", "Kamu sudah menyelesaikan semuanya")) + '</h2><button class="btn primary adv-play" data-act="tab" data-v="review">' + esc(X("Réviser", "Review", "Ulangi")) + '</button>' + '<div class="adv-links">' + back + '</div></div></section>';
+  m += variantCard() + msgsHtml(3);
   m += '<section class="card plain adv-route notr"><div class="row between"><h3>' + esc(X("Chapitre ", "Chapter ", "Bab ") + ch.n + " · " + nar(ch.title)) + '</h3><span class="tag">' + dn + ' / ' + cs.length + '</span></div><ol>' +
     cs.map((s, i) => { const done = isDone(s), op = unlocked(s), c = done ? "d" : s === cur ? "c" : op ? "" : "lock";
       return '<li class="' + c + '"><button data-act="' + (done ? "av-replay" : "av-open") + '" data-id="' + esc(s.id) + '"' + (op ? "" : ' aria-disabled="true"') + '><span class="adv-th" aria-hidden="true">' + flat(s.vig, "mini") + '</span><span class="adv-rn">' + (done ? ik("check") : op ? (i + 1) : ik("lock")) + '</span><span class="t"><b>' + esc(nar(s.title)) + '</b><span class="small muted">' + esc(nar(s.place) + (done ? " · " + X("rejouer", "replay", "main lagi") : "")) + '</span></span></button></li>'; }).join("") + '</ol>' +
@@ -899,93 +982,19 @@ g.advHome = function () {
   const row = (v, ic, b, sb) => '<button class="hrow" data-act="tab" data-v="' + v + '"><span class="ico">' + ik(ic) + '</span><span class="t"><b>' + esc(b) + '</b><span class="small muted">' + esc(sb) + '</span></span><span class="go">›</span></button>';
   m += '<section class="halso"><span class="eyebrow">' + esc(X("Aussi dans Mon voyage", "Also in My journey", "Juga di Perjalananku")) + '</span>' +
     row("path", "map", X("Programme", "Programme", "Program"), X("Tous les cours par niveaux, unités et leçons, en accès libre", "All lessons by level, unit and lesson, freely open", "Semua pelajaran per tingkat, unit, dan pelajaran, terbuka bebas")) +
-    row("memo", "book", X("Mémo", "Memo", "Memo"), X("Les règles et les mots à garder en tête", "Rules and words to keep in mind", "Aturan dan kata yang perlu diingat")) +
-    row("start", "target", X("J'ai déjà des bases", "I already know some", "Saya sudah punya dasar"), K.C.code === "id" && g.placementView ? X("Test de niveau ou choix de ton point de départ", "Placement test or pick your starting point", "Tes penempatan atau pilih titik awalmu") : X("Choisis ton point de départ dans le Programme", "Pick your starting point in the Programme", "Pilih titik awalmu di Program")) + '</section>';
+    row("start", "target", X("Choisir mon point de départ", "Choose my starting point", "Pilih titik awalku"), K.C.code === "id" && g.placementView ? X("Débuter, ou passer le test de niveau", "Start from scratch, or take the placement test", "Mulai dari awal, atau ikuti tes penempatan") : X("Débuter, ou choisir une unité du Programme", "Start from scratch, or pick a Programme unit", "Mulai dari awal, atau pilih unit di Program")) + '</section>';
   if (K.voyageDiscover) m += K.voyageDiscover();
-  let side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(g.KBREV.label()) + '</b><span class="small muted">' + esc(due ? X("Ta dose du jour", "Today's dose", "Porsi hari ini") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
-    '<div class="htile"><span class="eyebrow">' + esc(X("Aujourd'hui", "Today", "Hari ini")) + '</span><div class="row"><div class="ring sm" style="--p:' + pct + '" role="img" aria-label="' + pct + '%"><div>' + pct + '%</div></div><span><b>' + d.xp + ' / ' + goal + ' XP</b></span></div></div></div>';
-  side += (K.voyageTile && K.voyageTile()) || village();
+  const side = '<div class="htiles adv-tiles"><button class="htile" data-act="tab" data-v="review"><span class="eyebrow">' + esc(X("Réviser", "Review", "Ulangi")) + '</span><b>' + esc(g.KBREV.label()) + '</b><span class="small muted">' + esc(due ? X("Ta dose du jour", "Today's dose", "Porsi hari ini") : X("Reviens demain", "Come back tomorrow", "Kembali besok")) + '</span></button>' +
+    '<div class="htile"><span class="eyebrow">' + esc(X("Aujourd'hui", "Today", "Hari ini")) + '</span><div class="row"><div class="ring sm" style="--p:' + pct + '" role="img" aria-label="' + pct + '%"><div>' + pct + '%</div></div><span><b>' + d.xp + ' / ' + goal + ' XP</b></span></div></div></div>' + (K.voyageTile && K.voyageTile() || "");
   $("#app").innerHTML = '<div class="hgrid"><div class="hmain">' + m + (dev === "tel" ? side : "") + '</div>' + (dev !== "tel" ? '<aside class="hside">' + side + '</aside>' : "") + '</div>' + msgSheet();
 };
 
-/* ---------- Carte du voyage : les villes de l'histoire, débloquées au fil des chapitres ---------- */
-function stopState(st, i) {
-  const cs = (st.ch || []).map(id => chs().find(c => c.id === id)).filter(Boolean);
-  if (!cs.length) return "soon";
-  if (cs.every(c => c.scenes.filter(x => !x.optional).every(isDone))) return "done";
-  const first = cs[0].scenes[0];
-  return i === 0 || unlocked(first) ? "cur" : "lock";
-}
-function mapSvg() {
-  const r = RT[K.C.code], G = g.GEO; if (!r || !G || !G.p || !K.pinXY) return "";
-  const pts = r.stops.map(st => K.pinXY({ lon: st.lon, lat: st.lat })), sts = r.stops.map(stopState);
-  let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
-  const pad = Math.max(40, (x1 - x0) * .18); x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
-  let w = x1 - x0, h = y1 - y0; if (w / h < 1.6) { const nw = h * 1.6; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / 1.6; y0 -= (nh - h) / 2; h = nh; }
-  const fs = w / 34, lit = new Set(r.stops.filter((st, i) => sts[i] === "done" || sts[i] === "cur").map(st => st.prov));
-  let seg = ""; for (let i = 0; i < pts.length - 1; i++) seg += '<path class="adv-rt' + (sts[i + 1] === "done" || sts[i + 1] === "cur" ? " on" : "") + '" d="M' + pts[i].join(" ") + " Q" + ((pts[i][0] + pts[i + 1][0]) / 2) + " " + (Math.min(pts[i][1], pts[i + 1][1]) - w / 18) + " " + pts[i + 1].join(" ") + '" style="stroke-width:' + (w / 260).toFixed(2) + ';stroke-dasharray:' + (w / 90).toFixed(1) + " " + (w / 120).toFixed(1) + '"/>';
-  const pins = r.stops.map((st, i) => { const p = pts[i], c = sts[i], rr = w / 70;
-    return '<g class="adv-pin ' + c + '" transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')">' + (c === "cur" ? '<circle class="pulse" r="' + (rr * 1.9).toFixed(1) + '"/>' : "") + '<circle r="' + rr.toFixed(1) + '"/>' +
-      '<text y="' + (-rr * 1.7).toFixed(1) + '" style="font-size:' + fs.toFixed(1) + 'px">' + esc(c === "soon" || c === "lock" ? st.n : st.n) + '</text></g>'; }).join("");
-  return '<svg class="adv-map" viewBox="' + [x0, y0, w, h].map(v => v.toFixed(1)).join(" ") + '" role="img" aria-label="' + esc(X("Carte du voyage", "Journey map", "Peta perjalanan")) + '"><g class="adv-land">' + G.p.map(pp => '<path d="' + pp.d + '"' + (lit.has(pp.k) ? ' class="on"' : "") + '/>').join("") + '</g>' + seg + pins + '</svg>';
-}
-function mapLegend() {
-  const r = RT[K.C.code]; if (!r) return "";
-  const lab = { done: X("Visitée", "Visited", "Dikunjungi"), cur: X("En cours", "In progress", "Sedang berjalan"), lock: X("À débloquer", "To unlock", "Belum terbuka"), soon: X("Bientôt", "Coming soon", "Segera") };
-  return '<ol class="adv-stops">' + r.stops.map((st, i) => { const c = stopState(st, i); return '<li class="' + c + '"><span class="adv-sdot" aria-hidden="true">' + (c === "done" ? ik("check") : c === "cur" ? (i + 1) : ik("lock")) + '</span><span class="t"><b>' + esc(st.n) + '</b><span class="small muted">' + esc(nar(st.t)) + '</span></span><span class="tag">' + esc(lab[c]) + '</span></li>'; }).join("") + '</ol>' +
-    '<p class="small muted">' + esc(X("Ces étapes sont celles de l'histoire : elles ne comptent pas comme des lieux réellement visités.", "These are story stops: they don't count as places you really visited.", "Ini perhentian cerita: tidak dihitung sebagai tempat yang benar-benar dikunjungi.")) + '</p>';
-}
-g.advMapCard = function () {
-  if (!g.advOn() || !RT[K.C.code]) return ""; decor();
-  /* le trajet a sa page (Mon voyage › Mon trajet) : ici, un simple rappel cliquable */
-  const vt = K.voyageTile && K.voyageTile(); if (vt) return '<section class="card plain adv-cc adv-mapc notr">' + vt + '</section>';
-  return '<section class="card plain adv-cc adv-mapc notr"><div class="row between"><h3>' + ik("map") + ' ' + esc(X("Mon voyage", "My journey", "Perjalananku")) + '</h3><button class="linkbtn small" data-act="tab" data-v="journal">' + esc(X("Journal", "Journal", "Jurnal")) + ' →</button></div>' + '<p class="small muted">' + esc(X("La carte de ton histoire, ville après ville. La carte du pays est dans Découvrir.", "The map of your story, city by city. The country map is in Discover.", "Peta ceritamu, kota demi kota. Peta negara ada di Jelajah.")) + '</p>' + mapSvg() + mapLegend() + '</section>';
-};
 /* ---------- Dictionnaire à collectionner : chaque mot garde le lieu où il a été appris ---------- */
 function dictRows() { const a = A(); return Object.keys(a.dict).map(w => Object.assign({ w }, a.dict[w])).sort((p, q) => q.t - p.t); }
-function dictPlace(e) { const sc = sceneById(e.sc); return sc ? nar(sc.place) : ""; }
-g.advDico = function () {
-  decor();
-  const rows = dictRows();
-  let h = '<div class="adv-page"><div class="notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Mon dictionnaire", "My dictionary", "Kamusku")) + '</h1></div>' + sayaNav("dico") + '<div class="notr">' +
-    '<p class="small muted">' + esc(rows.length + " " + X("mots collectés dans l'aventure, rangés par lieu.", "words collected in the story, sorted by place.", "kata dari petualangan, dikelompokkan per tempat.")) + '</p>';
-  if (!rows.length) h += '<p class="muted">' + esc(X("Joue une scène : les mots appris arrivent ici.", "Play a scene: the words you learn will appear here.", "Mainkan adegan: kata-kata yang dipelajari akan muncul di sini.")) + '</p>';
-  const by = {}; rows.forEach(e => { const p = dictPlace(e) || "—"; (by[p] = by[p] || []).push(e); });
-  Object.keys(by).forEach(p => { h += '<h2 class="adv-dh">' + ik("pin") + ' ' + esc(p) + '</h2><div class="adv-words">' + by[p].map(e => '<button class="adv-w" data-act="av-say" data-t="' + esc(e.w) + '" data-w="other"><b lang="' + esc(K.C.lang) + '">' + esc(e.w) + '</b><span>' + esc(help(e.tr)) + '</span></button>').join("") + '</div>'; });
-  $("#app").innerHTML = h + '</div></div>';
-};
-
+function dictPlace(e) { const sc = sceneById(e.sc) || pageOf(e.sc); return sc ? nar(sc.place) : ""; }
 /* ---------- Carnet : amis, journal, souvenirs ---------- */
 function friendsList() { const a = A(); return Object.keys(a.friends).filter(k => (NPC[K.C.code] || {})[k]).sort((p, q) => a.friends[p] - a.friends[q]); }
 function sharedScenes(k) { return scenes().filter(s => isDone(s) && ((s.npcs || []).includes(k))); }
-g.advCarnet = function () {
-  if (!g.advOn()) return ""; decor();
-  const a = A(), fr = friendsList(), its = Object.keys(a.items).filter(k => (ITEM[K.C.code] || {})[k]), lastS = a.log.length ? sceneById(a.log[a.log.length - 1].s) : null;
-  const dr = dictRows();
-  return g.advMapCard() + '<section class="card plain adv-cc notr"><div class="row between"><h3>' + ik("book") + ' ' + esc(X("Mon dictionnaire", "My dictionary", "Kamusku")) + '</h3><button class="linkbtn small" data-act="tab" data-v="dico">' + esc(X("Ouvrir", "Open", "Buka")) + ' →</button></div>' +
-    (dr.length ? '<p class="small"><b>' + dr.length + '</b> ' + esc(X("mots collectés", "words collected", "kata terkumpul")) + '</p><div class="adv-chips">' + dr.slice(0, 6).map(e => '<span class="tag" lang="' + esc(K.C.lang) + '">' + esc(e.w) + '</span>').join("") + '</div>' : '<p class="small muted">' + esc(X("Les mots appris dans l'aventure se collectionnent ici.", "Words learned in the story are collected here.", "Kata dari petualangan dikumpulkan di sini.")) + '</p>') + '</section>' +
-    '<section class="card plain adv-cc notr"><div class="row between"><h3>' + ik("friends") + ' ' + esc(X("Mes amis", "My friends", "Teman-temanku")) + '</h3><button class="linkbtn small" data-act="tab" data-v="friends">' + esc(X("Tout voir", "See all", "Lihat semua")) + ' →</button></div>' +
-    (fr.length ? '<div class="adv-frs">' + fr.slice(0, 6).map(friendMini).join("") + '</div>' : '<p class="small muted">' + esc(X("Les personnes que tu rencontres dans l'aventure arrivent ici.", "People you meet in the story appear here.", "Orang yang kamu temui dalam cerita muncul di sini.")) + '</p>') + '</section>' +
-    '<section class="card plain adv-cc notr"><div class="row between"><h3>' + ik("book") + ' ' + esc(X("Journal de voyage", "Travel journal", "Jurnal perjalanan")) + '</h3><button class="linkbtn small" data-act="tab" data-v="journal">' + esc(X("Ouvrir", "Open", "Buka")) + ' →</button></div>' +
-    (lastS ? '<p class="small">« ' + esc(nar((lastS.beats.find(b => b.k === "end") || {}).journal)) + ' »</p>' : '<p class="small muted">' + esc(X("Chaque scène réussie écrit une page.", "Each completed scene writes a page.", "Setiap adegan yang selesai menulis satu halaman.")) + '</p>') +
-    (its.length ? '<div class="adv-its">' + its.map(k => '<span class="adv-ic" title="' + esc(nar(ITEM[K.C.code][k].n)) + '">' + ik(ITEM[K.C.code][k].ic || "star") + '</span>').join("") + '</div>' : "") + '</section>';
-};
-g.advFriends = function () {
-  decor();
-  const a = A(), fr = friendsList();
-  let h = '<div class="adv-page"><div class="notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Mes amis", "My friends", "Teman-temanku")) + '</h1></div>' + sayaNav("friends") + '<div class="notr">';
-  if (!fr.length) h += '<p class="muted">' + esc(X("Pas encore d'amis : joue la première scène de l'aventure.", "No friends yet: play the first scene of the adventure.", "Belum ada teman: mainkan adegan pertama.")) + '</p>';
-  fr.forEach(k => {
-    const N = npc(k), mem = (N.mem || []).filter(y => flag(y.if)), sc = sharedScenes(k), ms = a.msgs.filter(m => (MSG[K.C.code][m.id] || {}).from === k);
-    h += '<article class="card plain adv-fcard"><div class="adv-fhead"><span class="adv-mfig">' + fig(k, "big") + '</span><div><span class="eyebrow">' + esc(nar(N.role)) + '</span><h2>' + esc(who(k)) + '</h2><p>' + esc(nar(N.bio)) + '</p>' +
-      (N.likes ? '<div class="adv-chips">' + N.likes.map(l => '<span class="tag">' + esc(nar(l)) + '</span>').join("") + '</div>' : "") + '</div></div>' +
-      (N.says ? '<p class="adv-says"><b lang="' + esc(K.C.lang) + '">« ' + E(N.says.s) + ' »</b> <span class="small muted">' + esc(trl(N.says.tr)) + '</span> ' + sayBtn(N.says.s, k) + '</p>' : "") +
-      '<h3>' + esc(X("Nos souvenirs", "Our memories", "Kenangan kita")) + '</h3><ul class="adv-mem">' + sc.map(s => '<li>' + ik("pin") + ' <b>' + esc(nar(s.title)) + '</b> <span class="small muted">' + esc(nar(s.place) + (s.day ? " · " + nar(s.day) : "")) + '</span></li>').join("") +
-      mem.map(y => '<li>' + ik("star") + ' ' + esc(nar(y.t)) + '</li>').join("") + '</ul>' +
-      (ms.length ? '<p class="small">' + ms.map(m => '<button class="linkbtn" data-act="av-msg" data-id="' + esc(m.id) + '">' + ik("mail") + ' ' + esc(X("Relire son message", "Read the message again", "Baca lagi pesannya")) + '</button>').join(" ") + '</p>' : "") + '</article>';
-  });
-  $("#app").innerHTML = h + '</div></div>' + msgSheet();
-};
 /* un souvenir du journal : qui était là, ce qui s'est dit, la leçon et sa règle, ce qui reste difficile, et refaire sans aide */
 function memPhrases(s) {
   const e = s.beats.find(b => b.k === "end") || {}; if (e.keep) return keepHtml(e);
@@ -999,20 +1008,6 @@ function memRule(id) {
   return '<div class="adv-mrule"><b>' + esc(itemTitle(id)) + '</b>' + (d ? ' <span class="tag">' + esc(X("Leçon validée", "Lesson passed", "Pelajaran lulus")) + '</span>' : "") + (q ? '<p class="small">' + esc(pLoc(q.rule)) + '</p>' : "") +
     '<button class="linkbtn small" data-act="av-lesson" data-id="' + esc(id) + '">' + esc(X("Revoir la règle dans la leçon", "See the rule in the lesson", "Lihat aturannya di pelajaran")) + '</button></div>';
 }
-function memHtml(s) {
-  const a = A(), e = s.beats.find(b => b.k === "end") || {}, people = (s.npcs || []).filter(k => npc(k)), les = lessonsOf(s).filter(id => K.LESSONS[id] && !K.LESSONS[id].stub);
-  const hard = (K.P.mist || []).filter(m => m.indexOf("A|" + s.id + "|") === 0).length, talk = s.beats.some(b => b.k === "talk");
-  return '<li><span class="adv-jv">' + vig(s.vig, "") + '</span><div><span class="eyebrow">' + esc(nar(s.day) + " · " + nar(s.place)) + '</span><h3>' + esc(nar(s.title)) + '</h3>' +
-    (a.solo[s.id] ? '<span class="tag adv-ms">' + ik("star") + ' ' + esc(X("Réussi sans aide", "Done without help", "Berhasil tanpa bantuan")) + '</span>' : "") +
-    '<p class="adv-jq">« ' + esc(nar(e.journal)) + ' »</p>' +
-    '<details class="adv-mem-d"><summary>' + esc(X("Ouvrir ce souvenir", "Open this memory", "Buka kenangan ini")) + '</summary>' +
-      (people.length ? '<h4>' + esc(X("Avec qui", "Who was there", "Bersama siapa")) + '</h4><div class="adv-frs">' + people.map(friendMini).join("") + '</div>' : "") +
-      '<h4>' + esc(X("Ce qui s'est dit", "What was said", "Yang dikatakan")) + '</h4>' + memPhrases(s) +
-      (les.length ? '<h4>' + esc(X("La leçon et sa règle", "The lesson and its rule", "Pelajaran dan aturannya")) + '</h4>' + les.map(memRule).join("") : "") +
-      (hard ? '<p class="small adv-mh">' + ik("review") + ' ' + esc(hard > 1 ? X(hard + " points de cette scène restent à revoir.", hard + " points from this scene are waiting for review.", hard + " bagian dari adegan ini perlu diulang.") : X("Un point de cette scène reste à revoir.", "One point from this scene is waiting for review.", "Satu bagian dari adegan ini perlu diulang.")) + ' <button class="linkbtn small" data-act="tab" data-v="review">' + esc(X("Le revoir", "Review it", "Ulangi")) + '</button></p>' : "") +
-    '</details><div class="row adv-mb">' + (talk ? '<button class="btn sm" data-act="av-solo" data-id="' + esc(s.id) + '">' + esc(X("Refaire sans aide", "Redo without help", "Ulangi tanpa bantuan")) + '</button>' : "") +
-    '<button class="linkbtn small" data-act="av-replay" data-id="' + esc(s.id) + '">' + esc(X("Rejouer la scène", "Replay the scene", "Main lagi")) + '</button></div></div></li>';
-}
 /* l'histoire continue dans les leçons : un souvenir court par leçon validée qui n'a pas de scène */
 function lessonMems() {
   const seen = new Set(scenes().filter(isDone).flatMap(lessonsOf)), ids = (K.C.lessonIds || []).filter(id => (K.P.L[id] || {}).done && !seen.has(id) && K.LESSONS[id] && !K.LESSONS[id].stub);
@@ -1022,24 +1017,15 @@ function lessonMems() {
     return '<details class="adv-mem-d"><summary>' + esc(sub(ep || itemTitle(id))) + (st.solo ? ' <span class="tag adv-ms">' + ik("star") + ' ' + esc(X("Sans aide", "Without help", "Tanpa bantuan")) + '</span>' : "") + '</summary>' +
       (sit ? '<p class="small">' + esc(sub(sit)) + '</p>' : "") + (ex ? keepHtml({ keep: [{ s: ex[0], tr: null, c: ex[1] }] }) : "") + memRule(id) + '</details>'; }).join("") + '</div>';
 }
-g.advJournal = function () {
-  decor();
-  const a = A(), its = Object.keys(a.items).filter(k => (ITEM[K.C.code] || {})[k]);
-  let h = '<div class="adv-page"><div class="notr"><span class="eyebrow">' + esc(X("Mon carnet", "My notebook", "Bukuku")) + '</span><h1>' + esc(X("Journal de voyage", "Travel journal", "Jurnal perjalanan")) + '</h1></div>' + sayaNav("journal") + '<div class="notr">' +
-    '<p class="small muted">' + esc(X("Ce journal raconte l'aventure (visites fictives). Tes vrais voyages se notent dans « Lieux visités ».", "This journal tells the story (story visits). Your real trips go in “Places visited”.", "Jurnal ini menceritakan petualangan (kunjungan cerita). Perjalanan nyatamu dicatat di « Tempat yang dikunjungi ».")) + '</p>';
-  const st = chs().filter(c => a.stamps[c.id]);
-  if (st.length) h += '<div class="adv-stamps">' + st.map(c => '<div class="adv-stamp"><span>' + esc(X("Tampon d'aventure", "Adventure stamp", "Cap petualangan")) + '</span><b>' + esc(nar((c.scenes[c.scenes.length - 1].beats.find(b => b.k === "end") || {}).stamp || c.title)) + '</b><i>' + esc(X("Chapitre", "Chapter", "Bab")) + ' ' + c.n + '</i></div>').join("") + '</div>';
-  const done = scenes().filter(isDone);
-  h += done.length ? '<ol class="adv-journal">' + done.map(memHtml).join("") + '</ol>'
-    : '<p class="muted">' + esc(X("Le journal est vide : joue la première scène.", "The journal is empty: play the first scene.", "Jurnal masih kosong: mainkan adegan pertama.")) + '</p>';
-  h += lessonMems();
-  h += '<h2>' + esc(X("Souvenirs", "Keepsakes", "Kenang-kenangan")) + '</h2>' + (its.length ? its.map(itemCard).join("") : '<p class="small muted">' + esc(X("Les objets gagnés dans l'aventure se rangent ici.", "Items earned in the story are kept here.", "Barang dari cerita disimpan di sini.")) + '</p>');
-  $("#app").innerHTML = h + '</div></div>';
-};
+/* ce dont engine/prologue.js et engine/carnet.js ont besoin (l'état et les briques d'affichage restent ici) */
+g.KBADV.kit = { K, X, nar, trl, sub, E, help, lb, A, cd, pro, proDone, pageOf, lastLived, usefulLesson, scenes, sceneById, isDone, unlocked, ready, current, flag, ST, lessonsOf, ped, npc, fig, who, hname, voiceOf, sayBtn, bubble, phone, speakSeq,
+  itemCard, msgSheet, friendsList, sharedScenes, dictRows, dictPlace, memPhrases, memRule, lessonMems, keepHtml, decor, chs, NPC, ITEM, MSG, shown, sign };
 /* pour les tests automatiques : la bonne réponse attendue à l'écran courant (jamais affichée) */
 g.KBADV.peek = function () {
   const s = K.ROUTE && K.ROUTE.v === "adv" ? sceneById(K.ROUTE.id) : null; if (!s) return null;
   const x = ST(s), b = s.beats[x.b];
+  if (document.querySelector(".adv-trs")) return null;
+  if (b.k === "intro" && b.phone && evening(s)) return (x.q.hi || {}).ok ? null : { t: "hi", k: evening(s).ok, wrong: 1 - evening(s).ok };
   if (b.k === "check") return beatDone(s, b, x) ? null : { t: "pick", k: b.ok };
   if (b.k === "drill") { const qs = drillQs(s, b), i = Math.min(x.n, qs.length - 1), q = qs[i], st = x.q["d" + b.j + "." + i]; if (!q || (st && st.ok)) return null;
     const y = (q[4] || {}).y || ""; if (y === "T" || y === "X") return { t: "type", v: q[4].a[0] }; if (y === "R") return { t: "build", w: q[1][0].split(/\s+/) }; return { t: "kbxpick", k: q[2] }; }
@@ -1059,7 +1045,8 @@ g.KBADV.peek = function () {
 g.advMerge = function (m, o) {
   if (!o || !o.adv) return; if (!m.adv) { m.adv = JSON.parse(JSON.stringify(o.adv)); return; }
   const x = m.adv, y = o.adv;
-  ["done", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis", "solo"].forEach(k => { x[k] = Object.assign({}, y[k] || {}, x[k] || {}); });
+  ["done", "flags", "met", "friends", "items", "stamps", "xp", "dict", "sqx", "mis", "solo", "trs", "tips"].forEach(k => { x[k] = Object.assign({}, y[k] || {}, x[k] || {}); });
+  if (g.carnetMerge) g.carnetMerge(x, y);
   x.msgs = x.msgs || []; (y.msgs || []).forEach(z => { if (!x.msgs.some(w => w.id === z.id)) x.msgs.push(z); });
   x.log = x.log || []; (y.log || []).forEach(z => { if (!x.log.some(w => w.s === z.s)) x.log.push(z); });
   x.pos = Object.assign({}, y.pos || {}, x.pos || {});
