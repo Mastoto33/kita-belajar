@@ -618,6 +618,16 @@ async function memo(course, device, ui = 0) {
       }
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), id + ' : sans débordement');
       await shot(id);
+      if (course === 'id' && !special && device !== 'pc') {
+        // fiches visuelles : une par point A1, lisibles une fois ouvertes, explications des leçons repliées dessous
+        const f = await page.evaluate(() => { const F = FICHES.id, out = [];
+          document.querySelectorAll('.mm-acc').forEach(d => { const s = d.dataset.p; if (!F[s]) return; const was = d.open; d.open = true; const b = d.querySelector('.mm-fi');
+            if (!b) out.push(s + ' absente'); else { if (b.children.length !== b.querySelectorAll(':scope > .mm-cap').length + F[s].b.reduce((n, x) => n + (x[0] === 'e' ? x[1].length : 1), 1)) out.push(s + ' incomplète');
+              if (/undefined|null/.test(b.innerText)) out.push(s + ' : texte manquant'); if ([...b.querySelectorAll('*')].some(e => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline')) out.push(s + ' : débordement'); }
+            if (d.querySelector('.mm-fi ~ .mm-fold[open]')) out.push(s + ' : explications ouvertes'); d.open = was; });
+          return out; });
+        check(!f.length, id + ' : fiches visuelles ' + f);
+      }
       if (id === 'affixes') {
         const seen = new Set();
         for (let i = 0; i < await page.locator('.mm-grid button').count(); i++) { await page.locator('.mm-grid button').nth(i).click(); await ready(); check(await page.locator('.mm-eq').count() >= 2, 'affixe ' + (i + 1) + ' : exemples construits'); (await page.$$eval('.mm-acc', x => x.map(d => d.dataset.p))).forEach(p => seen.add(p)); }

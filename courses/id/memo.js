@@ -3,7 +3,7 @@
    refs   : point -> notes de leçon à montrer. « J6:1,2;J7:2;J3:m0 » = notes 1 et 2 de J6 (affichées d'emblée),
             puis, repliées, la note 2 de J7 et le complément 0 (more) de J3. « J27:w » = les mots de la leçon.
    hint   : petit exemple dans la langue apprise, sous le titre de la fiche.
-   duo    : point -> opposition en deux colonnes [mot, [quand : fr, en, id], phrase, [sens : fr, en, id]], phrases tirées des leçons.
+   duo    : (français) point -> opposition en deux colonnes [mot, [quand : fr, en, id], phrase, [sens : fr, en, id]], phrases tirées des leçons.
    affix  : [affiche, [rôle fr, en], [[morceaux, résultat, [sens fr, en]]…], [points liés], tableau facultatif].
             Morceaux : « + » = affixe, « - » = lettre de la racine qui disparaît, sinon racine. */
 (window.MEMO=window.MEMO||{}).id={
@@ -76,11 +76,6 @@ hint:{"phrase-nominale":"Kamar ini kecil.",
  "famille-metiers":"kakak · adik · guru",
  "couleurs-saveurs":"biru muda · pedas · manis",
  "sante":"sakit kepala · sakit perut"},
-duo:{
- "tidak-bukan":[["bukan",["devant un nom","before a noun","sebelum kata benda"],"Saya bukan orang Belanda.",["Je ne suis pas néerlandais.","I'm not Dutch.",""]],
-  ["tidak",["devant un verbe ou un adjectif","before a verb or an adjective","sebelum kata kerja atau kata sifat"],"Dia tidak tinggal di Jakarta.",["Il / elle n'habite pas à Jakarta.","He / she doesn't live in Jakarta.",""]]],
- "pronoms":[["kami",["nous, sans toi","we, not including you","tidak termasuk lawan bicara"],"Nanti malam kami mau ke Kota Tua.",["Ce soir, on va à Kota Tua (pas toi).","Tonight we're going to Kota Tua (not you).",""]],
-  ["kita",["nous, avec toi","we, including you","termasuk lawan bicara"],"Jadi kita pergi bersama.",["Alors, on y va tous ensemble.","So we're all going together.",""]]]},
 affix:[
  ["ber-",["Verbe sans complément : état, activité, avoir quelque chose.","Verb without an object: a state, an activity, having something."],[["+be kerja","bekerja",["travailler","to work"]],["+be renang","berenang",["nager","to swim"]],["+ber main","bermain",["jouer","to play"]],["+ber sepeda","bersepeda",["faire du vélo","to cycle"]]],["ber"]],
  ["meN-",["Verbe actif avec complément. Le préfixe s'adapte à la première lettre de la racine.","Active verb with an object. The prefix adapts to the first letter of the root."],[["+mem baca","membaca",["lire","to read"]],["+men -t ulis","menulis",["écrire","to write"]],["+meng ajar","mengajar",["enseigner","to teach"]],["+meny -s apu","menyapu",["balayer","to sweep"]],["+me lihat","melihat",["voir","to see"]]],["men","men-usage"],
